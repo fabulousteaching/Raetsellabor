@@ -238,6 +238,7 @@ var VORLAGE = '<div class="kw">' +
       Labor.blattSchalterHtml() +
       tx('<label><input type="checkbox" id="kwMitLoesung"> mit Lösungsblatt</label>') +
       tx('<button type="button" class="btn klein" id="kwBild">Als Bild</button>') +
+      Digital.knopfHtml('kwDigital') +
       tx('<button type="button" class="btn klein primary" id="kwPdf">PDF herunterladen</button>') +
       tx('<button type="button" class="btn klein primary" id="kwHerunterladen" hidden title="Als HTML-Datei speichern, öffnen und drucken">Arbeitsblatt herunterladen</button>') +
     '</div>' +
@@ -428,7 +429,7 @@ function starte(bereich){
   }
   function leer(text){
     $('#kwBlatt').innerHTML = ''; $('#kwLoesung').innerHTML = ''; $('#kwRahmen').hidden = true; gewaehlt = -1; $('#kwBildLeiste').hidden = true; letzte = null;
-    ['#kwNeu', '#kwZeigeLoesung', '#kwPdf', '#kwBild', '#kwHerunterladen'].forEach(function(s){ $(s).disabled = true; });
+    ['#kwNeu', '#kwZeigeLoesung', '#kwPdf', '#kwBild', '#kwDigital', '#kwHerunterladen'].forEach(function(s){ $(s).disabled = true; });
     meldung('info', text);
   }
 
@@ -608,7 +609,7 @@ function starte(bereich){
     if (!raetsel){ return; }
     var R = raetsel, seite = $('#kwBlatt');
     $('#kwRahmen').hidden = false;
-    ['#kwNeu', '#kwZeigeLoesung', '#kwPdf', '#kwBild', '#kwHerunterladen'].forEach(function(s){ $(s).disabled = false; });
+    ['#kwNeu', '#kwZeigeLoesung', '#kwPdf', '#kwBild', '#kwDigital', '#kwHerunterladen'].forEach(function(s){ $(s).disabled = false; });
     var maxF = Math.max(16, Math.min(40, Math.floor((SEITE_B - 76) / R.breite), Math.floor(600 / R.hoehe)));
     var wahl = null;
     for (var f = maxF; f >= 16; f -= 2){
@@ -736,6 +737,19 @@ function starte(bereich){
   function fehler(t){ meldung('fehler', '<p>' + esc(t) + '</p>'); }
   Labor.pdfKnopf($('#kwPdf'), function(){ return raetsel && { blaetter:[$('#kwBlatt'), st.opt.mitLoesung && $('#kwLoesung')], name:Labor.pdfName('Kreuzwortraetsel', st.titel) }; }, fehler);
   Labor.bildKnopf($('#kwBild'), function(){ return raetsel && { blatt:$('#kwBlatt'), name:Labor.pdfName('Kreuzwortraetsel', st.titel).replace(/\.pdf$/, '.png') }; }, fehler);
+  // Digital lösen: jedes Feld im Gitter und beim Lösungswort wird ein Eingabefeld
+  Digital.knopf($('#kwDigital'), function(){
+    if (!raetsel) return null;
+    var R = raetsel, lw = lwFelder(R).felder;
+    return { blatt:$('#kwBlatt'), art:'kreuzwort', titel:st.titel.trim() || tx('Kreuzworträtsel'),
+      erfolg:lw.length ? tx('Lösungswort:') + ' ' + lw.map(function(z){ return z.b; }).join('') : '',
+      messen:function(kopie, rechteck){
+        var felder = [];
+        [].forEach.call(kopie.querySelectorAll('.kw-gitter rect'), function(r, i){ if (R.zellen[i]) felder.push({ r:rechteck(r), l:R.zellen[i].b }); });
+        [].forEach.call(kopie.querySelectorAll('.kw-lw-feld'), function(f, i){ if (lw[i]) felder.push({ r:rechteck(f), l:lw[i].b }); });
+        return { felder:felder };
+      } };
+  }, fehler);
   var speicherOrt = null;
   if (Labor.imArtefakt()){ $('#kwPdf').hidden = $('#kwBild').hidden = true; Labor.claude('downloads').then(function(d){ if (!d || aus) return; speicherOrt = d; $('#kwHerunterladen').hidden = false; }); }
   $('#kwHerunterladen').addEventListener('click', function(){

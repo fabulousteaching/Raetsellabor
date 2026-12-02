@@ -351,3 +351,22 @@ a.raetsel-karte:hover .oeffnen{background:var(--accent);color:var(--auf-akzent)}
 .schloss-raeder-tabelle b{text-align:center;color:#1E88E5;font-weight:700;font-size:.85rem}
 .schloss-raeder-tabelle span{text-align:center;padding:3px 0;border:1px solid var(--line);border-radius:5px;background:#fff;font-weight:700;font-size:.85rem}
 .schloss-raeder .hinweis{margin-top:6px}
+
+/* «Digital lösen» (gemeinsam/digital.js): Knopf in der Werkzeugleiste und Fenster mit QR-Code und Link */
+.dg-knopf[disabled]{opacity:.7;cursor:progress}
+.dg-fenster{border:0;border-radius:18px;padding:0;width:min(420px,calc(100% - 24px));box-shadow:0 24px 60px rgba(16,24,40,.3);color:var(--text)}
+.dg-fenster::backdrop{background:rgba(16,24,40,.45)}
+.dg-inhalt{position:relative;padding:22px 22px 18px;text-align:center}
+.dg-inhalt h2{font-family:var(--display);font-weight:600;font-size:1.35rem;margin:0 30px 8px}
+.dg-inhalt p{margin:0 0 10px}
+.dg-zu{position:absolute;top:10px;right:10px;width:34px;height:34px;border:0;border-radius:50%;background:transparent;font-size:1.5rem;line-height:1;color:var(--muted);cursor:pointer}
+.dg-zu:hover{background:#EEF2F5;color:var(--text)}
+.dg-zu:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
+.dg-qr{display:flex;justify-content:center;margin:6px 0 8px}
+.dg-qr svg{width:220px;height:220px;max-width:100%;border:1px solid var(--line);border-radius:8px}
+.dg-link{font-weight:600;word-break:break-all}
+.dg-link a{color:var(--accent-2);text-decoration:none}
+.dg-link a:hover{text-decoration:underline}
+.dg-knoepfe{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:4px 0 6px}
+.dg-knoepfe a.btn{text-decoration:none}
+@media print{ .dg-knopf,.dg-fenster{display:none!important} }

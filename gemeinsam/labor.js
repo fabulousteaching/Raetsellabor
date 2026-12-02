@@ -748,6 +748,26 @@ var Labor = (function(){
         } });
     });
   }
+  /* Ein Blatt für «Digital lösen» zeichnen (wie im PDF) und dabei messen. o: { scale (Standard 2), weg:[Selektoren, die
+     nicht ins Bild kommen – z. B. Titel und Anleitung, die die Spielseite als Text zeigt], messen:function(kopie, rechteck) }.
+     messen läuft in der Kopie, nachdem die Druckregeln gelten; rechteck(el) → [x, y, b, h] in Bildpunkten (× scale),
+     gemessen ab der linken oberen Ecke des Blatts. → Promise { cv (Canvas), daten (was messen zurückgibt), scale } */
+  function blattErfassen(blatt, o){
+    o = o || {};
+    var scale = o.scale || 2, daten = null;
+    var ausgeschaltet = [].filter.call(document.styleSheets, function(s){ return s.disabled && s.href; }).map(function(s){ return s.href; });
+    return ladeSkript('gemeinsam/extern/html2canvas.min.js').then(function(){
+      return window.html2canvas(blatt, { scale:scale, backgroundColor:'#ffffff', logging:false, useCORS:true, windowWidth:blatt.classList.contains('blatt-quer') ? 1032 : 703, scrollX:0, scrollY:0,
+        onclone:function(doc, kopie){
+          return Promise.resolve(druckKopie(doc, kopie, blatt, ausgeschaltet)).then(function(){
+            (o.weg || []).forEach(function(sel){ [].forEach.call(kopie.querySelectorAll(sel), function(el){ el.remove(); }); });
+            var basis = kopie.getBoundingClientRect();
+            function rechteck(el){ var r = el.getBoundingClientRect(); return [(r.left - basis.left) * scale, (r.top - basis.top) * scale, r.width * scale, r.height * scale].map(function(v){ return Math.round(v * 10) / 10; }); }
+            if (o.messen) daten = o.messen(kopie, rechteck);
+          });
+        } });
+    }).then(function(cv){ return { cv:cv, daten:daten, scale:scale }; });
+  }
   function alsPng(cv){ return new Promise(function(ok, fehler){ cv.toBlob(function(b){ if (b) ok(b); else fehler(new Error('Bild leer')); }, 'image/png'); }); }
   // Ein Blatt als Bild (PNG) herunterladen
   function bildHerunterladen(blatt, dateiname){
@@ -787,6 +807,6 @@ var Labor = (function(){
 
   return { registriere:registriere, start:start, imArtefakt:imArtefakt, claude:claude, sammleCss:sammleCss, blattDatei:blattDatei, dateiname:dateiname, esc:esc,
     blattSchalterHtml:blattSchalterHtml, blattSchalter:blattSchalter, pdfHerunterladen:pdfHerunterladen, pdfKnopf:pdfKnopf, pdfName:pdfName,
-    bildHerunterladen:bildHerunterladen, bildKnopf:bildKnopf, bildKopieren:bildKopieren, blattSchrift:blattSchrift,
+    bildHerunterladen:bildHerunterladen, bildKnopf:bildKnopf, bildKopieren:bildKopieren, blattSchrift:blattSchrift, blattErfassen:blattErfassen,
     schnitt:schnitt, PX_MM:PX_MM, SCHNITT:SCHNITT, pfadUnter:pfadUnter, sprache:SPRACHE, version:VERSION, woerter:woerter, uebersetzer:uebersetzer, uebersetzeDom:uebersetzeDom, _fehlt:FEHLT, _liste:liste };
 })();
