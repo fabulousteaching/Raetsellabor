@@ -39,5 +39,17 @@ Labor.woerter('emoji-rechnen', {
   'Schreibe die Werte der Emojis in die Felder.': ['Write the values of the emojis in the boxes.', 'Écris la valeur des emojis dans les cases.'],
   'Es konnte kein Rätsel erstellt werden. Klicke auf «Neue Rätsel».': ['No puzzle could be created. Click «New puzzles».', 'Aucune énigme n’a pu être créée. Cliquez sur « Nouvelles énigmes ».'],
   '🎉 Richtig!': ['🎉 Correct!', '🎉 Juste !'],
-  'Noch nicht – prüfe deine Werte.': ['Not yet – check your values.', 'Pas encore – vérifie tes valeurs.']
+  'Noch nicht – prüfe deine Werte.': ['Not yet – check your values.', 'Pas encore – vérifie tes valeurs.'],
+  // Code aus Zielziffern
+  'Einzelne Rätsel oder ein Code aus Zielziffern.': ['Single puzzles or a code from target digits.', 'Énigmes séparées ou un code à partir de chiffres cibles.'],
+  'Einzelne Rätsel': ['Single puzzles', 'Énigmes séparées'],
+  'Code aus Zielziffern': ['Code from target digits', 'Code à partir de chiffres cibles'],
+  'Anzahl Ziffern': ['Number of digits', 'Nombre de chiffres'],
+  'Zielziffern': ['Target digits', 'Chiffres cibles'],
+  'Zufällige Ziffern': ['Random digits', 'Chiffres au hasard'],
+  'Zu jeder Ziffer entsteht ein Rätsel, dessen Ergebnis genau diese Ziffer ist. Der Reihe nach ergeben die Ergebnisse den Code – z. B. für ein Zahlenschloss. Auf «Leicht» brauchen 0, 1 und 2 eine Minus-Rechnung.': ['Each digit gets a puzzle whose result is exactly this digit. In order, the results make the code – e.g. for a number lock. On «Easy», 0, 1 and 2 need a subtraction.', 'Chaque chiffre reçoit une énigme dont le résultat est exactement ce chiffre. Dans l’ordre, les résultats forment le code – p. ex. pour un cadenas à chiffres. En « Facile », 0, 1 et 2 demandent une soustraction.'],
+  'Ziffer {i}': ['Digit {i}', 'Chiffre {i}'],
+  'Code': ['Code', 'Code'],
+  ' Jedes Ergebnis ist eine Ziffer des Codes: Schreibe sie der Reihe nach in die Kästchen unten.': [' Each result is a digit of the code: write them in order in the boxes below.', ' Chaque résultat est un chiffre du code : écris-les dans l’ordre dans les cases en bas.'],
+  '<p>Gib links alle Zielziffern ein.</p>': ['<p>Enter all target digits on the left.</p>', '<p>Saisissez à gauche tous les chiffres cibles.</p>'],
 });

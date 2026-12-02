@@ -37,6 +37,13 @@
 .em details.optionen[open] summary{margin-bottom:10px}
 @media (max-width:480px){ .em .opt-raster{grid-template-columns:1fr} .em .opt-raster input[type=text]{width:100%} }
 
+/* Code aus Zielziffern */
+.em-code-wahl{margin-top:12px;display:grid;gap:6px}
+.em-code-wahl .feld-label{margin:6px 0 0}
+.em-ziffern-zeile{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.em-ziffern{display:flex;gap:6px}
+.em .em-ziffer{width:2.4em;height:2.6em;padding:0;text-align:center;font-size:1.2rem;font-weight:700;font-variant-numeric:tabular-nums}
+
 /* ---------- Ausgabe ---------- */
 .em-ausgabe{min-width:0}
 .em-werkzeug{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
@@ -79,6 +86,12 @@
 .em-hfeld.richtig{border-color:var(--ok);color:var(--ok)}
 .em-hfeld.richtig input{color:var(--ok)}
 .em-frage.falsch,.em-hfeld.falsch{border-color:#9DB3C7}
+.em-code{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin-top:22px}
+.em-code-titel{font-family:var(--blatt-display);font-weight:600;font-size:1.3rem;margin-right:6px}
+.em-code-feld{position:relative;display:inline-grid;place-items:center;width:2.6rem;height:3rem;border:2px solid #1C2530;border-radius:9px;background:#fff;font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums}
+.em-code-feld small{position:absolute;left:4px;top:1px;font-size:.62rem;font-weight:700;color:var(--marke)}
+.em-code-feld.richtig{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.em-loesungsblatt .em-code-feld b{color:var(--accent-2)}
 .em-status{margin:0;min-height:1.3em;font-size:.9rem;color:var(--muted)}
 .em-status.fertig{color:var(--ok);font-weight:650}
 .em-loesungsblatt .em-frage b,.em-loesungsblatt .em-hfeld b{color:var(--accent-2)}
@@ -102,7 +115,7 @@
   .em-raster.pro-2{--em:2.9rem}
   .em-raster.pro-4{--em:2.3rem}
   .em-raster.pro-6{--em:1.9rem;gap:16px}
-  .em-frage.richtig,.em-frage.falsch{border-color:#1C2530;background:#fff}
+  .em-frage.richtig,.em-frage.falsch,.em-code-feld.richtig{border-color:#1C2530;background:#fff}
   .em-hfeld.richtig,.em-hfeld.falsch{border-color:#1C2530}
   body.mit-loesung .em-loesungsblatt{display:block;break-before:page;margin-top:0}
 }

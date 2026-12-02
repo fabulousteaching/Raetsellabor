@@ -60,8 +60,45 @@ var Kern = (function(){
   }
   function baue(muster, x, bekannt, rnd){ return MUSTER[muster].map(function(s){ return s === 'X' ? { e:x } : s === 'K' ? { e:wahl(bekannt, rnd) } : s; }); }
 
-  /* Ein Rätsel. vorrat = Emojis des Themas; seed = Zufall. Ergebnis: { emojis, werte, zeilen:[{t, r}], schluss:{t, r}, punkt } */
-  function raetsel(stufe, vorrat, seed){
+  /* Schlusszeilen mit einem vorgegebenen Ergebnis (Zielziffer): alle Folgen aus bekannten Emojis und Rechenzeichen der
+     Länge «laenge» durchgehen und die behalten, die genau «ziel» ergeben. Bevorzugt werden Zeilen mit möglichst vielen
+     verschiedenen Emojis; nie gleich wie eine Hinweiszeile, nie «🍎 − 🍎» oder «🍎 : 🍎». */
+  function schlussMitZiel(st, bekannt, w, ziel, vorhanden, ops, laenge){
+    var gute = [], best = 0;
+    function pruefe(t){
+      for (var i = 2; i < t.length; i += 2) if ((t[i - 1] === '−' || t[i - 1] === ':') && t[i].e === t[i - 2].e) return;
+      // kein Glied, das dazu- und wieder weggezählt wird («🍌 + 🍎 − 🍌»), kein Emoji, mit dem mal- und wieder
+      // geteilt wird («🍎 · 🍌 : 🍎»)
+      var glieder = {}, g = 'e' + t[0].e, vz = '+', mal = [t[0].e], durch = [];
+      for (var j = 1; j <= t.length; j += 2){
+        if (j === t.length || t[j] === '+' || t[j] === '−'){
+          if (glieder[g] && glieder[g] !== vz) return;
+          if (mal.some(function(e){ return durch.indexOf(e) >= 0; })) return;
+          glieder[g] = vz;
+          if (j < t.length){ vz = t[j]; g = 'e' + t[j + 1].e; mal = [t[j + 1].e]; durch = []; }
+        } else { g += t[j] + 'e' + t[j + 1].e; (t[j] === ':' ? durch : mal).push(t[j + 1].e); }
+      }
+      if (st.mitPunkt && !mitPunkt(t)) return;
+      if (rechne(t, w) !== ziel || vorhanden.indexOf(schluessel(t)) >= 0) return;
+      var versch = t.filter(function(x, i){ return i % 2 === 0; }).map(function(x){ return x.e; }).filter(function(e, i, a){ return a.indexOf(e) === i; }).length;
+      if (versch > best){ best = versch; gute = []; }
+      if (versch === best) gute.push(t);
+    }
+    function zeichen(reihe, i, t){
+      if (i === reihe.length){ pruefe(t); return; }
+      for (var o = 0; o < ops.length; o++) zeichen(reihe, i + 1, t.concat(ops[o], { e:reihe[i] }));
+    }
+    function emojis(reihe){
+      if (reihe.length === laenge){ if (!reihe.every(function(q){ return q === reihe[0]; })) zeichen(reihe, 1, [{ e:reihe[0] }]); return; }
+      for (var a = 0; a < bekannt.length; a++) emojis(reihe.concat(bekannt[a]));
+    }
+    emojis([]);
+    return gute;
+  }
+
+  /* Ein Rätsel. vorrat = Emojis des Themas; seed = Zufall; ziel (freiwillig) = Ergebnis der Schlusszeile (Zielziffer).
+     Ergebnis: { emojis, werte, zeilen:[{t, r}], schluss:{t, r}, punkt } */
+  function raetsel(stufe, vorrat, seed, ziel){
     var st = STUFEN[stufe] || STUFEN.mittel, rnd = zufall(seed);
     for (var versuch = 0; versuch < 500; versuch++){
       var n = Array.isArray(st.n) ? wahl(st.n, rnd) : st.n, w = [];
@@ -86,6 +123,20 @@ var Kern = (function(){
       // Schlusszeile: möglichst alle Emojis, nie gleich wie eine Hinweiszeile
       var vorhanden = zeilen.map(schluessel), schluss = null;
       var geteilt = zeilen.some(function(z){ return z.indexOf(':') >= 0; }), schlussTeilt = st.teilen && rnd() < 0.65;
+      if (typeof ziel === 'number'){
+        // Zielziffer: mit den Rechenzeichen der Stufe (sonst neue Werte versuchen); geht das auch nach vielen Versuchen
+        // nicht (z. B. 0, 1 oder 2 auf «Leicht»), auch mit Minus und einem Emoji mehr
+        var kand = schlussMitZiel(st, bekannt, w, ziel, vorhanden, st.schlussOps, st.schluss);
+        var ops2 = st.schlussOps.concat(['+', '−'].filter(function(o){ return st.schlussOps.indexOf(o) < 0; }));
+        if (!kand.length && versuch >= 150) kand = schlussMitZiel(st, bekannt, w, ziel, vorhanden, ops2, st.schluss);
+        if (!kand.length && versuch >= 300) kand = schlussMitZiel(st, bekannt, w, ziel, vorhanden, ops2, st.schluss + 1);
+        if (st.teilen){
+          var mitTeilen = kand.filter(function(t){ return t.indexOf(':') >= 0; });
+          if (!geteilt || (schlussTeilt && mitTeilen.length)) kand = mitTeilen;
+        }
+        if (!kand.length) continue;
+        schluss = { t:wahl(kand, rnd), r:ziel };
+      }
       for (var s = 0; s < 160 && !schluss; s++){
         var reihe = mischen(bekannt.slice(), rnd).slice(0, st.schluss);
         while (reihe.length < st.schluss) reihe.push(wahl(bekannt, rnd));
@@ -132,16 +183,31 @@ var VORLAGE = '<div class="em">' +
   tx('<header class="em-kopf"><p class="augenbraue">Rätselgenerator</p><h1>Emoji-Rechnen</h1>') +
     tx('<p>Jedes Emoji steht für eine Zahl. Aus den Zeilen findet man heraus, welche – und rechnet damit die letzte Zeile aus. Vier Schwierigkeitsstufen und viele Emoji-Themen.</p></header>') +
   tx('<div class="em-layout"><section class="em-eingabe" aria-label="Eingaben">') +
-    tx('<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">1</span><div><h2>Schwierigkeit</h2><p>Zahlenraum, Rechenarten und Anzahl Emojis.</p></div></div>') +
+    tx('<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">1</span><div><h2>Ergebnis</h2><p>Einzelne Rätsel oder ein Code aus Zielziffern.</p></div></div>') +
+      tx('<div class="em-stufen" role="radiogroup" aria-label="Ergebnis">') +
+        tx('<label class="em-stufe"><input type="radio" name="emArt" value="einzeln"><span>Einzelne Rätsel</span></label>') +
+        tx('<label class="em-stufe"><input type="radio" name="emArt" value="code"><span>Code aus Zielziffern</span></label>') +
+      '</div>' +
+      '<div class="em-code-wahl" id="emCodeWahl" hidden>' +
+        tx('<p class="feld-label">Anzahl Ziffern</p><div class="em-stufen" role="radiogroup" aria-label="Anzahl Ziffern">') +
+          [3, 4, 5].map(function(n){ return '<label class="em-stufe"><input type="radio" name="emStellen" value="' + n + '"><span>' + n + '</span></label>'; }).join('') +
+        '</div>' +
+        tx('<p class="feld-label">Zielziffern</p>') +
+        '<div class="em-ziffern-zeile"><div class="em-ziffern" id="emZiffern"></div>' +
+          tx('<button type="button" class="btn klein" id="emZifferZufall">Zufällige Ziffern</button></div>') +
+        tx('<p class="hinweis">Zu jeder Ziffer entsteht ein Rätsel, dessen Ergebnis genau diese Ziffer ist. Der Reihe nach ergeben die Ergebnisse den Code – z. B. für ein Zahlenschloss. Auf «Leicht» brauchen 0, 1 und 2 eine Minus-Rechnung.</p>') +
+      '</div>' +
+    '</div>' +
+    tx('<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">2</span><div><h2>Schwierigkeit</h2><p>Zahlenraum, Rechenarten und Anzahl Emojis.</p></div></div>') +
       tx('<div class="em-stufen" role="radiogroup" aria-label="Schwierigkeit">') +
         Object.keys(STUFEN_TEXT).map(function(k){ return '<label class="em-stufe"><input type="radio" name="emStufe" value="' + k + '"><span>' + STUFEN_TEXT[k] + '</span></label>'; }).join('') +
       '</div></div>' +
-    tx('<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">2</span><div><h2>Emoji-Thema</h2><p>Aus welchen Emojis die Rätsel bestehen.</p></div></div>') +
+    tx('<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">3</span><div><h2>Emoji-Thema</h2><p>Aus welchen Emojis die Rätsel bestehen.</p></div></div>') +
       tx('<div class="em-themen" role="radiogroup" aria-label="Emoji-Thema">') +
         THEMEN.map(function(t){ return '<label><input type="radio" name="emThema" value="' + t[0] + '"><span><i aria-hidden="true">' + (t[2] ? t[2].slice(0, 3).join('') : '🍎🐶⚽') + '</i>' + t[1] + '</span></label>'; }).join('') +
       '</div></div>' +
-    tx('<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">3</span><div><h2>Blatt</h2></div></div>') +
-      tx('<div class="opt-raster"><label for="emAnzahl">Rätsel pro Blatt</label><select id="emAnzahl"><option value="1">1</option><option value="2">2</option><option value="4">4</option><option value="6">6</option></select></div>') +
+    tx('<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">4</span><div><h2>Blatt</h2></div></div>') +
+      tx('<div class="opt-raster" id="emAnzahlZeile"><label for="emAnzahl">Rätsel pro Blatt</label><select id="emAnzahl"><option value="1">1</option><option value="2">2</option><option value="4">4</option><option value="6">6</option></select></div>') +
       tx('<label class="opt"><input type="checkbox" id="emHilfe"><span>Hilfsfelder für die Werte der Emojis (🍎 = …)</span></label>') +
     '</div>' +
     tx('<div class="karte"><details class="optionen"><summary>Einstellungen</summary>') +
@@ -183,13 +249,15 @@ Labor.registriere({
 function starte(bereich){
   var $ = function(s){ return bereich.querySelector(s); }, esc = Labor.esc, aus = false;
   var TAB = 'emoji-rechnen-eingaben', OPT = 'emoji-rechnen-einstellungen';
-  var STANDARD = { stufe:'leicht', thema:'fruechte', anzahl:2, hilfe:true, mitLoesung:true, titelAn:true, anleitungAn:true };
-  var st = { titel:'', seed:Math.floor(Math.random() * 1e9) + 1, opt:Object.assign({}, STANDARD) };
+  var STANDARD = { art:'einzeln', stellen:3, stufe:'leicht', thema:'fruechte', anzahl:2, hilfe:true, mitLoesung:true, titelAn:true, anleitungAn:true };
+  function zufallsZiffern(n){ var z = ''; for (var i = 0; i < n; i++) z += Math.floor(Math.random() * 10); return z; }
+  var st = { titel:'', ziffern:zufallsZiffern(5), seed:Math.floor(Math.random() * 1e9) + 1, opt:Object.assign({}, STANDARD) };
   try { var o = JSON.parse(localStorage.getItem(OPT)); if (o) Object.assign(st.opt, o); } catch(x){}
-  try { var e = JSON.parse(sessionStorage.getItem(TAB)); if (e){ st.titel = String(e.titel || ''); st.seed = +e.seed || st.seed; } } catch(x){}
+  try { var e = JSON.parse(sessionStorage.getItem(TAB)); if (e){ st.titel = String(e.titel || ''); st.seed = +e.seed || st.seed; if (typeof e.ziffern === 'string') st.ziffern = e.ziffern.replace(/[^\d ]/g, '').slice(0, 5); } } catch(x){}
+  if ([3, 4, 5].indexOf(+st.opt.stellen) < 0) st.opt.stellen = 3;
   var timer = 0;
   function speichernJetzt(){ clearTimeout(timer); timer = 0;
-    try { sessionStorage.setItem(TAB, JSON.stringify({ titel:st.titel, seed:st.seed })); } catch(x){}
+    try { sessionStorage.setItem(TAB, JSON.stringify({ titel:st.titel, ziffern:st.ziffern, seed:st.seed })); } catch(x){}
     try { localStorage.setItem(OPT, JSON.stringify(st.opt)); } catch(x){} }
   function speichern(){ clearTimeout(timer); timer = setTimeout(speichernJetzt, 200); }
   function meldung(art, html){ $('#emMeldung').innerHTML = html ? '<div class="meldung ' + art + '">' + html + '</div>' : ''; }
@@ -203,6 +271,40 @@ function starte(bereich){
     });
   }
   radios('emStufe', 'stufe'); radios('emThema', 'thema');
+  /* Code aus Zielziffern: Anzahl Ziffern, dann je ein Feld pro Ziffer (springt beim Tippen weiter) */
+  [].forEach.call(bereich.querySelectorAll('input[name="emArt"]'), function(r){
+    r.checked = r.value === st.opt.art;
+    r.addEventListener('change', function(){ if (!r.checked) return; st.opt.art = r.value; speichern(); codeWahlZeigen(); erzeugen(); });
+  });
+  [].forEach.call(bereich.querySelectorAll('input[name="emStellen"]'), function(r){
+    r.checked = +r.value === +st.opt.stellen;
+    r.addEventListener('change', function(){ if (!r.checked) return; st.opt.stellen = +r.value; speichern(); zifferFelder(); erzeugen(); });
+  });
+  function ziffer(i){ var c = st.ziffern.charAt(i); return /\d/.test(c) ? c : ''; }
+  function zifferFelder(){
+    var n = +st.opt.stellen, h = '';
+    while (st.ziffern.length < 5) st.ziffern += String(Math.floor(Math.random() * 10));
+    for (var i = 0; i < n; i++) h += '<input type="text" class="em-ziffer" data-i="' + i + '" maxlength="1" inputmode="numeric" autocomplete="off" value="' + ziffer(i) + '" aria-label="' + tx('Ziffer {i}', { i:i + 1 }) + '">';
+    $('#emZiffern').innerHTML = h;
+  }
+  function codeWahlZeigen(){ var code = st.opt.art === 'code'; $('#emCodeWahl').hidden = !code; $('#emAnzahlZeile').hidden = code; }
+  $('#emZiffern').addEventListener('input', function(ev){
+    var f = ev.target; if (!f.classList.contains('em-ziffer')) return;
+    var v = f.value.replace(/\D/g, '').slice(-1), i = +f.dataset.i;
+    f.value = v;
+    st.ziffern = st.ziffern.slice(0, i) + (v || ' ') + st.ziffern.slice(i + 1);
+    speichern(); erzeugen();
+    if (v){ var n = f.nextElementSibling; if (n){ n.focus(); n.select(); } }
+  });
+  $('#emZiffern').addEventListener('keydown', function(ev){
+    var f = ev.target; if (!f.classList.contains('em-ziffer')) return;
+    if (ev.key === 'Backspace' && !f.value && f.previousElementSibling){ f.previousElementSibling.focus(); }
+    else if (ev.key === 'ArrowLeft' && f.previousElementSibling){ ev.preventDefault(); f.previousElementSibling.focus(); }
+    else if (ev.key === 'ArrowRight' && f.nextElementSibling){ ev.preventDefault(); f.nextElementSibling.focus(); }
+  });
+  $('#emZiffern').addEventListener('focusin', function(ev){ if (ev.target.select) ev.target.select(); });
+  $('#emZifferZufall').addEventListener('click', function(){ st.ziffern = zufallsZiffern(5); speichern(); zifferFelder(); erzeugen(); });
+  zifferFelder(); codeWahlZeigen();
   $('#emAnzahl').value = String(st.opt.anzahl);
   $('#emAnzahl').addEventListener('change', function(){ st.opt.anzahl = +this.value; speichern(); erzeugen(); });
   $('#emHilfe').checked = st.opt.hilfe;
@@ -220,12 +322,17 @@ function starte(bereich){
     var alle = []; THEMEN.forEach(function(x){ if (x[2]) alle = alle.concat(x[2]); });   // gemischt: aus allen Themen
     return alle.filter(function(x, i){ return alle.indexOf(x) === i; });
   }
+  function mitCode(){ return st.opt.art === 'code'; }
+  function zielZiffern(){ var z = []; for (var i = 0; i < +st.opt.stellen; i++) z.push(ziffer(i)); return z; }
   function erzeugen(){
     raetsel = [];
-    for (var i = 0; i < st.opt.anzahl; i++){
+    var ziele = mitCode() ? zielZiffern() : null, n = ziele ? ziele.length : st.opt.anzahl;
+    if (ziele && ziele.some(function(z){ return z === ''; })){ zeichnen(); return; }
+    for (var i = 0; i < n; i++){
       var r = null;
-      for (var v = 0; v < 5 && !r; v++) r = Kern.raetsel(st.opt.stufe, vorrat(st.opt.thema), st.seed + i * 7919 + v * 104729);
+      for (var v = 0; v < 5 && !r; v++) r = Kern.raetsel(st.opt.stufe, vorrat(st.opt.thema), st.seed + i * 7919 + v * 104729, ziele ? +ziele[i] : undefined);
       if (r) raetsel.push(r);
+      else if (ziele){ raetsel = []; break; }   // ohne alle Ziffern kein Code
     }
     $('#emZeigeLoesung').setAttribute('aria-pressed', 'false');
     zeichnen();
@@ -253,16 +360,31 @@ function starte(bereich){
     var punkt = raetsel.some(function(r){ return r.punkt; }), gemischt = st.opt.stufe === 'sehrschwer';
     return tx('Jedes Emoji steht für eine Zahl – gleiche Emojis haben immer den gleichen Wert. Finde die Zahlen heraus und rechne die letzte Zeile aus.') +
       (punkt ? tx(' Denk an «Punkt vor Strich»!') : '') + (gemischt ? tx(' Tipp: Beginne bei der Zeile, die du schon lösen kannst.') : '') +
-      (st.opt.hilfe ? tx(' Schreibe die Werte der Emojis in die Felder.') : '');
+      (st.opt.hilfe ? tx(' Schreibe die Werte der Emojis in die Felder.') : '') +
+      (mitCode() ? tx(' Jedes Ergebnis ist eine Ziffer des Codes: Schreibe sie der Reihe nach in die Kästchen unten.') : '');
   }
+  // Kästchen für den Code (Ziffer i aus Rätsel i); im Lösungsblatt ausgefüllt
+  function codeHtml(loesung){
+    if (!mitCode()) return '';
+    return '<div class="em-code"><span class="em-code-titel">' + tx('Code') + '</span>' + raetsel.map(function(r, i){
+      return '<span class="em-code-feld" data-i="' + i + '"><small>' + (i + 1) + '</small>' + (loesung ? '<b>' + r.schluss.r + '</b>' : '<b class="em-code-z nur-bildschirm"></b>') + '</span>';
+    }).join('') + '</div>';
+  }
+  function rasterKlasse(){ var n = raetsel.length; return 'em-raster pro-' + (mitCode() ? (n <= 4 ? 4 : 6) : n) + (mitCode() ? ' mit-code' : ''); }
   function zeichnen(){
-    var blatt = $('#emBlatt'), loes = $('#emLoesung'), o = st.opt, titel = st.titel.trim() || tx('Emoji-Rechnen'), klasse = 'em-raster pro-' + raetsel.length;
+    var blatt = $('#emBlatt'), loes = $('#emLoesung'), o = st.opt, titel = st.titel.trim() || tx('Emoji-Rechnen'), klasse = rasterKlasse();
     blatt.classList.remove('zeige-loesung');
-    if (!raetsel.length){ blatt.innerHTML = ''; meldung('fehler', tx('<p>Es konnte kein Rätsel erstellt werden. Klicke auf «Neue Rätsel».</p>')); return; }
+    ['#emNeu', '#emZeigeLoesung', '#emLeeren', '#emPdf', '#emHerunterladen'].forEach(function(s){ $(s).disabled = !raetsel.length; });
+    if (!raetsel.length){
+      blatt.innerHTML = ''; loes.innerHTML = '';
+      if (mitCode() && zielZiffern().some(function(z){ return z === ''; })) meldung('info', tx('<p>Gib links alle Zielziffern ein.</p>'));
+      else meldung('fehler', tx('<p>Es konnte kein Rätsel erstellt werden. Klicke auf «Neue Rätsel».</p>'));
+      return;
+    }
     meldung('', '');
     blatt.innerHTML = (o.titelAn ? '<h2>' + esc(titel) + '</h2>' : '') + (o.anleitungAn ? '<p class="em-anleitung">' + anleitung() + '</p>' : '') +
-      '<div class="' + klasse + '">' + raetsel.map(function(r, i){ return raetselHtml(r, i, false); }).join('') + '</div>';
-    loes.innerHTML = tx('<h2>Lösung') + (o.titelAn ? ' – ' + esc(titel) : '') + '</h2><div class="' + klasse + '">' + raetsel.map(function(r, i){ return raetselHtml(r, i, true); }).join('') + '</div>';
+      '<div class="' + klasse + '">' + raetsel.map(function(r, i){ return raetselHtml(r, i, false); }).join('') + '</div>' + codeHtml(false);
+    loes.innerHTML = tx('<h2>Lösung') + (o.titelAn ? ' – ' + esc(titel) : '') + '</h2><div class="' + klasse + '">' + raetsel.map(function(r, i){ return raetselHtml(r, i, true); }).join('') + '</div>' + codeHtml(true);
     $('#emZeigeLoesung').setAttribute('aria-pressed', 'false');
     pruefenVerbinden();
   }
@@ -279,6 +401,8 @@ function starte(bereich){
       a.addEventListener('input', function(){
         var v = zahl(a), ok = v === r.schluss.r;
         a.parentNode.classList.toggle('richtig', ok); a.parentNode.classList.toggle('falsch', v !== null && !ok);
+        var cz = $('#emBlatt').querySelector('.em-code-feld[data-i="' + sec.dataset.i + '"]');
+        if (cz){ cz.querySelector('.em-code-z').textContent = ok ? r.schluss.r : ''; cz.classList.toggle('richtig', ok); }
         status.textContent = ok ? tx('🎉 Richtig!') : v !== null && String(v).length >= String(r.schluss.r).length ? tx('Noch nicht – prüfe deine Werte.') : '';
         status.classList.toggle('fertig', ok);
       });
