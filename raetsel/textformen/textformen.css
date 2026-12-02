@@ -70,3 +70,6 @@
   .tf-loesungsblatt.zeigen{display:none}
   body.mit-loesung .tf-loesungsblatt{display:block;break-before:page;margin-top:0}
 }
+/* Schriftgrösse (Regler) */
+.tf-groesse{margin:12px 0 2px}
+.tf-groesse input{width:100%;accent-color:var(--accent)}

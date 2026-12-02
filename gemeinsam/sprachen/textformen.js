@@ -39,5 +39,7 @@ Labor.woerter('textformen', {
   'mm). Ein kürzerer Text ist besser lesbar.': ['mm). A shorter text is easier to read.', 'mm). Un texte plus court est plus lisible.'],
   'Lies den Text. Drehe dazu das Blatt.': ['Read the text. Turn the sheet to do so.', 'Lis le texte. Pour cela, tourne la feuille.'],
   'Schreibe ihn auf die Linien.': ['Write it on the lines.', 'Écris-le sur les lignes.'],
-  'Textformen – Lösung': ['Text Shapes – Solution', 'Formes de texte – Solution']
+  'Textformen – Lösung': ['Text Shapes – Solution', 'Formes de texte – Solution'],
+  'Schriftgrösse:': ['Font size:', 'Taille de police :'],
+  '100 % = so gross, dass der Text die Form füllt. Kleiner = enger: mehr Runden, die Form wird deutlicher, und in der Mitte bleibt mehr Platz.': ['100 % = so large that the text fills the shape. Smaller = tighter: more rounds, the shape is clearer, and more space is left in the middle.', '100 % = assez grand pour que le texte remplisse la forme. Plus petit = plus serré : plus de tours, la forme est plus nette, et il reste plus de place au milieu.']
 });

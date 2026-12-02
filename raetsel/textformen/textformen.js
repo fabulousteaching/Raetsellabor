@@ -46,6 +46,9 @@ var Kern = (function(){
     return r;
   }
   // Formen als Radien (Mittelpunkt 0, 0; grösster Radius 1). Spitzen und Ecken gerundet – sonst stossen die Buchstaben zusammen
+  // Herz: Umriss geglättet (Breite in Abtastpunkten); innen werden die Umläufe runder, aber höchstens bis RUND_MIN (0 = Kreis,
+  // 1 = ganze Form) – mit 0.5 statt 0.25 bleibt auch innen die Form zu erkennen, ohne dass Buchstaben zusammenstossen
+  var GLATT_HERZ = 30, RUND_MIN = 0.5;
   function form(name){ var r = roh(name); if (!r) return null; var m = Math.max.apply(null, r); return r.map(function(v){ return v / m; }); }
   function roh(name){
     if (name === 'kreis') return polar(function(){ return 1; });
@@ -59,7 +62,7 @@ var Kern = (function(){
     if (name === 'herz') for (i = 0; i < 720; i++){ t = i * 2 * Math.PI / 720;
       pts.push([16 * Math.pow(Math.sin(t), 3), -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))]); }
     if (name === 'tropfen') for (i = 0; i < 720; i++){ t = i * 2 * Math.PI / 720; pts.push([Math.sin(t) * Math.sin(t / 2) * 0.85, -Math.cos(t)]); }
-    return pts.length ? glaetten(ausPunkten(pts), name === 'herz' ? 30 : 12) : null;
+    return pts.length ? glaetten(ausPunkten(pts), name === 'herz' ? GLATT_HERZ : 12) : null;
   }
   // Punkt des Umrisses (Radius r, Winkel w), Massstab s
   function punkt(r, w, s){ var i = ((w / (2 * Math.PI) * N) % N + N) % N, a = Math.floor(i), b = (a + 1) % N, t = i - a, rr = r[a] + (r[b] - r[a]) * t, d = dir(w); return [d[0] * rr * s, d[1] * rr * s]; }
@@ -71,7 +74,7 @@ var Kern = (function(){
      würden die Buchstaben zusammenstossen lassen. → { punkte, laengen (aufsummiert), delta } */
   var START = -50 * Math.PI / 180, ABSTAND = 1.05;
   function rund(r, s, sEnde){
-    var mittel = r.reduce(function(a, b){ return a + b; }, 0) / N, t = Math.max(0, Math.min(1, (s - sEnde) / (1 - sEnde))), g = 0.25 + 0.75 * Math.pow(t, 0.8);
+    var mittel = r.reduce(function(a, b){ return a + b; }, 0) / N, t = Math.max(0, Math.min(1, (s - sEnde) / (1 - sEnde))), g = RUND_MIN + (1 - RUND_MIN) * Math.pow(t, 0.8);
     return function(i){ return mittel + (r[i] - mittel) * g; };
   }
   /* Engster Abstand der Umläufe (je Einheit delta): quer zur Linie gemessen, also r · cos(Winkel zwischen Linie und
@@ -157,6 +160,8 @@ var VORLAGE = '<div class="tf">' +
     tx('<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">3</span><div><h2>Farbe und Blatt</h2></div></div>') +
       tx('<div class="tf-chips" role="radiogroup" aria-label="Schriftfarbe">') + chips('tfFarbe', FARBEN) + '</div>' +
       '<p class="hinweis" id="tfFarbInfo"></p>' +
+      tx('<div class="tf-groesse"><label class="feld-label" for="tfGroesse">Schriftgrösse: <b id="tfGroesseWert"></b></label><input type="range" id="tfGroesse" min="50" max="100" step="5"></div>') +
+      tx('<p class="hinweis">100 % = so gross, dass der Text die Form füllt. Kleiner = enger: mehr Runden, die Form wird deutlicher, und in der Mitte bleibt mehr Platz.</p>') +
       tx('<label class="opt" id="tfMitteOpt"><input type="checkbox" id="tfMitte"><span>Kleine Form in der Mitte</span></label>') +
       tx('<label class="opt"><input type="checkbox" id="tfLinien"><span>Linien zum Abschreiben</span></label>') +
     '</div>' +
@@ -195,7 +200,7 @@ function starte(bereich){
   var $ = function(s){ return bereich.querySelector(s); }, aus = false;
   var TAB = 'textformen-eingaben', OPT = 'textformen-einstellungen';
   // Keine Vorauswahl: Form wählt man selbst; Farbe ohne Wahl schwarz
-  var STANDARD = { form:'', farbe:'', mitte:true, linien:false, mitLoesung:true, titelAn:true, anleitungAn:true };
+  var STANDARD = { form:'', farbe:'', groesse:100, mitte:true, linien:false, mitLoesung:true, titelAn:true, anleitungAn:true };
   var st = { text:'', opt:Object.assign({}, STANDARD) };
   try { var o = JSON.parse(localStorage.getItem(OPT)); if (o) Object.assign(st.opt, o); } catch(x){}
   try { var e = JSON.parse(sessionStorage.getItem(TAB)); if (e) st.text = String(e.text || ''); } catch(x){}
@@ -218,6 +223,11 @@ function starte(bereich){
     });
   }
   radios('tfForm', 'form'); radios('tfFarbe', 'farbe');
+  // Schriftgrösse in Prozent der grössten, die die Form füllt (50–100 %)
+  function faktor(){ var g = +st.opt.groesse; return g >= 50 && g <= 100 ? g / 100 : 1; }
+  function groesseZeigen(){ $('#tfGroesse').value = String(Math.round(faktor() * 100)); $('#tfGroesseWert').textContent = Math.round(faktor() * 100) + ' %'; }
+  groesseZeigen();
+  $('#tfGroesse').addEventListener('input', function(){ st.opt.groesse = +this.value; groesseZeigen(); speichern(); clearTimeout(warte); warte = setTimeout(zeichnen, 120); });
   [['#tfMitte', 'mitte'], ['#tfLinien', 'linien'], ['#tfMitLoesung', 'mitLoesung']].forEach(function(x){
     $(x[0]).checked = !!st.opt[x[1]];
     $(x[0]).addEventListener('change', function(){ st.opt[x[1]] = this.checked; speichern(); if (x[1] !== 'mitLoesung') zeichnen(); });
@@ -243,7 +253,7 @@ function starte(bereich){
   function spiraleSvg(text, hoehe){
     var r = Kern.form(st.opt.form), rb = Kern.rahmen(r), mitte = st.opt.mitte, sEnde = (Kern.ENDE[st.opt.form] || 0.14) + (mitte ? 0.07 : 0);
     var bw = rb.x1 - rb.x0, bh = rb.y1 - rb.y0, Rmax = Math.min(B / bw, hoehe / bh) - 2;   // Pixel je Einheit
-    var b100 = breite(text, 100), f = Kern.spiraleEinpassen(r, Rmax, b100, sEnde, 34);
+    var b100 = breite(text, 100), f = Kern.spiraleEinpassen(r, Rmax, b100, sEnde, 34) * faktor();
     var Rp = Rmax - f * 1.1, sp = Kern.spirale(r, Rp, f, sEnde), noetig = b100 * f / 100 * 1.01;
     // Pfad dort abschneiden, wo der Text endet
     var ende = sp.laengen.findIndex(function(l){ return l > noetig + f * 2; }); if (ende < 0) ende = sp.punkte.length - 1;
@@ -263,7 +273,7 @@ function starte(bereich){
   // Wellen: Zeilen auf parallelen Wellen über die ganze Breite
   function welleSvg(text, hoehe){
     var woerter = text.split(' '), best = null;
-    for (var f = 30; f >= 7; f -= 0.5){
+    for (var f = Math.round(30 * faktor() * 2) / 2; f >= 7; f -= 0.5){
       var A = f * 1.1, lambda = B / 1.6, zeile = f * 1.25, laenge = 0, pts = [];
       for (var x = 0; x <= B; x += 4){ var p = [x, A * Math.sin(2 * Math.PI * x / lambda)]; if (pts.length) laenge += Math.hypot(p[0] - pts[pts.length - 1][0], p[1] - pts[pts.length - 1][1]); pts.push(p); }
       var maxZ = Math.floor((hoehe - 2 * A - f) / zeile);
@@ -280,7 +290,7 @@ function starte(bereich){
   // Regenbogen: Zeilen auf Bögen von aussen nach innen (bunt: jeder Bogen eine Farbe)
   function regenbogenSvg(text, hoehe){
     var woerter = text.split(' '), best = null, WINKEL = 100 * Math.PI / 180;
-    for (var f = 34; f >= 7; f -= 0.5){
+    for (var f = Math.round(34 * faktor() * 2) / 2; f >= 7; f -= 0.5){
       var Ra = Math.min(B / 2 / Math.sin(WINKEL), (hoehe - f) / (1 - Math.cos(WINKEL))) - f * 1.1, abst = f * 1.22, maxZ = Math.floor(Ra * 0.75 / abst) + 1;
       var z = Kern.umbrechen(woerter, function(i){ return (Ra - i * abst) * 2 * WINKEL * 0.96 - f; }, function(t){ return breite(t, f); }, maxZ);
       if (z){ best = { f:f, Ra:Ra, abst:abst, z:z }; break; }
