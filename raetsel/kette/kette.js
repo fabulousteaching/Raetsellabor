@@ -149,16 +149,35 @@ var Kern = (function(){
     });
     return auswaehlen(kand, anzahl, rnd);
   }
-  // Dezimalzahlen: Bruch mit Nenner 10, 100, 1000 ↔ Dezimalzahl (7/100 ↔ 0.07)
+  /* Brüche (früher «Dezimalzahlen»): Bruch ↔ Dezimalzahl (3/4 ↔ 0.75), mit allen Nennern, deren Dezimalzahl abbricht –
+     Halbe, Viertel, Fünftel, Achtel, Zehntel … (Drittel, Siebtel usw. hätten unendlich viele Stellen). Nur gekürzte Brüche,
+     jeder Wert nur einmal. Stufe 1: Nenner 2, 4, 5, 10 · 2: dazu 8, 20, 25, 50, 100 · 3: dazu 40, 125, 200, 250, 500, 1000 */
+  var BRUCH_NENNER = { 1:[2, 4, 5, 10], 2:[2, 4, 5, 8, 10, 20, 25, 50, 100], 3:[2, 4, 5, 8, 10, 20, 25, 40, 50, 100, 125, 200, 250, 500, 1000] };
+  function ggt(a, b){ while (b){ var t = a % b; a = b; b = t; } return a; }
   function dezimalText(z, k, sep){ var t = String(z); while (t.length < k + 1) t = '0' + t; return t.slice(0, -k) + sep + t.slice(-k); }
-  // art: 'echt' (kleiner als 1: 7/100 = 0.07), 'unecht' (grösser als 1: 145/100 = 1.45) oder 'beides'
+  // z/N als Dezimalzahl mit so vielen Stellen wie nötig (höchstens 3): 3/8 → 0.375
+  function alsDezimal(z, N, sep){ for (var k = 1; k <= 3; k++){ var p = Math.pow(10, k); if ((z * p) % N === 0) return dezimalText(z * p / N, k, sep); } return null; }
+  // art: 'echt' (kleiner als 1: 3/4 = 0.75), 'unecht' (grösser als 1: 5/4 = 1.25) oder 'beides'
   function dezimal(stufe, sep, art, anzahl, rnd){
-    var kand = [];
-    for (var k = 1; k <= stufe; k++){
-      var N = Math.pow(10, k), von = art === 'unecht' ? N + 1 : 1, bis = art === 'echt' ? N - 1 : 3 * N - 1;
-      for (var z = von; z <= bis; z++) if (z % 10 && z !== N) kand.push({ a:z + '/' + N, b:dezimalText(z, k, sep), w:z / N });
+    // je Nenner eine Gruppe; dann reihum aus jeder Gruppe einen Bruch – sonst gäbe es fast nur Hundertstel und Tausendstel
+    var gruppen = (BRUCH_NENNER[stufe] || BRUCH_NENNER[1]).map(function(N){
+      var g = [], von = art === 'unecht' ? N + 1 : 1, bis = art === 'echt' ? N - 1 : 3 * N - 1;
+      for (var z = von; z <= bis; z++){
+        if (z % N === 0 || ggt(z, N) !== 1) continue;
+        var d = alsDezimal(z, N, sep);
+        if (d) g.push({ a:z + '/' + N, b:d, w:z / N });
+      }
+      return mischen(g, rnd);
+    });
+    var aus = [], werte = {};
+    while (aus.length < anzahl && gruppen.some(function(g){ return g.length; })){
+      mischen(gruppen.slice(), rnd).forEach(function(g){
+        if (!g.length || aus.length >= anzahl) return;
+        var k = g.pop(), key = (Math.round(k.w * 1e6) / 1e6).toString();
+        if (!werte[key]){ werte[key] = true; aus.push({ a:k.a, b:k.b }); }
+      });
     }
-    return auswaehlen(kand, anzahl, rnd);
+    return aus;
   }
   // Brüche in Worten ↔ Bruch («drei Fünftel» ↔ 3/5); reichen die echten Brüche nicht, kommen unechte dazu
   var ZAHLWORT = SPR === 'en' ? ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen',
@@ -315,7 +334,8 @@ window.KettenKern = Kern;
 // Fach «deutsch» = Sprache der Seite (Reime, Mehrzahl, Gegenteile in dieser Sprache); Englisch und Französisch = Wörter mit deutscher Übersetzung
 var SPRACHFACH = { en:'English', fr:'Français' }[Labor.sprache] || 'Deutsch';
 var FAECHER = [['mathe', tx('Mathe')], ['deutsch', SPRACHFACH], ['englisch', Labor.sprache === 'de' ? tx('Englisch') : tx('Deutsch – Englisch')], ['franzoesisch', Labor.sprache === 'de' ? tx('Französisch') : tx('Deutsch – Französisch')]];
-var MATHE = [['plusminus', tx('Plus & Minus')], ['einmaleins', tx('Einmaleins')], ['dezimal', tx('Dezimalzahlen')], ['brueche', tx('Brüche')]];
+// «Brüche» ist Bruch ↔ Dezimalzahl (intern 'dezimal'); die frühere Art «Brüche in Worten» gibt es nicht mehr
+var MATHE = [['plusminus', tx('Plus & Minus')], ['einmaleins', tx('Einmaleins')], ['dezimal', tx('Brüche')]];
 var DEUTSCH = [['reime', tx('Reimwörter')], ['mehrzahl', tx('Einzahl – Mehrzahl')], ['gegenteile', tx('Gegenteile')], ['eigene', tx('Eigene Paare')]];
 // Überschriften der Paarliste [links, rechts, Beispiel]; Schlüssel = Liste (Deutsch je Art eine eigene Liste)
 var KOEPFE = { 'd-reime':[tx('Wort'), tx('Reimwort'), tx('Haus = Maus')], 'd-mehrzahl':[tx('Einzahl'), tx('Mehrzahl'), tx('Hund = Hunde')], 'd-gegenteile':[tx('Wort'), tx('Gegenteil'), tx('gross = klein')],
@@ -475,14 +495,9 @@ var VORLAGE = '<div class="kt">' +
           '<div class="kt-chips kt-reihen" data-einmal="gross">' + kaestchen('ktReiheG', [11, 12, 13, 14, 15, 16, 17, 18, 19, 20].map(function(n){ return [n, n + 'er']; })) + '</div>' +
         '</div>' +
         '<div class="kt-unter" data-mathe="dezimal">' +
-          tx('<p class="feld-label">Brüche</p><div class="kt-chips">') + chips('ktDez', [['1', tx('Zehntel')], ['2', tx('bis Hundertstel')], ['3', tx('bis Tausendstel')]]) + '</div>' +
+          tx('<p class="feld-label">Nenner</p><div class="kt-chips">') + chips('ktDez', [['1', tx('Halbe bis Zehntel')], ['2', tx('bis Hundertstel')], ['3', tx('bis Tausendstel')]]) + '</div>' +
           tx('<p class="feld-label">Art</p><div class="kt-chips">') + chips('ktDezArt', [['echt', tx('kleiner als 1')], ['unecht', tx('grösser als 1')], ['beides', tx('beides')]]) + '</div>' +
-          tx('<p class="hinweis">z. B. 7/100 und 0.07</p>') +
-        '</div>' +
-        '<div class="kt-unter" data-mathe="brueche">' +
-          tx('<p class="feld-label">Brüche</p><div class="kt-chips">') + chips('ktBruchArt', [['echt', tx('echte')], ['unecht', tx('unechte')], ['beides', tx('beides')]]) + '</div>' +
-          tx('<p class="feld-label">Nenner</p><div class="kt-chips">') + chips('ktNenner', [['6', tx('bis Sechstel')], ['10', tx('bis Zehntel')], ['12', tx('bis Zwölftel')]]) + '</div>' +
-          tx('<p class="hinweis">z. B. «drei Fünftel» und 3/5 (echt) oder «sieben Fünftel» und 7/5 (unecht)</p>') +
+          tx('<p class="hinweis">Bruch und Dezimalzahl, z. B. 3/4 und 0.75: Halbe, Viertel, Fünftel und Zehntel – mit «bis Hundertstel» auch Achtel, Zwanzigstel, Fünfundzwanzigstel …</p>') +
         '</div>' +
         tx('<p class="hinweis">Alle Ergebnisse sind verschieden – so passt jede Aufgabe nur zu einem einzigen Kreis.</p>') +
       '</div>' +
@@ -555,6 +570,7 @@ function starte(bereich){
   if (!Kern.ZEICHEN[st.opt.zeichen]) st.opt.zeichen = st.opt.modus === 'zahl' ? '7' : 'M';
   if (!FAECHER.some(function(f){ return f[0] === st.opt.fach; })) st.opt.fach = 'deutsch';
   if (!DEUTSCH.some(function(f){ return f[0] === st.opt.deutschArt; })) st.opt.deutschArt = 'reime';
+  if (st.opt.matheArt === 'brueche') st.opt.matheArt = 'dezimal';
   if (!MATHE.some(function(f){ return f[0] === st.opt.matheArt; })) st.opt.matheArt = 'plusminus';
   st.opt.ops = (st.opt.ops || []).filter(function(x){ return x === 'plus' || x === 'minus'; }); if (!st.opt.ops.length) st.opt.ops = ['plus', 'minus'];   // früher auch Mal/Geteilt
   if (!Array.isArray(st.opt.eOps) || !st.opt.eOps.length) st.opt.eOps = ['mal', 'geteilt'];

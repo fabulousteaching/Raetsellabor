@@ -128,7 +128,7 @@ var TINTE = '#1C1714', B = 639, MM = 703 / 186, MAX = 4;
 var SPRACHFACH = { en:'English', fr:'Français' }[Labor.sprache] || 'Deutsch';
 var FAECHER = [['deutsch', SPRACHFACH], ['mathe', tx('Mathe')], ['englisch', Labor.sprache === 'de' ? tx('Englisch') : tx('Deutsch – Englisch')], ['franzoesisch', Labor.sprache === 'de' ? tx('Französisch') : tx('Deutsch – Französisch')], ['eigene', tx('Eigene Paare')]];
 var DEUTSCH = [['reime', tx('Reimwörter')], ['mehrzahl', tx('Einzahl – Mehrzahl')], ['gegenteile', tx('Gegenteile')]];
-var MATHE = [['plusminus', tx('Plus & Minus')], ['einmaleins', tx('Einmaleins')], ['dezimal', tx('Dezimalzahlen')], ['brueche', tx('Brüche')]];
+var MATHE = [['plusminus', tx('Plus & Minus')], ['einmaleins', tx('Einmaleins')], ['dezimal', tx('Brüche')]];
 var KOEPFE = { englisch:[tx('Deutsch'), tx('Englisch'), tx('Körper = body')], franzoesisch:[tx('Deutsch'), tx('Französisch'), tx('Pferd = le cheval')], eigene:[tx('Aufgabe (Plättchen)'), tx('Antwort (Raster)'), tx('Hauptstadt der Schweiz = Bern')] };
 var PLATTFARBE = '#D6EAF8';
 function esc(t){ return Labor.esc(t); }
@@ -158,9 +158,8 @@ var VORLAGE = '<div class="pt">' +
           tx('<p class="feld-label">Reihen</p><div class="pt-chips pt-reihen">') + kaestchen('ptReihen', [2, 3, 4, 5, 6, 7, 8, 9, 10].map(function(r){ return [r, r]; })) + '</div>' +
           tx('<p class="feld-label">Rechenarten</p><div class="pt-chips">') + kaestchen('ptEOps', [['mal', tx('Mal')], ['geteilt', tx('Geteilt')]]) + '</div></div>' +
         '<div class="pt-stufe pt-unter" data-mathe="dezimal">' +
-          tx('<p class="feld-label">Brüche mit Nenner</p><div class="pt-chips" role="radiogroup" aria-label="Nenner">') + chips('ptDez', [['1', '10'], ['2', tx('10 und 100')], ['3', tx('10, 100 und 1000')]]) + '</div></div>' +
-        '<div class="pt-stufe pt-unter" data-mathe="brueche">' +
-          tx('<p class="feld-label">Nenner bis</p><div class="pt-chips" role="radiogroup" aria-label="Nenner bis">') + chips('ptNenner', [['4', '4'], ['6', '6'], ['10', '10'], ['12', '12']]) + '</div></div>' +
+          tx('<p class="feld-label">Nenner</p><div class="pt-chips" role="radiogroup" aria-label="Nenner">') + chips('ptDez', [['1', tx('Halbe bis Zehntel')], ['2', tx('bis Hundertstel')], ['3', tx('bis Tausendstel')]]) + '</div>' +
+          tx('<p class="hinweis">Bruch und Dezimalzahl, z. B. 3/4 und 0.75: Halbe, Viertel, Fünftel und Zehntel – mit «bis Hundertstel» auch Achtel, Zwanzigstel, Fünfundzwanzigstel …</p></div>') +
       '</div>' +
       '<div class="pt-stufe pt-teil pt-paarliste" data-fach="englisch franzoesisch eigene" id="ptPaarliste">' + Paarliste.html() + '</div>' +
       '<div class="pt-zaehler" id="ptPaarInfo" aria-live="polite"></div>' +
@@ -209,6 +208,7 @@ function starte(bereich){
   var STANDARD = { fach:'', deutschArt:'', matheArt:'', zr:'', ops:[], reihen:[], eOps:[], dez:'', nenner:'', rand:false, farbig:true, linie:true, mitLoesung:true, titelAn:true, anleitungAn:true };
   var st = { code:'', zeilen:{ englisch:[], franzoesisch:[], eigene:[] }, seed:Math.floor(Math.random() * 1e9) + 1, opt:Object.assign({}, STANDARD) };
   try { var o = JSON.parse(localStorage.getItem(OPT)); if (o) Object.assign(st.opt, o); } catch(x){}
+  if (st.opt.matheArt === 'brueche') st.opt.matheArt = 'dezimal';   // «Brüche in Worten» gibt es nicht mehr; «Brüche» ist jetzt Bruch ↔ Dezimalzahl
   try { var e = JSON.parse(sessionStorage.getItem(TAB)); if (e){ st.code = String(e.code || ''); st.seed = +e.seed || st.seed;
     Object.keys(KOEPFE).forEach(function(k){ if (e.zeilen && e.zeilen[k]) st.zeilen[k] = Paarliste.aufraeumen(e.zeilen[k]); }); } } catch(x){}
   function gueltig(k, liste){ if (!liste.some(function(x){ return x[0] === st.opt[k]; })) st.opt[k] = ''; }
@@ -286,13 +286,14 @@ function starte(bereich){
     }
     return '';
   }
-  function pool(rnd){
+  function pool(rnd, bedarf){
     var o = st.opt;
     if (o.fach === 'deutsch') return KK.vorschlaege(o.deutschArt, 999, rnd);
     if (o.fach === 'mathe'){
       if (o.matheArt === 'plusminus') return Kern.plusMinus(o.ops, +o.zr, rnd);
       if (o.matheArt === 'einmaleins') return Kern.einmaleins(o.reihen, o.eOps);
-      if (o.matheArt === 'dezimal') return KK.dezimal(+o.dez, '.', 'echt', 999, rnd);
+      // Brüche: so viele wie nötig, reihum über die Nenner (sonst wären es fast nur Hundertstel)
+      if (o.matheArt === 'dezimal') return KK.dezimal(+o.dez, '.', 'echt', Math.max(40, (bedarf || 0) + 8), rnd);
       return KK.brueche(+o.nenner, 'echt', 999, rnd);
     }
     return KK.paareListe((st.zeilen[o.fach] || []).map(function(z){ return [z.a, z.b]; })).paare;
@@ -380,7 +381,7 @@ function starte(bereich){
     $('#ptPaarInfo').innerHTML = '';
     var aus2 = function(text){ R = null; $('#ptSeiten').innerHTML = ''; $('#ptLoesung').parentNode.hidden = true; ['#ptPdf', '#ptHerunterladen', '#ptZeigeLoesung', '#ptNeu'].forEach(function(s){ $(s).disabled = true; }); meldung('info', text); };
     if (fehlt) return aus2('<p>' + tx('Wähle links {x}.', { x:fehlt }) + '</p>');
-    var rnd = Kern.zufall(st.seed), vert = Kern.verteilen(pool(rnd), n, m, rnd);
+    var rnd = Kern.zufall(st.seed), vert = Kern.verteilen(pool(rnd, n + m), n, m, rnd);
     if (vert.fehler){
       $('#ptPaarInfo').innerHTML = '<p class="warnung">' + tx('Zu wenige Paare: {f}.', { f:esc(vert.fehler) }) + ' ' + (KOEPFE[o.fach] ? tx('Ergänze die Liste – es braucht {n} oder mehr Paare.', { n:n + 3 }) : tx('Wähle mehr aus (z. B. einen grösseren Zahlenraum oder mehr Reihen).')) + '</p>';
       return aus2(tx('<p>Es hat noch zu wenige Aufgaben.</p>'));

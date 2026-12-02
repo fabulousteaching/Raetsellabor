@@ -150,7 +150,7 @@ var SPRACHFACH = { en:'English', fr:'Français' }[Labor.sprache] || 'Deutsch';
 var FAECHER = [['deutsch', SPRACHFACH], ['mathe', tx('Mathe')], ['englisch', Labor.sprache === 'de' ? tx('Englisch') : tx('Deutsch – Englisch')], ['franzoesisch', Labor.sprache === 'de' ? tx('Französisch') : tx('Deutsch – Französisch')], ['bilder', tx('Bilder')], ['eigene', tx('Eigene Paare')]];
 // Lustige Worttrennungen gibt es nur auf Deutsch
 var DEUTSCH = (Labor.sprache === 'de' ? [['trennung', tx('Lustige Worttrennungen')]] : []).concat([['reime', tx('Reimwörter')], ['mehrzahl', tx('Einzahl – Mehrzahl')], ['gegenteile', tx('Gegenteile')]]);
-var MATHE = [['plusminus', tx('Plus & Minus')], ['einmaleins', tx('Einmaleins')], ['dezimal', tx('Dezimalzahlen')], ['brueche', tx('Brüche')], ['vorsilben', tx('Vorsilben (kilo, milli …)')]];
+var MATHE = [['plusminus', tx('Plus & Minus')], ['einmaleins', tx('Einmaleins')], ['dezimal', tx('Brüche')], ['vorsilben', tx('Vorsilben (kilo, milli …)')]];
 var BILDTHEMEN = [['tiere', tx('Tiere')], ['essen', tx('Essen')], ['fahrzeuge', tx('Fahrzeuge')], ['gemischt', tx('gemischt')]];
 var KOEPFE = { englisch:[tx('Deutsch'), tx('Englisch'), tx('Körper = body')], franzoesisch:[tx('Deutsch'), tx('Französisch'), tx('Pferd = le cheval')], eigene:[tx('Wort'), tx('Partner'), tx('Albert = Einstein')] };
 var ABLENKER = [['keine', tx('keine')], ['wenige', tx('wenige')], ['viele', tx('viele')]];
@@ -231,9 +231,8 @@ var VORLAGE = '<div class="lk">' +
           tx('<p class="feld-label">Reihen</p><div class="lk-chips lk-reihen">') + kaestchen('lkReihen', [2, 3, 4, 5, 6, 7, 8, 9, 10].map(function(r){ return [r, r]; })) + '</div>' +
           tx('<p class="feld-label">Rechenarten</p><div class="lk-chips">') + kaestchen('lkEOps', [['mal', tx('Mal')], ['geteilt', tx('Geteilt')]]) + '</div></div>' +
         '<div class="lk-stufe lk-unter" data-mathe="dezimal">' +
-          tx('<p class="feld-label">Brüche mit Nenner</p><div class="lk-chips" role="radiogroup" aria-label="Nenner">') + chips('lkDez', [['1', '10'], ['2', tx('10 und 100')], ['3', tx('10, 100 und 1000')]]) + '</div></div>' +
-        '<div class="lk-stufe lk-unter" data-mathe="brueche">' +
-          tx('<p class="feld-label">Nenner bis</p><div class="lk-chips" role="radiogroup" aria-label="Nenner bis">') + chips('lkNenner', [['4', '4'], ['6', '6'], ['10', '10'], ['12', '12']]) + '</div></div>' +
+          tx('<p class="feld-label">Nenner</p><div class="lk-chips" role="radiogroup" aria-label="Nenner">') + chips('lkDez', [['1', tx('Halbe bis Zehntel')], ['2', tx('bis Hundertstel')], ['3', tx('bis Tausendstel')]]) + '</div>' +
+          tx('<p class="hinweis">Bruch und Dezimalzahl, z. B. 3/4 und 0.75: Halbe, Viertel, Fünftel und Zehntel – mit «bis Hundertstel» auch Achtel, Zwanzigstel, Fünfundzwanzigstel …</p></div>') +
         tx('<p class="hinweis lk-unter" data-mathe="vorsilben">KILO | 1\'000, MILLI | 0.001, MEGA | 1\'000\'000 … – zehn Vorsilben.</p></div>') +
       tx('<div class="lk-stufe lk-teil" data-fach="bilder"><p class="feld-label">Bilder: Thema</p>') +
         tx('<div class="lk-chips" role="radiogroup" aria-label="Bilder">') + chips('lkBild', BILDTHEMEN) + '</div>' +
@@ -292,6 +291,7 @@ function starte(bereich){
     schnitt:'', farbig:true, linie:true, mitLoesung:true, titelAn:true, anleitungAn:true };
   var st = { code:'', zeilen:{ englisch:[], franzoesisch:[], eigene:[] }, seed:Math.floor(Math.random() * 1e9) + 1, opt:Object.assign({}, STANDARD) };
   try { var o = JSON.parse(localStorage.getItem(OPT)); if (o) Object.assign(st.opt, o); } catch(x){}
+  if (st.opt.matheArt === 'brueche') st.opt.matheArt = 'dezimal';   // «Brüche in Worten» gibt es nicht mehr; «Brüche» ist jetzt Bruch ↔ Dezimalzahl
   try { var e = JSON.parse(sessionStorage.getItem(TAB)); if (e){ st.code = String(e.code || ''); st.seed = +e.seed || st.seed;
     Object.keys(KOEPFE).forEach(function(k){ if (e.zeilen && e.zeilen[k]) st.zeilen[k] = Paarliste.aufraeumen(e.zeilen[k]); }); } } catch(x){}
   function gueltig(k, liste){ if (!liste.some(function(x){ return x[0] === st.opt[k]; })) st.opt[k] = ''; }

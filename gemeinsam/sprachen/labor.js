@@ -136,6 +136,11 @@ Labor.woerter('labor', {
   'Brüche': ['Fractions', 'Fractions'],
   'Dezimalzahlen': ['Decimals', 'Nombres décimaux'],
   'Nenner': ['Denominator', 'Dénominateur'],
+  // Brüche (Bruch ↔ Dezimalzahl) im Verbinderätsel, Domino und Mosaik
+  'Halbe bis Zehntel': ['halves to tenths', 'des demis aux dixièmes'],
+  'bis Hundertstel': ['up to hundredths', 'jusqu’aux centièmes'],
+  'bis Tausendstel': ['up to thousandths', 'jusqu’aux millièmes'],
+  'Bruch und Dezimalzahl, z. B. 3/4 und 0.75: Halbe, Viertel, Fünftel und Zehntel – mit «bis Hundertstel» auch Achtel, Zwanzigstel, Fünfundzwanzigstel …': ['Fraction and decimal, e.g. 3/4 and 0.75: halves, quarters, fifths and tenths – with «up to hundredths» also eighths, twentieths, twenty-fifths …', 'Fraction et nombre décimal, p. ex. 3/4 et 0.75 : demis, quarts, cinquièmes et dixièmes – avec « jusqu’aux centièmes » aussi les huitièmes, vingtièmes, vingt-cinquièmes …'],
   'Mathe': ['Maths', 'Maths'],
   'Fach': ['Subject', 'Branche'],
   'Form': ['Shape', 'Forme'],
