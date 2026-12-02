@@ -117,5 +117,8 @@ Labor.woerter('legekaertchen', {
   'Für alle Ablenker reicht es nicht – es gibt weniger.': ['Not enough for all distractors – there will be fewer.', 'Pas assez pour tous les pièges – il y en aura moins.'],
   'Domino – Seite {i} von {n}': ['Dominoes – page {i} of {n}', 'Dominos – page {i} sur {n}'],
   'In Originalgrösse (100 %) drucken · Kärtchen 5 × 10 cm': ['Print at actual size (100 %) · cards 5 × 10 cm', 'Imprimer en taille réelle (100 %) · cartes 5 × 10 cm'],
-  'Domino – Lösung': ['Dominoes – Solution', 'Dominos – Solution']
+  'Domino – Lösung': ['Dominoes – Solution', 'Dominos – Solution'],
+  'Instrumente': ['Instruments', 'Instruments'],
+  'Gesichter': ['Faces', 'Visages'],
+  'Sportgeräte': ['Sports equipment', 'Équipement sportif']
 });

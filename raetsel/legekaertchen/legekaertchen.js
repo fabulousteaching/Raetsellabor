@@ -129,10 +129,15 @@ var Kern = (function(){
   var BILDER = {
     tiere:'🐻 🐯 🦊 🦁 🐘 🐵 🐸 🐷 🐮 🐰 🐨 🐼 🐧 🐢 🦒 🦓 🐙 🦀 🐝 🦋 🐞 🐌 🦔 🦉 🐳 🐬 🦜 🦩 🐊 🐔',
     essen:'🍎 🍌 🍓 🍇 🍉 🍍 🥕 🌽 🥦 🍕 🍔 🥨 🧀 🍩 🍪 🍰 🍦 🥐 🍒 🍋 🥑 🍄 🌶️ 🥚',
-    fahrzeuge:'🚗 🚌 🚲 🚂 🚀 🚁 ⛵ 🚜 🚒 🚑 🛴 🚤 🛸 🚕 🚓 🚛 🏎️ 🚠'
+    fahrzeuge:'🚗 🚌 🚲 🚂 🚀 🚁 ⛵ 🚜 🚒 🚑 🛴 🚤 🛸 🚕 🚓 🚛 🏎️ 🚠',
+    // nur Emojis, die auch ältere Geräte zeigen (bis Emoji 13) – Flöte und Rassel (Emoji 15) fehlen dort noch
+    instrumente:'🎸 🎹 🎺 🎻 🥁 🎷 🪕 🪗 🪘 🎤 🔔 📯 🎧 📻 🎼',
+    // Gesichter mit deutlichen Merkmalen (Farbe, Brille, Hut, Tränen …), damit auch die Hälften zu unterscheiden sind
+    gesichter:'😀 😂 😍 😎 🤓 😴 🥳 😡 😭 🤠 😇 🤡 🥶 🥵 🤢 🤩 😱 🤔',
+    sport:'⚽ 🏀 🏈 ⚾ 🎾 🏐 🏓 🏸 🥊 ⛸️ 🛹 🎿 🏒 🥍 ⛳ 🏹 🎳 🥏 🛼 🤿'
   };
   function bilder(thema){
-    var l = thema === 'gemischt' ? (BILDER.tiere + ' ' + BILDER.essen + ' ' + BILDER.fahrzeuge) : (BILDER[thema] || BILDER.tiere);
+    var l = thema === 'gemischt' ? Object.keys(BILDER).map(function(k){ return BILDER[k]; }).join(' ') : (BILDER[thema] || BILDER.tiere);
     return l.split(' ').filter(Boolean).map(function(e){ return { a:e, b:e, bild:true }; });
   }
   return { zufall:zufall, mischen:mischen, FIGUREN:FIGUREN, NICHT:NICHT, lesen:lesen, felder:felder, auslegungen:auslegungen, kanten:kanten,
@@ -151,7 +156,7 @@ var FAECHER = [['deutsch', SPRACHFACH], ['mathe', tx('Mathe')], ['englisch', Lab
 // Lustige Worttrennungen gibt es nur auf Deutsch
 var DEUTSCH = (Labor.sprache === 'de' ? [['trennung', tx('Lustige Worttrennungen')]] : []).concat([['reime', tx('Reimwörter')], ['mehrzahl', tx('Einzahl – Mehrzahl')], ['gegenteile', tx('Gegenteile')]]);
 var MATHE = [['plusminus', tx('Plus & Minus')], ['einmaleins', tx('Einmaleins')], ['dezimal', tx('Brüche')], ['vorsilben', tx('Vorsilben (kilo, milli …)')]];
-var BILDTHEMEN = [['tiere', tx('Tiere')], ['essen', tx('Essen')], ['fahrzeuge', tx('Fahrzeuge')], ['gemischt', tx('gemischt')]];
+var BILDTHEMEN = [['tiere', tx('Tiere')], ['essen', tx('Essen')], ['fahrzeuge', tx('Fahrzeuge')], ['instrumente', tx('Instrumente')], ['gesichter', tx('Gesichter')], ['sport', tx('Sportgeräte')], ['gemischt', tx('gemischt')]];
 var KOEPFE = { englisch:[tx('Deutsch'), tx('Englisch'), tx('Körper = body')], franzoesisch:[tx('Deutsch'), tx('Französisch'), tx('Pferd = le cheval')], eigene:[tx('Wort'), tx('Partner'), tx('Albert = Einstein')] };
 var ABLENKER = [['keine', tx('keine')], ['wenige', tx('wenige')], ['viele', tx('viele')]];
 function esc(t){ return Labor.esc(t); }
