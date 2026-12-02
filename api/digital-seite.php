@@ -104,7 +104,7 @@ $J = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPE
   .flaeche img{display:block;width:100%;height:100%;pointer-events:none;-webkit-touch-callout:none}
   .ebene{position:absolute;left:0;top:0;pointer-events:none}
   .rotfolie{position:absolute;inset:0;background:#E5262B;mix-blend-mode:multiply;pointer-events:none}
-  .fang{position:absolute;inset:0;touch-action:pinch-zoom;cursor:crosshair}
+  .fang{position:absolute;inset:0;touch-action:none;touch-action:pinch-zoom;cursor:crosshair}   /* ohne pinch-zoom (ältere Safari): wenigstens zeichnen statt scrollen */
   .mit-radierer .fang{cursor:cell}
   .felder{position:absolute;inset:0;pointer-events:none}
   .feld{position:absolute;pointer-events:auto;margin:0;padding:0;border:0;border-radius:2px;background:transparent;text-align:center;font-family:Fredoka,Inter,sans-serif;font-weight:600;color:var(--blau-dunkel);caret-color:var(--blau);text-transform:uppercase;outline-offset:-2px;-webkit-appearance:none;appearance:none}
