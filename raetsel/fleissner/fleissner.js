@@ -22,7 +22,10 @@ var Kern = (function(){
   // Löcher der Schablone in Stellung 1
   var SCHABLONEN = {
     4:[[1, 1], [2, 3], [3, 0], [3, 2]],                                                   // wie Excel / Holzschablone 4 × 4
-    6:[[0, 0], [0, 4], [1, 1], [2, 2], [2, 4], [3, 5], [4, 0], [4, 2], [5, 3]]             // wie Excel / Holzschablone 6 × 6
+    6:[[0, 0], [0, 4], [1, 1], [2, 2], [2, 4], [3, 5], [4, 0], [4, 2], [5, 3]],            // wie Excel / Holzschablone 6 × 6
+    // 8 × 8 (64 Felder, 16 Löcher): aus jeder Vierergruppe (Felder, die beim Drehen aufeinander fallen) genau ein Loch,
+    // gesucht so, dass keine zwei Löcher nebeneinander liegen und in jeder Zeile und Spalte etwa zwei sind
+    8:[[0, 1], [0, 3], [1, 0], [1, 4], [2, 5], [2, 7], [3, 0], [3, 4], [3, 6], [4, 2], [5, 3], [5, 6], [6, 1], [6, 5], [7, 2], [7, 7]]
   };
   // Löcher in den Stellungen 1–4, jeweils Zeile für Zeile von links nach rechts (Lesereihenfolge)
   function stellungen(n){
@@ -64,7 +67,7 @@ var Kern = (function(){
 })();
 /* KERN-ENDE */
 
-var GROESSEN = [[4, '4 × 4', tx('Holzschablone 4 × 4')], [6, '6 × 6', tx('Holzschablone 6 × 6')]];
+var GROESSEN = [[4, '4 × 4', tx('Holzschablone 4 × 4')], [6, '6 × 6', tx('Holzschablone 6 × 6')], [8, '8 × 8', tx('16 Löcher')]];
 // Feldgrösse fest wie im Excel: Zeilen 37 pt hoch, Felder quadratisch (37 pt = 13.05 mm) – passend zu den Holzschablonen
 var FELD = 37 / 72 * 25.4;
 var FARBEN = ['#C2410C', '#1E63C4', '#2E7D32', '#7B3FB5'];   // Stellungen 1–4 im Lösungsblatt
@@ -105,9 +108,9 @@ function schabloneSvg(n, feld){
   return '<svg class="fl-schablone-svg" viewBox="0 0 ' + W + ' ' + W + '" width="' + (W * feld).toFixed(2) + 'mm" height="' + (W * feld).toFixed(2) + tx('mm" role="img" aria-label="Schablone ') + n + ' × ' + n + ' zum Ausschneiden">' +
     '<g style="font-family:var(--blatt-schrift)" font-weight="700" font-size="' + Math.min(0.42, R * 0.7).toFixed(2) + '" fill="' + TINTE + '" text-anchor="middle" dominant-baseline="central">' + h + '</g></svg>';
 }
-// Linie(n) für die Lösung: 4 × 4 eine Linie, 6 × 6 zwei; im Lösungsblatt stehen die Buchstaben darauf (Farbe = Stellung)
+// Linie(n) für die Lösung: 4 × 4 eine Linie, 6 × 6 zwei, 8 × 8 vier; im Lösungsblatt stehen die Buchstaben darauf (Farbe = Stellung)
 function linienHtml(g, n, loesung){
-  var anzahl = n === 4 ? 1 : 2, je = Math.ceil(n * n / anzahl), folge = [];
+  var anzahl = n === 4 ? 1 : n === 6 ? 2 : 4, je = Math.ceil(n * n / anzahl), folge = [];
   for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) folge[g.gitter[r][c].nr] = g.gitter[r][c];
   var h = '';
   for (var i = 0; i < anzahl; i++){
@@ -173,7 +176,7 @@ Labor.registriere({
   id:'fleissner',
   titel:'Fleissner-Schablone',
   kurz:'Geheimtext mit Drehschablone zum Ausschneiden',
-  beschreibung:'Ein eigener Text wird durch die Löcher einer Drehschablone ins Quadrat geschrieben. Mit Schablone zum Ausschneiden (4 × 4 und 6 × 6 passend zu den Holzschablonen), in Originalgrösse gedruckt, mit Lösungsblatt.',
+  beschreibung:'Ein eigener Text wird durch die Löcher einer Drehschablone ins Quadrat geschrieben. Mit Schablone zum Ausschneiden (4 × 4 und 6 × 6 passend zu den Holzschablonen, dazu 8 × 8), in Originalgrösse gedruckt, mit Lösungsblatt.',
   merkmale:['4 × 4 und 6 × 6 wie die Holzschablonen', 'Schablone zum Ausschneiden', 'Druck in Originalgrösse'],
   symbol:SYMBOL,
   css:'raetsel/fleissner/fleissner.css',

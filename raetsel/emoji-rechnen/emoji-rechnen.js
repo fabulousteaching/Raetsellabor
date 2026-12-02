@@ -24,13 +24,15 @@ var Kern = (function(){
     leicht:     { n:3, min:1, max:9,  ziel:20,  erste:['X+X'], neue:['X+K', 'K+X'], schluss:2, schlussOps:['+'] },
     mittel:     { n:3, min:2, max:30, ziel:100, erste:['X+X', 'X+X+X'], neue:['X+K', 'K+X', 'X−K', 'K−X', 'X+X+K', 'K+K+X'], schluss:3, schlussOps:['+', '−'] },
     schwer:     { n:[3, 4], min:2, max:12, ziel:200, erste:['X+X', 'X+X+X', 'X·X'], neue:['X+K', 'X−K', 'K−X', 'K·X', 'X·K', 'X+X+K', 'X·K+K'], schluss:3, schlussOps:['+', '−', '·'], mitPunkt:true },
-    sehrschwer: { n:4, min:2, max:15, ziel:500, system:true, neue:['X+K', 'X−K', 'K·X', 'X:K', 'X·X−K', 'K·K+X', 'K·X−K'], schluss:4, schlussOps:['+', '−', '·', ':'], mitPunkt:true, gemischt:true }
+    // Sehr schwer: Geteilt kommt oft vor – in mindestens einer Zeile pro Rätsel (teilen:1), meist auch in der Schlusszeile
+    sehrschwer: { n:4, min:2, max:15, ziel:500, system:true, neue:['X+K', 'X−K', 'K·X', 'X:K', 'X·X−K', 'K·K+X', 'K·X−K', 'X:K+K', 'K−X:K'], schluss:4, schlussOps:['+', '−', '·', ':'], mitPunkt:true, gemischt:true, teilen:1 }
   };
   var MUSTER = {
     'X+X':['X', '+', 'X'], 'X+X+X':['X', '+', 'X', '+', 'X'], 'X·X':['X', '·', 'X'],
     'X+K':['X', '+', 'K'], 'K+X':['K', '+', 'X'], 'X−K':['X', '−', 'K'], 'K−X':['K', '−', 'X'],
     'X+X+K':['X', '+', 'X', '+', 'K'], 'K+K+X':['K', '+', 'K', '+', 'X'], 'K·X':['K', '·', 'X'], 'X·K':['X', '·', 'K'],
-    'X·K+K':['X', '·', 'K', '+', 'K'], 'K·X−K':['K', '·', 'X', '−', 'K'], 'X:K':['X', ':', 'K'], 'X·X−K':['X', '·', 'X', '−', 'K'], 'K·K+X':['K', '·', 'K', '+', 'X']
+    'X·K+K':['X', '·', 'K', '+', 'K'], 'K·X−K':['K', '·', 'X', '−', 'K'], 'X:K':['X', ':', 'K'], 'X·X−K':['X', '·', 'X', '−', 'K'], 'K·K+X':['K', '·', 'K', '+', 'X'],
+    'X:K+K':['X', ':', 'K', '+', 'K'], 'K−X:K':['K', '−', 'X', ':', 'K']
   };
 
   /* Ausdruck: [Term, Zeichen, Term, …], Term = { e:Emoji-Nummer } oder { z:Zahl }, Zeichen + − · :
@@ -72,6 +74,8 @@ var Kern = (function(){
       }
       for (var x = x0; x < n && ok; x++){
         var formen = mischen((x === 0 ? st.erste : st.neue).slice(), rnd), gefunden = null;
+        // Geteilt bevorzugen (Sehr schwer): meist zuerst die Bauformen mit «:» probieren – sie gehen nicht immer auf
+        if (st.teilen && rnd() < 0.7) formen.sort(function(a, b){ return (b.indexOf(':') >= 0) - (a.indexOf(':') >= 0); });
         for (var m = 0; m < formen.length && !gefunden; m++) for (var k = 0; k < 4 && !gefunden; k++){
           var z = baue(formen[m], x, bekannt, rnd), r = rechne(z, w);
           if (r !== null && r > 0 && r <= st.ziel) gefunden = z;
@@ -81,13 +85,16 @@ var Kern = (function(){
       if (!ok || zeilen.some(function(z){ var r = rechne(z, w); return r === null || r < 1 || r > st.ziel; })) continue;
       // Schlusszeile: möglichst alle Emojis, nie gleich wie eine Hinweiszeile
       var vorhanden = zeilen.map(schluessel), schluss = null;
-      for (var s = 0; s < 80 && !schluss; s++){
+      var geteilt = zeilen.some(function(z){ return z.indexOf(':') >= 0; }), schlussTeilt = st.teilen && rnd() < 0.65;
+      for (var s = 0; s < 160 && !schluss; s++){
         var reihe = mischen(bekannt.slice(), rnd).slice(0, st.schluss);
         while (reihe.length < st.schluss) reihe.push(wahl(bekannt, rnd));
         if (reihe.every(function(q){ return q === reihe[0]; })) continue;
         var t = [{ e:reihe[0] }];
         for (var i = 1; i < reihe.length; i++) t.push(wahl(st.schlussOps, rnd), { e:reihe[i] });
         if (st.mitPunkt && !mitPunkt(t)) continue;
+        // Sehr schwer: in etwa zwei von drei Rätseln teilt die Schlusszeile; sonst teilt mindestens eine Hinweiszeile
+        if (st.teilen && t.indexOf(':') < 0 && ((schlussTeilt && s < 100) || !geteilt)) continue;
         var rs = rechne(t, w);
         if (rs === null || rs < 1 || rs > st.ziel || vorhanden.indexOf(schluessel(t)) >= 0) continue;
         schluss = { t:t, r:rs };

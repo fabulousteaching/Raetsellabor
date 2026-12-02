@@ -341,9 +341,10 @@ function loch(P){
   var r = 2 * P.mm, k = 3.5 * P.mm;
   return '<circle r="' + f1(r) + '" fill="none" stroke="' + GRAU + '" stroke-width="0.8"/><path d="M' + f1(-k) + ' 0H' + f1(k) + 'M0 ' + f1(-k) + 'V' + f1(k) + '" stroke="' + GRAU + '" stroke-width="0.6"/>';
 }
-// Deckel: der kleinste Kreis zuoberst, auf Wunsch mit einem Drehpfeil
+// Deckel: der kleinste Kreis zuoberst, auf Wunsch mit einem Drehpfeil (nur bei Zahlen). pfeil: false = keiner, sonst der
+// Winkel, bei dem er beginnt – genau unter dem ersten Zeichen (so weiss man, wo man zu lesen beginnt); er läuft im Uhrzeigersinn.
 function deckel(P, rand, pfeil){
-  var r0 = P.r[0], ra = r0 * 0.62, a0 = -100, a1 = 135, L = Math.max(5, ra * 0.34);
+  var r0 = P.r[0], ra = r0 * 0.62, a0 = typeof pfeil === 'number' ? pfeil : -100, a1 = a0 + 235, L = Math.max(5, ra * 0.34);
   function pt(r, w){ var a = w * Math.PI / 180; return [r * Math.sin(a), -r * Math.cos(a)]; }
   var s = pt(ra, a0), e = pt(ra, a1), b = a1 * Math.PI / 180, rx = Math.cos(b), ty = Math.sin(b), nx = Math.sin(b), ny = -Math.cos(b);
   var spitze = [e[0] + rx * L, e[1] + ty * L], l = [e[0] + nx * L * 0.62, e[1] + ny * L * 0.62], q = [e[0] - nx * L * 0.62, e[1] - ny * L * 0.62];
@@ -372,10 +373,10 @@ function stapelSvg(G, versatz, praefix, spiel){
 
 var VORLAGE = '<div class="dr">' +
   tx('<header class="dr-kopf-seite"><p class="augenbraue">Rätselgenerator</p><h1>Drehscheiben</h1>') +
-    tx('<p>Konzentrische Scheiben zum Ausschneiden: Jede Scheibe trägt nur ein Stück der Zahlen, Buchstaben oder des Worts. Wer die Scheiben richtig dreht, sieht die Zeichen.</p></header>') +
+    tx('<p>Konzentrische Scheiben zum Ausschneiden: Jede Scheibe trägt nur ein Stück der Zahlen, des Worts oder des Satzes. Wer die Scheiben richtig dreht, sieht die Zeichen.</p></header>') +
   tx('<div class="dr-layout"><section class="dr-eingabe" aria-label="Eingaben">') +
     tx('<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">1</span><div><h2>Zeichen</h2><p>Was soll auf den Scheiben erscheinen?</p></div></div>') +
-      tx('<div class="dr-chips" role="radiogroup" aria-label="Art">') + chips('drArt', [['ziffern', tx('Zahlen')], ['buchstaben', tx('Buchstaben')], ['wort', tx('Wort')], ['satz', tx('Satz')]]) + '</div>' +
+      tx('<div class="dr-chips" role="radiogroup" aria-label="Art">') + chips('drArt', [['ziffern', tx('Zahlen')], ['wort', tx('Wort')], ['satz', tx('Satz')]]) + '</div>' +
       tx('<label class="feld-label" for="drZeichen" id="drFeldName">Zeichen</label>') +
       '<div class="dr-zeichen-zeile"><input type="text" id="drZeichen" maxlength="40" autocomplete="off" spellcheck="false">' +
         tx('<button type="button" class="btn klein" id="drZufall" title="Andere zufällig wählen">Andere</button></div>') +
@@ -389,7 +390,7 @@ var VORLAGE = '<div class="dr">' +
     '</div>' +
     tx('<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">2</span><div><h2>Kreise</h2></div></div>') +
       tx('<p class="feld-label">Anzahl Kreise (mit Deckel)</p><div class="dr-chips" role="radiogroup" aria-label="Anzahl Kreise mit Deckel">') + chips('drRinge', [[2, tx('3 · leicht')], [3, '4'], [4, '5'], [5, tx('6 · schwer')]]) + '</div>' +
-      tx('<label class="opt"><input type="checkbox" id="drPfeil"><span>Drehpfeil auf dem Deckel</span></label>') +
+      tx('<label class="opt" id="drPfeilWahl"><input type="checkbox" id="drPfeil"><span>Drehpfeil auf dem Deckel – beginnt unter der ersten Zahl</span></label>') +
       tx('<label class="opt"><input type="checkbox" id="drPunkte"><span>Punkte als Ablenkung</span></label>') +
     '</div>' +
   '</section>' +
@@ -418,9 +419,9 @@ var SYMBOL = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke
 Labor.registriere({
   id:'drehscheiben',
   titel:'Drehscheiben',
-  kurz:'Scheiben drehen, bis Zahlen, Buchstaben oder ein Wort erscheinen',
-  beschreibung:'Konzentrische Scheiben zum Ausschneiden: Jede Scheibe trägt nur ein Stück der Zeichen. Wer sie richtig dreht, sieht die Zahlen, Buchstaben oder das Wort. Auch am Bildschirm drehbar, mit Lösungsblatt.',
-  merkmale:['Zahlen, Buchstaben oder ein Wort', 'Grösster Kreis 12 cm', 'Am Bildschirm drehbar', 'Mit Lösungsblatt'],
+  kurz:'Scheiben drehen, bis Zahlen, ein Wort oder ein Satz erscheinen',
+  beschreibung:'Konzentrische Scheiben zum Ausschneiden: Jede Scheibe trägt nur ein Stück der Zeichen. Wer sie richtig dreht, sieht die Zahlen, das Wort oder den Satz. Auch am Bildschirm drehbar, mit Lösungsblatt.',
+  merkmale:['Zahlen, ein Wort oder ein Satz', 'Grösster Kreis 12 cm', 'Am Bildschirm drehbar', 'Mit Lösungsblatt'],
   symbol:SYMBOL,
   css:'raetsel/drehscheiben/drehscheiben.css',
   html:VORLAGE,
@@ -443,7 +444,7 @@ function starte(bereich){
     st.farben = farbenLesen(e.farben); st.farbenSatz = farbenLesen(e.farbenSatz);
     if (Array.isArray(e.groessenSatz)) st.groessenSatz = e.groessenSatz.map(function(g){ return GROESSEN.some(function(x){ return x[0] === +g; }) ? +g : 1; }); } } catch(x){}
   if ([2, 3, 4, 5].indexOf(+st.opt.ringe) < 0) st.opt.ringe = 4;
-  if (['ziffern', 'buchstaben', 'wort', 'satz'].indexOf(st.opt.art) < 0) st.opt.art = 'ziffern';
+  if (['ziffern', 'wort', 'satz'].indexOf(st.opt.art) < 0) st.opt.art = 'ziffern';   // die Art «Buchstaben» gibt es nicht mehr («Wort» reicht)
   if (!Kern.zeichen(st.zeichen).length) st.zeichen = Kern.zufallsZeichen(st.opt.art === 'buchstaben' ? 'buchstaben' : 'ziffern', st.opt.anzahl, Kern.zufall(st.seed + 7)).join(' ');
   if (!Kern.wort(st.wortText).length) st.wortText = Kern.zufallsWort(Kern.zufall(st.seed + 11));
   if (!st.satzText.trim()) st.satzText = Kern.zufallsSatz(Kern.zufall(st.seed + 13));
@@ -465,6 +466,8 @@ function starte(bereich){
   }
   function istWort(){ return st.opt.art === 'wort'; }
   function istSatz(){ return st.opt.art === 'satz'; }
+  // Drehpfeil nur bei Zahlen: Dort muss man wissen, wo man zu lesen beginnt. Wort und Satz liest man ohnehin richtig.
+  function mitPfeil(){ return !!st.opt.pfeil && st.opt.art === 'ziffern'; }
   function satzWoerter(){ return st.satzText.replace(/\s+/g, ' ').trim().slice(0, 80).split(' ').filter(Boolean); }
   function farbListe(){ return istSatz() ? st.farbenSatz : st.farben; }
   function liste(){ return Kern.zeichen(st.zeichen).slice(0, 8); }
@@ -478,7 +481,7 @@ function starte(bereich){
   // Zahlen/Buchstaben: Anzahl zeigen; Wort: eigenes Feld (beide Eingaben bleiben erhalten, wenn man wechselt)
   function artZeigen(){
     var w = istWort(), sa = istSatz(), f = $('#drZeichen');
-    $('#drAnzahlTeil').hidden = w || sa; $('#drWortHinweis').hidden = !w; $('#drSatzHinweis').hidden = !sa;
+    $('#drAnzahlTeil').hidden = w || sa; $('#drWortHinweis').hidden = !w; $('#drSatzHinweis').hidden = !sa; $('#drPfeilWahl').hidden = w || sa;
     $('#drFeldName').textContent = w ? tx('Wort') : sa ? tx('Satz') : tx('Zeichen');
     f.maxLength = sa ? 80 : 40; f.classList.toggle('dr-satz-feld', sa);
     f.value = w ? st.wortText : sa ? st.satzText : st.zeichen;
@@ -579,7 +582,7 @@ function starte(bereich){
     return n === 1 ? tx('Es ist ein Zeichen versteckt, mit dem Kopf nach aussen.') : tx('Es sind {n} Zeichen versteckt, mit dem Kopf nach aussen.', { n:n });
   }
   function anleitung(z){
-    var a = art(z), n = anzahlVersteckt(z), anfang = (st.opt.pfeil
+    var a = art(z), n = anzahlVersteckt(z), anfang = (mitPfeil()
       ? tx('Schneide die Kreise aus und stich in der Mitte ein kleines Loch. Lege sie der Grösse nach aufeinander – den grössten zuunterst, den Deckel mit dem Pfeil zuoberst – und stecke eine Musterklammer durch die Mitte. Drehe die Scheiben, bis die Stücke zusammenpassen.')
       : tx('Schneide die Kreise aus und stich in der Mitte ein kleines Loch. Lege sie der Grösse nach aufeinander – den grössten zuunterst, den kleinsten Kreis zuoberst – und stecke eine Musterklammer durch die Mitte. Drehe die Scheiben, bis die Stücke zusammenpassen.')) + ' ';
     if (a === 'satz') return anfang + tx('Es ist ein Satz versteckt. Er steht in Zeilen von oben nach unten.') + ' ' + frage(z);
@@ -609,7 +612,7 @@ function starte(bereich){
     z.forEach(function(c){ if (c !== ' ' && !M[c]){ M[c] = metrik(c); hoch = Math.max(hoch, M[c].a + M[c].d); } });
     function breite(c){ return c === ' ' ? 0.35 : ((M[c].l + M[c].r) / 100 + STRICH) / (hoch / 100 + STRICH); }
     var P = Kern.planen({ zeichen:z, wort:wortArt, breite:breite, ringe:o.ringe, punkte:o.punkte, seed:st.seed });
-    G = { P:P, metrik:M, f:P.h / (hoch / 100 + STRICH), farben:z.map(function(_, i){ return st.farben[i] || ''; }), pfeil:o.pfeil };
+    G = { P:P, metrik:M, f:P.h / (hoch / 100 + STRICH), farben:z.map(function(_, i){ return st.farben[i] || ''; }), pfeil:mitPfeil() && P.winkel && P.winkel.length ? P.winkel[0] : false };
     var mm = P.mm, schmal = P.ringBreite < 4.5 * mm;
     meldung(schmal ? 'warnung' : '', schmal ? '<p>' + tx('Die Ringe sind nur {b} mm breit – das ist schwierig zum Ausschneiden.', { b:f1(Math.round(P.ringBreite / mm * 10) / 10) }) + ' ' + (wortArt ? tx('Ein kürzeres Wort oder weniger Kreise helfen.') : tx('Weniger Zeichen oder weniger Kreise helfen.')) + '</p>' : '');
     seitenZeichnen(z);
@@ -638,7 +641,7 @@ function starte(bereich){
       meldung('warnung', tx('<p>Dieser Satz passt nicht auf die Scheibe – ein Wort ist zu lang. Ein kürzerer Satz hilft.</p>'));
       return;
     }
-    G = { P:P, f:P.satz.f, woerter:woerter, farben:woerter.map(function(_, i){ return st.farbenSatz[i] || ''; }), pfeil:o.pfeil };
+    G = { P:P, f:P.satz.f, woerter:woerter, farben:woerter.map(function(_, i){ return st.farbenSatz[i] || ''; }), pfeil:false };
     var kleinste = Infinity;
     P.satz.zeilen.forEach(function(z){ z.teile.forEach(function(t){ t.woerter.forEach(function(w){ kleinste = Math.min(kleinste, w.f); }); }); });
     var mm = P.mm, klein = kleinste < 4.5 * mm;   // Schriftgrösse 4.5 mm: Grossbuchstaben gut 3 mm hoch

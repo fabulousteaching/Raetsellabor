@@ -2,14 +2,14 @@
 Labor.woerter('drehscheiben', {
   // Titel und Beschreibung (Startseite, Menü)
   'Drehscheiben': ['Rotating Discs', 'Disques tournants'],
-  'Scheiben drehen, bis Zahlen, Buchstaben oder ein Wort erscheinen': ['Turn the discs until numbers, letters or a word appear', 'Tourner les disques jusqu’à voir des nombres, des lettres ou un mot'],
-  'Konzentrische Scheiben zum Ausschneiden: Jede Scheibe trägt nur ein Stück der Zeichen. Wer sie richtig dreht, sieht die Zahlen, Buchstaben oder das Wort. Auch am Bildschirm drehbar, mit Lösungsblatt.': ['Concentric discs to cut out: each disc carries only part of the characters. Turn them correctly and you see the numbers, letters or the word. Can also be turned on screen, with solution sheet.', 'Des disques concentriques à découper : chaque disque ne porte qu’une partie des signes. En les tournant correctement, on voit les nombres, les lettres ou le mot. Également à tourner à l’écran, avec corrigé.'],
-  'Zahlen, Buchstaben oder ein Wort': ['Numbers, letters or a word', 'Nombres, lettres ou un mot'],
+  'Scheiben drehen, bis Zahlen, ein Wort oder ein Satz erscheinen': ['Turn the discs until numbers, a word or a sentence appear', 'Tourner les disques jusqu’à voir des nombres, un mot ou une phrase'],
+  'Konzentrische Scheiben zum Ausschneiden: Jede Scheibe trägt nur ein Stück der Zeichen. Wer sie richtig dreht, sieht die Zahlen, das Wort oder den Satz. Auch am Bildschirm drehbar, mit Lösungsblatt.': ['Concentric discs to cut out: each disc carries only part of the characters. Turn them correctly and you see the numbers, the word or the sentence. Can also be turned on screen, with solution sheet.', 'Des disques concentriques à découper : chaque disque ne porte qu’une partie des caractères. En les tournant correctement, on voit les nombres, le mot ou la phrase. Aussi à tourner à l’écran, avec corrigé.'],
+  'Zahlen, ein Wort oder ein Satz': ['Numbers, a word or a sentence', 'Nombres, un mot ou une phrase'],
   'Grösster Kreis 12 cm': ['Largest circle 12 cm', 'Plus grand cercle : 12 cm'],
   'Am Bildschirm drehbar': ['Can be turned on screen', 'À tourner à l’écran'],
   // Generator
   'Scheibe {k} von unten drehen': ['Turn disc {k} from the bottom', 'Tourner le disque {k} depuis le bas'],
-  'Konzentrische Scheiben zum Ausschneiden: Jede Scheibe trägt nur ein Stück der Zahlen, Buchstaben oder des Worts. Wer die Scheiben richtig dreht, sieht die Zeichen.': ['Concentric discs to cut out: each disc carries only a piece of the numbers, letters or word. Turn the discs the right way and the characters appear.', 'Des disques concentriques à découper : chaque disque ne porte qu’un morceau des nombres, des lettres ou du mot. En tournant correctement les disques, on voit les signes.'],
+  'Konzentrische Scheiben zum Ausschneiden: Jede Scheibe trägt nur ein Stück der Zahlen, des Worts oder des Satzes. Wer die Scheiben richtig dreht, sieht die Zeichen.': ['Concentric discs to cut out: each disc carries only a piece of the numbers, the word or the sentence. Turn the discs the right way and the characters appear.', 'Des disques concentriques à découper : chaque disque ne porte qu’un morceau des nombres, du mot ou de la phrase. Tournez-les correctement et les caractères apparaissent.'],
   'Was soll auf den Scheiben erscheinen?': ['What should appear on the discs?', 'Que doit-il apparaître sur les disques ?'],
   'Art': ['Type', 'Type'],
   'Zahlen': ['Numbers', 'Nombres'],
@@ -27,7 +27,7 @@ Labor.woerter('drehscheiben', {
   'Anzahl Kreise mit Deckel': ['Number of circles with lid', 'Nombre de cercles avec couvercle'],
   '3 · leicht': ['3 · easy', '3 · facile'],
   '6 · schwer': ['6 · hard', '6 · difficile'],
-  'Drehpfeil auf dem Deckel': ['Turning arrow on the lid', 'Flèche de rotation sur le couvercle'],
+  'Drehpfeil auf dem Deckel – beginnt unter der ersten Zahl': ['Arrow on the lid – starts below the first number', 'Flèche sur le couvercle – commence sous le premier nombre'],
   'Punkte als Ablenkung': ['Dots as distractors', 'Points pour distraire'],
   'Gleicher Inhalt in gleicher Reihenfolge, etwas anders auf der Scheibe angeordnet': ['Same content in the same order, arranged a little differently on the disc', 'Même contenu dans le même ordre, disposé un peu autrement sur le disque'],
   'Neu anordnen': ['Rearrange', 'Réorganiser'],

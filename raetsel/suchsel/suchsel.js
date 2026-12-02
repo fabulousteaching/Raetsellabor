@@ -26,8 +26,8 @@ var Kern = (function(){
       for (r = 0; r < R; r++) g.push(new Array(C).fill(''));
       var reihe = mischen(woerter.slice(), rnd).sort(function(a, b){ return b.b.length - a.b.length; });
       for (var wi = 0; wi < reihe.length && ok; wi++){
-        var w = reihe[wi], L = w.b.length, kand = [], summe = 0, noch = mitZiel ? zielX - X : Infinity;
-        dirs.forEach(function(d){
+        var w = reihe[wi], L = w.b.length, kand = [], summe = 0, noch = mitZiel ? zielX - X : Infinity, jeRichtung = {};
+        dirs.forEach(function(d, di){
           for (var r0 = 0; r0 < R; r0++) for (var c0 = 0; c0 < C; c0++){
             var er = r0 + d[0] * (L - 1), ec = c0 + d[1] * (L - 1);
             if (er < 0 || er >= R || ec < 0 || ec >= C) continue;
@@ -38,10 +38,13 @@ var Kern = (function(){
             }
             if (!gut || ueb === L || ueb > noch) continue;
             var gw = !kreuzen ? 1 : mitZiel ? (ueb ? 1 + ueb * 6 * Math.max(1, noch / (reihe.length - wi)) : 1) : 1 + ueb * 2.5;
-            kand.push({ r:r0, c:c0, d:d, gw:gw, ueb:ueb }); summe += gw;
+            kand.push({ r:r0, c:c0, d:d, di:di, gw:gw, ueb:ueb }); jeRichtung[di] = (jeRichtung[di] || 0) + 1;
           }
         });
         if (!kand.length){ ok = false; break; }
+        // Jede Richtung gleich wahrscheinlich: Schräg passt ein Wort an viel weniger Stellen als waagrecht oder senkrecht –
+        // ohne Ausgleich lag fast nie ein Wort diagonal. Darum zählt jede Stelle umgekehrt zur Zahl der Stellen ihrer Richtung.
+        kand.forEach(function(k){ k.gw /= jeRichtung[k.di]; summe += k.gw; });
         var x = rnd() * summe, k = kand[kand.length - 1];
         for (var i = 0; i < kand.length; i++){ x -= kand[i].gw; if (x <= 0){ k = kand[i]; break; } }
         var zellen = [];
@@ -51,6 +54,20 @@ var Kern = (function(){
       if (ok && (!mitZiel || X === zielX)) return { zeilen:R, spalten:C, gitter:g, woerter:gesetzt, kreuzungen:X };
     }
     return null;
+  }
+
+  /* Wie setze, aber mit genug schrägen Wörtern: Sind Diagonalen erlaubt, sollen mindestens gut ein Drittel der Wörter
+     schräg liegen – sonst wird neu angeordnet (höchstens 8-mal, dann das Feld mit den meisten schrägen Wörtern). */
+  function schraeg(f){ return f.woerter.filter(function(w){ return w.zellen.length > 1 && w.zellen[1][0] !== w.zellen[0][0] && w.zellen[1][1] !== w.zellen[0][1]; }).length; }
+  function setzeSchraeg(woerter, R, C, dirs, kreuzen, rnd){
+    var mitDiagonalen = dirs.some(function(d){ return d[0] && d[1]; }), best = null;
+    for (var i = 0; i < (mitDiagonalen ? 8 : 1); i++){
+      var f = setze(woerter, R, C, dirs, kreuzen, rnd);
+      if (!f) return best;
+      if (!mitDiagonalen || schraeg(f) >= Math.ceil(f.woerter.length * 0.35)) return f;
+      if (!best || schraeg(f) > schraeg(best)) best = f;
+    }
+    return best;
   }
 
   /* Wörter, die im fertigen Feld ein zweites Mal vorkommen (in einer der 8 Richtungen, nicht an ihrer eigenen Stelle) */
@@ -123,11 +140,11 @@ var Kern = (function(){
     if (o.groesse !== 'auto'){
       var n = +o.groesse, zuLang = woerter.filter(function(w){ return w.b.length > n; });
       if (zuLang.length) return { fehler:'zuLang', woerter:zuLang.map(function(w){ return w.text; }), groesse:n };
-      var f = setze(woerter, n, n, dirs, o.kreuzen, rnd);
+      var f = setzeSchraeg(woerter, n, n, dirs, o.kreuzen, rnd);
       return f ? { feld:f } : { fehler:'zuVoll', groesse:n };
     }
     var start = Math.max(8, lang, Math.ceil(Math.sqrt(total / 0.55)));
-    for (var m = start; m <= Math.min(start + 8, 30); m++){ var f2 = setze(woerter, m, m, dirs, o.kreuzen, rnd); if (f2) return { feld:f2 }; }
+    for (var m = start; m <= Math.min(start + 8, 30); m++){ var f2 = setzeSchraeg(woerter, m, m, dirs, o.kreuzen, rnd); if (f2) return { feld:f2 }; }
     return { fehler:'zuVoll', groesse:Math.min(start + 8, 30) };
   }
   return { STUFEN:STUFEN, erstelle:erstelle, formen:formen, doppelte:doppelte };
