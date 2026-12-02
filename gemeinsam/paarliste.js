@@ -1,4 +1,4 @@
-/* Rätsellabor – Baustein «Paarliste»: Wortpaare in Zeilen mit zwei Feldern (Triomino, Kettenrätsel)
+/* Rätsellabor – Baustein «Paarliste»: Wortpaare in Zeilen mit zwei Feldern (Triomino, Verbinderätsel, Domino, Mosaik)
    Unten steht immer eine leere Zeile; sobald man hineinschreibt, kommt eine neue dazu. Eingabetaste: links → rechts →
    nächste Zeile; × löscht eine Zeile. Eine eingefügte Liste (z. B. aus Excel oder Word, oder Zeilen wie «Hund = dog»)
    wird auf Zeilen verteilt. Eine Datei (Excel .xlsx, Word .docx, Text .txt/.csv/.tsv) oder markierter Text lässt sich

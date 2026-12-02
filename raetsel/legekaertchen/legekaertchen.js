@@ -1,8 +1,8 @@
-/* Rätsellabor – Generator «Legekärtchen»
+/* Rätsellabor – Generator «Domino» (früher «Legekärtchen»)
    Kärtchen von 5 × 10 cm zum Ausschneiden. Richtig aneinandergelegt – immer gerade Kante an gerade Kante – bilden sie eine
    Ziffer oder einen Grossbuchstaben. Wo sich zwei Kärtchen berühren, stehen sich die zwei Hälften eines Paars gegenüber
    (KÖRPER | BODY, 3 + 4 | = 7, GEL | ÄCHTER, ein halbes Tier …). An Aussenkanten stehen auf Wunsch Ablenker ohne Partner.
-   Jedes Wort passt zu genau einem anderen – so ist die Lösung eindeutig. Inhalte: Mathe und Deutsch wie beim Kettenrätsel
+   Jedes Wort passt zu genau einem anderen – so ist die Lösung eindeutig. Inhalte: Mathe und Deutsch wie beim Verbinderätsel
    (window.KettenKern), dazu Worttrennungen, Vorsilben, Bilder (Emojis, halbiert) und eigene Paare (gemeinsam/paarliste.js).
    Kärtchenblätter in Originalgrösse (6 Kärtchen je Seite), Lösungsblatt, PDF. */
 (function(){
@@ -201,7 +201,7 @@ function kartenInhalt(karte, farbe, z, linie){
 }
 
 var VORLAGE = '<div class="lk">' +
-  tx('<header class="lk-kopf"><p class="augenbraue">Rätselgenerator</p><h1>Legekärtchen</h1>') +
+  tx('<header class="lk-kopf"><p class="augenbraue">Rätselgenerator</p><h1>Domino</h1>') +
     tx('<p>Kärtchen zum Ausschneiden: Richtig aneinandergelegt – immer zwei passende Begriffe gegenüber – bilden sie eine Ziffer oder einen Buchstaben.</p></header>') +
   tx('<div class="lk-layout"><section class="lk-eingabe" aria-label="Eingaben">') +
     tx('<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">1</span><div><h2>Figuren</h2><p>Diese Zeichen entstehen aus den Kärtchen.</p></div></div>') +
@@ -272,7 +272,8 @@ var SYMBOL = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke
 
 Labor.registriere({
   id:'legekaertchen',
-  titel:'Legekärtchen',
+  titel:'Domino',
+  frueher:'Legekärtchen',
   kurz:'Kärtchen mit Paaren aneinanderlegen – eine Ziffer oder ein Buchstabe entsteht',
   beschreibung:'Kärtchen von 5 × 10 cm zum Ausschneiden: An jeder Kante steht ein Begriff. Wer immer zwei passende Begriffe gegenüberlegt, bildet eine Ziffer oder einen Buchstaben. Deutsch, Mathe, Englisch, Französisch, Bilder oder eigene Paare – mit Lösungsblatt.',
   merkmale:['Ziffern und Buchstaben', 'Viele Fächer und eigene Paare', 'Mit Lösungsblatt'],
@@ -503,10 +504,10 @@ function starte(bereich){
         t += '<g transform="' + tr + '">' + I.svg + '</g>';
       });
       var hoehe = Math.ceil(teil.length / 3) * 2 * K + 2;
-      var kopf = si === 0 ? (o.titelAn ? tx('<h2>Legekärtchen</h2>') : '') + (o.anleitungAn ? '<p class="lk-anleitung">' + esc(anleitung()) + '</p>' : '') +
+      var kopf = si === 0 ? (o.titelAn ? tx('<h2>Domino</h2>') : '') + (o.anleitungAn ? '<p class="lk-anleitung">' + esc(anleitung()) + '</p>' : '') +
           (Z.length > 1 && o.farbig ? '<p class="lk-farben">' + R.figuren.map(function(F, i){ return '<span><i style="background:' + farbe(i) + '"></i>' + (i + 1) + '. ' + FARBEN[i % FARBEN.length][1] + '</span>'; }).join('') + '</p>' : '') +
           (o.linie ? tx('<p class="lk-antwort">Lösung: <span class="lk-linie"></span></p>') : '')
-        : '<p class="lk-seitenkopf">' + tx('Legekärtchen – Seite {i} von {n}', { i:si + 1, n:seiten.length }) + '</p>';
+        : '<p class="lk-seitenkopf">' + tx('Domino – Seite {i} von {n}', { i:si + 1, n:seiten.length }) + '</p>';
       html += '<div class="lk-rahmen"><article class="lk-blatt lk-kartenblatt">' + kopf +
         '<svg class="lk-karten" width="' + B + '" height="' + f1(hoehe) + '" viewBox="0 0 ' + B + ' ' + f1(hoehe) + '">' + t + '</svg>' +
         tx('<p class="lk-notiz">In Originalgrösse (100 %) drucken · Kärtchen 5 × 10 cm</p></article></div>');
@@ -525,7 +526,7 @@ function starte(bereich){
       x += (masse[i].b + 0.6) * z;
     });
     var h = maxH * z + 2;
-    l.innerHTML = (o.titelAn ? tx('<h2>Legekärtchen – Lösung</h2>') : tx('<p class="lk-anleitung"><b>Lösung</b></p>')) +
+    l.innerHTML = (o.titelAn ? tx('<h2>Domino – Lösung</h2>') : tx('<p class="lk-anleitung"><b>Lösung</b></p>')) +
       '<svg class="lk-karten" width="' + B + '" height="' + f1(h) + '" viewBox="0 0 ' + B + ' ' + f1(h) + '">' + t + '</svg>' +
       tx('<p class="lk-loesung-text">Lösung: <b>') + esc(Z.join('')) + '</b></p>';
     l.parentNode.hidden = false;
@@ -546,7 +547,7 @@ function starte(bereich){
     if (!speicherOrt || !R) return;
     var name = Labor.pdfName('Legekaertchen', '').replace(/\.pdf$/, '.html');
     var inhalt = blaetter().map(function(b, i){ var k = b.cloneNode(true); k.removeAttribute('id'); k.removeAttribute('aria-hidden'); if (i) k.classList.add('neue-seite'); return k.outerHTML; }).join('');
-    speicherOrt.save({ filename:name, data:Labor.blattDatei(tx('Legekärtchen'), inhalt, '.lk-loesungsblatt{display:block}') }).catch(function(e){
+    speicherOrt.save({ filename:name, data:Labor.blattDatei(tx('Domino'), inhalt, '.lk-loesungsblatt{display:block}') }).catch(function(e){
       if (e && e.code === 'declined') return;
       meldung('warnung', '<p>' + tx('Das Speichern hat nicht geklappt') + (e && e.message ? ' (' + esc(e.message) + ')' : '') + '.</p>');
     });

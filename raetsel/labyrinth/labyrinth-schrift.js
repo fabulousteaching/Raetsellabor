@@ -1,4 +1,4 @@
-/* Rätsellabor – Labyrinth, Art «Weg schreibt den Satz» (wird von labyrinth.js eingebunden, vor diesem laden)
+/* Rätsellabor – Labyrinth, Art «Satz als Lösung» (wird von labyrinth.js eingebunden, vor diesem laden)
    Ein Labyrinth, dessen einziger Weg vom Start zum Ziel den Satz schreibt: Zeichnet man ihn nach, erscheinen die Buchstaben.
    Aufbau: Jeder Buchstabe ist eine Blockschrift-Figur (5 Blöcke hoch, 3–5 breit, nur waagrechte und senkrechte Striche).
    Jeder Block wird zu 2 × 2 Feldern; der Weg läuft einmal ganz um die Figur herum (hinauf auf der einen Seite eines Strichs,
@@ -456,6 +456,6 @@ function starte(bereich){
   return function stopp(){ aus = true; if (timer) speichernJetzt(); window.removeEventListener('beforeprint', druckVorbereiten); document.body.classList.remove('mit-loesung'); };
 }
 
-// Für den Generator «Labyrinth» (raetsel/labyrinth/labyrinth.js): Art «Weg schreibt den Satz»
+// Für den Generator «Labyrinth» (raetsel/labyrinth/labyrinth.js): Art «Satz als Lösung»
 window.LabyrinthSchrift = { vorlage:vorlage, starte:starte, Kern:Kern };
 })();

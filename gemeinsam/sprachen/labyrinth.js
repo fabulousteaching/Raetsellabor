@@ -5,8 +5,8 @@ Labor.woerter('labyrinth', {
   'Labyrinthe mit Start und Ziel, mit Lösungssatz oder mit einem Weg, der den Satz schreibt': ['Mazes with start and finish, with a solution sentence or with a path that writes the sentence', 'Labyrinthes avec départ et arrivée, avec phrase-solution ou avec un chemin qui écrit la phrase'],
   'Ein Labyrinth als Rechteck, Kreis, Herz, Stern oder in einer zufälligen Form – mit einem versteckten Lösungssatz (in jedem Feld ein Buchstabe, nur auf dem richtigen Weg ergeben sie deinen Satz) – oder eines, dessen richtiger Weg deinen Satz in Blockschrift schreibt.': ['A maze as a rectangle, circle, heart, star or a random shape – with a hidden solution sentence (a letter in every cell; only on the right path do they spell your sentence) – or one whose correct path writes your sentence in block letters.', 'Un labyrinthe en rectangle, cercle, cœur, étoile ou de forme aléatoire – avec une phrase-solution cachée (une lettre dans chaque case ; seul le bon chemin forme votre phrase) – ou un labyrinthe dont le bon chemin écrit votre phrase en capitales.'],
   'Figuren und Zufallsformen': ['Figures and random shapes', 'Figures et formes aléatoires'],
-  'Mit Lösungssatz': ['With solution sentence', 'Avec phrase-solution'],
-  'Weg schreibt den Satz': ['Path writes the sentence', 'Le chemin écrit la phrase'],
+  'Satz als Wegweiser': ['Sentence as guide', 'Phrase pour guider'],
+  'Satz als Lösung': ['Sentence as solution', 'Phrase comme solution'],
   // Generator
   'Sehr schwer': ['Very hard', 'Très difficile'],
   'Lösungssatz': ['Solution sentence', 'Phrase-solution'],
@@ -88,7 +88,6 @@ Labor.woerter('labyrinth', {
   'Zufall': ['Random', 'Hasard'],
   'Ein Labyrinth als Rechteck, Kreis, Herz, Stern oder in einer zufälligen Form – mit einem versteckten Lösungssatz (in jedem Feld ein Buchstabe, nur auf dem richtigen Weg ergeben sie deinen Satz) – oder ein Labyrinth, dessen richtiger Weg deinen Satz schreibt.': ['A maze as a rectangle, circle, heart, star or a random shape – with a hidden solution sentence (a letter in every cell; only on the right path do they spell your sentence) – or a maze whose correct path writes your sentence.', 'Un labyrinthe en rectangle, cercle, cœur, étoile ou de forme aléatoire – avec une phrase-solution cachée (une lettre dans chaque case ; seul le bon chemin forme votre phrase) – ou un labyrinthe dont le bon chemin écrit votre phrase.'],
   'Art des Labyrinths': ['Type of maze', 'Type de labyrinthe'],
-  'Mit Start und Ziel': ['With start and finish', 'Avec départ et arrivée'],
   'Rechteck, Kreis, Herz, Stern oder eine zufällige Form': ['Rectangle, circle, heart, star or a random shape', 'Rectangle, cercle, cœur, étoile ou forme aléatoire'],
   'In jedem Feld ein Buchstabe – der richtige Weg ergibt deinen Satz': ['A letter in every cell – the correct path spells your sentence', 'Une lettre dans chaque case – le bon chemin forme votre phrase'],
   'Zeichnet man den richtigen Weg nach, erscheint dein Satz in Blockschrift': ['Tracing the correct path reveals your sentence in block letters', 'En traçant le bon chemin, votre phrase apparaît en capitales'],

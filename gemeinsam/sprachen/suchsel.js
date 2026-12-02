@@ -77,7 +77,7 @@ Labor.woerter('suchsel', {
   '{n} von {m} Wörtern gefunden.': ['{n} of {m} words found.', '{n} mots sur {m} trouvés.'],
   'Wörter verstecken und finden – klassisch kreuz und quer, auf Wunsch mit versteckter Nachricht, als Zahlen-Suchsel, bei dem die markierten Wörter eine Zahl bilden, oder als Richtungs-Suchsel, dessen Satz-Schlange den Code für ein Richtungsschloss verrät.': ['Hide and find words – classic criss-cross, with a hidden message if you like, as a number word search in which the marked words form a number, or as a direction word search whose sentence snake reveals the code for a directional lock.', 'Cacher et trouver des mots – classiques dans tous les sens, avec un message caché si on veut, en mots mêlés à nombre, où les mots marqués forment un nombre, ou en mots mêlés directionnels, dont le serpent de phrases révèle le code d’un cadenas directionnel.'],
   'Art des Suchsels': ['Type of word search', 'Type de mots mêlés'],
-  'Wörter suchen': ['Find words', 'Trouver des mots'],
+  'Wörter-Suchsel': ['Word search', 'Mots mêlés'],
   'Das klassische Suchsel: Wörter kreuz und quer, auf Wunsch mit versteckter Nachricht': ['The classic word search: words criss-cross, with a hidden message if you like', 'Les mots mêlés classiques : des mots dans tous les sens, avec un message caché si on veut'],
   'Zahlen-Suchsel': ['Number word search', 'Mots mêlés à nombre'],
   'Die markierten Wörter bilden zusammen eine Zahl': ['The marked words together form a number', 'Les mots marqués forment ensemble un nombre'],

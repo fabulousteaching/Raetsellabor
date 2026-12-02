@@ -13,13 +13,13 @@ Die Startseite erklärt kurz, was das Labor kann, und zeigt alle Generatoren als
 - **Titel** und **Arbeitsanweisung** lassen sich in der Werkzeugleiste über dem Blatt an- und abwählen (`Labor.blattSchalterHtml()`, `Labor.blattSchalter()`).
 - **Schrift wählen:** In der Werkzeugleiste jedes Generators steht ein Schriftfeld wie in Word: anklicken zeigt die Auswahl (jede Schrift in ihrer eigenen Gestalt), Tippen sucht (Name oder Beschreibung, z. B. «schul», «lesbar»). Zur Wahl: *Standard* (Inter, Rätselbuchstaben in Andika), *Basisschrift* (die Deutschschweizer Basisschrift DCH-Basisschrift, unverbunden – urheberrechtlich geschützt: Lehrpersonen dürfen sie gratis für Unterrichtsdokumente nutzen, verbreitet werden darf sie nur mit schriftlicher Zustimmung der Dienststelle Volksschulbildung Kanton Luzern. Für das Online-Tool liegt diese Erlaubnis vor: Die Basisschrift kommt als Webschrift vom eigenen Server (`gemeinsam/schriften/DCH-Basisschrift.woff2`), niemand muss sie installieren oder eine Datei wählen; ist sie installiert, kommt sie vom Computer. Die Datei steht nicht im öffentlichen Repository: Das Hochladen auf Infomaniak legt sie aus dem GitHub-Secret `BASISSCHRIFT` (WOFF2 in Base64) bereit. Fehlt sie auf dem Server – ohne Secret oder im Claude-Artefakt –, gilt der frühere Weg: installiert, oder die Datei einmal auswählen, sie bleibt dann nur im eigenen Browser. Auch im PDF und im Bild (in Bildern als Daten eingebettet)), *Grundschrift* (Playwrite DE Grund), Andika, Atkinson Hyperlegible, Lexend, Nunito, Fredoka, Comic Neue, Patrick Hand und Merriweather. Tippt man einen anderen Namen, lässt sich jede Schrift von Google Fonts laden (z. B. «Roboto Slab»); gibt es sie nicht, kommt ein Hinweis. Die Wahl gilt für alle Generatoren, bleibt gespeichert und gilt auch im PDF und im Bild. Technisch: `gemeinsam/labor.js` setzt die CSS-Variablen `--blatt-schrift`, `--blatt-buchstaben` und `--blatt-display`, die die Blätter verwenden; Messungen im Canvas holen die Schrift mit `Labor.blattSchrift()`. Schriften werden erst geladen, wenn man sie braucht. Nicht bei «Text spiegeln» (kein Blatt – der kopierte Text übernimmt die Schrift des Zielprogramms).
 - **Keine Beispieltexte** in Eingabefeldern (kein `placeholder`); was ein Feld bedeutet, steht in seiner Beschriftung.
-- **Wortpaare hineinziehen** (überall, wo es eine Paar-Liste gibt: Triomino, Kettenrätsel, Legekärtchen, Plättchenrätsel – `gemeinsam/paarliste.js`): Eine Datei – Excel (.xlsx), Word (.docx, Tabelle oder Zeilen) oder Text (.txt, .csv, .tsv; UTF-8 oder Windows-Zeichensatz, Trennzeichen Tabulator, Semikolon oder Komma) – oder markierter Text lässt sich auf die Liste ziehen; beim Ziehen leuchtet sie auf («Loslassen: Liste übernehmen»). Auf Tablet und Handy dasselbe mit «Liste aus Datei». Die ersten zwei Spalten werden zu Paaren und hinten angehängt, eine Kopfzeile (Deutsch, Englisch, Wort …) fällt weg, fehlende Übersetzungen kommen automatisch. Steht bei Englisch oder Französisch die Fremdsprache links (wie bei Vokaboom «apple – Apfel»; erkannt an Artikeln, «to» und gross geschriebenen deutschen Nomen), werden die Spalten getauscht. Excel- und Word-Dateien entpackt der Browser selbst (keine zusätzliche Bibliothek); alte .xls/.doc-Dateien gehen nicht – dann kommt ein Hinweis.
+- **Wortpaare hineinziehen** (überall, wo es eine Paar-Liste gibt: Triomino, Verbinderätsel, Domino, Mosaik – `gemeinsam/paarliste.js`): Eine Datei – Excel (.xlsx), Word (.docx, Tabelle oder Zeilen) oder Text (.txt, .csv, .tsv; UTF-8 oder Windows-Zeichensatz, Trennzeichen Tabulator, Semikolon oder Komma) – oder markierter Text lässt sich auf die Liste ziehen; beim Ziehen leuchtet sie auf («Loslassen: Liste übernehmen»). Auf Tablet und Handy dasselbe mit «Liste aus Datei». Die ersten zwei Spalten werden zu Paaren und hinten angehängt, eine Kopfzeile (Deutsch, Englisch, Wort …) fällt weg, fehlende Übersetzungen kommen automatisch. Steht bei Englisch oder Französisch die Fremdsprache links (wie bei Vokaboom «apple – Apfel»; erkannt an Artikeln, «to» und gross geschriebenen deutschen Nomen), werden die Spalten getauscht. Excel- und Word-Dateien entpackt der Browser selbst (keine zusätzliche Bibliothek); alte .xls/.doc-Dateien gehen nicht – dann kommt ein Hinweis.
 
 ## Generatoren
 
 ### Suchsel
 
-Wörter verstecken und finden. Die erste Karte wählt – wie beim Labyrinth – die **Art des Suchsels**: *Wörter suchen* (das klassische Suchsel), *Zahlen-Suchsel* oder *Richtungs-Suchsel*. Jede Art hat ihre eigene Oberfläche und ihr eigenes Stylesheet (`raetsel/suchsel/`, `raetsel/zahlen-suchsel/`, `raetsel/richtungssuchsel/` – die beiden letzten melden sich als `window.ZahlenSuchsel` und `window.RichtungsSuchsel` an, nicht als eigene Generatoren); aktiv ist immer nur das Stylesheet der gewählten Art. Die gewählte Art bleibt, solange die Seite offen ist. Alte Links …/#zahlen-suchsel und …/#richtungssuchsel öffnen das Suchsel mit der passenden Art.
+Wörter verstecken und finden. Die erste Karte wählt – wie beim Labyrinth – die **Art des Suchsels**: *Wörter-Suchsel* (das klassische Suchsel), *Zahlen-Suchsel* oder *Richtungs-Suchsel*. Jede Art hat ihre eigene Oberfläche und ihr eigenes Stylesheet (`raetsel/suchsel/`, `raetsel/zahlen-suchsel/`, `raetsel/richtungssuchsel/` – die beiden letzten melden sich als `window.ZahlenSuchsel` und `window.RichtungsSuchsel` an, nicht als eigene Generatoren); aktiv ist immer nur das Stylesheet der gewählten Art. Die gewählte Art bleibt, solange die Seite offen ist. Alte Links …/#zahlen-suchsel und …/#richtungssuchsel öffnen das Suchsel mit der passenden Art.
 
 #### Zahlen-Suchsel
 
@@ -52,7 +52,7 @@ Eigene Wörter gehen immer; sie bleiben so geschrieben, wie man sie eingibt.
 
 Thema, Wörter, Lösungszahl und Einstellungen bleiben erhalten, solange die Seite offen ist (auch beim Wechsel zu einem anderen Generator); beim Neuladen beginnt alles frisch.
 
-#### Wörter suchen
+#### Wörter-Suchsel
 
 Das klassische Wortsuchrätsel: Die Wörter liegen kreuz und quer im Buchstabenfeld. Thema und Wörter wie beim Zahlen-Suchsel (Vorschläge zum Thema oder eigene Wörter).
 
@@ -118,21 +118,21 @@ Links mit «www.» bekommen automatisch «https://» davor, damit das Handy sie 
 
 Drei Arten, oben in der ersten Karte wählbar:
 
-**Mit Start und Ziel** – ein Labyrinth als Rechteck, Kreis, Herz, Stern oder **Zufall**: eine bei jedem Erstellen und Mischen neue Form (ein Umriss um die Mitte, dessen Radius mit ein paar zufälligen Wellen schwankt).
+**Start und Ziel** – ein Labyrinth als Rechteck, Kreis, Herz, Stern oder **Zufall**: eine bei jedem Erstellen und Mischen neue Form (ein Umriss um die Mitte, dessen Radius mit ein paar zufälligen Wellen schwankt).
 
 - Die Form wird in Felder zerlegt; darin entsteht ein «perfektes» Labyrinth: Jedes Feld ist erreichbar, und zwischen zwei Feldern gibt es genau einen Weg (Algorithmus «wachsender Baum»). Start links, Ziel rechts – unter mehreren Randfeldern wird das Paar mit dem längsten Weg gewählt.
 - **Schwierigkeit:** *Leicht* bis *Sehr schwer* – schmalere Gänge und längere, verschlungenere Wege.
 - **Start und Ziel:** ▶ → 🏁 (zuerst), 🐭 → 🧀, 🐰 → 🥕, 🐝 → 🌻, 🚀 → 🪐, 🐶 → 🦴 oder 🦜 → 💰, mit passendem Auftrag («Hilf der Maus zum Käse!»). Die Bilder stehen neben den Öffnungen, mit Abstand zu allen Wänden auf ihrer Höhe – sie berühren keine Linie.
 - Einstellungen: Titel, Liniendicke, Farbe der Wände, Form leicht einfärben.
 
-**Mit Lösungssatz** – in jedem Feld steht ein Buchstabe, ohne Lücken. Nur auf dem einzigen Weg vom Eingang (Pfeil links) zum Ausgang (Pfeil rechts) ergeben die Buchstaben den Satz, z. B. «Die nächste Lösung findest du im Kühlschrank» (`labyrinth-satz.js`).
+**Satz als Wegweiser** – in jedem Feld steht ein Buchstabe, ohne Lücken. Nur auf dem einzigen Weg vom Eingang (Pfeil links) zum Ausgang (Pfeil rechts) ergeben die Buchstaben den Satz, z. B. «Die nächste Lösung findest du im Kühlschrank» (`labyrinth-satz.js`).
 
 - Ein Feld pro Buchstabe: Die Wörter stehen ohne Lücke hintereinander, Leer- und Satzzeichen fallen weg; Gross- und Kleinschreibung bleibt wie eingegeben (oder auf Wunsch nur Grossbuchstaben). Lösungsblatt und Bildschirm zeigen den Satz, wie er eingegeben wurde.
 - Zuerst entsteht ein Weg mit genau so vielen Feldern, wie der Satz Buchstaben hat (Tiefensuche, die bei jedem Schritt prüft, ob der Rest bis zur rechten Spalte noch aufgeht; der Weg rückt gleichmässig nach rechts vor, schwingt dabei über die ganze Höhe und biegt oft ab). Danach wachsen die Irrwege darum herum – so gibt es genau einen richtigen Weg.
 - In den Irrwegen stehen Zufallsbuchstaben aus dem Satz selbst (gleich häufig wie im Satz), damit der richtige Weg nicht auffällt.
 - **Schwierigkeit:** etwa drei (*Leicht*), fünf, acht oder zwölf (*Sehr schwer*) Mal so viele Felder, wie der Satz Buchstaben hat. Schrift Andika (gut unterscheidbare Buchstaben), Linien zum Aufschreiben auf dem Blatt.
 
-**Weg schreibt den Satz** – ein Labyrinth, dessen einziger Weg vom Start zum Ziel den Satz schreibt: Wer ihn mit dem Stift nachzeichnet, sieht die Buchstaben (`labyrinth-schrift.js`).
+**Satz als Lösung** – ein Labyrinth, dessen einziger Weg vom Start zum Ziel den Satz schreibt: Wer ihn mit dem Stift nachzeichnet, sieht die Buchstaben (`labyrinth-schrift.js`).
 
 - **Blockschrift** (Tabelle `SCHRIFT`): A–Z und 0–9, 5 Blöcke hoch, 3–5 breit, nur waagrechte und senkrechte Striche (schräge als Treppen oder eckig: N, Z, K, V, X); Ä, Ö, Ü werden zu AE, OE, UE, ß zu SS, Satzzeichen fallen weg. Jeder Block wird zu 2 × 2 Feldern.
 - **Weg:** Er läuft einmal ganz um jeden Buchstaben herum – auf der einen Seite eines Strichs hinauf, auf der anderen zurück – und besucht so jedes Feld des Buchstabens genau einmal (Umlauf um einen Spannbaum der Blöcke; Ringe wie bei A, B, D, O werden an einer zufälligen Stelle aufgetrennt). Unter jeder Zeile verbindet eine Grundlinie die Buchstaben (mit einer Lücke darüber, damit sie sich vom Buchstaben abhebt); am Zeilenende geht es am Rand hinunter, die nächste Zeile läuft er rückwärts ab. Start links bei der ersten Zeile, Ziel am Ende der letzten.
@@ -152,12 +152,12 @@ Rechenrätsel, in denen Emojis für Zahlen stehen: Gleiche Emojis haben den glei
 - **Blatt:** 1, 2, 4 oder 6 Rätsel pro Blatt, auf Wunsch mit Hilfsfeldern für die Werte der Emojis («🍎 = …»). Am Bildschirm lassen sich Werte und Ergebnis eintippen (richtige werden grün), Lösung zeigen, neue Rätsel; PDF mit Lösungsblatt.
 
 
-### Puzzle
+### Online-Puzzle (früher «Puzzle»)
 
 Ein eigenes Bild wird zum Online-Puzzle mit klassischen Puzzle-Teilen (Nasen und Mulden). Gepuzzelt wird mit Maus oder Finger: Teile aufs Brett ziehen, am richtigen Platz rasten sie ein; oben stehen die gelegten Teile und die Zeit, am Schluss «Geschafft!».
 
 - **Bild:** eigenes Bild auswählen oder hineinziehen (wird auf höchstens 1600 Pixel verkleinert; es bleibt auf dem Gerät, bis man einen QR-Code erstellt). Fertige Bilder gibt es bewusst nicht, und das ganze Bild lässt sich während des Puzzelns nicht ansehen.
-- **Schwierigkeit:** 12, 24, 48, 96 oder 150 Teile. Die Teile dürfen leicht rechteckig sein, damit die Anzahl genau stimmt (nur bei sehr quadratischen oder sehr schmalen Bildern weicht sie um ein paar Teile ab; oben steht immer die echte Zahl). Auf Wunsch zeigt das Brett das Bild blass als Vorlage (leichter). «Neu mischen» verteilt die Teile neu, «Vollbild» für Tablets.
+- **Schwierigkeit:** 12, 24, 48, 96 oder 150 Teile (Hinweis in der Karte: fürs Puzzeln auf Smartphones höchstens 48 Teile). Die Teile dürfen leicht rechteckig sein, damit die Anzahl genau stimmt (nur bei sehr quadratischen oder sehr schmalen Bildern weicht sie um ein paar Teile ab; oben steht immer die echte Zahl). Auf Wunsch zeigt das Brett das Bild blass als Vorlage (leichter). «Neu mischen» verteilt die Teile neu, «Vollbild» für Tablets.
 - **Teile neben dem Brett:** Gemischt liegen alle Teile samt Nasen neben dem Brett, nie darauf – zuerst auf freie Plätze, wenn sie nicht reichen, teilweise übereinander. Das Brett wird so gross gewählt, dass rundherum genug Platz bleibt; auch nach einer Grössenänderung (Vollbild, Drehen des Tablets) rückt kein Teil aufs Brett.
 - **QR-Code zum Puzzle:** Das Puzzle wird auf dem eigenen Server gespeichert (`api/puzzle.php`; Angaben in `api/daten/puzzles/`, das Bild als `/P/<ID>/bild.jpg`, mit GD neu gespeichert), der Code führt zur Puzzle-Seite `/P/<ID>/` (Link in Grossbuchstaben → kleiner Code). Gleiches Puzzle → gleiche ID; höchstens 20 neue pro Stunde und Netz, 200 pro Tag. Dazu Link kopieren, QR als Bild (PNG) und ein PDF-Blatt mit QR-Code und Link (ohne das Bild; Titel und Anleitung wählbar). Nur mit eigenem Server (Infomaniak), nicht auf GitHub Pages.
 
@@ -213,7 +213,7 @@ Ein eigener Text wird durch die Löcher einer Drehschablone in ein Quadrat gesch
 - **Text:** Grossbuchstaben, Ä/Ö/Ü bleiben ein Feld, ß → SS, Ziffern bleiben, Leer- und Satzzeichen fallen weg. Zähler; freie Felder mit Zufallsbuchstaben (neu würfelbar) oder X; ist der Text zu lang, kommt ein Hinweis.
 - **Blätter:** Arbeitsblatt (Buchstabenfeld, Anleitung, auf Wunsch eine Linie zum Aufschreiben der Lösung – bei 6 × 6 zwei), Lösungsblatt (Buchstaben farbig nach Stellung 1–4, aufgefüllte grau, Lösung auf der Linie), Schablone zum Ausschneiden (graue Löcher, Rand mit den Ziffern 1–4: die Ziffer oben zeigt die Stellung). Schablone auch einzeln als PDF. Ist «Lösung zeigen» eingeschaltet, wird es vor dem PDF ausgeschaltet.
 
-### Kettenrätsel
+### Verbinderätsel (früher «Kettenrätsel»)
 
 (Verbinde-Rätsel) Kreise mit Wörtern oder Rechnungen. Wer bei START beginnt und jedes Wort mit seinem Partner in einem anderen Kreis verbindet, zeichnet einen Buchstaben oder eine Zahl.
 
@@ -241,7 +241,7 @@ Konzentrische Scheiben zum Ausschneiden (wie gebastelte Drehscheiben mit Musterk
 - **Kopiervorlage:** Die Kreise in Originalgrösse (1 mm = 703/186 Pixel wie im PDF; Seite 703 × 1031 Pixel, damit das PDF nicht verkleinert), mit Schnittlinie, Mittelpunkt und gestricheltem Platz des nächstkleineren Kreises (ohne Nummern). Gut zum Ausschneiden: 8 mm Rand auf der Seite (beim Drucken kommen 12 mm dazu) und mindestens 6 mm zwischen den Kreisen – so viel mehr (bis 25 mm), wie auf gleich vielen Seiten Platz hat; jede Seite ist waagrecht und senkrecht eingemittet. Unten der Hinweis, in Originalgrösse (100 %) zu drucken. Titel und Bastelanleitung wählbar; Lösungsblatt mit den richtig gedrehten Scheiben; PDF.
 - **Am Bildschirm drehen:** Die Scheiben liegen verdreht aufeinander und lassen sich mit Maus, Finger oder Tastatur (Tabulator, Pfeiltasten) drehen; nahe an der richtigen Stellung rasten sie ein, und am Schluss kommt «Geschafft!». «Lösung zeigen» dreht alle an ihren Platz. «Neu anordnen» behält Inhalt und Reihenfolge, ordnet aber etwas anders an: Zahlen und Buchstaben an neuen Plätzen rundum, beim Wort etwas mehr oder weniger Abstand und bis 20° verschoben, beim Satz neue Positionen der einzelnen Wörter und andere Zeilenumbrüche (gleiche Grössen); dazu neu verdrehte Scheiben.
 
-### Code-Schloss
+### Regenbogengitter (früher «Code-Schloss»)
 
 Ein Feld mit Buchstaben (blau) und Emojis, daneben kleine Kästchen (2 × 2 Felder, 3 × 3 Punkte): An einem Punkt sitzt ein Emoji, an einem anderen das Schloss 🔐. Man sucht das Emoji im Feld und geht von dort genau so weit wie im Kästchen vom Emoji zum Schloss – nach oben, unten, links oder rechts. Dort steht ein Buchstabe. Die Emojis haben verschiedene Farben; die Farbpunkte beim Code (in Regenbogen-Reihenfolge rot, orange, gelb, grün, blau, violett) geben die Reihenfolge der Buchstaben an. So entsteht der Code fürs Zahlenschloss.
 
@@ -273,7 +273,7 @@ Ein eigener Satz versteckt sich unter einem dichten roten Muster – von Auge ni
 - **Am Bildschirm:** «Rote Folie» legt eine Folie über das Bild, die sich mit Maus, Finger oder Pfeiltasten verschieben lässt; darunter wird das Bild Pixel für Pixel so umgerechnet, wie es durch die Folie aussieht. «Neu mischen» verteilt Muster und Konfetti neu.
 - **Blatt:** Titel und Anleitung wählbar, Antwortlinien (etwa 24 Zeichen pro Linie, mindestens 2) auf Wunsch; «Lösung zeigen» schreibt den Satz auf die Linien. Lösungsblatt: das Bild, wie es durch die Folie aussieht (Graustufen), und der Satz. PDF (Bild in etwa 290 dpi). Drucker mischen Farben unterschiedlich – der Hinweis empfiehlt, zuerst ein Blatt mit der Folie zu testen.
 
-### Überlappende Folien
+### Folienpaare (früher «Überlappende Folien»)
 
 Karten mit blauen Feldern zum Drucken auf Folie: Jedes Zeichen des Codes ist auf eine obere und eine untere Karte verteilt. Legt man die richtige obere Karte genau auf die richtige untere, ergänzen sich die blauen Felder zum Zeichen.
 
@@ -293,7 +293,7 @@ Ein Streifen mit schwarzen Bruchstücken (auf Papier) und eine Fensterfolie: ein
 - **Blätter:** Streifen in Originalgrösse – eine feste Grösse, Feld 7 mm (Fenster 21 × 35 mm), bis 5 Zeichen je Streifen, höchstens 3 Streifen: passt immer auf ein Blatt. Mit gestrichelten Führungslinien oben und unten (dort liegen die Kanten des Balkens) und einem Startpfeil; auf Wunsch eine Linie für den Code. Zweite Seite *Fensterfolie*: so viele Balken, wie auf eine Seite passen, Fenster in der Mitte – auf Folie drucken und ausschneiden. Lösungsblatt: der Streifen mit orangen Rahmen an den richtigen Stellen und den Zeichen darüber. PDF (drei Seiten).
 - **Am Bildschirm ausprobieren:** den Balken mit Maus, Finger oder Pfeiltasten über den Streifen schieben (rastet spaltenweise ein); den Code eintippen – «Geschafft!», wenn er stimmt. «Lösung zeigen» macht den Balken durchsichtig und zeigt die Rahmen.
 
-### Legekärtchen
+### Domino (früher «Legekärtchen»)
 
 Kärtchen von 5 × 10 cm zum Ausschneiden: An den Kanten stehen Begriffe. Wer die Kärtchen so aneinanderlegt, dass sich immer zwei passende Begriffe genau gegenüberliegen – gerade Kante an gerade Kante –, bildet eine Ziffer oder einen Buchstaben.
 
@@ -359,12 +359,12 @@ Ein eigener Text wird zu Morsecode – kurze und lange Töne. Am Bildschirm absp
 - **MP3 herunterladen:** 22'050 Hz, mono, 64 kbit/s, erstellt im Browser mit lamejs (eine JavaScript-Fassung von [LAME](https://lame.sourceforge.net), Lizenz LGPL-3.0) – unverändert als eigene Datei `gemeinsam/extern/lame.min.js`, erst beim ersten MP3 geladen; Lizenztexte daneben (`LIZENZ-lamejs.txt`, `LIZENZ-lamejs-LGPL-3.0.txt`). Geprüft: die MP3-Datei wieder in Töne zerlegt und zurückübersetzt ergibt genau den Text.
 - **Arbeitsblatt:** je Zeichen ein Kästchen (nach Wörtern gruppiert); auf Wunsch der Code über den Kästchen (zum Lesen statt Hören) und das Morsealphabet als Tabelle (mit den Satzzeichen, die im Text vorkommen). Lösungsblatt: Kästchen ausgefüllt mit Code, darunter der Text. PDF.
 
-### Plättchenrätsel
+### Mosaik (früher «Plättchenrätsel»)
 
 Ein Raster voller Antworten und Plättchen mit Aufgaben zum Ausschneiden. Wer jedes Plättchen auf seine Antwort legt, sieht Ziffern oder Buchstaben.
 
 - **Lösung:** 1 bis 4 Zeichen in der Blockschrift 3 × 5 (`window.Pixelschrift`), alle in einer Reihe, dazwischen eine leere Spalte. Es gibt genau so viele Plättchen, wie die Zeichen Felder haben; die übrigen Felder tragen Ablenk-Antworten. Auf Wunsch ein Rand aus Ablenk-Feldern rund um die Zeichen.
-- **Aufgaben** (keine Vorauswahl, Stufen wie bei den Legekärtchen): Deutsch (Reimwörter, Einzahl – Mehrzahl, Gegenteile), Mathe (Plus & Minus bis 10/20/100/1000, Einmaleins mit Reihen und Mal/Geteilt, Dezimalzahlen, Brüche), Englisch, Französisch (mit automatischer Übersetzung) oder eigene Paare (`Paarliste`). Links die Aufgabe (Plättchen), rechts die Antwort (Raster).
+- **Aufgaben** (keine Vorauswahl, Stufen wie beim Domino): Deutsch (Reimwörter, Einzahl – Mehrzahl, Gegenteile), Mathe (Plus & Minus bis 10/20/100/1000, Einmaleins mit Reihen und Mal/Geteilt, Dezimalzahlen, Brüche), Englisch, Französisch (mit automatischer Übersetzung) oder eigene Paare (`Paarliste`). Links die Aufgabe (Plättchen), rechts die Antwort (Raster).
 - **Immer eindeutig:** Die Antworten werden in zwei Gruppen geteilt – eine für die Plättchen, die andere (etwa ein Drittel) für die Ablenk-Felder. Eine Ablenk-Antwort ist darum nie die Antwort eines Plättchens. Haben mehrere Plättchen dieselbe Antwort (z. B. 3 · 4 und 2 · 6), steht sie genau so oft im Raster – die Form stimmt so oder so. Jedes Raster wird vor dem Zeichnen geprüft; dazu getestet an 168 Kombinationen (alle Fächer, 1–4 Zeichen, mit und ohne Rand). Gibt es zu wenige verschiedene Aufgaben, wiederholen sich Plättchen (mit Hinweis); gibt es zu wenige Ablenk-Antworten, kommen sie mehrmals vor (mit Hinweis).
 - **Felder:** Raster und Plättchen gleich gross (höchstens 26 mm; so gross, wie das Raster aufs Blatt passt). Würden die Felder hochkant kleiner als 20 mm (ab 3 Zeichen), kommen Raster und Lösungsblatt automatisch auf ein Blatt im **Querformat** (PDF: A4 quer, beim Drucken ebenso); die Plättchen-Blätter bleiben hochkant. Alle Felder eines Blatts haben dieselbe Schriftgrösse (die kleinste, die alle Texte brauchen – Raster und Plättchen je für sich); passt ein Text so nicht auf eine Zeile, kommt er auf zwei: am Leerzeichen oder bei langen Wörtern mit einfacher Silbentrennung (Doppel-Mitlaute getrennt, sonst nur der letzte Mitlaut auf die nächste Zeile, sch/ch/ck zusammen). Brüche übereinander.
 - **Blätter:** Raster mit Anleitung und Linie für die Lösung; Plättchen-Blatt(er) mit gestrichelten Schnittlinien, auf Wunsch farbig hinterlegt (gelegt sieht man die Zeichen besser). Lösungsblatt: das Raster mit den Plättchen-Feldern hinterlegt, darunter die Zeichen. «Neu mischen» gibt andere Aufgaben und eine andere Verteilung. PDF.
@@ -470,7 +470,7 @@ gemeinsam/sprachen/<name>.js    Wörterbücher: deutscher Text → [Englisch, Fr
 gemeinsam/vorschau/             Beispielbilder der Startseiten-Karten: <id>.de.webp, <id>.en.webp, <id>.fr.webp
 gemeinsam/wortwahl.js           Baustein «Thema und Wörter»: Wortarten, KI-Vorschläge, eingebaute Listen, Wort-Chips
 gemeinsam/gitter.js             Baustein «Buchstabengitter»: Zeichnen, Markieren, Füllbuchstaben
-gemeinsam/pixelschrift.js       Baustein «Pixelschrift»: Ziffern und A–Z als Blockschrift aus 3 × 5 Feldern (Überlappende Folien, Schiebefenster, Nonogramm)
+gemeinsam/pixelschrift.js       Baustein «Pixelschrift»: Ziffern und A–Z als Blockschrift aus 3 × 5 Feldern (Folienpaare, Schiebefenster, Nonogramm)
 gemeinsam/toene.js              Baustein «Töne»: weiche Töne als selbst berechnete WAV-Dateien, abgespielt mit einem Audio-Element (Notenschrift und ihre Hörseite)
 api/woerter.php                 Server-Teil (PHP): fragt Mistral für Wortvorschläge; Schlüssel in api/geheim.php (entsteht beim Hochladen)
 api/uebersetzen.php             Server-Teil (PHP): übersetzt Wörter für das Triomino (Deutsch ↔ Englisch/Französisch), gleiche KI und gleicher Schlüssel
@@ -478,36 +478,36 @@ raetsel/zahlen-suchsel/         Art «Zahlen-Suchsel» des Suchsels (window.Zahl
   zahlen-suchsel.js             Kern (Ziffern bauen, Wörter verteilen), Oberfläche, Bedienung
   zahlen-suchsel.css            Aussehen dieser Art (nur aktiv, solange sie gewählt ist)
 raetsel/richtungssuchsel/       Art «Richtungs-Suchsel» des Suchsels (window.RichtungsSuchsel; Kern: Schlange aus Sätzen legen, Vorkommen zählen, Feld füllen; Zeichnen und Markieren mit gemeinsam/gitter.js)
-raetsel/suchsel/                der Generator «Suchsel»: Art wählen; Art «Wörter suchen» (Wörter setzen, Oberfläche, Bedienung)
+raetsel/suchsel/                der Generator «Suchsel»: Art wählen; Art «Wörter-Suchsel» (Wörter setzen, Oberfläche, Bedienung)
 raetsel/rebus/                  der Generator «Rebus»
   rebus.js                      Bilderliste, Kern (Zerlegung), Oberfläche, Bedienung
   rebus.css                     Aussehen dieses Generators
 raetsel/qr-code/                der Generator «QR-Code» (zum Ausmalen und fertige Codes)
 raetsel/labyrinth/              der Generator «Labyrinth»
-  labyrinth.js                  Art «Mit Start und Ziel» (Figuren) und Auswahl der Art
-  labyrinth-satz.js             Art «Mit Lösungssatz» (Buchstaben in jedem Feld)
-  labyrinth-schrift.js          Art «Weg schreibt den Satz» (Blockschrift, Umlauf um die Buchstaben, Irrwege)
+  labyrinth.js                  Art «Start und Ziel» (Figuren) und Auswahl der Art
+  labyrinth-satz.js             Art «Satz als Wegweiser» (Buchstaben in jedem Feld)
+  labyrinth-schrift.js          Art «Satz als Lösung» (Blockschrift, Umlauf um die Buchstaben, Irrwege)
 raetsel/emoji-rechnen/          der Generator «Emoji-Rechnen» (Kern: Rätsel bauen und prüfen; Oberfläche)
-raetsel/puzzle/                 der Generator «Puzzle»
+raetsel/puzzle/                 der Generator «Online-Puzzle»
   puzzle-spiel.js               das Spiel selbst (Teile, Mischen, Ziehen, Einrasten); auch für die Puzzle-Seite /P/<ID>/
   puzzle.js                     Oberfläche: Bild, Schwierigkeit, QR-Code
 raetsel/geheimschrift/          der Generator «Geheimschriften» (Kern: Verschlüsseln; Zeichen, Schlüssel, Caesar-Scheibe)
 raetsel/kreuzwort/              der Generator «Kreuzworträtsel» (Kern: Anordnen, freie Flächen für Bilder; Seite, Bilder, Lösung)
 raetsel/fleissner/              der Generator «Fleissner-Schablone» (Kern: Lochmuster, Drehen, Verschlüsseln; Raster und Schablone in mm)
-raetsel/kette/                  der Generator «Kettenrätsel» (Kern: Formen A–Z und 0–9, Paare belegen, Eindeutigkeit, Ablenker verteilen)
-raetsel/codeschloss/            der Generator «Code-Schloss» (Kern: Themen, Buchstabenschloss und Wörter, Wege in den Kästchen, Feld füllen, Satz im Feld, Sätze zu den Themen)
+raetsel/kette/                  der Generator «Verbinderätsel» (Kern: Formen A–Z und 0–9, Paare belegen, Eindeutigkeit, Ablenker verteilen)
+raetsel/codeschloss/            der Generator «Regenbogengitter» (Kern: Themen, Buchstabenschloss und Wörter, Wege in den Kästchen, Feld füllen, Satz im Feld, Sätze zu den Themen)
 raetsel/drehscheiben/           der Generator «Drehscheiben» (Kern: Grösse der Zeichen und Ringe, Wort, Satz setzen, Kreise auf Seiten verteilen)
 raetsel/regenbogen/             der Generator «Regenbogenrätsel» (Kern: Ziffern und Buchstaben als Striche, Punkte ergänzen, Ablenkformen, Farbreihen; Regenbogen und Formen als SVG)
 raetsel/rotfolie/               der Generator «Rotfolienrätsel» (Kern: Farben nach Rotanteil, Satz setzen, rotes Muster und Konfetti planen; Zeichnen im Canvas, Ansicht durch die Folie)
-raetsel/folien/                 der Generator «Überlappende Folien» (Kern: Zeichen auf zwei Karten teilen, Eindeutigkeit prüfen und reparieren; Karten, Ziehen am Bildschirm)
+raetsel/folien/                 der Generator «Folienpaare» (Kern: Zeichen auf zwei Karten teilen, Eindeutigkeit prüfen und reparieren; Karten, Ziehen am Bildschirm)
 raetsel/schiebefenster/         der Generator «Schiebefenster» (Kern: Streifen aus Negativ-Zeichen, Ablenkung, Prüfen aller Fensterstellen; Streifen, Fensterfolie, Schieben am Bildschirm)
-raetsel/legekaertchen/          der Generator «Legekärtchen» (Kern: Figuren aus Feldern, Auslegen mit Kärtchen, Kanten, Paare belegen; Kärtchenblätter, Lösung)
+raetsel/legekaertchen/          der Generator «Domino» (Kern: Figuren aus Feldern, Auslegen mit Kärtchen, Kanten, Paare belegen; Kärtchenblätter, Lösung)
 raetsel/blickwinkel/            der Generator «Blickwinkel» (Kern: Strichschrift, Sätze in die Form setzen und strecken, Sehnen der Form, Richtungen, Tarnlinien; Form als SVG, flacher Blick)
 raetsel/uhren/                  der Generator «Uhrenrätsel» (Kern: Ziffern als Striche zwischen 6 Uhren, Richtungen je Uhr, Uhrzeiten und Drehungen suchen, Zeit als Text; Uhren als SVG)
 raetsel/nonogramm/              der Generator «Nonogramm» (Kern: Text in Blockschrift aufs Raster, Zahlen, Linie lösen, Rätsel lösen, Hilfsfelder; Raster als SVG)
 raetsel/textformen/             der Generator «Textformen» (Kern: Formen als Radien, Spirale mit gemessenem Abstand, Schrift einpassen, Zeilen umbrechen; textPath in SVG)
 raetsel/morsecode/              der Generator «Morsecode» (Kern: Alphabet, Text lesen, Ablauf in Einheiten, Ton als Abtastwerte; Abspielen mit Web Audio, MP3 mit lamejs)
-raetsel/plaettchen/             der Generator «Plättchenrätsel» (Kern: Zeichen aufs Raster, Rechenaufgaben, Antworten aufteilen, Raster belegen und prüfen, Silbentrennung)
+raetsel/plaettchen/             der Generator «Mosaik» (Kern: Zeichen aufs Raster, Rechenaufgaben, Antworten aufteilen, Raster belegen und prüfen, Silbentrennung)
 raetsel/schuettelwoerter/       der Generator «Schüttelwörter» (Kern: Zufall, Wort schütteln mit Prüfung, Wort in Teile zerlegen)
 raetsel/fallbuchstaben/         der Generator «Fallende Buchstaben» (Kern: Satz in Zellen, Zeilen umbrechen, Buchstaben fallen lassen, automatische Breite)
 raetsel/buchstabenteile/        der Generator «Buchstaben-Teile» (Kern: Satz in Zeichen, in Teile schneiden, mischen ohne verratene Nachbarn)

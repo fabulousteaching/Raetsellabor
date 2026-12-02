@@ -1,4 +1,4 @@
-/* Rätsellabor – Labyrinth, Art «Mit Lösungssatz» (wird von labyrinth.js eingebunden, vor diesem laden)
+/* Rätsellabor – Labyrinth, Art «Satz als Wegweiser» (wird von labyrinth.js eingebunden, vor diesem laden)
    Ein Lösungssatz versteckt im Labyrinth: Jedes Feld trägt einen Buchstaben, ohne Lücken. Auf dem einzigen Weg vom
    Eingang (links) zum Ausgang (rechts) steht der Satz, Buchstabe für Buchstabe und ohne Leerzeichen. In allen Irrwegen
    stehen Zufallsbuchstaben aus dem Satz selbst, damit der richtige Weg nicht auffällt.
@@ -209,7 +209,7 @@ function vorlage(artKarte){
   '</section></div></div>';
 }
 
-// Für den Generator «Labyrinth» (raetsel/labyrinth/labyrinth.js): Art «Mit Lösungssatz»
+// Für den Generator «Labyrinth» (raetsel/labyrinth/labyrinth.js): Art «Satz als Wegweiser»
 window.LabyrinthSatz = { vorlage:vorlage, starte:starte, Kern:Kern };
 
 /* ===== Bedienung ===== */

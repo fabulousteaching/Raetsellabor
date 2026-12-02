@@ -1,4 +1,4 @@
-/* Rätsellabor – Generator «Überlappende Folien»
+/* Rätsellabor – Generator «Folienpaare» (früher «Überlappende Folien»)
    Jedes Zeichen des Codes (Blockschrift 3 × 5 Felder, gemeinsam/pixelschrift.js) wird auf zwei Karten verteilt: eine
    obere und eine untere. Auf Folie gedruckt und ausgeschnitten, legt man eine obere Karte genau auf eine untere – passen
    sie zusammen, ergänzen sich die blauen Felder zum Zeichen. Wahlweise liegen die passenden Karten untereinander, oder die
@@ -145,7 +145,7 @@ function reihen(n, M, breite, y0){
 }
 
 var VORLAGE = '<div class="uf">' +
-  tx('<header class="uf-kopf"><p class="augenbraue">Rätselgenerator</p><h1>Überlappende Folien</h1>') +
+  tx('<header class="uf-kopf"><p class="augenbraue">Rätselgenerator</p><h1>Folienpaare</h1>') +
     tx('<p>Karten mit blauen Feldern, auf Folie gedruckt: Wer die richtigen zwei Karten genau aufeinanderlegt, sieht ein Zeichen. Zusammen ergeben sie einen Code.</p></header>') +
   tx('<div class="uf-layout"><section class="uf-eingabe" aria-label="Eingaben">') +
     tx('<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">1</span><div><h2>Code</h2><p>Diese Zeichen erscheinen, wenn die Karten richtig liegen.</p></div></div>') +
@@ -187,7 +187,8 @@ var SYMBOL = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke
 
 Labor.registriere({
   id:'folien',
-  titel:'Überlappende Folien',
+  titel:'Folienpaare',
+  frueher:'Überlappende Folien',
   kurz:'Zwei Karten aufeinanderlegen – ein Zeichen erscheint',
   beschreibung:'Karten mit blauen Feldern zum Drucken auf Folie: Legt man die richtige obere Karte genau auf die richtige untere, ergänzen sich die Felder zu einer Ziffer oder einem Buchstaben. Zusammen ergeben sie einen Code. Mit Lösungsblatt.',
   merkmale:['Eigener Code', 'Gemischt oder untereinander', 'Mit Lösungsblatt'],
@@ -295,12 +296,12 @@ function starte(bereich){
     meldung('', ''); $('#ufBlatt').parentNode.hidden = false; $('#ufLoesung').parentNode.hidden = false; $('.uf-spiel').hidden = false;
     // feste Feldgrösse; passen nicht alle Karten auf ein Blatt, kommen die unteren auf ein zweites
     var o = st.opt, M = masse(ZELLE * MM), kopfH = (o.titelAn ? 46 : 0) + (o.anleitungAn ? 80 : 0), K = kartenSvg(M, 'beide'), zwei = K.hoehe + kopfH > 950;
-    var kopf = (o.titelAn ? tx('<h2>Überlappende Folien</h2>') : '') + (o.anleitungAn ? '<p class="uf-anleitung">' + esc(anleitung()) + '</p>' : ''), notiz = tx('<p class="uf-notiz">In Originalgrösse (100 %) auf Folie drucken.</p>');
+    var kopf = (o.titelAn ? tx('<h2>Folienpaare</h2>') : '') + (o.anleitungAn ? '<p class="uf-anleitung">' + esc(anleitung()) + '</p>' : ''), notiz = tx('<p class="uf-notiz">In Originalgrösse (100 %) auf Folie drucken.</p>');
     $('#ufBlatt').innerHTML = kopf + (zwei ? kartenSvg(M, 'oben').svg + tx('<p class="uf-notiz">Die unteren Karten sind auf dem nächsten Blatt.</p>') : K.svg) + notiz;
-    $('#ufBlatt2').innerHTML = zwei ? (o.titelAn ? tx('<h2>Überlappende Folien – untere Karten</h2>') : '') + kartenSvg(M, 'unten').svg + notiz : '';
+    $('#ufBlatt2').innerHTML = zwei ? (o.titelAn ? tx('<h2>Folienpaare – untere Karten</h2>') : '') + kartenSvg(M, 'unten').svg + notiz : '';
     $('#ufBlatt2').parentNode.hidden = !zwei;
     if (zwei) $('#ufZaehler').innerHTML += tx('<p class="uf-zaehler-info">Die Karten brauchen zwei Blätter: oben und unten je eines.</p>');
-    $('#ufLoesung').innerHTML = (o.titelAn ? tx('<h2>Überlappende Folien – Lösung</h2>') : tx('<p class="uf-anleitung"><b>Lösung</b></p>')) +
+    $('#ufLoesung').innerHTML = (o.titelAn ? tx('<h2>Folienpaare – Lösung</h2>') : tx('<p class="uf-anleitung"><b>Lösung</b></p>')) +
       tx('<p class="uf-anleitung">So liegen die Karten richtig aufeinander') + (gemischt() ? tx(' (Nummer der oberen Karte, Symbol der unteren)') : '') + tx('. Dunkelblau: Felder auf beiden Karten.</p>') + loesungSvg(M) +
       tx('<p class="uf-code-loesung">Code: <b>') + esc(Z.join('')) + '</b></p>';
     spielAufbauen();
@@ -387,7 +388,7 @@ function starte(bereich){
     if (!speicherOrt || !P) return;
     var name = Labor.pdfName('Ueberlappende-Folien', '').replace(/\.pdf$/, '.html');
     var inhalt = [$('#ufBlatt'), !$('#ufBlatt2').parentNode.hidden && $('#ufBlatt2'), st.opt.mitLoesung && $('#ufLoesung')].filter(Boolean).map(function(b, i){ var k = b.cloneNode(true); k.removeAttribute('id'); k.removeAttribute('aria-hidden'); if (i) k.classList.add('neue-seite'); return k.outerHTML; }).join('');
-    speicherOrt.save({ filename:name, data:Labor.blattDatei(tx('Überlappende Folien'), inhalt, '.uf-loesungsblatt{display:block}') }).catch(function(e){
+    speicherOrt.save({ filename:name, data:Labor.blattDatei(tx('Folienpaare'), inhalt, '.uf-loesungsblatt{display:block}') }).catch(function(e){
       if (e && e.code === 'declined') return;
       meldung('warnung', tx('<p>Das Speichern hat nicht geklappt') + (e && e.message ? ' (' + esc(e.message) + ')' : '') + '.</p>');
     });

@@ -135,7 +135,7 @@ var Kern = (function(){
 /* KERN-ENDE */
 
 /* ===== Vorlage: Oberfläche des Generators =====
-   Drei Arten wie beim Labyrinth: «Wörter suchen» (diese Datei), «Zahlen-Suchsel» (raetsel/zahlen-suchsel/, window.ZahlenSuchsel)
+   Drei Arten wie beim Labyrinth: «Wörter-Suchsel» (diese Datei), «Zahlen-Suchsel» (raetsel/zahlen-suchsel/, window.ZahlenSuchsel)
    und «Richtungs-Suchsel» (raetsel/richtungssuchsel/, window.RichtungsSuchsel).
    Karte 1 wählt die Art; darunter steht die Oberfläche der gewählten Art. */
 function kopfHtml(klasse){
@@ -146,7 +146,7 @@ function artKarte(art){
   function wahl(wert, titel, text){ return '<label><input type="radio" name="sbArt" value="' + wert + '"' + (art === wert ? ' checked' : '') + '><span><b>' + titel + '</b><small>' + text + '</small></span></label>'; }
   return '<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">1</span><div><h2>' + tx('Art des Suchsels') + '</h2></div></div>' +
     '<div class="sb-art" role="radiogroup" aria-label="' + tx('Art des Suchsels') + '">' +
-      wahl('woerter', tx('Wörter suchen'), tx('Das klassische Suchsel: Wörter kreuz und quer, auf Wunsch mit versteckter Nachricht')) +
+      wahl('woerter', tx('Wörter-Suchsel'), tx('Das klassische Suchsel: Wörter kreuz und quer, auf Wunsch mit versteckter Nachricht')) +
       wahl('zahl', tx('Zahlen-Suchsel'), tx('Die markierten Wörter bilden zusammen eine Zahl')) +
       wahl('richtung', tx('Richtungs-Suchsel'), tx('Ein Satz als Schlange – seine Richtungen öffnen das Schloss')) +
     '</div></div>';

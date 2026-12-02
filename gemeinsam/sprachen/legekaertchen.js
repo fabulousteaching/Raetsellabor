@@ -1,7 +1,7 @@
 /* Rätsellabor – Wörterbuch für «legekaertchen»: deutscher Text → [Englisch, Französisch] */
 Labor.woerter('legekaertchen', {
   // Titel und Beschreibung (Startseite, Menü)
-  'Legekärtchen': ['Matching Cards', 'Cartes à assembler'],
+  'Domino': ['Dominoes', 'Dominos'],
   'Kärtchen mit Paaren aneinanderlegen – eine Ziffer oder ein Buchstabe entsteht': ['Lay cards with pairs next to each other – a digit or letter takes shape', 'Assembler des cartes par paires – un chiffre ou une lettre se forme'],
   'Kärtchen von 5 × 10 cm zum Ausschneiden: An jeder Kante steht ein Begriff. Wer immer zwei passende Begriffe gegenüberlegt, bildet eine Ziffer oder einen Buchstaben. Deutsch, Mathe, Englisch, Französisch, Bilder oder eigene Paare – mit Lösungsblatt.': ['Cards of 5 × 10 cm to cut out: every edge carries a term. Always placing two matching terms opposite each other forms a digit or a letter. German, maths, English, French, pictures or your own pairs – with solution sheet.', 'Des cartes de 5 × 10 cm à découper : chaque bord porte une notion. En plaçant toujours face à face deux notions qui vont ensemble, on forme un chiffre ou une lettre. Allemand, maths, anglais, français, images ou vos propres paires – avec corrigé.'],
   'Viele Fächer und eigene Paare': ['Many subjects and your own pairs', 'De nombreuses branches et vos propres paires'],
@@ -115,7 +115,7 @@ Labor.woerter('legekaertchen', {
   'Es braucht mindestens {n} Paare – wähle mehr aus (z. B. einen grösseren Zahlenraum oder mehr Reihen).': ['At least {n} pairs are needed – choose more (e.g. a larger number range or more times tables).', 'Il faut au moins {n} paires – choisissez davantage (p. ex. un domaine numérique plus grand ou plus de livrets).'],
   'Für {z} braucht es mindestens {n} Paare.': ['{z} needs at least {n} pairs.', '{z} demande au moins {n} paires.'],
   'Für alle Ablenker reicht es nicht – es gibt weniger.': ['Not enough for all distractors – there will be fewer.', 'Pas assez pour tous les pièges – il y en aura moins.'],
-  'Legekärtchen – Seite {i} von {n}': ['Matching Cards – page {i} of {n}', 'Cartes à assembler – page {i} sur {n}'],
+  'Domino – Seite {i} von {n}': ['Dominoes – page {i} of {n}', 'Dominos – page {i} sur {n}'],
   'In Originalgrösse (100 %) drucken · Kärtchen 5 × 10 cm': ['Print at actual size (100 %) · cards 5 × 10 cm', 'Imprimer en taille réelle (100 %) · cartes 5 × 10 cm'],
-  'Legekärtchen – Lösung': ['Matching Cards – Solution', 'Cartes à assembler – Solution']
+  'Domino – Lösung': ['Dominoes – Solution', 'Dominos – Solution']
 });

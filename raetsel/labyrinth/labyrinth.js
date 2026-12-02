@@ -1,7 +1,7 @@
 /* Rätsellabor – Generator «Labyrinth» mit zwei Arten:
-   – «Mit Start und Ziel»: ein Labyrinth als Rechteck, Kreis, Herz oder Stern, Start links, Ziel rechts
+   – «Start und Ziel»: ein Labyrinth als Rechteck, Kreis, Herz oder Stern, Start links, Ziel rechts
      (mit einem Paar wie Maus → Käse). Darin ein «perfektes» Labyrinth (genau ein Weg zwischen zwei Feldern).
-   – «Mit Lösungssatz»: in jedem Feld ein Buchstabe, auf dem richtigen Weg steht der Satz (labyrinth-satz.js).
+   – «Satz als Wegweiser»: in jedem Feld ein Buchstabe, auf dem richtigen Weg steht der Satz (labyrinth-satz.js).
    Beide am Bildschirm lösbar (Weg ziehen), Druck mit Lösungsblatt. */
 (function(){
 'use strict';
@@ -206,9 +206,9 @@ function artKarte(art){
   function wahl(wert, titel, text){ return '<label><input type="radio" name="lbArt" value="' + wert + '"' + (art === wert ? ' checked' : '') + '><span><b>' + titel + '</b><small>' + text + '</small></span></label>'; }
   return tx('<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">1</span><div><h2>Art des Labyrinths</h2></div></div>') +
     tx('<div class="lb-art" role="radiogroup" aria-label="Art des Labyrinths">') +
-      wahl('figur', tx('Mit Start und Ziel'), tx('Rechteck, Kreis, Herz, Stern oder eine zufällige Form')) +
-      wahl('satz', tx('Mit Lösungssatz'), tx('In jedem Feld ein Buchstabe – der richtige Weg ergibt deinen Satz')) +
-      wahl('schrift', tx('Weg schreibt den Satz'), tx('Zeichnet man den richtigen Weg nach, erscheint dein Satz in Blockschrift')) +
+      wahl('figur', tx('Start und Ziel'), tx('Rechteck, Kreis, Herz, Stern oder eine zufällige Form')) +
+      wahl('satz', tx('Satz als Wegweiser'), tx('In jedem Feld ein Buchstabe – der richtige Weg ergibt deinen Satz')) +
+      wahl('schrift', tx('Satz als Lösung'), tx('Zeichnet man den richtigen Weg nach, erscheint dein Satz in Blockschrift')) +
     '</div></div>';
 }
 function figurVorlage(karte){
@@ -260,7 +260,7 @@ Labor.registriere({
   titel:'Labyrinth',
   kurz:'Labyrinthe mit Start und Ziel, mit Lösungssatz oder mit einem Weg, der den Satz schreibt',
   beschreibung:'Ein Labyrinth als Rechteck, Kreis, Herz, Stern oder in einer zufälligen Form – mit einem versteckten Lösungssatz (in jedem Feld ein Buchstabe, nur auf dem richtigen Weg ergeben sie deinen Satz) – oder eines, dessen richtiger Weg deinen Satz in Blockschrift schreibt.',
-  merkmale:['Figuren und Zufallsformen', 'Mit Lösungssatz', 'Weg schreibt den Satz', 'Mit Lösungsblatt'],
+  merkmale:['Figuren und Zufallsformen', 'Satz als Wegweiser', 'Satz als Lösung', 'Mit Lösungsblatt'],
   symbol:SYMBOL,
   css:'raetsel/labyrinth/labyrinth.css',
   html:KOPF,
@@ -287,7 +287,7 @@ function starte(bereich){
   return function(){ if (stopp) stopp(); };
 }
 
-/* ===== Bedienung «Mit Start und Ziel» ===== */
+/* ===== Bedienung «Start und Ziel» ===== */
 function starteFigur(bereich){
   var $ = function(s){ return bereich.querySelector(s); }, esc = Labor.esc, aus = false, NS = 'http://www.w3.org/2000/svg';
   var TAB = 'labyrinth-eingaben', OPT = 'labyrinth-einstellungen';

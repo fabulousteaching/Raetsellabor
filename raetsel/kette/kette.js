@@ -1,4 +1,4 @@
-/* Rätsellabor – Generator «Kettenrätsel» (Verbinde-Rätsel)
+/* Rätsellabor – Generator «Verbinderätsel» (früher «Kettenrätsel»)
    Kreise mit Wörtern oder Rechnungen. Wer bei START beginnt und jedes Wort mit seinem Partner in einem anderen Kreis
    verbindet, zeichnet einen Buchstaben oder eine Zahl. Jede Linie der Form ist ein Paar; jeder Kreis der Form enthält
    je ein Wort für jede Linie, die an ihn stösst. Dazu kommen Ablenker-Kreise, deren Wörter keinen Partner haben:
@@ -309,7 +309,7 @@ var Kern = (function(){
     abstandStrecke:abstandStrecke, verteilen:verteilen };
 })();
 /* KERN-ENDE */
-// Für andere Generatoren (z. B. Legekärtchen): Mathe-Aufgaben und Deutsch-Vorschläge
+// Für andere Generatoren (z. B. Domino, Mosaik): Mathe-Aufgaben und Deutsch-Vorschläge
 window.KettenKern = Kern;
 
 // Fach «deutsch» = Sprache der Seite (Reime, Mehrzahl, Gegenteile in dieser Sprache); Englisch und Französisch = Wörter mit deutscher Übersetzung
@@ -451,7 +451,7 @@ function lageBerechnen(r, rnd){
 }
 
 var VORLAGE = '<div class="kt">' +
-  tx('<header class="kt-kopf"><p class="augenbraue">Rätselgenerator</p><h1>Kettenrätsel</h1>') +
+  tx('<header class="kt-kopf"><p class="augenbraue">Rätselgenerator</p><h1>Verbinderätsel</h1>') +
     tx('<p>Kreise mit Wörtern oder Rechnungen: Wer bei START beginnt und jedes Wort mit seinem Partner verbindet, zeichnet einen Buchstaben oder eine Zahl. Ablenker-Kreise haben keinen Partner.</p></header>') +
   tx('<div class="kt-layout"><section class="kt-eingabe" aria-label="Eingaben">') +
     tx('<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">1</span><div><h2>Was soll erscheinen?</h2></div></div>') +
@@ -522,7 +522,8 @@ var SYMBOL = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke
 
 Labor.registriere({
   id:'kettenraetsel',
-  titel:'Kettenrätsel',
+  titel:'Verbinderätsel',
+  frueher:'Kettenrätsel',
   kurz:'Paare verbinden – ein Buchstabe oder eine Zahl erscheint',
   beschreibung:'Kreise mit Wörtern oder Rechnungen: Wer die Paare von START aus verbindet, zeichnet einen Buchstaben oder eine Zahl. Mathe, Deutsch, Englisch oder Französisch, mit Ablenker-Kreisen und Lösungsblatt.',
   merkmale:['Buchstaben A–Z und Zahlen 0–9', 'Jedes Wort mit genau einem Partner', 'Mit Lösungsblatt'],
@@ -565,7 +566,7 @@ function starte(bereich){
     try { localStorage.setItem(OPT, JSON.stringify(st.opt)); } catch(x){} }
   function speichern(){ clearTimeout(timer); timer = setTimeout(speichernJetzt, 200); }
   function meldung(art, html){ $('#ktMeldung').innerHTML = html ? '<div class="meldung ' + art + '">' + html + '</div>' : ''; }
-  function titel(){ return st.titel.trim() || tx('Kettenrätsel'); }
+  function titel(){ return st.titel.trim() || tx('Verbinderätsel'); }
   var warte = 0;
   function baldZeichnen(){ clearTimeout(warte); warte = setTimeout(zeichnen, 250); }
 

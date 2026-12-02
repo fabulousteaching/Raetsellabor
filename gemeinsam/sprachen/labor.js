@@ -19,11 +19,17 @@ Labor.woerter('labor', {
   'Rätsellabor – zur Startseite': ['Rätsellabor – home page', 'Rätsellabor – page d’accueil'],
   'Menü': ['Menu', 'Menu'],
   'Rätselgeneratoren für Schule und Freizeit': ['Puzzle generators for school and leisure', 'Générateurs d’énigmes pour l’école et les loisirs'],
-  'Das Rätsellabor macht aus deinen eigenen Inhalten fertige Rätsel für die Schule. Du gibst Wörter, Sätze oder eine Lösung ein, und das Labor baut daraus ein Arbeitsblatt mit Lösungsblatt. Die Kinder lösen es am Bildschirm oder auf Papier – das Blatt lädst du als PDF herunter.':
-    ['Rätsellabor turns your own content into ready-made puzzles for school. You enter words, sentences or a solution, and the lab builds a worksheet with a solution sheet. Children solve it on screen or on paper – you download the sheet as a PDF.',
-     'Rätsellabor transforme vos propres contenus en énigmes prêtes à l’emploi pour l’école. Vous saisissez des mots, des phrases ou une solution, et le labo en fait une fiche avec son corrigé. Les enfants la résolvent à l’écran ou sur papier – vous téléchargez la fiche en PDF.'],
+  'Im Rätsellabor schafft es jede und jeder, Magisches zu wirken! Erstelle in Sekundenschnelle verschiedenste Rätsel, die du als Einstieg mit der Klasse, Teil eines kompletten Escape-Spiels, oder in der Familie und unter Freunden einsetzt.':
+    ['In Rätsellabor, anyone can work magic! Create all kinds of puzzles in seconds – as a warm-up with your class, as part of a complete escape game, or for family and friends.',
+     'Au Rätsellabor, tout le monde peut faire de la magie ! Créez en quelques secondes toutes sortes d’énigmes : pour lancer une leçon avec votre classe, dans le cadre d’un escape game complet, en famille ou entre amis.'],
+  'Du definierst das Thema, den Lösungscode und den Schwierigkeitsgrad – und dann schaue und staune.':
+    ['You choose the topic, the solution code and the level of difficulty – then watch and be amazed.',
+     'Vous choisissez le thème, le code solution et le niveau de difficulté – il ne reste plus qu’à regarder et à s’émerveiller.'],
+  'Dein erstelltes Rätsel lässt sich einfach im Nachhinein anpassen und die Lösungen lädst du bequem zusammen mit dem Rätsel als PDF herunter.':
+    ['You can easily adjust your puzzle afterwards, and you download the solutions together with the puzzle as one PDF.',
+     'Votre énigme se modifie facilement après coup, et vous téléchargez les solutions avec l’énigme dans un seul PDF.'],
   'Rätsel im Labor': ['Puzzles in the lab', 'Les énigmes du labo'],
-  'Das Labor wächst Schritt für Schritt. Diese Generatoren sind schon bereit.': ['The lab grows step by step. These generators are ready to use.', 'Le labo grandit pas à pas. Ces générateurs sont déjà prêts.'],
+  'Unser Labor wird immer mal wieder durch Neues ergänzt. Du kannst auf neue Inspiration gespannt sein.': ['New things are added to our lab every now and then. Look forward to fresh inspiration.', 'Notre labo s’enrichit régulièrement de nouveautés. Attendez-vous à de nouvelles idées.'],
   'Generator suchen': ['Search generators', 'Rechercher un générateur'],
   'Suche leeren': ['Clear search', 'Effacer la recherche'],
   'Kein Generator gefunden. Versuch es mit einem anderen Wort.': ['No generator found. Try another word.', 'Aucun générateur trouvé. Essayez un autre mot.'],

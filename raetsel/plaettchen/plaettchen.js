@@ -1,9 +1,9 @@
-/* Rätsellabor – Generator «Plättchenrätsel»
+/* Rätsellabor – Generator «Mosaik» (früher «Plättchenrätsel»)
    Ein Raster: In jedem Feld steht eine Antwort. Dazu Plättchen mit Aufgaben zum Ausschneiden – genau so viele, wie die
    gewünschten Ziffern oder Buchstaben Felder haben (Blockschrift 3 × 5, window.Pixelschrift). Wer jedes Plättchen auf die
    richtige Antwort legt, sieht die Zeichen. Die übrigen Felder tragen Ablenk-Antworten, die nie die Antwort eines
    Plättchens sind – so passt jedes Plättchen nur auf seine Felder (gleiche Antwort auf mehreren Plättchen: dann gibt es
-   genau so viele Felder damit, die Form stimmt so oder so). Inhalte wie bei den Legekärtchen (window.KettenKern,
+   genau so viele Felder damit, die Form stimmt so oder so). Inhalte wie beim Domino (window.KettenKern,
    Paarliste). Raster, Plättchen, Lösungsblatt, PDF. */
 (function(){
 'use strict';
@@ -137,7 +137,7 @@ function chips(name, l){ return l.map(function(x){ return '<label><input type="r
 function kaestchen(name, l){ return l.map(function(x){ return '<label><input type="checkbox" name="' + name + '" value="' + x[0] + '"><span>' + x[1] + '</span></label>'; }).join(''); }
 
 var VORLAGE = '<div class="pt">' +
-  tx('<header class="pt-kopf"><p class="augenbraue">Rätselgenerator</p><h1>Plättchenrätsel</h1>') +
+  tx('<header class="pt-kopf"><p class="augenbraue">Rätselgenerator</p><h1>Mosaik</h1>') +
     tx('<p>Aufgaben auf Plättchen, Antworten im Raster: Wer jedes Plättchen auf seine Antwort legt, sieht Ziffern oder Buchstaben.</p></header>') +
   tx('<div class="pt-layout"><section class="pt-eingabe" aria-label="Eingaben">') +
     tx('<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">1</span><div><h2>Lösung</h2><p>Ziffern oder Buchstaben, die entstehen – 1 bis 4 Zeichen (Blockschrift 3 × 5).</p></div></div>') +
@@ -190,7 +190,8 @@ var SYMBOL = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke
 
 Labor.registriere({
   id:'plaettchen',
-  titel:'Plättchenrätsel',
+  titel:'Mosaik',
+  frueher:'Plättchenrätsel',
   kurz:'Plättchen auf die richtige Antwort legen – Ziffern erscheinen',
   beschreibung:'Plättchen mit Aufgaben zum Ausschneiden und ein Raster voller Antworten: Liegt jedes Plättchen auf seiner Antwort, erscheinen Ziffern oder Buchstaben. Ablenk-Antworten passen nie zu einem Plättchen. Mathe, Deutsch, Englisch, Französisch oder eigene Paare.',
   merkmale:['Zum Ausschneiden', 'Mathe und Sprachen', 'Mit Lösungsblatt'],
@@ -398,7 +399,7 @@ function starte(bereich){
     var quer = sHoch < 20 * MM && sQuer > sHoch, s = quer ? sQuer : sHoch, BB = quer ? BQ : B, sp = Math.floor((B - 2) / s), proSeite = sp * Math.floor(940 / s);
     var anleitung = tx('Schneide die Plättchen aus. Löse die Aufgabe auf jedem Plättchen und lege es auf das Feld mit der richtigen Antwort. ') +
       tx(z.length > 1 ? 'Nicht jede Antwort im Raster gehört zu einem Plättchen. Welche Zeichen entstehen?' : 'Nicht jede Antwort im Raster gehört zu einem Plättchen. Welche Ziffer oder welcher Buchstabe entsteht?');
-    var html = '<div class="pt-rahmen"><article class="pt-blatt pt-seite' + (quer ? ' blatt-quer' : '') + '">' + (o.titelAn ? tx('<h2>Plättchenrätsel</h2>') : '') + (o.anleitungAn ? '<p class="pt-anleitung">' + esc(anleitung) + '</p>' : '') +
+    var html = '<div class="pt-rahmen"><article class="pt-blatt pt-seite' + (quer ? ' blatt-quer' : '') + '">' + (o.titelAn ? tx('<h2>Mosaik</h2>') : '') + (o.anleitungAn ? '<p class="pt-anleitung">' + esc(anleitung) + '</p>' : '') +
       rasterSvg(R, s, false, BB) + (o.linie ? tx('<p class="pt-antwort">Lösung: <span class="pt-linie"></span></p>') : '') + '</article></div>';
     var gPl = einheit(R.plaettchen.map(function(x){ return x.a; }), s);
     for (var i = 0; i < R.plaettchen.length; i += proSeite){
@@ -408,7 +409,7 @@ function starte(bereich){
     }
     $('#ptSeiten').innerHTML = html;
     $('#ptLoesung').classList.toggle('blatt-quer', quer);
-    $('#ptLoesung').innerHTML = (o.titelAn ? tx('<h2>Plättchenrätsel – Lösung</h2>') : tx('<p class="pt-anleitung"><b>Lösung</b></p>')) + rasterSvg(R, s, true, BB) + tx('<p class="pt-loesung-text">Lösung: <b>') + esc(R.code) + '</b></p>';
+    $('#ptLoesung').innerHTML = (o.titelAn ? tx('<h2>Mosaik – Lösung</h2>') : tx('<p class="pt-anleitung"><b>Lösung</b></p>')) + rasterSvg(R, s, true, BB) + tx('<p class="pt-loesung-text">Lösung: <b>') + esc(R.code) + '</b></p>';
   }
 
   /* ---------- PDF, Herunterladen ---------- */
@@ -426,7 +427,7 @@ function starte(bereich){
     if (!speicherOrt || !R) return;
     var name = Labor.pdfName('Plaettchenraetsel', '').replace(/\.pdf$/, '.html');
     var inhalt = blaetter().map(function(b, i){ var k = b.cloneNode(true); k.removeAttribute('id'); k.removeAttribute('aria-hidden'); k.classList.remove('zeigen'); if (i) k.classList.add('neue-seite'); return k.outerHTML; }).join('');
-    speicherOrt.save({ filename:name, data:Labor.blattDatei(tx('Plättchenrätsel'), inhalt, '.pt-loesungsblatt{display:block}') }).catch(function(e){
+    speicherOrt.save({ filename:name, data:Labor.blattDatei(tx('Mosaik'), inhalt, '.pt-loesungsblatt{display:block}') }).catch(function(e){
       if (e && e.code === 'declined') return;
       meldung('warnung', tx('<p>Das Speichern hat nicht geklappt') + (e && e.message ? ' (' + esc(e.message) + ')' : '') + '.</p>');
     });

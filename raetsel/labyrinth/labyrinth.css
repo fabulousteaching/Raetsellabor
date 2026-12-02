@@ -95,7 +95,7 @@ svg.lb-svg .lb-figur{font-size:11px;text-anchor:middle;dominant-baseline:central
 }
 
 /* =========================================================================
-   Art «Mit Lösungssatz» (labyrinth-satz.js)
+   Art «Satz als Wegweiser» (labyrinth-satz.js)
    ========================================================================= */
 .sl-layout{display:grid;grid-template-columns:minmax(320px,440px) minmax(0,1fr);gap:24px;align-items:start}
 .sl-eingabe{display:grid;gap:16px;min-width:0}
@@ -157,7 +157,7 @@ svg.sl-svg .sl-pfeil{fill:none;stroke:var(--accent-dunkel,#005A90);stroke-width:
 svg.sl-svg .sl-loesung{fill:none;stroke:#1A8FD6;stroke-width:6.4;stroke-linecap:round;stroke-linejoin:round;opacity:.55;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 #slBlatt svg.sl-svg .sl-loesung{opacity:0;transition:opacity .2s}
 #slBlatt.zeige-loesung svg.sl-svg .sl-loesung{opacity:.5}
-/* Art «Weg schreibt den Satz»: Felder des Wegs gefüllt (die Buchstaben stehen deutlich da) und die Linie durch ihre Mitten */
+/* Art «Satz als Lösung»: Felder des Wegs gefüllt (die Buchstaben stehen deutlich da) und die Linie durch ihre Mitten */
 #lsBlatt svg.sl-svg{cursor:crosshair}
 svg.ls-svg .ls-felder{fill:#BFDDF3;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 svg.ls-svg .ls-loesung{fill:none;stroke:#005A90;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;-webkit-print-color-adjust:exact;print-color-adjust:exact}

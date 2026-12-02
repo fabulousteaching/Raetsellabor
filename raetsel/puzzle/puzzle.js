@@ -8,7 +8,7 @@ var tx = Labor.uebersetzer('puzzle');
 
 var TEILE = [[12, tx('Leicht')], [24, tx('Mittel')], [48, tx('Schwer')], [96, tx('Sehr schwer')], [150, tx('Profi')]];
 var VORLAGE = '<div class="pz">' +
-  tx('<header class="pz-kopf"><p class="augenbraue">Rätselgenerator</p><h1>Puzzle</h1>') +
+  tx('<header class="pz-kopf"><p class="augenbraue">Rätselgenerator</p><h1>Online-Puzzle</h1>') +
     tx('<p>Dein eigenes Bild wird zum Puzzle. Gepuzzelt wird direkt am Bildschirm oder mit einem QR-Code auf dem Tablet.</p></header>') +
   tx('<div class="pz-layout"><section class="pz-eingabe" aria-label="Eingaben">') +
     tx('<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">1</span><div><h2>Bild</h2><p>Ein Foto oder Bild von deinem Gerät.</p></div></div>') +
@@ -17,12 +17,12 @@ var VORLAGE = '<div class="pz">' +
         tx('<span class="pz-ablage-text" id="pzAblageText"><b>Bild auswählen</b><small>oder hierher ziehen</small></span></label>') +
       tx('<p class="hinweis">Am besten ein Bild im Querformat mit vielen Farben und Einzelheiten. Das Bild bleibt auf deinem Gerät – erst für einen QR-Code wird es auf deinem Server gespeichert. Bitte keine Fotos, auf denen Kinder zu erkennen sind.</p>') +
     '</div>' +
-    tx('<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">2</span><div><h2>Schwierigkeit</h2><p>Je mehr Teile, desto schwieriger.</p></div></div>') +
+    tx('<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">2</span><div><h2>Schwierigkeit</h2><p>Je mehr Teile, desto schwieriger. Fürs Puzzeln auf Smartphones höchstens 48 Teile verwenden.</p></div></div>') +
       tx('<div class="pz-stufen" role="radiogroup" aria-label="Anzahl Teile">') +
         TEILE.map(function(t){ return '<label><input type="radio" name="pzTeile" value="' + t[0] + '"><span><b>' + t[0] + tx(' Teile</b><small>') + t[1] + '</small></span></label>'; }).join('') + '</div>' +
       tx('<label class="opt"><input type="checkbox" id="pzVorlage"><span>Bild blass auf dem Brett zeigen (leichter)</span></label>') +
     '</div>' +
-    tx('<div class="karte" id="pzQrKarte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">3</span><div><h2>QR-Code zum Puzzle</h2><p>Die Kinder scannen den Code mit dem Tablet oder Handy und puzzeln dort.</p></div></div>') +
+    tx('<div class="karte" id="pzQrKarte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">3</span><div><h2>QR-Code zum Puzzle</h2><p>Code mit dem Tablet oder Smartphone scannen und lospuzzeln.</p></div></div>') +
       tx('<button type="button" class="btn primary" id="pzQr">QR-Code erstellen</button>') +
       '<p class="hinweis" id="pzQrInfo" aria-live="polite"></p>' +
       '<div class="pz-qr" id="pzQrErgebnis" hidden>' +
@@ -54,7 +54,8 @@ var SYMBOL = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke
 
 Labor.registriere({
   id:'puzzle',
-  titel:'Puzzle',
+  titel:'Online-Puzzle',
+  frueher:'Puzzle',
   kurz:'Online-Puzzle aus einem eigenen Bild, auch per QR-Code',
   beschreibung:'Dein eigenes Bild wird zum Puzzle mit 12 bis 150 Teilen. Gepuzzelt wird am Bildschirm – oder die Kinder scannen einen QR-Code und puzzeln auf dem Tablet.',
   merkmale:['Eigenes Bild hochladen', '12 bis 150 Teile', 'QR-Code zum Puzzle'],

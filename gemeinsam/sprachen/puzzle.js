@@ -2,6 +2,7 @@
 Labor.woerter('puzzle', {
   // Titel und Beschreibung (Startseite, Menü)
   'Puzzle': ['Jigsaw', 'Puzzle'],
+  'Online-Puzzle': ['Online Jigsaw', 'Puzzle en ligne'],
   'Online-Puzzle aus einem eigenen Bild, auch per QR-Code': ['Online jigsaw from your own picture, also via QR code', 'Puzzle en ligne à partir de votre image, aussi par code QR'],
   'Dein eigenes Bild wird zum Puzzle mit 12 bis 150 Teilen. Gepuzzelt wird am Bildschirm – oder die Kinder scannen einen QR-Code und puzzeln auf dem Tablet.': ['Your own picture becomes a jigsaw with 12 to 150 pieces. It is solved on screen – or the children scan a QR code and do the jigsaw on a tablet.', 'Votre image devient un puzzle de 12 à 150 pièces. On le fait à l’écran – ou les enfants scannent un code QR et le font sur une tablette.'],
   'Eigenes Bild hochladen': ['Upload your own picture', 'Téléverser votre image'],
@@ -17,11 +18,11 @@ Labor.woerter('puzzle', {
   'Bild auswählen': ['Choose picture', 'Choisir une image'],
   'oder hierher ziehen': ['or drag it here', 'ou glissez-la ici'],
   'Am besten ein Bild im Querformat mit vielen Farben und Einzelheiten. Das Bild bleibt auf deinem Gerät – erst für einen QR-Code wird es auf deinem Server gespeichert. Bitte keine Fotos, auf denen Kinder zu erkennen sind.': ['Best is a landscape picture with lots of colours and details. The picture stays on your device – it is only stored on the server for a QR code. Please no photos in which children can be recognised.', 'Idéalement une image en format paysage avec beaucoup de couleurs et de détails. L’image reste sur votre appareil – elle n’est enregistrée sur le serveur que pour un code QR. Pas de photos sur lesquelles on reconnaît des enfants, s’il vous plaît.'],
-  'Je mehr Teile, desto schwieriger.': ['The more pieces, the harder.', 'Plus il y a de pièces, plus c’est difficile.'],
+  'Je mehr Teile, desto schwieriger. Fürs Puzzeln auf Smartphones höchstens 48 Teile verwenden.': ['The more pieces, the harder. For puzzling on a smartphone, use 48 pieces at most.', 'Plus il y a de pièces, plus c’est difficile. Pour un puzzle sur smartphone, utilisez 48 pièces au maximum.'],
   'Anzahl Teile': ['Number of pieces', 'Nombre de pièces'],
   'Teile': ['pieces', 'pièces'],
   'Bild blass auf dem Brett zeigen (leichter)': ['Show the picture faintly on the board (easier)', 'Montrer l’image en pâle sur le plateau (plus facile)'],
-  'Die Kinder scannen den Code mit dem Tablet oder Handy und puzzeln dort.': ['The children scan the code with a tablet or phone and do the jigsaw there.', 'Les enfants scannent le code avec une tablette ou un téléphone et font le puzzle dessus.'],
+  'Code mit dem Tablet oder Smartphone scannen und lospuzzeln.': ['Scan the code with a tablet or smartphone and start puzzling.', 'Scannez le code avec une tablette ou un smartphone et lancez-vous.'],
   'QR-Code erstellen': ['Create QR code', 'Créer le code QR'],
   'Link kopieren': ['Copy link', 'Copier le lien'],
   'QR als Bild': ['QR as image', 'QR en image'],

@@ -1,4 +1,4 @@
-/* Rätsellabor – Generator «Code-Schloss»
+/* Rätsellabor – Generator «Regenbogengitter» (früher «Code-Schloss»)
    Ein Feld mit Buchstaben und Emojis. Daneben kleine Kästchen (2 × 2 Felder, 3 × 3 Punkte): An einem Punkt sitzt ein
    Emoji, an einem anderen das Schloss 🔐. Man sucht das Emoji im Feld und geht von dort genau so weit wie im Kästchen
    vom Emoji zum Schloss – dort steht ein Buchstabe. Die Emojis eines Themas haben verschiedene Farben (rot, orange,
@@ -380,7 +380,7 @@ function codeHtml(R, loesung){
 }
 
 var VORLAGE = '<div class="cs">' +
-  tx('<header class="cs-kopf"><p class="augenbraue">Rätselgenerator</p><h1>Code-Schloss</h1>') +
+  tx('<header class="cs-kopf"><p class="augenbraue">Rätselgenerator</p><h1>Regenbogengitter</h1>') +
     tx('<p>Ein Feld mit Buchstaben und Emojis: Jedes Kästchen zeigt, wie weit es vom Emoji bis zum Buchstaben ist. Die Farben der Emojis geben die Reihenfolge – so entsteht der Code fürs Schloss.</p></header>') +
   tx('<div class="cs-layout"><section class="cs-eingabe" aria-label="Eingaben">') +
     tx('<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">1</span><div><h2>Code</h2><p>Das Lösungswort fürs Schloss.</p></div></div>') +
@@ -434,7 +434,8 @@ var SYMBOL = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke
 
 Labor.registriere({
   id:'code-schloss',
-  titel:'Code-Schloss',
+  titel:'Regenbogengitter',
+  frueher:'Code-Schloss',
   kurz:'Emojis suchen, Wege gehen, den Code knacken',
   beschreibung:'Ein Feld mit Buchstaben und Emojis: Jedes Kästchen zeigt, wie weit es vom Emoji zum Buchstaben ist. Die Farben der Emojis geben die Reihenfolge – so entsteht der Code fürs Schloss. Mit Lösungsblatt.',
   merkmale:['Eigener Code (3–6 Zeichen)', 'Emoji-Themen in Regenbogenfarben', 'Am Bildschirm lösbar', 'Mit Lösungsblatt'],
@@ -545,7 +546,7 @@ function starte(bereich){
       (ziffern ? tx('Dort steht eine Ziffer. Schreibe sie unter den Punkt mit der Farbe des Emojis. Wie heisst der Code?') : tx('Dort steht ein Buchstabe. Schreibe ihn unter den Punkt mit der Farbe des Emojis. Wie heisst der Code?')) +
       (R && R.satz ? ' ' + tx('Zum Schluss: Lies alle Buchstaben im Feld der Reihe nach, Zeile für Zeile – sie ergeben einen Satz.') : '');
   }
-  function titel(){ return tx('Code-Schloss'); }
+  function titel(){ return tx('Regenbogengitter'); }
   function blattHtml(R, z, loesung, kopf){
     var o = st.opt;
     return (o.titelAn ? '<h2>' + esc(titel()) + (kopf ? ' ' + tx('– Lösung') : '') + '</h2>' : (kopf ? tx('<p class="cs-anleitung"><b>Lösung</b></p>') : '')) +
@@ -641,7 +642,7 @@ function starte(bereich){
   function fehler(t){ meldung('fehler', '<p>' + esc(t) + '</p>'); }
   // vor dem PDF «Lösung zeigen» ausschalten, damit das Arbeitsblatt ohne Lösung ins PDF kommt
   function ohneLoesung(){ var k = $('#csZeigeLoesung'); if (k.getAttribute('aria-pressed') === 'true'){ k.setAttribute('aria-pressed', 'false'); zeichnen(); } }
-  Labor.pdfKnopf($('#csPdf'), function(){ ohneLoesung(); return R && { blaetter:[$('#csBlatt'), st.opt.mitLoesung && $('#csLoesung')], name:Labor.pdfName('Code-Schloss', '') }; }, fehler);
+  Labor.pdfKnopf($('#csPdf'), function(){ ohneLoesung(); return R && { blaetter:[$('#csBlatt'), st.opt.mitLoesung && $('#csLoesung')], name:Labor.pdfName('Regenbogengitter', '') }; }, fehler);
   var speicherOrt = null;
   if (Labor.imArtefakt()){
     $('#csPdf').hidden = true;
@@ -650,9 +651,9 @@ function starte(bereich){
   $('#csHerunterladen').addEventListener('click', function(){
     if (!speicherOrt || !R) return;
     ohneLoesung();
-    var name = Labor.pdfName('Code-Schloss', '').replace(/\.pdf$/, '.html');
+    var name = Labor.pdfName('Regenbogengitter', '').replace(/\.pdf$/, '.html');
     var inhalt = [$('#csBlatt'), st.opt.mitLoesung && $('#csLoesung')].filter(Boolean).map(function(b, i){ var k = b.cloneNode(true); k.removeAttribute('id'); k.removeAttribute('aria-hidden'); if (i) k.classList.add('neue-seite'); return k.outerHTML; }).join('');
-    speicherOrt.save({ filename:name, data:Labor.blattDatei(tx('Code-Schloss'), inhalt, '.cs-loesungsblatt{display:block}') }).catch(function(e){
+    speicherOrt.save({ filename:name, data:Labor.blattDatei(tx('Regenbogengitter'), inhalt, '.cs-loesungsblatt{display:block}') }).catch(function(e){
       if (e && e.code === 'declined') return;
       meldung('warnung', '<p>' + tx('Das Speichern hat nicht geklappt') + (e && e.message ? ' (' + esc(e.message) + ')' : '') + '.</p>');
     });

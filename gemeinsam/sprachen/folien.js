@@ -1,7 +1,7 @@
 /* Rätsellabor – Wörterbuch für «folien»: deutscher Text → [Englisch, Französisch] */
 Labor.woerter('folien', {
   // Titel und Beschreibung (Startseite, Menü)
-  'Überlappende Folien': ['Overlapping Transparencies', 'Transparents superposés'],
+  'Folienpaare': ['Transparency Pairs', 'Paires de transparents'],
   'Zwei Karten aufeinanderlegen – ein Zeichen erscheint': ['Lay two cards on top of each other – a character appears', 'Superposer deux cartes – un signe apparaît'],
   'Karten mit blauen Feldern zum Drucken auf Folie: Legt man die richtige obere Karte genau auf die richtige untere, ergänzen sich die Felder zu einer Ziffer oder einem Buchstaben. Zusammen ergeben sie einen Code. Mit Lösungsblatt.': ['Cards with blue squares to print on transparency film: place the right top card exactly on the right bottom card and the squares complete each other into a digit or a letter. Together they make a code. With solution sheet.', 'Des cartes à cases bleues à imprimer sur transparent : en posant exactement la bonne carte du dessus sur la bonne carte du dessous, les cases se complètent pour former un chiffre ou une lettre. Ensemble, ils forment un code. Avec corrigé.'],
   'Gemischt oder untereinander': ['Mixed or in order', 'Mélangées ou dans l’ordre'],
@@ -38,9 +38,9 @@ Labor.woerter('folien', {
   'Für diesen Code finde ich keine eindeutige Aufteilung. Versuche «Neu mischen» oder andere Zeichen.': ['No unique split could be found for this code. Try «Shuffle again» or other characters.', 'Aucune répartition sans ambiguïté n’a été trouvée pour ce code. Essayez « Mélanger à nouveau » ou d’autres signes.'],
   'In Originalgrösse (100 %) auf Folie drucken.': ['Print at actual size (100 %) on transparency film.', 'Imprimer en taille réelle (100 %) sur transparent.'],
   'Die unteren Karten sind auf dem nächsten Blatt.': ['The bottom cards are on the next sheet.', 'Les cartes du dessous sont sur la fiche suivante.'],
-  'Überlappende Folien – untere Karten': ['Overlapping Transparencies – bottom cards', 'Transparents superposés – cartes du dessous'],
+  'Folienpaare – untere Karten': ['Transparency Pairs – bottom cards', 'Paires de transparents – cartes du dessous'],
   'Die Karten brauchen zwei Blätter: oben und unten je eines.': ['The cards need two sheets: one for the top cards and one for the bottom cards.', 'Les cartes demandent deux fiches : une pour le dessus et une pour le dessous.'],
-  'Überlappende Folien – Lösung': ['Overlapping Transparencies – Solution', 'Transparents superposés – Solution'],
+  'Folienpaare – Lösung': ['Transparency Pairs – Solution', 'Paires de transparents – Solution'],
   'So liegen die Karten richtig aufeinander': ['This is how the cards lie correctly on top of each other', 'Voici comment les cartes se superposent correctement'],
   '(Nummer der oberen Karte, Symbol der unteren)': ['(number of the top card, symbol of the bottom card)', '(numéro de la carte du dessus, symbole de celle du dessous)'],
   '. Dunkelblau: Felder auf beiden Karten.': ['. Dark blue: squares on both cards.', '. Bleu foncé : cases sur les deux cartes.'],
