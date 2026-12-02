@@ -339,3 +339,15 @@ a.raetsel-karte:hover .oeffnen{background:var(--accent);color:var(--auf-akzent)}
 .sb-art input:checked + span{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 .sb-art input:focus-visible + span{outline:2px solid var(--accent-2);outline-offset:2px}
 @media (max-width:400px){ .sb-art{grid-template-columns:1fr} }
+
+/* Buchstabenschloss (gemeinsam/schloss.js): Räder-Tabelle und «einstellbar» – Regenbogengitter, Kreuzworträtsel */
+.schloss-info{color:var(--muted);margin:4px 0 0}
+.schloss-info.ja{color:var(--ok)}
+.schloss-raeder{margin-top:10px;font-size:.88rem}
+.schloss-raeder summary{cursor:pointer;color:var(--muted);font-weight:600}
+.schloss-raeder summary:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px;border-radius:4px}
+.schloss-raeder-tabelle{display:grid;gap:3px;margin-top:8px;max-width:260px}
+.schloss-raeder-tabelle div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;align-items:center}
+.schloss-raeder-tabelle b{text-align:center;color:#1E88E5;font-weight:700;font-size:.85rem}
+.schloss-raeder-tabelle span{text-align:center;padding:3px 0;border:1px solid var(--line);border-radius:5px;background:#fff;font-weight:700;font-size:.85rem}
+.schloss-raeder .hinweis{margin-top:6px}

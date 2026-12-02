@@ -24,6 +24,9 @@
 .kw-zeile.kw-neu input{border-style:dashed;background:#F8FAFC}
 .kw-zeile.kw-neu .kw-x{visibility:hidden}
 .kw-zaehler{margin-top:10px;font-size:.88rem}
+.kw-lw-zeile{display:flex;gap:8px;align-items:center}
+.kw-lw-zeile input{flex:1;min-width:0}
+.kw-lw-zeile .btn{flex:none}
 .kw-zaehler p{margin:6px 0 0}
 .kw-zaehler-haupt{padding:8px 11px;border-radius:9px;margin:0!important}
 .kw-zaehler-haupt.ok{background:var(--ok-soft);color:var(--ok)}

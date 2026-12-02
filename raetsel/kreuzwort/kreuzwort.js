@@ -216,9 +216,13 @@ var VORLAGE = '<div class="kw">' +
       tx('<button type="button" class="btn klein kw-auto" id="kwBilderAuto" hidden>Bilder automatisch verteilen</button>') +
     '</div>' +
     tx('<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">3</span><div><h2>Lösungswort</h2><p>Freiwillig – wie bei klassischen Kreuzworträtseln.</p></div></div>') +
-      tx('<label class="feld-label" for="kwLoesungswort">Lösungswort</label><input type="text" id="kwLoesungswort" maxlength="20" autocomplete="off" spellcheck="false">') +
+      tx('<label class="feld-label" for="kwLoesungswort">Lösungswort</label>') +
+      '<div class="kw-lw-zeile"><input type="text" id="kwLoesungswort" maxlength="20" autocomplete="off" spellcheck="false">' +
+        tx('<button type="button" class="btn klein" id="kwSchlossWort" title="Ein Wort vorschlagen, das sich am Buchstabenschloss einstellen lässt und dessen Buchstaben im Gitter vorkommen">Wort fürs Schloss</button></div>') +
       '<div class="kw-zaehler" id="kwLoesungInfo" aria-live="polite"></div>' +
       tx('<p class="hinweis">Jeder Buchstabe des Lösungsworts bekommt ein graues Feld im Gitter, mit einer kleinen Zahl. Unter den Hinweisen stehen die Kästchen fürs Lösungswort. «Neu anordnen» wählt auch andere Felder.</p>') +
+      tx('<p class="hinweis">«Wort fürs Schloss» schlägt ein Wort vor, das sich an eurem Buchstabenschloss einstellen lässt und dessen Buchstaben alle im Gitter stehen.</p>') +
+      Buchstabenschloss.raederHtml(tx) +
     '</div>' +
     tx('<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">4</span><div><h2>Blatt</h2></div></div>') +
       tx('<label class="opt"><input type="checkbox" id="kwLaenge"><span>Anzahl Buchstaben beim Hinweis angeben</span></label>') +
@@ -339,6 +343,14 @@ function starte(bereich){
   zeilenZeigen();
   $('#kwLoesungswort').value = st.loesung;
   $('#kwLoesungswort').addEventListener('input', function(){ st.loesung = this.value; speichern(); clearTimeout(warte); warte = setTimeout(seiten, 250); });
+  /* «Wort fürs Schloss»: ein Wort aus der Liste des Buchstabenschlosses, dessen Buchstaben alle im Gitter vorkommen
+     (jedes Feld nur einmal); möglichst nicht das gleiche wie vorher */
+  $('#kwSchlossWort').addEventListener('click', function(){
+    if (!raetsel){ $('#kwLoesungInfo').innerHTML = '<p class="warnung">' + tx('Schreibe zuerst Wörter und Hinweise – das Lösungswort braucht Buchstaben aus dem Gitter.') + '</p>'; return; }
+    var alt = Kern.wort(st.loesung), passt = Buchstabenschloss.woerter(Labor.sprache).filter(function(w){ return w !== alt && !Kern.loesungsfelder(raetsel, w, st.seed).fehlt.length; });
+    if (!passt.length){ $('#kwLoesungInfo').innerHTML = '<p class="warnung">' + tx('Kein Wort des Buchstabenschlosses lässt sich aus den Buchstaben im Gitter legen. Ergänze weitere Wörter.') + '</p>'; return; }
+    st.loesung = passt[Math.floor(Math.random() * passt.length)]; $('#kwLoesungswort').value = st.loesung; speichern(); seiten();
+  });
   $('#kwTitel').value = st.titel;
   $('#kwTitel').addEventListener('input', function(){ st.titel = this.value; speichern(); seiten(); });
   $('#kwLaenge').checked = st.opt.laenge;
@@ -407,10 +419,12 @@ function starte(bereich){
   }
   function lwInfo(){
     var w = Kern.wort(st.loesung), el = $('#kwLoesungInfo');
-    if (!w || !raetsel){ el.innerHTML = w && !raetsel ? '' : ''; return; }
+    if (!w){ el.innerHTML = ''; return; }
+    var schloss = Buchstabenschloss.infoHtml(Array.from(w), tx, esc);
+    if (!raetsel){ el.innerHTML = schloss; return; }
     var lw = lwFelder(raetsel);
-    el.innerHTML = lw.fehlt.length ? '<p class="warnung">' + tx('Im Gitter fehlen Buchstaben fürs Lösungswort: {b}. Ergänze Wörter mit diesen Buchstaben oder wähle ein anderes Lösungswort.', { b:esc(lw.fehlt.join(', ')) }) + '</p>'
-      : '<p>' + tx('Lösungswort {w}: {n} graue Felder im Gitter.', { w:'<b>' + esc(w) + '</b>', n:lw.felder.length }) + '</p>';
+    el.innerHTML = (lw.fehlt.length ? '<p class="warnung">' + tx('Im Gitter fehlen Buchstaben fürs Lösungswort: {b}. Ergänze Wörter mit diesen Buchstaben oder wähle ein anderes Lösungswort.', { b:esc(lw.fehlt.join(', ')) }) + '</p>'
+      : '<p>' + tx('Lösungswort {w}: {n} graue Felder im Gitter.', { w:'<b>' + esc(w) + '</b>', n:lw.felder.length }) + '</p>') + schloss;
   }
   function leer(text){
     $('#kwBlatt').innerHTML = ''; $('#kwLoesung').innerHTML = ''; $('#kwRahmen').hidden = true; gewaehlt = -1; $('#kwBildLeiste').hidden = true; letzte = null;

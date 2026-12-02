@@ -52,33 +52,10 @@ var Kern = (function(){
     }
     return l.length ? l[Math.floor(rnd() * l.length)] : null;
   }
-  /* Buchstabenschloss mit 5 Rädern, je 10 Zeichen (wie das Schloss der Lehrperson). Ein Wort lässt sich einstellen, wenn
-     sein 1. Buchstabe auf Rad 1 steht, der 2. auf Rad 2 usw.; Wörter mit 4 Buchstaben stellen Rad 5 auf «-».
-     → null (einstellbar), { laenge:true } oder { rad (1–5), c } – das erste Rad ohne dieses Zeichen */
-  var SCHLOSS = ['MSTABCDEJL', 'AOELIHURNT', 'TACDEILNRS', 'CSNEYALITO', 'HSKLDYNAE-'];
-  function amSchloss(codeZ){
-    if (codeZ.length < 4 || codeZ.length > 5) return { laenge:true };
-    for (var i = 0; i < 5; i++){ var c = codeZ[i] || '-'; if (SCHLOSS[i].indexOf(c) < 0) return { rad:i + 1, c:c }; }
-    return null;
-  }
-  // Wörter, die sich am Buchstabenschloss einstellen lassen (alle geprüft) – «Andere» schlägt nur diese vor
-  var WOERTER = SPR === 'en' ? ['ALIEN', 'ARENA', 'ATLAS', 'BACON', 'BEACH', 'BEANS', 'BELLS', 'BENCH', 'BOATS', 'BONES', 'BRAIN', 'BREAD', 'BRICK',
-      'CANAL', 'CHAIN', 'CHALK', 'CHESS', 'CHILD', 'CHINA', 'CLEAN', 'CORAL', 'DAISY', 'DANCE', 'DOLLS', 'DRESS', 'DRINK', 'EARLY', 'EARTH', 'JEANS',
-      'JELLY', 'JOLLY', 'LUNCH', 'MATCH', 'MELON', 'METAL', 'MONEY', 'SALAD', 'SALON', 'SALTY', 'SATIN', 'SHELL', 'SHINE', 'SNAIL', 'SOLID', 'STAND',
-      'STEAK', 'STICK', 'STILL', 'SUNNY', 'TEACH', 'TEETH', 'TENTS', 'TILES', 'TOTAL', 'TRAIL', 'TRAIN', 'TREES', 'TRICK',
-      'BALL', 'BELL', 'BOAT', 'BONE', 'COAT', 'COIN', 'CORN', 'DOLL', 'EARS', 'JULY', 'JUNE', 'LADY', 'MAIL', 'MEAL', 'MILE', 'MOLE', 'SAIL', 'SALT',
-      'SEAL', 'STAY', 'TAIL', 'TENT', 'TIDE', 'TILE', 'TOES', 'TONE', 'TREE', 'TRIO']
-    : SPR === 'fr' ? ['BALLE', 'BELLE', 'BIDON', 'BILLE', 'BONNE', 'BOTTE', 'BULLE', 'CANAL', 'CANNE', 'CARTE', 'CASSE', 'CHIEN', 'COLLE', 'CORNE',
-      'COTON', 'CRAIE', 'DANSE', 'DENTS', 'JETON', 'JOLIE', 'LAINE', 'LANCE', 'LILAS', 'LISTE', 'MALIN', 'MALLE', 'MARIN', 'MATIN', 'MELON', 'MERLE',
-      'MOINS', 'SALLE', 'SALON', 'SORTE', 'SUITE', 'TALON', 'TANTE', 'TARTE', 'TASSE', 'TENTE', 'TOILE', 'TONNE', 'TOTAL', 'TRACE', 'TRAIN',
-      'BAIN', 'BIEN', 'BOIS', 'BRAS', 'CHAT', 'CIEL', 'COIN', 'DENT', 'DUNE', 'JOIE', 'JUIN', 'LAIT', 'LIEN', 'LIRE', 'LOIN', 'LUNE', 'MAIN', 'MAIS',
-      'MIEL', 'MOTO', 'SOIE', 'SOLO', 'TOIT', 'TRIO']
-    : ['SONNE', 'TISCH', 'STEIN', 'TANTE', 'MALEN', 'LESEN', 'BADEN', 'MILCH', 'LINIE', 'LISTE', 'TASSE', 'TORTE', 'TINTE', 'BIENE',
-    'BIRNE', 'LINSE', 'LEINE', 'BESEN', 'TANNE', 'TONNE', 'ENTEN', 'EULEN', 'MITTE', 'SEITE', 'ERNTE', 'MUSIK', 'TITEL', 'TEICH', 'MEISE',
-    'MOLCH', 'MOTTE', 'ATLAS', 'DUDEN', 'STALL', 'STROH', 'ALLEE', 'EISEN', 'LADEN', 'BODEN', 'STILL', 'LEISE', 'BUNTE', 'STIEL', 'LILIE',
-    'ARENA', 'BLASE', 'SOSSE', 'BASEL', 'BEINE',
-    'ENTE', 'EULE', 'DOSE', 'BALL', 'BETT', 'BEIN', 'SEIL', 'ERDE', 'BREI', 'AUTO', 'MAIS', 'EINS', 'DREI', 'JUNI', 'JULI', 'LILA', 'DORN',
-    'TORE', 'BLEI', 'TOLL', 'BUNT', 'TEIL', 'BERN', 'BIEL', 'AARE', 'TELL', 'DINO', 'MARS', 'AULA'];
+  /* Buchstabenschloss mit 5 Rädern, je 10 Zeichen (wie das Schloss der Lehrperson): gemeinsamer Baustein gemeinsam/schloss.js.
+     Hier nur die Wörter, die sich einstellen lassen – «Andere» schlägt nur diese vor. */
+  var SCHLOSS = Buchstabenschloss.RAEDER, amSchloss = Buchstabenschloss.pruefen;
+  var WOERTER = Buchstabenschloss.woerter(SPR);
   // Punkte am Rand eines Kästchens mit gr × gr Feldern (Ecken und Randpunkte), [x, y] von 0 bis gr, y nach unten
   function punkte(gr){ var l = []; for (var y = 0; y <= gr; y++) for (var x = 0; x <= gr; x++) if (!x || !y || x === gr || y === gr) l.push([x, y]); return l; }
   var PUNKTE = punkte(2);
@@ -389,10 +366,7 @@ var VORLAGE = '<div class="cs">' +
         tx('<button type="button" class="btn klein" id="csZufall" title="Ein anderes Wort vorschlagen">Andere</button></div>') +
       tx('<p class="hinweis">3 bis 6 Buchstaben oder Ziffern – so viele, wie das Thema Farben hat. «Andere» schlägt deutsche Wörter vor, die sich am Buchstabenschloss einstellen lassen.</p>') +
       '<div class="cs-zaehler" id="csZaehler" aria-live="polite"></div>' +
-      tx('<details class="cs-raeder"><summary>Räder des Buchstabenschlosses</summary><div class="cs-raeder-tabelle" role="table" aria-label="Buchstaben auf den 5 Rädern (Spalten)">') +
-        '<div role="row">' + Kern.SCHLOSS.map(function(r, i){ return '<b role="columnheader">' + (i + 1) + '</b>'; }).join('') + '</div>' +
-        Kern.SCHLOSS[0].split('').map(function(x, j){ return '<div role="row">' + Kern.SCHLOSS.map(function(r){ var c = r.charAt(j); return '<span role="cell">' + (c === '-' ? '–' : c) + '</span>'; }).join('') + '</div>'; }).join('') +
-      tx('</div><p class="hinweis">Ein Buchstabe pro Rad, in dieser Reihenfolge. Wörter mit 4 Buchstaben: Rad 5 auf «–».</p></details>') +
+      Buchstabenschloss.raederHtml(tx) +
     '</div>' +
     tx('<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">2</span><div><h2>Emojis</h2><p>Jedes Thema hat Emojis in passenden Farben.</p></div></div>') +
       tx('<div class="cs-themen" role="radiogroup" aria-label="Emoji-Thema">') + Kern.THEMEN.map(function(T){
@@ -561,9 +535,7 @@ function starte(bereich){
     var o = st.opt, max = Kern.farbenVon(o.thema).length, alle = Kern.code(st.code), z = alle.slice(0, max), T = Kern.thema(o.thema), h = '';
     if (alle.length > max) h += '<p class="warnung">' + tx('«{t}» hat {n} Farben – es werden die ersten {n} Zeichen verwendet.', { t:esc(tx(T.name)), n:max }) + '</p>';
     if (z.length && z.length < 3) h += tx('<p class="warnung">Es braucht mindestens 3 Zeichen.</p>');
-    var sl = Kern.amSchloss(z);
-    if (z.length >= 3) h += sl ? '<p class="cs-schloss-info">' + tx('Am Buchstabenschloss nicht einstellbar:') + ' ' + (sl.laenge ? tx('Es hat 5 Räder – es braucht 4 oder 5 Buchstaben.') : tx('Rad {r} hat kein «{c}».', { r:sl.rad, c:esc(sl.c) })) + '</p>'
-      : '<p class="cs-schloss-info ja">' + (z.length === 4 ? tx('🔒 Lässt sich am Buchstabenschloss einstellen (Rad 5 auf «–»).') : tx('🔒 Lässt sich am Buchstabenschloss einstellen.')) + '</p>';
+    if (z.length >= 3) h += Buchstabenschloss.infoHtml(z, tx, esc);
     $('#csZaehler').innerHTML = z.length ? '<p class="cs-zaehler-haupt ' + (z.length >= 3 ? 'ok' : 'fehlt') + '">' + tx('Code: {c} ({n} Zeichen)', { c:'<b>' + esc(z.join('')) + '</b>', n:z.length }) + '</p>' + h : '';
     var leer = z.length < 3;
     ['#csZeigeLoesung', '#csNeu', '#csPdf', '#csHerunterladen'].forEach(function(s){ $(s).disabled = leer; });

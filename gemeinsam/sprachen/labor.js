@@ -162,5 +162,14 @@ Labor.woerter('labor', {
   'Eigene Wörter': ['Your own words', 'Vos propres mots'],
   'Am Bildschirm lösbar': ['Can be solved on screen', 'Se résout à l’écran'],
   'Wähle links {x}.': ['On the left, choose {x}.', 'Choisissez à gauche {x}.'],
-  'Seite {i} von {n}': ['page {i} of {n}', 'page {i} sur {n}']
+  'Seite {i} von {n}': ['page {i} of {n}', 'page {i} sur {n}'],
+  // Buchstabenschloss (gemeinsam/schloss.js)
+  'Räder des Buchstabenschlosses': ['Wheels of the letter lock', 'Roues du cadenas à lettres'],
+  'Buchstaben auf den 5 Rädern (Spalten)': ['Letters on the 5 wheels (columns)', 'Lettres sur les 5 roues (colonnes)'],
+  'Ein Buchstabe pro Rad, in dieser Reihenfolge. Wörter mit 4 Buchstaben: Rad 5 auf «–».': ['One letter per wheel, in this order. Words with 4 letters: wheel 5 on «–».', 'Une lettre par roue, dans cet ordre. Mots de 4 lettres : roue 5 sur « – ».'],
+  'Am Buchstabenschloss nicht einstellbar:': ['Cannot be set on the letter lock:', 'Impossible à régler sur le cadenas à lettres :'],
+  'Es hat 5 Räder – es braucht 4 oder 5 Buchstaben.': ['It has 5 wheels – 4 or 5 letters are needed.', 'Il a 5 roues – il faut 4 ou 5 lettres.'],
+  'Rad {r} hat kein «{c}».': ['Wheel {r} has no «{c}».', 'La roue {r} n’a pas de « {c} ».'],
+  '🔒 Lässt sich am Buchstabenschloss einstellen (Rad 5 auf «–»).': ['🔒 Can be set on the letter lock (wheel 5 on «–»).', '🔒 Peut être réglé sur le cadenas à lettres (roue 5 sur « – »).'],
+  '🔒 Lässt sich am Buchstabenschloss einstellen.': ['🔒 Can be set on the letter lock.', '🔒 Peut être réglé sur le cadenas à lettres.'],
 });
