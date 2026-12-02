@@ -118,3 +118,11 @@ details.optionen[open] summary{margin-bottom:12px}
   body.mit-loesung .rb-loesungsblatt{display:block;break-before:page}
   .rb-eintrag{break-inside:avoid}
 }
+/* Sprache der Rätsel (Chips) */
+.rb-sprachen{display:flex;flex-wrap:wrap;gap:6px}
+.rb-sprachen label{position:relative;cursor:pointer}
+.rb-sprachen input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.rb-sprachen span{display:inline-block;padding:6px 14px;border:1px solid var(--line-2);border-radius:999px;background:#fff;font-size:.88rem;font-weight:600;color:var(--muted);transition:border-color .15s,background .15s,color .15s}
+.rb-sprachen label:hover span{border-color:var(--accent-line)}
+.rb-sprachen input:checked + span{background:var(--accent);border-color:var(--accent);color:var(--auf-akzent)}
+.rb-sprachen input:focus-visible + span{outline:2px solid var(--accent-2);outline-offset:2px}

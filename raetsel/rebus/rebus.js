@@ -16,13 +16,14 @@ var tx = Labor.uebersetzer('rebus');
 var Kern = (function(){
 'use strict';
 
-/* Sprache der Bildnamen: Deutsch, Englisch oder Französisch (Französisch ohne Akzente, wie im Rätsel geschrieben) */
+/* Sprache der Bildnamen: Deutsch, Englisch, Französisch oder Italienisch (ohne Akzente, wie im Rätsel geschrieben).
+   Standard ist die Sprache der Seite; im Generator lässt sie sich unabhängig davon wählen (Kern.sprache). */
 var SPRACHE = (typeof Labor !== 'undefined' && Labor.sprache) || 'de';
+var NAMEN_IT = 'CUOCO👨‍🍳 PILOTA👨‍✈️ PITTORE👨‍🎨 CONTADINO👨‍🌾 ASTRONAUTA👨‍🚀 MAESTRO👨‍🏫 MEDICO👨‍⚕️ CANE🐶 GATTO🐱 TOPO🐭 CRICETO🐹 CONIGLIO🐰 VOLPE🦊 ORSO🐻 PANDA🐼 KOALA🐨 TIGRE🐯 LEONE🦁 MUCCA🐮 MAIALE🐷 RANA🐸 SCIMMIA🐵 GALLINA🐔 PINGUINO🐧 UCCELLO🐦 PULCINO🐤 ANATRA🦆 AQUILA🦅 GUFO🦉 LUPO🐺 CAVALLO🐴 UNICORNO🦄 APE🐝 BRUCO🐛 FARFALLA🦋 LUMACA🐌 COCCINELLA🐞 FORMICA🐜 RAGNO🕷️ TARTARUGA🐢 SERPENTE🐍 LUCERTOLA🦎 POLPO🐙 GRANCHIO🦀 ARAGOSTA🦞 PESCE🐟 DELFINO🐬 BALENA🐳 SQUALO🦈 COCCODRILLO🐊 ELEFANTE🐘 GIRAFFA🦒 ZEBRA🦓 CAMMELLO🐫 CANGURO🦘 PECORA🐑 CAPRA🐐 CERVO🦌 GALLO🐓 TACCHINO🦃 PAPPAGALLO🦜 CIGNO🦢 FENICOTTERO🦩 PAVONE🦚 COLOMBA🕊️ RICCIO🦔 PIPISTRELLO🦇 SCOIATTOLO🐿️ LONTRA🦦 TORO🐂 RINOCERONTE🦏 IPPOPOTAMO🦛 RATTO🐀 BRADIPO🦥 GORILLA🦍 LAMA🦙 LEOPARDO🐆 DINOSAURO🦕 DRAGO🐉 SCORPIONE🦂 VERME🪱 SCARABEO🪲 MOSCA🪰 ZANZARA🦟 FOCA🦭 MELA🍎 PERA🍐 BANANA🍌 UVA🍇 FRAGOLA🍓 CILIEGIA🍒 LIMONE🍋 ARANCIA🍊 ANGURIA🍉 ANANAS🍍 KIWI🥝 COCCO🥥 AVOCADO🥑 CAROTA🥕 MAIS🌽 CETRIOLO🥒 POMODORO🍅 PATATA🥔 CIPOLLA🧅 AGLIO🧄 BROCCOLO🥦 PEPERONE🫑 OLIVA🫒 FUNGO🍄 ARACHIDE🥜 CASTAGNA🌰 PANE🍞 BRETZEL🥨 CORNETTO🥐 BAGUETTE🥖 FORMAGGIO🧀 UOVO🥚 BURRO🧈 PANCETTA🥓 CIALDA🧇 PANCAKE🥞 PIZZA🍕 HAMBURGER🍔 PATATINE🍟 PANINO🥪 SPAGHETTI🍝 RISO🍚 SUSHI🍣 TORTA🍰 BISCOTTO🍪 CIAMBELLA🍩 POPCORN🍿 CIOCCOLATO🍫 CARAMELLA🍬 LECCALECCA🍭 MIELE🍯 LATTE🥛 CAFFE☕ TE🍵 SUCCO🧃 GHIACCIO🧊 SALE🧂 CUCCHIAIO🥄 COLTELLO🔪 PENTOLA🍲 SOLE☀️ LUNA🌙 STELLA⭐ NUVOLA☁️ ARCOBALENO🌈 FULMINE⚡ FIOCCO❄️ PUPAZZO⛄ FUOCO🔥 GOCCIA💧 ONDA🌊 VULCANO🌋 MONTAGNA⛰️ ISOLA🏝️ SASSO🪨 LEGNO🪵 TERRA🌍 PIANETA🪐 COMETA☄️ TORNADO🌪️ ALBERO🌳 ABETE🌲 PALMA🌴 CACTUS🌵 GIRASOLE🌻 ROSA🌹 TULIPANO🌷 FIORE🌸 TRIFOGLIO🍀 FOGLIA🍁 CONCHIGLIA🐚 PIUMA🪶 TENDA⛺ OMBRELLO☂️ CASA🏠 CASTELLO🏰 SCUOLA🏫 CHIESA⛪ TORRE🗼 PONTE🌉 FABBRICA🏭 OSPEDALE🏥 ALBERGO🏨 AUTO🚗 AUTOBUS🚌 TRAM🚋 TRENO🚆 LOCOMOTIVA🚂 BICI🚲 MONOPATTINO🛴 MOTO🏍️ TRATTORE🚜 CAMION🚚 TAXI🚕 AEREO✈️ RAZZO🚀 NAVE🚢 BARCA🚤 VELIERO⛵ CANOA🛶 ELICOTTERO🚁 ANCORA⚓ FUNIVIA🚡 UFO🛸 SATELLITE🛰️ CHIAVE🔑 LUCCHETTO🔒 MARTELLO🔨 ASCIA🪓 SEGA🪚 FORBICI✂️ RIGHELLO📏 MATITA✏️ PENNELLO🖌️ LIBRO📖 LIBRI📚 LETTERA✉️ PACCO📦 REGALO🎁 PALLONCINO🎈 NASTRO🎀 AQUILONE🪁 ORSACCHIOTTO🧸 DADO🎲 PUZZLE🧩 PALLA⚽ COPPA🏆 MEDAGLIA🥇 CHITARRA🎸 PIANOFORTE🎹 TAMBURO🥁 TROMBA🎺 VIOLINO🎻 CAMPANA🔔 MICROFONO🎤 FOTOCAMERA📷 TELEVISORE📺 TELEFONO☎️ CELLULARE📱 SVEGLIA⏰ OROLOGIO⌚ CLESSIDRA⌛ CANDELA🕯️ TORCIA🔦 CALAMITA🧲 SCALA🪜 SEDIA🪑 LETTO🛏️ VASCA🛁 DOCCIA🚿 PORTA🚪 FINESTRA🪟 SCOPA🧹 SPUGNA🧽 CESTO🧺 SECCHIO🪣 CALZINO🧦 JEANS👖 VESTITO👗 SCARPA👟 STIVALE👢 CAPPELLO🎩 CORONA👑 ANELLO💍 OCCHIALI👓 GUANTI🧤 SCIARPA🧣 ZAINO🎒 BORSA👜 VALIGIA🧳 MONETA🪙 DIAMANTE💎 SCUDO🛡️ ARCO🏹 BOOMERANG🪃 BUSSOLA🧭 MAPPA🗺️ MICROSCOPIO🔬 TELESCOPIO🔭 CEROTTO🩹 SIRINGA💉 TERMOMETRO🌡️ BANDIERA🚩 BERSAGLIO🎯 YOYO🪀 SKATEBOARD🛹 PATTINO⛸️ SCI🎿 SLITTA🛷 PARACADUTE🪂 MASCHERA🎭 VASO🏺 TRAPPOLA🪤 SPAZZOLINO🪥 SAPONE🧼 BATTERIA🔋 SPINA🔌 CATENA⛓️ VITE🔩 AGO🪡 FILO🧵 LANA🧶 TAVOLOZZA🎨 QUADRO🖼️ CALENDARIO📅 SPECCHIO🪞 GRAFFETTA📎 PUNTINA📌 BACCHETTA🪄 BIMBO👶 ROBOT🤖 FANTASMA👻 ZUCCA🎃 CUORE❤️ DENTE🦷 ORECCHIO👂 NASO👃 OCCHIO👁️ BOCCA👄 LINGUA👅 MANO✋ PIEDE🦶 GAMBA🦵 BRACCIO💪 CERVELLO🧠 OSSO🦴 POLLICE👍 RE🤴 PRINCIPESSA👸 ANGELO👼 FATA🧚 PAGLIACCIO🤡 ZERO0️⃣ UNO1️⃣ DUE2️⃣ TRE3️⃣ QUATTRO4️⃣ CINQUE5️⃣ SEI6️⃣ SETTE7️⃣ OTTO8️⃣ NOVE9️⃣ DIECI🔟 FRECCIA➡️ SPUNTA✔️ PIU➕ MENO➖ STOP🛑 NOTA🎵 CROCE❌';
 var NAMEN_EN = 'COOK👨‍🍳 PILOT👨‍✈️ PAINTER👨‍🎨 FARMER👨‍🌾 ASTRONAUT👨‍🚀 TEACHER👨‍🏫 DOCTOR👨‍⚕️ DOG🐶 CAT🐱 MOUSE🐭 HAMSTER🐹 RABBIT🐰 FOX🦊 BEAR🐻 PANDA🐼 KOALA🐨 TIGER🐯 LION🦁 COW🐮 PIG🐷 FROG🐸 MONKEY🐵 HEN🐔 PENGUIN🐧 BIRD🐦 CHICK🐤 DUCK🦆 EAGLE🦅 OWL🦉 WOLF🐺 HORSE🐴 UNICORN🦄 BEE🐝 CATERPILLAR🐛 BUTTERFLY🦋 SNAIL🐌 LADYBIRD🐞 ANT🐜 SPIDER🕷️ TURTLE🐢 SNAKE🐍 LIZARD🦎 OCTOPUS🐙 CRAB🦀 LOBSTER🦞 FISH🐟 DOLPHIN🐬 WHALE🐳 SHARK🦈 CROCODILE🐊 ELEPHANT🐘 GIRAFFE🦒 ZEBRA🦓 CAMEL🐫 KANGAROO🦘 SHEEP🐑 GOAT🐐 DEER🦌 ROOSTER🐓 TURKEY🦃 PARROT🦜 SWAN🦢 FLAMINGO🦩 PEACOCK🦚 DOVE🕊️ HEDGEHOG🦔 BAT🦇 SQUIRREL🐿️ OTTER🦦 BULL🐂 RHINO🦏 HIPPO🦛 RAT🐀 SLOTH🦥 GORILLA🦍 LLAMA🦙 LEOPARD🐆 DINOSAUR🦕 DRAGON🐉 SCORPION🦂 WORM🪱 BEETLE🪲 FLY🪰 MOSQUITO🦟 SEAL🦭 APPLE🍎 PEAR🍐 BANANA🍌 GRAPES🍇 STRAWBERRY🍓 CHERRY🍒 LEMON🍋 ORANGE🍊 MELON🍉 PINEAPPLE🍍 KIWI🥝 COCONUT🥥 AVOCADO🥑 CARROT🥕 CORN🌽 CUCUMBER🥒 TOMATO🍅 POTATO🥔 ONION🧅 GARLIC🧄 BROCCOLI🥦 PEPPER🫑 OLIVE🫒 MUSHROOM🍄 PEANUT🥜 CHESTNUT🌰 BREAD🍞 PRETZEL🥨 CROISSANT🥐 BAGUETTE🥖 CHEESE🧀 EGG🥚 BUTTER🧈 BACON🥓 WAFFLE🧇 PANCAKES🥞 PIZZA🍕 BURGER🍔 CHIPS🍟 SANDWICH🥪 SPAGHETTI🍝 RICE🍚 SUSHI🍣 CAKE🍰 COOKIE🍪 DONUT🍩 POPCORN🍿 CHOCOLATE🍫 SWEET🍬 LOLLIPOP🍭 HONEY🍯 MILK🥛 COFFEE☕ TEA🍵 JUICE🧃 ICE🧊 SALT🧂 SPOON🥄 KNIFE🔪 POT🍲 SUN☀️ MOON🌙 STAR⭐ CLOUD☁️ RAINBOW🌈 LIGHTNING⚡ SNOWFLAKE❄️ SNOWMAN⛄ FIRE🔥 DROP💧 WAVE🌊 VOLCANO🌋 MOUNTAIN⛰️ ISLAND🏝️ STONE🪨 WOOD🪵 EARTH🌍 PLANET🪐 COMET☄️ TORNADO🌪️ TREE🌳 FIR🌲 PALM🌴 CACTUS🌵 SUNFLOWER🌻 ROSE🌹 TULIP🌷 BLOSSOM🌸 CLOVER🍀 LEAF🍁 SHELL🐚 FEATHER🪶 TENT⛺ UMBRELLA☂️ HOUSE🏠 CASTLE🏰 SCHOOL🏫 CHURCH⛪ TOWER🗼 BRIDGE🌉 FACTORY🏭 HOSPITAL🏥 HOTEL🏨 CAR🚗 BUS🚌 TRAM🚋 TRAIN🚆 ENGINE🚂 BICYCLE🚲 SCOOTER🛴 MOTORBIKE🏍️ TRACTOR🚜 LORRY🚚 TAXI🚕 PLANE✈️ ROCKET🚀 SHIP🚢 BOAT🚤 SAILBOAT⛵ CANOE🛶 HELICOPTER🚁 ANCHOR⚓ GONDOLA🚡 UFO🛸 SATELLITE🛰️ KEY🔑 LOCK🔒 HAMMER🔨 AXE🪓 SAW🪚 SCISSORS✂️ RULER📏 PENCIL✏️ BRUSH🖌️ BOOK📖 BOOKS📚 LETTER✉️ PARCEL📦 PRESENT🎁 BALLOON🎈 RIBBON🎀 KITE🪁 TEDDY🧸 DICE🎲 PUZZLE🧩 BALL⚽ TROPHY🏆 MEDAL🥇 GUITAR🎸 PIANO🎹 DRUM🥁 TRUMPET🎺 VIOLIN🎻 BELL🔔 MICROPHONE🎤 CAMERA📷 TELEVISION📺 TELEPHONE☎️ MOBILE📱 ALARM⏰ WATCH⌚ HOURGLASS⌛ CANDLE🕯️ TORCH🔦 MAGNET🧲 LADDER🪜 CHAIR🪑 BED🛏️ BATH🛁 SHOWER🚿 DOOR🚪 WINDOW🪟 BROOM🧹 SPONGE🧽 BASKET🧺 BUCKET🪣 SOCK🧦 JEANS👖 DRESS👗 SHOE👟 BOOT👢 HAT🎩 CROWN👑 RING💍 GLASSES👓 GLOVES🧤 SCARF🧣 BACKPACK🎒 HANDBAG👜 SUITCASE🧳 COIN🪙 DIAMOND💎 SHIELD🛡️ BOW🏹 BOOMERANG🪃 COMPASS🧭 MAP🗺️ MICROSCOPE🔬 TELESCOPE🔭 PLASTER🩹 SYRINGE💉 THERMOMETER🌡️ FLAG🚩 TARGET🎯 YOYO🪀 SKATEBOARD🛹 SKATE⛸️ SKIS🎿 SLEDGE🛷 PARACHUTE🪂 MASK🎭 VASE🏺 MOUSETRAP🪤 TOOTHBRUSH🪥 SOAP🧼 BATTERY🔋 PLUG🔌 CHAIN⛓️ SCREW🔩 NEEDLE🪡 THREAD🧵 WOOL🧶 PALETTE🎨 PICTURE🖼️ CALENDAR📅 MIRROR🪞 PAPERCLIP📎 PIN📌 WAND🪄 BABY👶 ROBOT🤖 GHOST👻 PUMPKIN🎃 HEART❤️ TOOTH🦷 EAR👂 NOSE👃 EYE👁️ MOUTH👄 TONGUE👅 HAND✋ FOOT🦶 LEG🦵 ARM💪 BRAIN🧠 BONE🦴 THUMB👍 KING🤴 PRINCESS👸 ANGEL👼 FAIRY🧚 CLOWN🤡 ZERO0️⃣ ONE1️⃣ TWO2️⃣ THREE3️⃣ FOUR4️⃣ FIVE5️⃣ SIX6️⃣ SEVEN7️⃣ EIGHT8️⃣ NINE9️⃣ TEN🔟 ARROW➡️ TICK✔️ PLUS➕ MINUS➖ STOP🛑 NOTE🎵 CROSS❌';
 var NAMEN_FR = 'CUISINIER👨‍🍳 PILOTE👨‍✈️ PEINTRE👨‍🎨 PAYSAN👨‍🌾 ASTRONAUTE👨‍🚀 ENSEIGNANT👨‍🏫 MEDECIN👨‍⚕️ CHIEN🐶 CHAT🐱 SOURIS🐭 HAMSTER🐹 LAPIN🐰 RENARD🦊 OURS🐻 PANDA🐼 KOALA🐨 TIGRE🐯 LION🦁 VACHE🐮 COCHON🐷 GRENOUILLE🐸 SINGE🐵 POULE🐔 PINGOUIN🐧 OISEAU🐦 POUSSIN🐤 CANARD🦆 AIGLE🦅 HIBOU🦉 LOUP🐺 CHEVAL🐴 LICORNE🦄 ABEILLE🐝 CHENILLE🐛 PAPILLON🦋 ESCARGOT🐌 COCCINELLE🐞 FOURMI🐜 ARAIGNEE🕷️ TORTUE🐢 SERPENT🐍 LEZARD🦎 PIEUVRE🐙 CRABE🦀 HOMARD🦞 POISSON🐟 DAUPHIN🐬 BALEINE🐳 REQUIN🦈 CROCODILE🐊 ELEPHANT🐘 GIRAFE🦒 ZEBRE🦓 CHAMEAU🐫 KANGOUROU🦘 MOUTON🐑 CHEVRE🐐 CERF🦌 COQ🐓 DINDE🦃 PERROQUET🦜 CYGNE🦢 FLAMANT🦩 PAON🦚 COLOMBE🕊️ HERISSON🦔 ECUREUIL🐿️ LOUTRE🦦 TAUREAU🐂 RHINOCEROS🦏 HIPPOPOTAME🦛 RAT🐀 PARESSEUX🦥 GORILLE🦍 LAMA🦙 LEOPARD🐆 DINOSAURE🦕 DRAGON🐉 SCORPION🦂 VER🪱 SCARABEE🪲 MOUCHE🪰 MOUSTIQUE🦟 PHOQUE🦭 POMME🍎 POIRE🍐 BANANE🍌 RAISIN🍇 FRAISE🍓 CERISE🍒 CITRON🍋 ORANGE🍊 PASTEQUE🍉 ANANAS🍍 KIWI🥝 AVOCAT🥑 CAROTTE🥕 MAIS🌽 CONCOMBRE🥒 TOMATE🍅 PATATE🥔 OIGNON🧅 AIL🧄 BROCOLI🥦 POIVRON🫑 OLIVE🫒 CHAMPIGNON🍄 CACAHUETE🥜 CHATAIGNE🌰 PAIN🍞 BRETZEL🥨 CROISSANT🥐 BAGUETTE🥖 FROMAGE🧀 OEUF🥚 BEURRE🧈 LARD🥓 GAUFRE🧇 CREPE🥞 PIZZA🍕 HAMBURGER🍔 FRITES🍟 SANDWICH🥪 SPAGHETTI🍝 RIZ🍚 SUSHI🍣 GATEAU🍰 BISCUIT🍪 BEIGNET🍩 POPCORN🍿 CHOCOLAT🍫 BONBON🍬 SUCETTE🍭 MIEL🍯 LAIT🥛 CAFE☕ THE🍵 JUS🧃 GLACE🍦 GLACON🧊 SEL🧂 CUILLERE🥄 COUTEAU🔪 MARMITE🍲 SOLEIL☀️ LUNE🌙 ETOILE⭐ NUAGE☁️ ECLAIR⚡ FLOCON❄️ FEU🔥 GOUTTE💧 VAGUE🌊 VOLCAN🌋 MONTAGNE⛰️ ILE🏝️ CAILLOU🪨 BOIS🪵 TERRE🌍 PLANETE🪐 COMETE☄️ TORNADE🌪️ ARBRE🌳 SAPIN🌲 PALMIER🌴 CACTUS🌵 TOURNESOL🌻 ROSE🌹 TULIPE🌷 FLEUR🌸 TREFLE🍀 FEUILLE🍁 COQUILLAGE🐚 PLUME🪶 TENTE⛺ PARAPLUIE☂️ MAISON🏠 CHATEAU🏰 ECOLE🏫 EGLISE⛪ TOUR🗼 PONT🌉 USINE🏭 HOPITAL🏥 HOTEL🏨 VOITURE🚗 BUS🚌 TRAM🚋 TRAIN🚆 LOCOMOTIVE🚂 VELO🚲 TROTTINETTE🛴 MOTO🏍️ TRACTEUR🚜 CAMION🚚 TAXI🚕 AVION✈️ FUSEE🚀 BATEAU🚢 VOILIER⛵ CANOE🛶 HELICOPTERE🚁 ANCRE⚓ TELECABINE🚡 OVNI🛸 SATELLITE🛰️ CHANTIER🚧 CLE🔑 CADENAS🔒 MARTEAU🔨 HACHE🪓 SCIE🪚 CISEAUX✂️ REGLE📏 CRAYON✏️ PINCEAU🖌️ LIVRE📖 LIVRES📚 LETTRE✉️ COLIS📦 CADEAU🎁 NOEUD🎀 NOUNOURS🧸 PUZZLE🧩 BALLON⚽ COUPE🏆 MEDAILLE🥇 GUITARE🎸 PIANO🎹 TAMBOUR🥁 TROMPETTE🎺 VIOLON🎻 CLOCHE🔔 MICRO🎤 PHOTO📷 TELEVISION📺 TELEPHONE☎️ PORTABLE📱 REVEIL⏰ MONTRE⌚ SABLIER⌛ BOUGIE🕯️ LAMPE🔦 AIMANT🧲 ECHELLE🪜 CHAISE🪑 LIT🛏️ BAIGNOIRE🛁 DOUCHE🚿 PORTE🚪 FENETRE🪟 BALAI🧹 EPONGE🧽 PANIER🧺 SEAU🪣 CHAUSSETTE🧦 JEAN👖 ROBE👗 CHAUSSURE👟 BOTTE👢 CHAPEAU🎩 COURONNE👑 BAGUE💍 LUNETTES👓 GANTS🧤 ECHARPE🧣 CARTABLE🎒 SAC👜 VALISE🧳 PIECE🪙 DIAMANT💎 BOUCLIER🛡️ ARC🏹 BOOMERANG🪃 BOUSSOLE🧭 CARTE🗺️ MICROSCOPE🔬 TELESCOPE🔭 PANSEMENT🩹 SERINGUE💉 THERMOMETRE🌡️ LOUPE🔍 DRAPEAU🚩 CIBLE🎯 YOYO🪀 SKATE🛹 PATIN⛸️ SKI🎿 LUGE🛷 PARACHUTE🪂 MASQUE🎭 VASE🏺 SONNETTE🛎️ PIEGE🪤 BROSSE🪥 SAVON🧼 PILE🔋 PRISE🔌 CHAINE⛓️ VIS🔩 AIGUILLE🪡 FIL🧵 LAINE🧶 PALETTE🎨 TABLEAU🖼️ CALENDRIER📅 MIROIR🪞 TROMBONE📎 PUNAISE📌 BEBE👶 ROBOT🤖 FANTOME👻 CITROUILLE🎃 COEUR❤️ DENT🦷 OREILLE👂 NEZ👃 OEIL👁️ BOUCHE👄 LANGUE👅 MAIN✋ PIED🦶 JAMBE🦵 BRAS💪 CERVEAU🧠 OS🦴 POUCE👍 ROI🤴 PRINCESSE👸 ANGE👼 FEE🧚 CLOWN🤡 ZERO0️⃣ UN1️⃣ DEUX2️⃣ TROIS3️⃣ QUATRE4️⃣ CINQ5️⃣ SIX6️⃣ SEPT7️⃣ HUIT8️⃣ NEUF9️⃣ DIX🔟 FLECHE➡️ PLUS➕ MOINS➖ STOP🛑 NOTE🎵 CROIX❌';
 /* Bilder: Name (Einzahl, ohne Artikel) und Emoji. Nur gut erkennbare, verbreitete Emojis. */
-var LISTE = (SPRACHE === 'en' ? NAMEN_EN : SPRACHE === 'fr' ? NAMEN_FR : 
-  'KOCH👨‍🍳 PILOT👨‍✈️ MALER👨‍🎨 BAUER👨‍🌾 ASTRONAUT👨‍🚀 LEHRER👨‍🏫 ARZT👨‍⚕️ ' +
+var NAMEN_DE = 'KOCH👨‍🍳 PILOT👨‍✈️ MALER👨‍🎨 BAUER👨‍🌾 ASTRONAUT👨‍🚀 LEHRER👨‍🏫 ARZT👨‍⚕️ ' +
   'HUND🐶 KATZE🐱 MAUS🐭 HAMSTER🐹 HASE🐰 FUCHS🦊 BÄR🐻 PANDA🐼 KOALA🐨 TIGER🐯 LÖWE🦁 KUH🐮 SCHWEIN🐷 FROSCH🐸 AFFE🐵 ' +
   'HUHN🐔 PINGUIN🐧 VOGEL🐦 KÜKEN🐤 ENTE🦆 ADLER🦅 EULE🦉 WOLF🐺 PFERD🐴 EINHORN🦄 BIENE🐝 RAUPE🐛 SCHMETTERLING🦋 ' +
   'SCHNECKE🐌 MARIENKÄFER🐞 AMEISE🐜 SPINNE🕷️ SCHILDKRÖTE🐢 SCHLANGE🐍 ECHSE🦎 KRAKE🐙 KRABBE🦀 HUMMER🦞 FISCH🐟 DELFIN🐬 ' +
@@ -52,15 +53,20 @@ var LISTE = (SPRACHE === 'en' ? NAMEN_EN : SPRACHE === 'fr' ? NAMEN_FR :
   'ZAUBERSTAB🪄 BABY👶 ROBOTER🤖 GESPENST👻 KÜRBIS🎃 TANNENBAUM🎄 HERZ❤️ ZAHN🦷 OHR👂 NASE👃 AUGE👁️ MUND👄 ZUNGE👅 ' +
   'HAND✋ FUSS🦶 BEIN🦵 ARM💪 GEHIRN🧠 KNOCHEN🦴 DAUMEN👍 KÖNIG🤴 PRINZESSIN👸 ENGEL👼 FEE🧚 CLOWN🤡 ' +
   'NULL0️⃣ EINS1️⃣ ZWEI2️⃣ DREI3️⃣ VIER4️⃣ FÜNF5️⃣ SECHS6️⃣ SIEBEN7️⃣ ACHT8️⃣ NEUN9️⃣ ZEHN🔟 ' +
-  'FRAGEZEICHEN❓ AUSRUFEZEICHEN❗ PFEIL➡️ HAKEN✔️ PLUS➕ MINUS➖ STOPP🛑 NOTE🎵 KREUZ❌'
-).split(' ').map(function(e){
-  var m = e.match(/^([A-ZÄÖÜ]+)(.+)$/);
-  return { wort:m[1], emoji:m[2] };
-});
+  'FRAGEZEICHEN❓ AUSRUFEZEICHEN❗ PFEIL➡️ HAKEN✔️ PLUS➕ MINUS➖ STOPP🛑 NOTE🎵 KREUZ❌';
+function bilderListe(sp){
+  return ({ en:NAMEN_EN, fr:NAMEN_FR, it:NAMEN_IT }[sp] || NAMEN_DE).split(' ').map(function(e){
+    var m = e.match(/^([A-ZÄÖÜ]+)(.+)$/);
+    return { wort:m[1], emoji:m[2], h:haeufigkeit(m[1]) };
+  });
+}
+var LISTE = bilderListe(SPRACHE);
+// Sprache der Rätsel wechseln (de, en, fr, it)
+function sprache(sp){ if (sp && sp !== SPRACHE && /^(de|en|fr|it)$/.test(sp)){ SPRACHE = sp; LISTE = bilderListe(sp); } return SPRACHE; }
 
 function norm(t){
   t = String(t || '').normalize('NFC').toLocaleUpperCase('de-CH');
-  // Englisch/Französisch: Akzente weg (É → E, Ç → C), Œ → OE
+  // Englisch/Französisch/Italienisch: Akzente weg (É → E, Ç → C, È → E), Œ → OE
   return SPRACHE === 'de' ? t : t.replace(/Œ/g, 'OE').replace(/Æ/g, 'AE').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 }
 /* Text → Wörter aus Grossbuchstaben (ß wird SS, Umlaute bleiben) */
@@ -74,7 +80,6 @@ var STUFEN = {
 };
 
 function haeufigkeit(s){ var h = {}; for (var k = 0; k < s.length; k++) h[s[k]] = (h[s[k]] || 0) + 1; return h; }
-LISTE.forEach(function(b){ b.h = haeufigkeit(b.wort); });
 function gemeinsam(h1, s){ var h = haeufigkeit(s), n = 0; for (var k in h) n += Math.min(h[k], h1[k] || 0); return n; }
 
 /* Regeln der Reihe nach anwenden, so wie sie ein Kind löst. Jede Tausch- und Minus-Regel muss eindeutig sein. */
@@ -248,7 +253,7 @@ function rebus(text, o){
   });
 }
 
-return { LISTE:LISTE, STUFEN:STUFEN, rebus:rebus, ersetze:ersetze, ergebnis:ergebnis, anwenden:anwenden, woerter:woerter, norm:norm };
+return { LISTE:LISTE, sprache:sprache, STUFEN:STUFEN, rebus:rebus, ersetze:ersetze, ergebnis:ergebnis, anwenden:anwenden, woerter:woerter, norm:norm };
 })();
 /* KERN-ENDE */
 
@@ -275,6 +280,18 @@ var VORLAGE = tx(`<div class="rb">
 
       <div class="karte">
         <div class="karte-kopf"><span class="stufe" aria-hidden="true">2</span>
+          <div><h2>Sprache der Rätsel</h2><p>In welcher Sprache die Wörter und die Namen der Bilder sind.</p></div>
+        </div>
+        <div class="rb-sprachen" role="radiogroup" aria-label="Sprache der Rätsel">
+          <label><input type="radio" name="rbSprache" value="de"><span>Deutsch</span></label>
+          <label><input type="radio" name="rbSprache" value="en"><span>Englisch</span></label>
+          <label><input type="radio" name="rbSprache" value="fr"><span>Französisch</span></label>
+          <label><input type="radio" name="rbSprache" value="it"><span>Italienisch</span></label>
+        </div>
+      </div>
+
+      <div class="karte">
+        <div class="karte-kopf"><span class="stufe" aria-hidden="true">3</span>
           <div><h2>Schwierigkeit</h2><p>Welche Zeichen in den Rätseln vorkommen.</p></div>
         </div>
         <div class="rb-stufen" role="radiogroup" aria-label="Schwierigkeit">
@@ -333,7 +350,7 @@ function starte(bereich){
   var $ = function(s){ return bereich.querySelector(s); };
   var esc = Labor.esc, aus = false;
   var TAB = 'rebus-eingaben', OPT = 'rebus-einstellungen', MAX = 12;
-  var STANDARD = { stufe:'mittel', namen:false, striche:true, mitLoesung:true, titelAn:true, anleitungAn:true };
+  var STANDARD = { stufe:'mittel', sprache:Labor.sprache || 'de', namen:false, striche:true, mitLoesung:true, titelAn:true, anleitungAn:true };
 
   /* ---------- Zustand: Einträge nur für diesen Tab, Einstellungen bleiben ---------- */
   var st = { titel:'', eintraege:[], opt:Object.assign({}, STANDARD) };
@@ -348,6 +365,8 @@ function starte(bereich){
   function speichern(){ clearTimeout(timer); timer = setTimeout(speichernJetzt, 200); }
 
   // Fertige Rätsel je Eintrag (ein neuer Eintrag verändert die anderen nicht)
+  if (!/^(de|en|fr|it)$/.test(st.opt.sprache)) st.opt.sprache = Labor.sprache || 'de';
+  Kern.sprache(st.opt.sprache);
   var raetsel = {};
   function schluessel(t){ return Kern.woerter(t).join(' '); }
   var abgelehnt = {};   // je Wort: Bilder, die man per Klick weggeschickt hat (kommen dort nicht wieder)
@@ -396,6 +415,11 @@ function starte(bereich){
   }
 
   /* ---------- Einstellungen ---------- */
+  // Sprache der Rätsel (unabhängig von der Sprache der Seite): andere Bildnamen, alle Rätsel neu
+  [].forEach.call(bereich.querySelectorAll('input[name="rbSprache"]'), function(r){
+    r.checked = r.value === st.opt.sprache;
+    r.addEventListener('change', function(){ if (!r.checked) return; st.opt.sprache = r.value; Kern.sprache(r.value); raetsel = {}; abgelehnt = {}; speichern(); zeige(); });
+  });
   [].forEach.call(bereich.querySelectorAll('input[name="rbStufe"]'), function(r){
     r.checked = r.value === st.opt.stufe;
     r.addEventListener('change', function(){ if (!r.checked) return; st.opt.stufe = r.value; raetsel = {}; speichern(); zeige(); });
@@ -427,7 +451,9 @@ function starte(bereich){
     var titel = st.titel.trim() || tx('Bilderrätsel');
     var html = loesung ? '<h2 class="rb-titel">' + esc(st.opt.titelAn ? tx('Lösung – ') + titel : tx('Lösung')) + '</h2>' : st.opt.titelAn || beispiel ? '<h2 class="rb-titel">' + esc(titel) + '</h2>' : '';
     if (!loesung && (st.opt.anleitungAn || beispiel)) html += '<p class="rb-anleitung">' + (beispiel ? tx('So sieht ein Rebus aus: ') : '') +
-      tx('Welche Wörter verstecken sich in den Bildern? Die Bilder stehen für Wörter in der Einzahl, ohne Artikel. Die Regeln unter einem Bild wendet man der Reihe nach an.</p>');
+      tx('Welche Wörter verstecken sich in den Bildern? Die Bilder stehen für Wörter in der Einzahl, ohne Artikel. Die Regeln unter einem Bild wendet man der Reihe nach an.') +
+      // andere Sprache als die Seite: sagen, in welcher Sprache die Wörter sind
+      (st.opt.sprache !== (Labor.sprache || 'de') ? ' ' + { de:tx('Die Wörter sind auf Deutsch.'), en:tx('Die Wörter sind auf Englisch.'), fr:tx('Die Wörter sind auf Französisch.'), it:tx('Die Wörter sind auf Italienisch.') }[st.opt.sprache] : '') + '</p>';
     // Alle Kärtchen auf dem Blatt gleich gross: so breit wie die längste Regel, so hoch wie das Bild mit den meisten Regeln
     var zeichen = 4, regeln = 0;
     liste.forEach(function(x){ x.r.forEach(function(w){ w.teile.forEach(function(c){
@@ -456,7 +482,7 @@ function starte(bereich){
     var blatt = $('#rbBlatt'), loes = $('#rbLoesung');
     if (!st.eintraege.length){
       // Leerer Zustand: ein Beispiel zeigt, wie ein Rebus aussieht
-      var bsp = [{ r:Kern.rebus(tx('Ich arbeite gerne'), { stufe:'mittel', rnd:festerZufall(11) }) }];
+      var bsp = [{ r:Kern.rebus({ de:'Ich arbeite gerne', en:'Cats like milk', fr:'Le chat aime le lait', it:'Mi piace la pizza' }[st.opt.sprache] || tx('Ich arbeite gerne'), { stufe:'mittel', rnd:festerZufall(11) }) }];
       blatt.innerHTML = tx('<p class="rb-beispiel-marke">Beispiel</p>') + blattHtml(bsp, false, true) +
         tx('<p class="rb-beispiel-text">Lösung: <b>ICH ARBEITE GERNE</b> – ') + bsp[0].r.map(function(w){ return w.teile.map(erklaere).map(esc).join(' + '); }).join(' · ') +
         tx('. Gib links ein Wort oder einen Satz ein, um dein eigenes Rätsel zu erstellen.</p>');

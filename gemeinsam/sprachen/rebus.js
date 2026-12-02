@@ -45,5 +45,16 @@ Labor.woerter('rebus', {
   'Für dieses Bild gibt es keinen anderen Vorschlag. Mit «Anders» bekommt das ganze Rätsel neue Bilder.': ['There is no other suggestion for this picture. «Change» gives the whole puzzle new pictures.', 'Il n’y a pas d’autre proposition pour cette image. « Changer » donne de nouvelles images à tout le rébus.'],
   'Rebus –': ['Rebus –', 'Rébus –'],
   'Unter jedem Rebus ein eigener Strich, auf den man das Wort schreibt': ['A separate line under each rebus for writing the word', 'Un trait sous chaque rébus pour écrire le mot'],
-  'Schreiblinien': ['Writing lines', 'Lignes d’écriture']
+  'Schreiblinien': ['Writing lines', 'Lignes d’écriture'],
+  // Sprache der Rätsel
+  'Sprache der Rätsel': ['Language of the puzzles', 'Langue des énigmes'],
+  'In welcher Sprache die Wörter und die Namen der Bilder sind.': ['The language of the words and of the picture names.', 'La langue des mots et des noms des images.'],
+  'Deutsch': ['German', 'Allemand'],
+  'Englisch': ['English', 'Anglais'],
+  'Französisch': ['French', 'Français'],
+  'Italienisch': ['Italian', 'Italien'],
+  'Die Wörter sind auf Deutsch.': ['The words are in German.', 'Les mots sont en allemand.'],
+  'Die Wörter sind auf Englisch.': ['The words are in English.', 'Les mots sont en anglais.'],
+  'Die Wörter sind auf Französisch.': ['The words are in French.', 'Les mots sont en français.'],
+  'Die Wörter sind auf Italienisch.': ['The words are in Italian.', 'Les mots sont en italien.']
 });

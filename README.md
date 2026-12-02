@@ -86,6 +86,8 @@ Aus Wörtern und ganzen Sätzen werden Bilderrätsel. Jedes Bild steht für ein 
 
 Beispiel «Ich arbeite gerne»: 👨‍🍳 `ko=i` · 🐜 `m=rb` `s=t` · 🍐 `bi=ge`.
 
+- **Sprache der Rätsel** (eigene Karte): Deutsch, Englisch, Französisch oder Italienisch – unabhängig von der Sprache der Seite (Standard: die Sprache der Seite). Jede Sprache hat ihre eigene Bildliste (je rund 350 Bilder mit Namen in dieser Sprache, ohne Akzente; Italienisch neu, z. B. 🪑 SEDIA, 🍕 PIZZA). Weicht sie von der Seite ab, sagt die Anleitung auf dem Blatt, in welcher Sprache die Wörter sind («Die Wörter sind auf Italienisch.»). Ein Wechsel würfelt alle Rätsel neu.
+
 - **Alle Kärtchen gleich gross:** Auf einem Blatt haben alle Bildkärtchen dieselbe Breite und Höhe – so breit wie die längste Regel, so hoch wie das Bild mit den meisten Regeln (berechnet aus den Regeln, nicht aus der Bildschirmbreite, darum auch im PDF gleich).
 - **Ein Kasten = ein Wort:** Besteht ein Wort aus mehreren Bildern (oder Bild und Buchstaben), steht ein gemeinsamer Kasten um alle Teile – so ist klar, was zusammengehört. Wörter aus einem Bild behalten ihr eigenes Kärtchen.
 - **Schreiblinien** (Häkchen in der Leiste über dem Blatt, Standard an): Unter jedem Wort-Rebus steht ein eigener Strich, auf den man das Wort schreibt – so breit wie das Kärtchen bzw. der Kasten um ein Wort aus mehreren Teilen, mit Platz zum Schreiben darüber; bei einem Satz also ein Strich pro Wort statt einer langen Linie. Bei «Lösung zeigen» und im Lösungsblatt steht das Wort auf dem Strich.
