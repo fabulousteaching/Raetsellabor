@@ -7,7 +7,7 @@
    Digital.knopf(knopf, auftrag, fehler) → Klick: auftrag() liefert
      { blatt, art (Generator), titel, anleitung, weg:[Selektoren nicht ins Bild], messen:function(kopie, rechteck) → Teile
        der Aufgabe (felder, ausmalen, markieren, weg …), antworten:[{ frage, loesung, art:'text'|'zahl' }], stift (Zeichnen),
-       rotfolie, erfolg (Text nach dem Lösen) }
+       rotfolie, erfolg (Text nach dem Lösen), werkzeug (womit die Seite startet: 'stift', 'tippen', 'markieren', 'malen', 'weg') }
    Aufbau der Aufgabe: siehe api/digital.php. */
 var Digital = (function(){
   'use strict';
@@ -106,7 +106,7 @@ var Digital = (function(){
       function fertig(){ el.disabled = false; el.innerHTML = text; }
       Labor.blattErfassen(a.blatt, { weg:a.weg, messen:a.messen }).then(function(e){
         var aufgabe = Object.assign({}, e.daten || {});
-        ['antworten', 'erfolg', 'stift', 'rotfolie'].forEach(function(k){ if (a[k] !== undefined) aufgabe[k] = a[k]; });
+        ['antworten', 'erfolg', 'stift', 'rotfolie', 'werkzeug'].forEach(function(k){ if (a[k] !== undefined) aufgabe[k] = a[k]; });
         var daten = { art:a.art, sprache:Labor.sprache, titel:a.titel || '', anleitung:a.anleitung || '', aufgabe:aufgabe, bild:bildDaten(zuschneiden(e.cv)) };
         return fetch(SERVER, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(daten) }).then(function(r){
           return r.json().catch(function(){ return {}; }).then(function(j){ if (!r.ok || !j.id) throw { code:j.fehler || 'server' }; return j.id; });

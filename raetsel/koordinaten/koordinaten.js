@@ -131,6 +131,8 @@ var Kern = (function(){
 function esc(t){ return Labor.esc(t); }
 var MAXZ = 4, MAXR = 12;
 var PFEIL = { U:'↑', D:'↓', L:'←', R:'→' };
+// Digital lösen: Pfeile lassen sich nicht tippen – Anfangsbuchstabe der Richtung (oben/unten/links/rechts) in der Sprache der Seite
+var RICHTUNG_BUCHSTABE = { de:{ U:'O', D:'U', L:'L', R:'R' }, en:{ U:'U', D:'D', L:'L', R:'R' }, fr:{ U:'H', D:'B', L:'G', R:'D' } };
 var WOERTER = { de:['MAUS', 'HUND', 'ZOO', 'OPA', 'SONNE', 'TIGER'], en:['ZOO', 'DOG', 'SUN', 'FISH', 'TIGER'], fr:['ZOO', 'CHAT', 'LOUP', 'MER', 'TIGRE'] };
 function zeichenVon(text){
   return Array.from(String(text || '').toUpperCase().replace(/Ä/g, 'AE').replace(/Ö/g, 'OE').replace(/Ü/g, 'UE').replace(/ß/g, 'SS').normalize('NFD').replace(/[̀-ͯ]/g, ''))
@@ -317,6 +319,7 @@ var VORLAGE = '<div class="ko">' +
       tx('<button type="button" class="btn klein" id="koZeigeLoesung" aria-pressed="false">Lösung zeigen</button>') +
       '<span class="abstand"></span>' + Labor.blattSchalterHtml() +
       tx('<label><input type="checkbox" id="koMitLoesung"> mit Lösungsblatt</label>') +
+      Digital.knopfHtml('koDigital') +
       tx('<button type="button" class="btn klein primary" id="koPdf">PDF herunterladen</button>') +
       tx('<button type="button" class="btn klein primary" id="koHerunterladen" hidden title="Als HTML-Datei speichern, öffnen und drucken">Arbeitsblatt herunterladen</button>') +
     '</div>' +
@@ -401,7 +404,7 @@ function starte(bereich){
   }
 
   /* ---------- Blatt ---------- */
-  var P = null, Z = [];
+  var P = null, Z = [], digitalTitel = $('#koDigital').title;
   function alleZu(){ $('#koBlatt').parentNode.hidden = true; $('#koWerkzeug').hidden = true; $('#koLoesung').innerHTML = ''; $('#koKartenSeiten').innerHTML = ''; }
   function zeichnen(){
     if (aus) return;
@@ -431,6 +434,9 @@ function starte(bereich){
     $('#koBlatt').innerHTML = zeichenArt ? zeichenBlatt(false) : richtungBlatt(false);
     $('#koLoesung').innerHTML = zeichenArt ? zeichenBlatt(true) : richtungBlatt(true);
     $('#koKartenSeiten').innerHTML = o.karten ? kartenSeiten() : '';
+    // Digital lösen: Mit Kärtchen zum Ausschneiden stehen die Koordinaten nicht auf dem Blatt – das geht nicht
+    $('#koDigital').disabled = !!o.karten;
+    $('#koDigital').title = o.karten ? tx('Digital lösen geht nicht mit Kärtchen zum Ausschneiden: Die Koordinaten stehen auf den Kärtchen, nicht beim Koordinatensystem.') : digitalTitel;
     loesungZeigen();
   }
   function kopf(loesung, titelTeil){
@@ -521,6 +527,31 @@ function starte(bereich){
   function fehlerMeldung(t){ meldung('fehler', '<p>' + esc(t) + '</p>'); }
   function name(){ return Labor.pdfName('Koordinaten', st.opt.art === 'zeichen' ? Z.join('') : tx('Richtungsschloss')); }
   Labor.pdfKnopf($('#koPdf'), function(){ return P && { blaetter:alleBlaetter(), name:name() }; }, fehlerMeldung);
+  /* Digital lösen (nur das Blatt mit dem Koordinatensystem; mit Kärtchen nicht möglich). Punkte eintragen und verbinden
+     mit dem Stift. Zeichen: die Kästchen für den Code werden Eingabefelder (ohne Kästchen: Antwort unter dem Bild).
+     Richtungsschloss: Pfeile lassen sich nicht tippen – in jedes Kästchen kommt der Anfangsbuchstabe der Richtung. */
+  Digital.knopf($('#koDigital'), function(){
+    if (!P || st.opt.karten) return null;
+    if (st.opt.art === 'zeichen'){
+      var code = Z.join(''), zahl = /^[0-9]+$/.test(code);
+      return { blatt:$('#koBlatt'), art:'koordinaten', titel:tx('Koordinaten-Rätsel'), stift:true, werkzeug:'stift',
+        erfolg:tx('Code:') + ' ' + code,
+        messen:function(kopie, rechteck){
+          var k = kopie.querySelectorAll('.ko-antwort .ko-kaestchen');
+          if (k.length !== Z.length) return { antworten:[{ frage:tx('Lösungscode'), loesung:code, art:zahl ? 'zahl' : 'text' }] };
+          return { felder:[].map.call(k, function(f, i){ return { r:rechteck(f), l:Z[i] }; }) };
+        } };
+    }
+    var b = RICHTUNG_BUCHSTABE[Labor.sprache] || RICHTUNG_BUCHSTABE.de, r = st.richtungen.slice();
+    return { blatt:$('#koBlatt'), art:'koordinaten', titel:tx('Koordinaten-Rätsel – Richtungsschloss'), stift:true, werkzeug:'stift',
+      anleitung:tx('Pfeile lassen sich nicht eintippen: Schreib in jedes Kästchen den Anfangsbuchstaben der Richtung – O für oben, U für unten, L für links, R für rechts.'),
+      erfolg:tx('Code fürs Richtungsschloss:') + ' ' + r.map(function(x){ return PFEIL[x]; }).join(' '),
+      messen:function(kopie, rechteck){
+        var k = kopie.querySelectorAll('.ko-strecken .ko-kaestchen');
+        if (k.length !== r.length) return { antworten:[{ frage:tx('Lösungscode'), loesung:r.map(function(x){ return b[x]; }).join(''), art:'text' }] };
+        return { felder:[].map.call(k, function(f, i){ return { r:rechteck(f), l:b[r[i]] }; }) };
+      } };
+  }, fehlerMeldung);
   var speicherOrt = null;
   if (Labor.imArtefakt()){
     $('#koPdf').hidden = true;

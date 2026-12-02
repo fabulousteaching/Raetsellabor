@@ -93,6 +93,7 @@ function aufgabe($a): array {
   $o = [];
   if (isset($a['stift'])) $o['stift'] = (bool)$a['stift'];
   if (isset($a['rotfolie'])) $o['rotfolie'] = (bool)$a['rotfolie'];
+  if (isset($a['werkzeug']) && in_array($a['werkzeug'], ['stift', 'tippen', 'markieren', 'malen', 'weg', 'hand'], true)) $o['werkzeug'] = $a['werkzeug'];   // womit die Spielseite startet
   if (isset($a['erfolg'])) $o['erfolg'] = text($a['erfolg'], 600);
   if (isset($a['antworten'])) {
     $o['antworten'] = [];
@@ -100,6 +101,7 @@ function aufgabe($a): array {
       if (!is_array($x)) throw new Ungueltig();
       $art = (string)($x['art'] ?? 'text');
       $o['antworten'][] = ['frage' => text($x['frage'] ?? '', 160), 'loesung' => text($x['loesung'] ?? '', 300), 'art' => in_array($art, ['text', 'zahl'], true) ? $art : 'text'];
+      if (trim(end($o['antworten'])['loesung']) === '') throw new Ungueltig();   // ohne Lösung nie lösbar
     }
   }
   if (isset($a['felder'])) {
@@ -109,6 +111,7 @@ function aufgabe($a): array {
       $r = liste($f['r'] ?? null, 4);
       if (count($r) !== 4) throw new Ungueltig();
       $o['felder'][] = ['r' => [zahl($r[0], -100, MAX_SEITE), zahl($r[1], -100, MAX_SEITE * 2), zahl($r[2], 1, MAX_SEITE), zahl($r[3], 1, MAX_SEITE)], 'l' => text($f['l'] ?? '', 8)];
+      if (trim(end($o['felder'])['l']) === '') throw new Ungueltig();
     }
   }
   if (isset($a['ausmalen'])) {

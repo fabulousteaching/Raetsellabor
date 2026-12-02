@@ -50,5 +50,7 @@ Labor.woerter('uhrenraetsel', {
   'Welche Zahl entsteht?': ['Which number appears?', 'Quel nombre apparaît ?'],
   'Welche Ziffer entsteht?': ['Which digit appears?', 'Quel chiffre apparaît ?'],
   'Ziffer': ['Digit', 'Chiffre'],
-  'Uhrenrätsel – Lösung': ['Clock Puzzle – Solution', 'Énigme des horloges – Solution']
+  'Uhrenrätsel – Lösung': ['Clock Puzzle – Solution', 'Énigme des horloges – Solution'],
+  // Digital lösen
+  'Digital lösen geht nicht mit Zeiten zum Ausschneiden: Die Zeiten stehen auf den Weckern, nicht beim Rätsel.': ['Solving digitally does not work with times to cut out: the times are on the alarm clocks, not with the puzzle.', 'La résolution numérique ne fonctionne pas avec les heures à découper : les heures sont sur les réveils, pas avec l’énigme.']
 });

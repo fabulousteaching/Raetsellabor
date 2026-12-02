@@ -566,6 +566,7 @@ var VORLAGE = '<div class="kt">' +
       tx('<button type="button" class="btn klein" id="ktNeu">Neu anordnen</button>') +
       '<span class="abstand"></span>' + Labor.blattSchalterHtml() +
       tx('<label><input type="checkbox" id="ktMitLoesung"> mit Lösungsblatt</label>') +
+      Digital.knopfHtml('ktDigital') +
       tx('<button type="button" class="btn klein primary" id="ktPdf">PDF herunterladen</button>') +
       tx('<button type="button" class="btn klein primary" id="ktHerunterladen" hidden title="Als HTML-Datei speichern, öffnen und drucken">Arbeitsblatt herunterladen</button>') +
     '</div>' +
@@ -749,7 +750,7 @@ function starte(bereich){
     }
     raetsel = Kern.belegen(z, liste, o.ablenker, rnd, einfach);
     var leer = raetsel.fehlen > 0;
-    ['#ktZeigeLoesung', '#ktNeu', '#ktPdf', '#ktHerunterladen'].forEach(function(s){ $(s).disabled = leer; });
+    ['#ktZeigeLoesung', '#ktNeu', '#ktPdf', '#ktDigital', '#ktHerunterladen'].forEach(function(s){ $(s).disabled = leer; });
     $('#ktAblenkerInfo').textContent = !leer && raetsel.ablenker.length < o.ablenker ? (o.fach === 'mathe' ? tx('Für {n} Ablenker-Kreise braucht es mehr verschiedene Aufgaben (z. B. mehr Reihen) – jetzt sind es {m}.', { n:o.ablenker, m:raetsel.ablenker.length }) : tx('Für {n} Ablenker-Kreise braucht es mehr Paare – jetzt sind es {m}.', { n:o.ablenker, m:raetsel.ablenker.length })) : '';
     if (leer){
       $('#ktBlatt').parentNode.hidden = true;
@@ -776,6 +777,21 @@ function starte(bereich){
   // vor dem PDF «Lösung zeigen» ausschalten, damit das Arbeitsblatt ohne Lösung ins PDF kommt
   function ohneLoesung(){ var k = $('#ktZeigeLoesung'); if (k.getAttribute('aria-pressed') === 'true'){ k.setAttribute('aria-pressed', 'false'); zeichnen(); } }
   Labor.pdfKnopf($('#ktPdf'), function(){ ohneLoesung(); return raetsel && !raetsel.fehlen && { blaetter:[$('#ktBlatt'), st.opt.mitLoesung && $('#ktLoesung')], name:Labor.pdfName('Kettenraetsel', st.titel) }; }, fehler);
+  /* Digital lösen: Die Kreise verbinden die Kinder mit dem Stift; den Buchstaben bzw. die Zahl tippen sie ins Feld auf der
+     Linie unter dem Rätsel («Buchstabe: ___»). Das Feld steht auf der Linie, mindestens so hoch wie die Zeile. */
+  Digital.knopf($('#ktDigital'), function(){
+    ohneLoesung();
+    if (!raetsel || raetsel.fehlen) return null;
+    var z = String(st.opt.zeichen), zahl = st.opt.modus === 'zahl';
+    return { blatt:$('#ktBlatt'), art:'kettenraetsel', titel:titel(), stift:true, werkzeug:'stift',
+      erfolg:(zahl ? tx('Zahl:') : tx('Buchstabe:')) + ' ' + z,
+      messen:function(kopie, rechteck){
+        var zeile = kopie.querySelector('.kt-antwort'), linie = kopie.querySelector('.kt-linie');
+        if (!zeile || !linie) return { antworten:[{ frage:zahl ? tx('Zahl') : tx('Buchstabe'), loesung:z, art:zahl ? 'zahl' : 'text' }] };
+        var p = rechteck(zeile), l = rechteck(linie), unten = l[1] + l[3], h = Math.max(unten - p[1], l[2] * 0.6);
+        return { felder:[{ r:[l[0], unten - h, l[2], h], l:z }] };
+      } };
+  }, fehler);
   var speicherOrt = null;
   if (Labor.imArtefakt()){
     $('#ktPdf').hidden = true;

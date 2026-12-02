@@ -13,6 +13,13 @@ var DigitalSpiel = (function(){
     s = s.normalize('NFD').replace(/[̀-ͯ]/g, '');
     return zahl ? s.replace(/[’'\s]/g, '').replace(/,/g, '.').replace(/[^0-9.\-\/]/g, '') : s.replace(/[^A-Z0-9]/g, '');
   }
+  // Stimmt die Eingabe? Leer zählt nie. Hat die Lösung keine Buchstaben oder Ziffern (z. B. «↑»), zählt sie, wie sie ist (ohne Leerzeichen).
+  function gleich(eingabe, loesung, zahl){
+    var roh = String(eingabe || '').replace(/\s/g, ''), soll = norm(loesung, zahl);
+    if (!roh) return false;
+    if (soll === '') return roh.toUpperCase() === String(loesung || '').replace(/\s/g, '').toUpperCase();
+    return norm(eingabe, zahl) === soll;
+  }
   function el(tag, klasse, text){ var e = document.createElement(tag); if (klasse) e.className = klasse; if (text !== undefined) e.textContent = text; return e; }
 
   function starte(wurzel, P, T){
@@ -136,12 +143,12 @@ var DigitalSpiel = (function(){
       n.input.focus();
       if (loeschen){ n.input.value = ''; (stand.felder || (stand.felder = []))[n.i] = ''; speichern(); }
     }
-    function felderStimmen(){ return felder.every(function(f){ return norm(f.input.value, /^\d+$/.test(f.l)) === norm(f.l, /^\d+$/.test(f.l)); }); }
+    function felderStimmen(){ return felder.every(function(f){ return gleich(f.input.value, f.l, /^\d+$/.test(f.l)); }); }
     function felderVoll(){ return felder.every(function(f){ return f.input.value.trim() !== ''; }); }
     function pruefeFelder(zeigen){
       if (!felder.length) return true;
       var ok = felderStimmen();
-      if (zeigen) felder.forEach(function(f){ var falsch = f.input.value.trim() !== '' && norm(f.input.value, /^\d+$/.test(f.l)) !== norm(f.l, /^\d+$/.test(f.l)); f.input.classList.toggle('falsch', falsch); });
+      if (zeigen) felder.forEach(function(f){ var falsch = f.input.value.trim() !== '' && !gleich(f.input.value, f.l, /^\d+$/.test(f.l)); f.input.classList.toggle('falsch', falsch); });
       if (ok) fertigPruefen();
       else zeigeStatus();
       return ok;
@@ -326,7 +333,7 @@ var DigitalSpiel = (function(){
       inp.addEventListener('input', function(){ (stand.antworten || (stand.antworten = []))[i] = inp.value; speichern(); zeile.classList.remove('richtig', 'falsch'); mark.textContent = ''; if (stimmt()) fertigPruefen(); });
       inp.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); pruefen(); } });
       zeile.appendChild(t); zeile.appendChild(inp); zeile.appendChild(mark); antwortEl.appendChild(zeile);
-      function stimmt(){ return norm(inp.value, a.art === 'zahl') !== '' && norm(inp.value, a.art === 'zahl') === norm(a.loesung, a.art === 'zahl'); }
+      function stimmt(){ return gleich(inp.value, a.loesung, a.art === 'zahl'); }
       return { zeile:zeile, inp:inp, mark:mark, stimmt:stimmt };
     });
     var pruefKnopf = $('#pruefen');
@@ -415,7 +422,7 @@ var DigitalSpiel = (function(){
     }
     Object.keys(knoepfe).forEach(function(id){ knoepfe[id].addEventListener('click', function(){ waehle(id); }); });
     leiste.hidden = !leiste.children.length || (Object.keys(knoepfe).length < 2 && !A.rotfolie && !A.stift);
-    waehle(G ? 'weg' : W ? 'markieren' : M ? 'malen' : felder.length ? 'tippen' : A.stift ? 'stift' : 'hand');
+    waehle(A.werkzeug && knoepfe[A.werkzeug] ? A.werkzeug : G ? 'weg' : W ? 'markieren' : M ? 'malen' : felder.length ? 'tippen' : A.stift ? 'stift' : 'hand');   // Start: wie vom Generator gewünscht, sonst das Wichtigste
 
     /* ---------- Los ---------- */
     function bereit(){ groesse(); zeigeStatus(); if (alleGeloest()) fertigPruefen(); }

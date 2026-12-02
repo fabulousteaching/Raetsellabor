@@ -117,6 +117,7 @@ var VORLAGE = '<div class="sr">' +
       tx('<button type="button" class="btn klein" id="srNeu" title="Andere Lage auf dem Brett und andere Figuren">Neu mischen</button>') +
       '<span class="abstand"></span>' + Labor.blattSchalterHtml() +
       tx('<label><input type="checkbox" id="srMitLoesung"> mit Lösungsblatt</label>') +
+      Digital.knopfHtml('srDigital') +
       tx('<button type="button" class="btn klein primary" id="srPdf">PDF herunterladen</button>') +
       tx('<button type="button" class="btn klein primary" id="srHerunterladen" hidden title="Als HTML-Datei speichern, öffnen und drucken">Arbeitsblatt herunterladen</button>') +
     '</div>' +
@@ -212,7 +213,7 @@ function starte(bereich){
     $('#srCodeInfo').textContent = falsch.length ? tx('Nicht möglich: {z} – es gehen die Ziffern 0–9 und die Buchstaben A–Z (ohne Umlaute und Akzente).', { z:falsch.join(' ') }) : gut.length ? tx(gut.length === 1 ? '1 Zeichen – 1 Schachbrett' : '{n} Zeichen – {n} Schachbretter', { n:gut.length }) : '';
     $('#srZugKarte').hidden = !gut.length || !!falsch.length;
     var fehlt = !gut.length ? tx('Schreib links, was herauskommen soll: 1 bis 4 Ziffern oder Buchstaben, z. B. 7 oder A3.') : falsch.length ? tx('Bitte nur Ziffern 0–9 und Buchstaben A–Z verwenden.') : !o.art ? tx('Wähle links, wie die Züge auf dem Blatt stehen sollen.') : '';
-    ['#srPdf', '#srHerunterladen', '#srZeigeLoesung', '#srNeu'].forEach(function(s){ $(s).disabled = !!fehlt; });
+    ['#srPdf', '#srHerunterladen', '#srZeigeLoesung', '#srNeu', '#srDigital'].forEach(function(s){ $(s).disabled = !!fehlt; });
     if (fehlt){ R = null; $('#srSeiten').innerHTML = ''; $('#srLoesung').parentNode.hidden = true; meldung('info', '<p>' + fehlt + '</p>'); return; }
     meldung(''); $('#srLoesung').parentNode.hidden = false;
     var rnd = Kern.zufall(st.seed);
@@ -276,6 +277,28 @@ function starte(bereich){
   function fehler(t){ meldung('fehler', '<p>' + esc(t) + '</p>'); }
   function dateiname(){ return Labor.pdfName('Schachraetsel', ''); }
   Labor.pdfKnopf($('#srPdf'), function(){ return R && { blaetter:blaetter(), name:dateiname() }; }, fehler);
+  /* Digital lösen: Züge mit dem Stift einzeichnen, die Zeichen auf die Linien tippen («Das Zeichen: ___», bei mehreren
+     Brettern auch «Code: ___»). Sind die Bretter auf mehrere A4-Seiten verteilt, kommen sie für das Bild alle auf die
+     erste Seite: In der Kopie fürs Bild werden die Bretter der weiteren Seiten (und die Code-Zeile) ans erste Blatt
+     angehängt – am Bildschirm und im PDF ändert sich nichts. */
+  Digital.knopf($('#srDigital'), function(){
+    if (!R) return null;
+    var code = R.map(function(r){ return r.zeichen; }).join('');
+    return { blatt:bereich.querySelector('#srSeiten .sr-blatt'), art:'schachraetsel', titel:tx('Schachrätsel'), stift:true, werkzeug:'stift',
+      erfolg:R.length > 1 ? tx('Code:') + ' ' + code : tx('Das Zeichen') + ': ' + code,
+      messen:function(kopie, rechteck){
+        var seiten = kopie.closest('.sr-seiten');
+        if (seiten) [].forEach.call(seiten.querySelectorAll('.sr-blatt'), function(b){
+          if (b !== kopie) [].forEach.call(b.querySelectorAll('.sr-block, .sr-code-antwort'), function(x){ kopie.appendChild(x); });
+        });
+        var linien = kopie.querySelectorAll('.sr-block .sr-antwort .sr-linie'), codeLinie = kopie.querySelector('.sr-code-antwort .sr-linie');
+        if (linien.length !== R.length) return { antworten:[{ frage:R.length > 1 ? tx('Lösungscode') : tx('Das Zeichen'), loesung:code, art:/^[0-9]+$/.test(code) ? 'zahl' : 'text' }] };
+        // Felder auf den Linien, etwas höher als die Zeile (grössere Schrift beim Tippen)
+        var felder = [].map.call(linien, function(f, i){ var l = rechteck(f), h = Math.max(l[3], l[2] * 0.55); return { r:[l[0], l[1] + l[3] - h, l[2], h], l:R[i].zeichen }; });
+        if (codeLinie && R.length > 1){ var c = rechteck(codeLinie), ch = c[3] * 1.5; felder.push({ r:[c[0], c[1] + c[3] - ch, c[2], ch], l:code }); }
+        return { felder:felder };
+      } };
+  }, fehler);
   var speicherOrt = null;
   if (Labor.imArtefakt()){
     $('#srPdf').hidden = true;

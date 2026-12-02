@@ -393,6 +393,7 @@ var VORLAGE = '<div class="cs">' +
       tx('<button type="button" class="btn klein" id="csNeu" title="Feld und Kästchen neu verteilen">Neu mischen</button>') +
       '<span class="abstand"></span>' + Labor.blattSchalterHtml() +
       tx('<label><input type="checkbox" id="csMitLoesung"> mit Lösungsblatt</label>') +
+      Digital.knopfHtml('csDigital') +
       tx('<button type="button" class="btn klein primary" id="csPdf">PDF herunterladen</button>') +
       tx('<button type="button" class="btn klein primary" id="csHerunterladen" hidden title="Als HTML-Datei speichern, öffnen und drucken">Arbeitsblatt herunterladen</button>') +
     '</div>' +
@@ -538,7 +539,7 @@ function starte(bereich){
     if (z.length >= 3) h += Buchstabenschloss.infoHtml(z, tx, esc);
     $('#csZaehler').innerHTML = z.length ? '<p class="cs-zaehler-haupt ' + (z.length >= 3 ? 'ok' : 'fehlt') + '">' + tx('Code: {c} ({n} Zeichen)', { c:'<b>' + esc(z.join('')) + '</b>', n:z.length }) + '</p>' + h : '';
     var leer = z.length < 3;
-    ['#csZeigeLoesung', '#csNeu', '#csPdf', '#csHerunterladen'].forEach(function(s){ $(s).disabled = leer; });
+    ['#csZeigeLoesung', '#csNeu', '#csPdf', '#csDigital', '#csHerunterladen'].forEach(function(s){ $(s).disabled = leer; });
     if (leer){
       R = null; $('#csInhalt').hidden = true;
       meldung('info', '<p>' + tx('Gib links den Code ein – 3 bis {n} Buchstaben oder Ziffern.', { n:max }) + '</p>');
@@ -559,7 +560,7 @@ function starte(bereich){
         }).join(', ') + '. ' + (Kern.satzVorschlag(z, o.n, Kern.zufall(1), null, o.thema) ? tx('Ändere den Satz oder den Code – oder nimm einen «Vorschlag».') : tx('Ändere den Satz oder den Code.')) + '</p>';
       else if (pr.L > pr.maxL) problem = '<p>' + tx('Der Satz hat {n} Buchstaben – im Feld {g} × {g} haben höchstens {m} Platz, weil es noch {e} Felder für die Emojis braucht.', { n:pr.L, g:o.n, m:pr.maxL, e:z.length }) + ' ' +
         (passt ? tx('Wähle das Feld {p} × {p} oder kürze den Satz.', { p:passt }) : tx('Kürze den Satz.')) + '</p>';
-      if (problem){ R = null; $('#csInhalt').hidden = true; ['#csZeigeLoesung', '#csNeu', '#csPdf', '#csHerunterladen'].forEach(function(s){ $(s).disabled = true; }); meldung(satzZ.length ? 'warnung' : 'info', problem); return; }
+      if (problem){ R = null; $('#csInhalt').hidden = true; ['#csZeigeLoesung', '#csNeu', '#csPdf', '#csDigital', '#csHerunterladen'].forEach(function(s){ $(s).disabled = true; }); meldung(satzZ.length ? 'warnung' : 'info', problem); return; }
     }
     R = Kern.planen({ code:z, thema:o.thema, n:o.n, kaestchen:o.kaestchen, satz:satzZ, seed:st.seed });
     if (!R){
@@ -615,6 +616,24 @@ function starte(bereich){
   // vor dem PDF «Lösung zeigen» ausschalten, damit das Arbeitsblatt ohne Lösung ins PDF kommt
   function ohneLoesung(){ var k = $('#csZeigeLoesung'); if (k.getAttribute('aria-pressed') === 'true'){ k.setAttribute('aria-pressed', 'false'); zeichnen(); } }
   Labor.pdfKnopf($('#csPdf'), function(){ ohneLoesung(); return R && { blaetter:[$('#csBlatt'), st.opt.mitLoesung && $('#csLoesung')], name:Labor.pdfName('Regenbogengitter', '') }; }, fehler);
+  /* Digital lösen: Unter jedem Farbpunkt beim Code ein Feld für sein Zeichen; mit dem Stift lassen sich die Wege im Feld
+     einzeichnen. Mit Satz im Feld: dazu eine Antwort für den Satz (die Anleitung auf dem Blatt fragt danach). */
+  Digital.knopf($('#csDigital'), function(){
+    ohneLoesung();
+    if (!R) return null;
+    var z = R.ziele.map(function(ziel){ return ziel.c; }), satz = R.satz ? st.satz.trim() : '';
+    return { blatt:$('#csBlatt'), art:'code-schloss', titel:titel(), stift:true, werkzeug:'stift',
+      erfolg:tx('Code:') + ' ' + z.join('') + (satz ? ' · ' + tx('Satz im Feld:') + ' ' + satz : ''),
+      messen:function(kopie, rechteck){
+        var felder = [], antworten = satz ? [{ frage:tx('Lösungssatz'), loesung:satz, art:'text' }] : [];
+        [].forEach.call(kopie.querySelectorAll('.cs-code .cs-strich'), function(f, i){ if (z[i]) felder.push({ r:rechteck(f), l:z[i] }); });
+        if (felder.length < z.length){ felder = []; antworten.unshift({ frage:tx('Lösungscode'), loesung:z.join(''), art:'text' }); }   // Rückfall, falls das Blatt anders aussieht
+        var teile = {};
+        if (felder.length) teile.felder = felder;
+        if (antworten.length) teile.antworten = antworten;
+        return teile;
+      } };
+  }, fehler);
   var speicherOrt = null;
   if (Labor.imArtefakt()){
     $('#csPdf').hidden = true;

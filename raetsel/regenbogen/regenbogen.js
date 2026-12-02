@@ -323,6 +323,7 @@ var VORLAGE = '<div class="rb">' +
       tx('<button type="button" class="btn klein" id="rbNeu" title="Formen und Lage neu mischen">Neu mischen</button>') +
       '<span class="abstand"></span>' + Labor.blattSchalterHtml() +
       tx('<label><input type="checkbox" id="rbMitLoesung"> mit Lösungsblatt</label>') +
+      Digital.knopfHtml('rbDigital') +
       tx('<button type="button" class="btn klein primary" id="rbPdf">PDF herunterladen</button>') +
       tx('<button type="button" class="btn klein primary" id="rbHerunterladen" hidden title="Als HTML-Datei speichern, öffnen und drucken">Arbeitsblatt herunterladen</button>') +
     '</div>' +
@@ -424,7 +425,7 @@ function starte(bereich){
     if (Array.from(roh).filter(function(c){ return Kern.ZEICHEN[c]; }).length > 6) h += tx('<p class="warnung">Höchstens 6 Zeichen – es werden die ersten 6 verwendet.</p>');
     $('#rbZaehler').innerHTML = z.length ? tx('<p class="rb-zaehler-haupt ok">Lösung: <b>') + esc(z.join('')) + '</b></p>' + h : h;
     var leer = !z.length;
-    ['#rbZeigeLoesung', '#rbNeu', '#rbPdf', '#rbHerunterladen'].forEach(function(s){ $(s).disabled = leer; });
+    ['#rbZeigeLoesung', '#rbNeu', '#rbPdf', '#rbDigital', '#rbHerunterladen'].forEach(function(s){ $(s).disabled = leer; });
     if (leer){ P = null; $('#rbBlatt').parentNode.hidden = true; meldung('info', tx('<p>Gib links die Zahl oder das Wort ein, das erscheinen soll.</p>')); return; }
     meldung('', ''); $('#rbBlatt').parentNode.hidden = false;
     var min = Kern.mindestens(z), n = farbenZeigen(min);
@@ -441,6 +442,17 @@ function starte(bereich){
   function fehler(t){ meldung('fehler', '<p>' + esc(t) + '</p>'); }
   function ohneLoesung(){ var k = $('#rbZeigeLoesung'); if (k.getAttribute('aria-pressed') === 'true'){ k.setAttribute('aria-pressed', 'false'); zeichnen(); } }
   Labor.pdfKnopf($('#rbPdf'), function(){ ohneLoesung(); return P && { blaetter:[$('#rbBlatt'), st.opt.mitLoesung && $('#rbLoesung')], name:Labor.pdfName('Regenbogenraetsel', '') }; }, fehler);
+  /* Digital lösen: Formen mit dem Stift verbinden, die Zahl bzw. das Wort unter dem Bild eintippen (auf dem Blatt gibt es
+     keine Linie dafür). Gross- und Kleinschreibung zählt beim Prüfen nicht. */
+  Digital.knopf($('#rbDigital'), function(){
+    ohneLoesung();
+    var z = Kern.zeichen(String(st.ziffern || ''));
+    if (!P || !z.length) return null;
+    var zahl = z.every(function(c){ return /[0-9]/.test(c); }), l = z.join('');
+    return { blatt:$('#rbBlatt'), art:'regenbogen', titel:titel(), stift:true,
+      antworten:[{ frage:zahl ? tx('Lösungszahl') : tx('Lösungswort'), loesung:l, art:zahl ? 'zahl' : 'text' }],
+      erfolg:tx('Lösung:') + ' ' + l };
+  }, fehler);
   var speicherOrt = null;
   if (Labor.imArtefakt()){
     $('#rbPdf').hidden = true;

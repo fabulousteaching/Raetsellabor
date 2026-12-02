@@ -191,6 +191,7 @@ var VORLAGE = '<div class="ur">' +
       tx('<button type="button" class="btn klein" id="urNeu" title="Andere Uhrzeiten für dieselbe Zahl">Neue Zeiten</button>') +
       '<span class="abstand"></span>' + Labor.blattSchalterHtml() +
       tx('<label><input type="checkbox" id="urMitLoesung"> mit Lösungsblatt</label>') +
+      Digital.knopfHtml('urDigital') +
       tx('<button type="button" class="btn klein primary" id="urPdf">PDF herunterladen</button>') +
       tx('<button type="button" class="btn klein primary" id="urHerunterladen" hidden title="Als HTML-Datei speichern, öffnen und drucken">Arbeitsblatt herunterladen</button>') +
     '</div>' +
@@ -409,13 +410,16 @@ function starte(bereich){
     if (!st.opt.art) return tx('die Zeitangabe (3:00, 15:00, in Worten, Englisch oder Französisch)');
     return '';
   }
-  var PLAN = null;
+  var PLAN = null, digitalTitel = $('#urDigital').title;
   function zeichnen(){
     if (aus) return;
     var o = st.opt, fehlt = fehltNoch();
     $('#urArtInfo').textContent = o.art === '24' ? tx('Vormittags und nachmittags gemischt (3:00 oder 15:00 – die Zeiger stehen gleich).') : o.art === 'worte' ? tx('Zum Beispiel «Viertel nach drei», «halb vier», «zehn vor vier».') :
       o.art === 'en' ? tx('Zum Beispiel «quarter past three», «half past three», «ten to four».') : o.art === 'fr' ? tx('Zum Beispiel «trois heures et quart», «trois heures et demie», «quatre heures moins dix».') : '';
     ['#urPdf', '#urHerunterladen', '#urZeigeLoesung', '#urNeu'].forEach(function(s){ $(s).disabled = !!fehlt; });
+    // Digital lösen: Mit Weckern zum Ausschneiden stehen die Zeiten nicht auf dem Blatt mit den Uhren – das geht nicht
+    $('#urDigital').disabled = !!fehlt || !!o.ausschneiden;
+    $('#urDigital').title = o.ausschneiden ? tx('Digital lösen geht nicht mit Zeiten zum Ausschneiden: Die Zeiten stehen auf den Weckern, nicht beim Rätsel.') : digitalTitel;
     if (fehlt){ PLAN = null; $('#urSeiten').innerHTML = ''; $('#urLoesung').parentNode.hidden = true; $('#urLoesung').classList.remove('zeigen'); meldung('info', '<p>' + tx('Wähle links {x}.', { x:fehlt }) + '</p>'); return; }
     meldung('', ''); $('#urLoesung').parentNode.hidden = false;
     var rnd = Kern.zufall(st.seed);
@@ -458,6 +462,19 @@ function starte(bereich){
   window.addEventListener('beforeprint', druckVorbereiten);
   function fehler(t){ meldung('fehler', '<p>' + esc(t) + '</p>'); }
   Labor.pdfKnopf($('#urPdf'), function(){ return PLAN && { blaetter:blaetter(), name:Labor.pdfName('Uhrenraetsel', '') }; }, fehler);
+  /* Digital lösen: Zeiger einzeichnen und verbinden mit dem Stift; die Zahl in die Kästchen unter den Uhren tippen
+     (ohne «Linie für die Lösung»: als Antwort unter dem Bild). Nur das Blatt mit den Uhren, ohne Wecker. */
+  Digital.knopf($('#urDigital'), function(){
+    if (!PLAN || st.opt.ausschneiden) return null;
+    var code = st.code, frage = PLAN.length > 1 ? tx('Zahl') : tx('Ziffer'), antwort = { antworten:[{ frage:frage, loesung:code, art:'zahl' }] };
+    return { blatt:bereich.querySelector('#urSeiten .ur-blatt'), art:'uhrenraetsel', titel:tx('Uhrenrätsel'), stift:true, werkzeug:'stift',
+      erfolg:frage + ': ' + code,
+      messen:function(kopie, rechteck){
+        var k = kopie.querySelectorAll('.ur-antwort .ur-kaestchen');
+        if (k.length !== code.length) return antwort;
+        return { felder:[].map.call(k, function(f, i){ return { r:rechteck(f), l:code[i] }; }) };
+      } };
+  }, fehler);
   var speicherOrt = null;
   if (Labor.imArtefakt()){
     $('#urPdf').hidden = true;
