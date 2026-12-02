@@ -195,6 +195,15 @@ var PAARE = [   // Kürzel, Start, Ziel, «Hilf … », «… zum …»
   ['maus', '🐭', '🧀', tx('der Maus'), tx('zum Käse')], ['hase', '🐰', '🥕', tx('dem Hasen'), tx('zum Rüebli')], ['biene', '🐝', '🌻', tx('der Biene'), tx('zur Blume')],
   ['rakete', '🚀', '🪐', tx('der Rakete'), tx('zum Planeten')], ['hund', '🐶', '🦴', tx('dem Hund'), tx('zum Knochen')], ['pirat', '🦜', '💰', tx('dem Papagei'), tx('zum Schatz')]
 ];
+// Eigene Icons für Start und Ziel (z. B. Affe und Banane): zum Antippen oder selbst eintippen
+var EIGENE_EMOJIS = '🐒 🐭 🐰 🐶 🐱 🐻 🐼 🐸 🐝 🐞 🐌 🦊 🐧 🐢 🦄 🐿️ 🦔 🐦 🐠 🧒 🧙 🤖 🚗 🚀 ⛵ 🚂 🍌 🧀 🥕 🌻 🦴 🍯 🐟 🌰 🍎 🍓 🍪 🎁 🏠 🏰 🏁 ⭐ 💎 💰 🪐 🌈'.split(' ');
+// erstes Zeichen (ein Emoji kann aus mehreren Zeichen bestehen, z. B. 🐿️ oder 🧑‍🚀)
+function erstesZeichen(t){
+  t = String(t || '').trim();
+  if (!t) return '';
+  try { if (window.Intl && Intl.Segmenter) return new Intl.Segmenter().segment(t)[Symbol.iterator]().next().value.segment; } catch(e){}
+  return Array.from(t).slice(0, 2).join('').replace(/^(.)[^\uFE0F\u200D].*$/u, '$1');
+}
 var STUFEN = { leicht:{ figur:10, neu:0.55, name:tx('Leicht') }, mittel:{ figur:16, neu:0.7, name:tx('Mittel') }, schwer:{ figur:24, neu:0.8, name:tx('Schwer') }, sehrschwer:{ figur:34, neu:0.85, name:tx('Sehr schwer') } };
 var FORMEN = { rechteck:tx('Rechteck'), kreis:tx('Kreis'), herz:tx('Herz'), stern:tx('Stern'), zufall:tx('Zufall') };
 var KOPF = '<div class="lb">' +
@@ -223,7 +232,12 @@ function figurVorlage(karte){
     '</div>' +
     tx('<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">4</span><div><h2>Start und Ziel</h2><p>Wer sucht den Weg wohin?</p></div></div>') +
       tx('<div class="lb-paare" role="radiogroup" aria-label="Start und Ziel">') +
-        PAARE.map(function(p){ return '<label><input type="radio" name="lbPaar" value="' + p[0] + '"><span>' + p[1] + ' → ' + p[2] + '</span></label>'; }).join('') + '</div>' +
+        PAARE.map(function(p){ return '<label><input type="radio" name="lbPaar" value="' + p[0] + '"><span>' + p[1] + ' → ' + p[2] + '</span></label>'; }).join('') +
+        tx('<label><input type="radio" name="lbPaar" value="eigene"><span>Eigene</span></label></div>') +
+      tx('<div class="lb-eigene" id="lbEigene" hidden><div class="opt-raster lb-eigene-felder"><label for="lbStart">Start</label><input type="text" id="lbStart" maxlength="16" autocomplete="off" spellcheck="false">') +
+        tx('<label for="lbZiel">Ziel</label><input type="text" id="lbZiel" maxlength="16" autocomplete="off" spellcheck="false"></div>') +
+        tx('<div class="lb-emojis" role="group" aria-label="Emojis zum Antippen">') + EIGENE_EMOJIS.map(function(e){ return '<button type="button" class="lb-emoji" data-e="' + e + '">' + e + '</button>'; }).join('') + '</div>' +
+        tx('<p class="hinweis" id="lbEigeneHinweis">Tippe ein Emoji an – zuerst für den Start, dann fürs Ziel, z. B. 🐒 und 🍌. Du kannst auch selbst ein Emoji oder einen Buchstaben eintippen.</p></div>') +
     '</div>' +
     tx('<div class="karte"><details class="optionen"><summary>Einstellungen</summary>') +
       tx('<div class="opt-raster"><label for="lbTitel">Titel auf dem Blatt</label><input type="text" id="lbTitel" maxlength="60">') +
@@ -292,13 +306,13 @@ function starteFigur(bereich){
   var $ = function(s){ return bereich.querySelector(s); }, esc = Labor.esc, aus = false, NS = 'http://www.w3.org/2000/svg';
   var TAB = 'labyrinth-eingaben', OPT = 'labyrinth-einstellungen';
   var STANDARD = { form:'rechteck', stufe:'mittel', paar:'pfeile', linie:'1.4', farbe:'#1C1714', toenen:true, mitLoesung:true, titelAn:true, anleitungAn:true };
-  var st = { titel:'', seed:1, opt:Object.assign({}, STANDARD) };
+  var st = { titel:'', seed:1, start:'', ziel:'', opt:Object.assign({}, STANDARD) };
   try { var o = JSON.parse(localStorage.getItem(OPT)); if (o) Object.assign(st.opt, o); } catch(x){}
   if (!FORMEN[st.opt.form]) st.opt.form = 'rechteck';   // die frühere Wortform gibt es nicht mehr
-  try { var e = JSON.parse(sessionStorage.getItem(TAB)); if (e){ st.titel = String(e.titel || ''); st.seed = +e.seed || 1; } } catch(x){}
+  try { var e = JSON.parse(sessionStorage.getItem(TAB)); if (e){ st.titel = String(e.titel || ''); st.seed = +e.seed || 1; st.start = String(e.start || ''); st.ziel = String(e.ziel || ''); } } catch(x){}
   var timer = 0;
   function speichernJetzt(){ clearTimeout(timer); timer = 0;
-    try { sessionStorage.setItem(TAB, JSON.stringify({ titel:st.titel, seed:st.seed })); } catch(x){}
+    try { sessionStorage.setItem(TAB, JSON.stringify({ titel:st.titel, seed:st.seed, start:st.start, ziel:st.ziel })); } catch(x){}
     try { localStorage.setItem(OPT, JSON.stringify(st.opt)); } catch(x){} }
   function speichern(){ clearTimeout(timer); timer = setTimeout(speichernJetzt, 200); }
   function meldung(art, html){ $('#lbMeldung').innerHTML = html ? '<div class="meldung ' + art + '">' + html + '</div>' : ''; leer(); }
@@ -312,7 +326,38 @@ function starteFigur(bereich){
       r.addEventListener('change', function(){ if (!r.checked) return; st.opt[schluessel] = r.value; speichern(); if (nachher) nachher(); if (erstellt) erstellen(); });
     });
   }
-  radios('lbForm', 'form'); radios('lbStufe', 'stufe'); radios('lbPaar', 'paar');
+  radios('lbForm', 'form'); radios('lbStufe', 'stufe'); radios('lbPaar', 'paar', eigeneZeigen);
+  /* Eigene Icons: Start und Ziel antippen oder eintippen. Fehlt eines, bleibt das alte Blatt stehen (als veraltet markiert). */
+  function paar(){
+    if (st.opt.paar !== 'eigene') return PAARE.filter(function(p){ return p[0] === st.opt.paar; })[0] || PAARE[0];
+    var a = erstesZeichen(st.start), b = erstesZeichen(st.ziel);
+    return a && b ? ['eigene', a, b, '', ''] : null;
+  }
+  var aktivFeld = 'start';
+  function eigeneZeigen(){
+    $('#lbEigene').hidden = st.opt.paar !== 'eigene';
+    [].forEach.call(bereich.querySelectorAll('.lb-emoji'), function(k){ k.setAttribute('aria-pressed', k.dataset.e === erstesZeichen(st.start) || k.dataset.e === erstesZeichen(st.ziel) ? 'true' : 'false'); });
+    if (st.opt.paar === 'eigene' && !erstesZeichen(st.start)) aktivFeld = 'start';
+  }
+  function eigeneGeaendert(){
+    eigeneZeigen(); speichern();
+    if (!aktuell) return;
+    var p = paar();
+    if (p){ aktuell.paar = p; zeichnen(); } else $('#lbBlatt').classList.add('veraltet');
+  }
+  $('#lbStart').value = st.start; $('#lbZiel').value = st.ziel;
+  $('#lbStart').addEventListener('focus', function(){ aktivFeld = 'start'; });
+  $('#lbZiel').addEventListener('focus', function(){ aktivFeld = 'ziel'; });
+  $('#lbStart').addEventListener('input', function(){ st.start = this.value; eigeneGeaendert(); });
+  $('#lbZiel').addEventListener('input', function(){ st.ziel = this.value; eigeneGeaendert(); });
+  [].forEach.call(bereich.querySelectorAll('.lb-emoji'), function(k){
+    k.addEventListener('click', function(){
+      if (aktivFeld === 'ziel'){ st.ziel = k.dataset.e; $('#lbZiel').value = st.ziel; }
+      else { st.start = k.dataset.e; $('#lbStart').value = st.start; aktivFeld = 'ziel'; }
+      eigeneGeaendert();
+    });
+  });
+  eigeneZeigen();
   $('#lbTitel').value = st.titel;
   $('#lbTitel').addEventListener('input', function(){ st.titel = this.value; speichern(); if (aktuell) zeichnen(); });
   $('#lbLinie').value = st.opt.linie; $('#lbLinie').addEventListener('change', function(){ st.opt.linie = this.value; speichern(); if (aktuell) zeichnen(); });
@@ -332,12 +377,14 @@ function starteFigur(bereich){
       Kern.verbinden(m, 3);
       var lab = Kern.erzeugen(m, { seed:st.seed, neu:stufe.neu });
       if (!lab){ meldung('fehler', tx('<h3>Das hat nicht geklappt</h3><p>Klicke noch einmal auf «Neu mischen».</p>')); return; }
-      aktuell = { lab:lab, loesung:Kern.loesung(lab), paar:PAARE.filter(function(p){ return p[0] === st.opt.paar; })[0] || PAARE[0] };
+      var pa = paar();
+      if (!pa){ meldung('info', tx('<p>Wähle bei «Start und Ziel» noch, wer den Weg sucht und wohin – tippe zwei Emojis an.</p>')); if (aktuell) $('#lbBlatt').classList.add('veraltet'); return; }
+      aktuell = { lab:lab, loesung:Kern.loesung(lab), paar:pa };
       weg = [lab.start];
       $('#lbZeigeLoesung').setAttribute('aria-pressed', 'false');
       zeichnen();
       var n = 0; lab.maske.forEach(function(z){ z.forEach(function(v){ if (v) n++; }); });
-      meldung('erfolg', '<p><b>' + tx('Fertig!') + '</b> ' + tx('Labyrinth mit {n} Feldern, der Weg ist {w} Felder lang. Du kannst ihn hier am Bildschirm suchen: vom {s} aus ziehen.', { n:n, w:aktuell.loesung.length, s:aktuell.paar[1] }) + '</p>');
+      meldung('erfolg', '<p><b>' + tx('Fertig!') + '</b> ' + tx('Labyrinth mit {n} Feldern, der Weg ist {w} Felder lang. Du kannst ihn hier am Bildschirm suchen: vom {s} aus ziehen.', { n:n, w:aktuell.loesung.length, s:esc(aktuell.paar[1]) }) + '</p>');
     })();
   }
 
@@ -372,8 +419,8 @@ function starteFigur(bereich){
     h2.push('<path class="lb-loesung" d="' + linie(aktuell.loesung) + '" style="stroke-width:' + Math.max(2.4, S * 0.38) + '"/>');
     if (!mitWeg) h2.push('<path class="lb-weg" d="" style="stroke-width:' + Math.max(2.4, S * 0.38) + '"/>');
     h2.push('<path class="lb-waende" d="' + Kern.waende(lab) + '" style="stroke:' + esc(st.opt.farbe) + ';stroke-width:' + lw + '"/>');
-    h2.push('<text class="lb-figur" x="' + z2(sa.x) + '" y="' + z2(sa.y) + '" style="font-size:' + z2(gross) + 'px">' + p[1] + '</text>');
-    h2.push('<text class="lb-figur" x="' + z2(sz.x) + '" y="' + z2(sz.y) + '" style="font-size:' + z2(gross) + 'px">' + p[2] + '</text>');
+    h2.push('<text class="lb-figur" x="' + z2(sa.x) + '" y="' + z2(sa.y) + '" style="font-size:' + z2(gross) + 'px">' + esc(p[1]) + '</text>');
+    h2.push('<text class="lb-figur" x="' + z2(sz.x) + '" y="' + z2(sz.y) + '" style="font-size:' + z2(gross) + 'px">' + esc(p[2]) + '</text>');
     s.innerHTML = h2.join('');
     return s;
   }
@@ -382,7 +429,7 @@ function starteFigur(bereich){
   function zeichnen(){
     var titel = st.titel.trim() || tx('Finde den Weg!'), p = aktuell.paar, blatt = $('#lbBlatt'), loes = $('#lbLoesung'), o = st.opt;
     blatt.classList.remove('veraltet', 'zeige-loesung', 'geschafft');
-    var auftrag = p[3] ? tx('Hilf ') + p[3] + ' ' + p[1] + ' ' + p[4] + ' ' + p[2] + '!' : tx('Finde den Weg vom Start ') + p[1] + tx(' zum Ziel ') + p[2] + '!';
+    var auftrag = p[3] ? tx('Hilf ') + p[3] + ' ' + p[1] + ' ' + p[4] + ' ' + p[2] + '!' : tx('Finde den Weg vom Start ') + esc(p[1]) + tx(' zum Ziel ') + esc(p[2]) + '!';
     blatt.innerHTML = (o.titelAn ? '<h2>' + esc(titel) + '</h2>' : '') +
       (o.anleitungAn ? '<p class="lb-anleitung">' + auftrag + tx(' Zeichne den Weg durch das Labyrinth, ohne eine Wand zu überqueren.</p>') : '') +
       '<div class="lb-feld"></div><p class="lb-fortschritt nur-bildschirm" id="lbFortschritt" aria-live="polite"></p>';

@@ -179,3 +179,14 @@ svg.sl-svg .sl-weg{fill:none;stroke:#63C2EA;stroke-width:6.4;stroke-linecap:roun
   svg.sl-svg{max-height:200mm;max-width:186mm;margin:0 auto}
   body.mit-loesung .sl-loesungsblatt{display:block;break-before:page;margin-top:0}
 }
+/* Eigene Icons für Start und Ziel */
+.lb-eigene{margin-top:12px;padding:12px;border-radius:10px;background:#F8FAFC}
+.lb-eigene[hidden]{display:none}
+.lb-eigene-felder{grid-template-columns:auto 1fr;align-items:center;column-gap:10px;margin:0 0 10px}
+.lb-eigene-felder input{font-size:1.3rem;padding:4px 10px}
+.lb-emojis{display:flex;flex-wrap:wrap;gap:4px}
+.lb-emoji{width:38px;height:38px;padding:0;border:1px solid var(--line-2);border-radius:9px;background:#fff;font-size:1.3rem;line-height:1;cursor:pointer}
+.lb-emoji:hover{border-color:var(--accent-line)}
+.lb-emoji[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.lb-emoji:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
+.lb-eigene .hinweis{margin:8px 0 0}

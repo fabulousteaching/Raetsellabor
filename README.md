@@ -120,6 +120,7 @@ Links mit «www.» bekommen automatisch «https://» davor, damit das Handy sie 
 Drei Arten, oben in der ersten Karte wählbar:
 
 **Start und Ziel** – ein Labyrinth als Rechteck, Kreis, Herz, Stern oder **Zufall**: eine bei jedem Erstellen und Mischen neue Form (ein Umriss um die Mitte, dessen Radius mit ein paar zufälligen Wellen schwankt).
+- **Eigene Icons für Start und Ziel:** neben den fertigen Paaren (Maus → Käse, Hase → Rüebli …) «Eigene»: zwei Felder *Start* und *Ziel* und 46 Emojis zum Antippen (zuerst Start, dann Ziel – z. B. 🐒 und 🍌), oder selbst ein Emoji oder einen Buchstaben eintippen (es zählt das erste Zeichen, auch zusammengesetzte Emojis). Die Anleitung heisst dann «Finde den Weg vom Start 🐒 zum Ziel 🍌!». Fehlt eines, bleibt das alte Blatt stehen (als veraltet markiert). Eigene Eingaben werden auf dem Blatt maskiert.
 
 - Die Form wird in Felder zerlegt; darin entsteht ein «perfektes» Labyrinth: Jedes Feld ist erreichbar, und zwischen zwei Feldern gibt es genau einen Weg (Algorithmus «wachsender Baum»). Start links, Ziel rechts – unter mehreren Randfeldern wird das Paar mit dem längsten Weg gewählt.
 - **Schwierigkeit:** *Leicht* bis *Sehr schwer* – schmalere Gänge und längere, verschlungenere Wege.

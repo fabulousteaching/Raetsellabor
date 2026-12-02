@@ -112,5 +112,12 @@ Labor.woerter('labyrinth', {
   'Du hast das Ziel gefunden.': ['You found the finish.', 'Tu as trouvé l’arrivée.'],
   'Weiter so! Zurückziehen löscht den Weg wieder.': ['Keep going! Dragging back clears the path.', 'Continue ! Revenir en arrière efface le chemin.'],
   'Starte bei': ['Start at', 'Commence à'],
-  'und ziehe durch die Gänge.': ['and drag through the passages.', 'et glisse à travers les couloirs.']
+  'und ziehe durch die Gänge.': ['and drag through the passages.', 'et glisse à travers les couloirs.'],
+  // Eigene Icons für Start und Ziel
+  'Eigene': ['Your own', 'Personnalisé'],
+  'Start': ['Start', 'Départ'],
+  'Ziel': ['Finish', 'Arrivée'],
+  'Emojis zum Antippen': ['Emojis to tap', 'Emojis à toucher'],
+  'Tippe ein Emoji an – zuerst für den Start, dann fürs Ziel, z. B. 🐒 und 🍌. Du kannst auch selbst ein Emoji oder einen Buchstaben eintippen.': ['Tap an emoji – first for the start, then for the finish, e.g. 🐒 and 🍌. You can also type an emoji or a letter yourself.', 'Touchez un emoji – d’abord pour le départ, puis pour l’arrivée, p. ex. 🐒 et 🍌. Vous pouvez aussi taper vous-même un emoji ou une lettre.'],
+  'Wähle bei «Start und Ziel» noch, wer den Weg sucht und wohin – tippe zwei Emojis an.': ['Under «Start and finish», choose who is looking for the way and where to – tap two emojis.', 'Sous « Départ et arrivée », choisissez qui cherche le chemin et vers où – touchez deux emojis.']
 });
