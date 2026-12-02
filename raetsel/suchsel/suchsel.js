@@ -206,6 +206,7 @@ function vorlage(karte){ return '<div class="sb">' + kopfHtml('sb-kopf') +
       '<span class="abstand"></span>' +
       Labor.blattSchalterHtml() +
       tx('<label><input type="checkbox" id="sbMitLoesung"> mit Lösungsblatt</label>') +
+      Digital.knopfHtml('sbDigital') +
       tx('<button type="button" class="btn klein primary" id="sbDrucken">PDF herunterladen</button>') +
       tx('<button type="button" class="btn klein primary" id="sbHerunterladen" hidden title="Als HTML-Datei speichern, öffnen und drucken">Arbeitsblatt herunterladen</button>') +
     '</div>' +
@@ -473,6 +474,28 @@ function starte(bereich){
   function druckVorbereiten(){ document.body.classList.toggle('mit-loesung', !!st.opt.mitLoesung); }
   window.addEventListener('beforeprint', druckVorbereiten);
   Labor.pdfKnopf($('#sbDrucken'), function(){ return aktuell && { blaetter:[$('#sbBlatt'), st.opt.mitLoesung && $('#sbLoesung')], name:Labor.pdfName('Suchsel', st.titel) }; }, function(t){ meldung('fehler', '<p>' + Labor.esc(t) + '</p>'); });
+  /* Digital lösen: alle versteckten Wörter im Feld markieren (Anfang und Ende); mit versteckter Nachricht diese
+     zusätzlich unter dem Bild eintippen. Das Raster wird am weissen Grund des Buchstabenfelds gemessen. */
+  Digital.knopf($('#sbDigital'), function(){
+    if (!aktuell) return null;
+    var f = aktuell.feld, N = aktuell.nachricht, t = st.titel.trim();
+    if (f.woerter.length > 120){ meldung('fehler', '<p>' + esc(tx('Für «Digital lösen» sind es zu viele Wörter (höchstens 120).')) + '</p>'); return null; }
+    var a = { blatt:$('#sbBlatt'), art:'suchsel', titel:t ? tx('Suchsel: ') + t : tx('Suchsel'), weg:['.ebene-markiert', '.ebene-auswahl'],
+      erfolg:tx('Wörter:') + ' ' + f.woerter.map(function(w){ return w.text; }).sort(function(x, y){ return x.localeCompare(y, 'de'); }).join(', '),
+      messen:function(kopie, rechteck){
+        var r = rechteck(kopie.querySelector('svg.gitter > rect'));
+        return { markieren:{ x:r[0], y:r[1], w:r[2] / f.spalten, h:r[3] / f.zeilen, zeilen:f.zeilen, spalten:f.spalten,
+          woerter:f.woerter.map(function(w){ var s = w.zellen[0], e = w.zellen[w.zellen.length - 1]; return [s[0], s[1], e[0], e[1]]; }) } };
+      } };
+    if (N){
+      // die Buchstaben, die wirklich im Feld übrig bleiben (Wortlängen wie bei den Kästchen)
+      var b = N.zellen.map(function(rc){ return f.gitter[rc[0]][rc[1]]; }), k = 0;
+      var satz = N.laengen.map(function(n){ k += n; return b.slice(k - n, k).join(''); }).join(' ');
+      a.antworten = [{ frage:tx('Versteckte Nachricht'), loesung:satz, art:'text' }];
+      a.erfolg = tx('Versteckte Nachricht:') + ' ' + N.text;
+    }
+    return a;
+  }, function(t){ meldung('fehler', '<p>' + Labor.esc(t) + '</p>'); });
   var speicherOrt = null;
   if (Labor.imArtefakt()){
     $('#sbDrucken').hidden = true;

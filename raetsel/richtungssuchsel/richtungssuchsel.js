@@ -236,6 +236,7 @@ var VORLAGE = '<div class="rs"><!--KOPF-->' +
       tx('<button type="button" class="btn klein" id="rsMarkWeg">Markierungen löschen</button>') +
       '<span class="abstand"></span>' + Labor.blattSchalterHtml() +
       tx('<label><input type="checkbox" id="rsMitLoesung"> mit Lösungsblatt</label>') +
+      Digital.knopfHtml('rsDigital') +
       tx('<button type="button" class="btn klein primary" id="rsPdf">PDF herunterladen</button>') +
       tx('<button type="button" class="btn klein primary" id="rsHerunterladen" hidden title="Als HTML-Datei speichern, öffnen und drucken">Arbeitsblatt herunterladen</button>') +
     '</div>' +
@@ -422,6 +423,20 @@ function starte(bereich){
   function fehler(t){ meldung('fehler', '<p>' + esc(t) + '</p>'); }
   function dateiname(){ return Labor.pdfName('Richtungs-Suchsel', Kern.buchstaben(st.satz).slice(0, 20).join('')); }
   Labor.pdfKnopf($('#rsPdf'), function(){ return F && { blaetter:blaetter(), name:dateiname() }; }, fehler);
+  /* Digital lösen: die geraden Stücke der Schlange markieren (wie am Bildschirm hier); die Pfeile zeichnen die Kinder mit
+     dem Stift in die Kästchen. Pfeile lassen sich nicht eintippen und vergleichen (die Antworten zählen nur A–Z und 0–9),
+     darum zeigt «Geschafft!» am Schluss den Code. Das Raster wird am weissen Grund des Buchstabenfelds gemessen. */
+  Digital.knopf($('#rsDigital'), function(){
+    if (!F) return null;
+    var f = F;
+    return { blatt:$('#rsBlatt'), art:'richtungssuchsel', titel:tx('Richtungs-Suchsel'), weg:['.ebene-markiert', '.ebene-auswahl'], stift:true,
+      erfolg:tx('Code:') + ' ' + f.code.map(function(c){ return Kern.PFEIL[c]; }).join(' '),
+      messen:function(kopie, rechteck){
+        var r = rechteck(kopie.querySelector('svg.gitter > rect'));
+        return { markieren:{ x:r[0], y:r[1], w:r[2] / f.spalten, h:r[3] / f.zeilen, zeilen:f.zeilen, spalten:f.spalten,
+          woerter:f.woerter.map(function(w){ var s = w.zellen[0], e = w.zellen[w.zellen.length - 1]; return [s[0], s[1], e[0], e[1]]; }) } };
+      } };
+  }, fehler);
   var speicherOrt = null;
   if (Labor.imArtefakt()){
     $('#rsPdf').hidden = true;

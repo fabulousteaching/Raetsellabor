@@ -85,5 +85,9 @@ Labor.woerter('suchsel', {
   'Ein Satz als Schlange – seine Richtungen öffnen das Schloss': ['A sentence as a snake – its directions open the lock', 'Une phrase en serpent – ses directions ouvrent le cadenas'],
   'Wörter kreuz und quer – klassisch, als Zahlen- oder Richtungs-Suchsel': ['Words criss-cross – classic, as a number or a direction word search', 'Des mots dans tous les sens – classiques, à nombre ou directionnels'],
   'Wörter verstecken und finden: klassisch kreuz und quer im Buchstabenfeld, auf Wunsch mit versteckter Nachricht – als Zahlen-Suchsel, bei dem die markierten Wörter zusammen eine Zahl bilden – oder als Richtungs-Suchsel, dessen Satz-Schlange den Code für ein Richtungsschloss verrät.': ['Hide and find words: classic criss-cross in the letter grid, with a hidden message if you like – as a number word search in which the marked words together form a number – or as a direction word search whose sentence snake reveals the code for a directional lock.', 'Cacher et trouver des mots : classiques dans tous les sens dans la grille, avec un message caché si on veut – en mots mêlés à nombre, où les mots marqués forment ensemble un nombre – ou en mots mêlés directionnels, dont le serpent de phrases révèle le code d’un cadenas directionnel.'],
-  'Klassisch, mit Lösungszahl oder Richtungscode': ['Classic, with a solution number or a direction code', 'Classiques, avec nombre solution ou code directionnel']
+  'Klassisch, mit Lösungszahl oder Richtungscode': ['Classic, with a solution number or a direction code', 'Classiques, avec nombre solution ou code directionnel'],
+  // Digital lösen
+  'Wörter:': ['Words:', 'Mots :'],
+  'Versteckte Nachricht:': ['Hidden message:', 'Message caché :'],
+  'Für «Digital lösen» sind es zu viele Wörter (höchstens 120).': ['There are too many words for «Solve digitally» (at most 120).', 'Il y a trop de mots pour « Résoudre en ligne » (au plus 120).']
 });

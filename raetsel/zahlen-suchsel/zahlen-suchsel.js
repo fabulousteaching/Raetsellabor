@@ -599,7 +599,7 @@ var VORLAGE = tx(`<div class="zs">
   <div class="layout">
   <section class="spalte-eingabe" aria-label="Eingaben">
     <!--ART-->
-    ${Wortwahl.html(2)}
+    <!--WORTWAHL-->
 
     <div class="karte">
       <div class="karte-kopf"><span class="stufe" aria-hidden="true">3</span>
@@ -655,8 +655,9 @@ var VORLAGE = tx(`<div class="zs">
       <button type="button" class="btn klein" id="zeigeLoesung" aria-pressed="false">Lösung zeigen</button>
       <button type="button" class="btn klein" id="markWeg">Markierungen löschen</button>
       <span class="abstand"></span>
-      ${Labor.blattSchalterHtml()}
+      <!--BLATTSCHALTER-->
       <label><input type="checkbox" id="mitLoesung"> mit Lösungsblatt</label>
+      <!--DIGITAL-->
       <button type="button" class="btn klein primary" id="drucken">PDF herunterladen</button>
       <button type="button" class="btn klein primary" id="herunterladen" hidden title="Als HTML-Datei speichern, öffnen und drucken">Arbeitsblatt herunterladen</button>
     </div>
@@ -683,10 +684,16 @@ var VORLAGE = tx(`<div class="zs">
 var SYMBOL = '<svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><g fill="currentColor" opacity=".45"><circle cx="4" cy="4" r="1.6"/><circle cx="11" cy="4" r="1.6"/><circle cx="18" cy="4" r="1.6"/><circle cx="4" cy="11" r="1.6"/><circle cx="11" cy="11" r="1.6"/><circle cx="18" cy="11" r="1.6"/><circle cx="4" cy="18" r="1.6"/><circle cx="11" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/></g><path d="M4 4h14v14" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 /* Kein eigener Generator mehr: das Suchsel (raetsel/suchsel/suchsel.js) zeigt diese Oberfläche als Art «Zahlen-Suchsel».
-   vorlage(karte, kopf): Oberfläche mit der Karte «Art des Suchsels» vorne und dem gemeinsamen Kopf des Suchsels */
+   vorlage(karte, kopf): Oberfläche mit der Karte «Art des Suchsels» vorne und dem gemeinsamen Kopf des Suchsels.
+   Gemeinsame Bausteine (Wortwahl, Blatt-Schalter, Knopf «Digital lösen») kommen schon übersetzt und werden erst hier
+   eingesetzt – nicht durch tx() oben, sonst würden ihre übersetzten Texte nochmals nachgeschlagen. */
 window.ZahlenSuchsel = {
   css:'raetsel/zahlen-suchsel/zahlen-suchsel.css',
-  vorlage:function(karte, kopf){ return VORLAGE.replace('<!--KOPF-->', kopf).replace('<!--ART-->', karte); },
+  vorlage:function(karte, kopf){
+    return VORLAGE.replace('<!--KOPF-->', kopf).replace('<!--ART-->', karte)
+      .replace('<!--WORTWAHL-->', function(){ return Wortwahl.html(2); }).replace('<!--BLATTSCHALTER-->', function(){ return Labor.blattSchalterHtml(); })
+      .replace('<!--DIGITAL-->', function(){ return Digital.knopfHtml('zsDigital'); });
+  },
   starte:starte
 };
 
@@ -1254,6 +1261,23 @@ function starte(bereich){
   function druckVorbereiten(){ document.body.classList.toggle('mit-loesung', !!st.opt.mitLoesung); }
   window.addEventListener('beforeprint', druckVorbereiten);
   Labor.pdfKnopf($('#drucken'), function(){ return aktuell && { blaetter:[$('#blatt'), st.opt.mitLoesung && $('#loesungsblatt')], name:Labor.pdfName('Zahlen-Suchsel', st.titel) }; }, function(t){ meldung('fehler', '<p>' + Labor.esc(t) + '</p>'); });
+  /* Digital lösen: alle Wörter im Feld markieren (Anfang und Ende), dann die Lösungszahl unter dem Bild eintippen.
+     Das Raster wird am weissen Grund des Buchstabenfelds gemessen. Ist das Feld für das Markieren zu gross
+     (über 80 × 80 Felder oder über 120 Wörter), bleibt statt dessen der Stift zum Anstreichen. */
+  Digital.knopf($('#zsDigital'), function(){
+    if (!aktuell || !aktuell.feld) return null;
+    var f = aktuell.feld, t = (st.titel || '').trim(), mehr = f.zahlen.length > 1;
+    var a = { blatt:$('#blatt'), art:'zahlen-suchsel', titel:t ? tx('Suchsel: ') + t : tx('Suchsel'), weg:['.ebene-markiert', '.ebene-auswahl'],
+      antworten:f.zahlen.map(function(z, i){ return { frage:tx('Lösungszahl') + (mehr ? ' ' + (i + 1) : ''), loesung:z, art:'zahl' }; }),
+      erfolg:(mehr ? tx('Lösungszahlen:') : tx('Lösungszahl:')) + ' ' + aufzaehlung(f.zahlen) };
+    if (f.zeilen > 80 || f.spalten > 80 || f.woerter.length > 120) a.stift = true;
+    else a.messen = function(kopie, rechteck){
+      var r = rechteck(kopie.querySelector('svg.gitter > rect'));
+      return { markieren:{ x:r[0], y:r[1], w:r[2] / f.spalten, h:r[3] / f.zeilen, zeilen:f.zeilen, spalten:f.spalten,
+        woerter:f.woerter.map(function(w){ var s = w.zellen[0], e = w.zellen[w.zellen.length - 1]; return [s[0], s[1], e[0], e[1]]; }) } };
+    };
+    return a;
+  }, function(t){ meldung('fehler', '<p>' + Labor.esc(t) + '</p>'); });
 
   /* Alle Stilregeln der Seite (Labor und Generator) für die gespeicherte Datei */
   function sammleCss(){

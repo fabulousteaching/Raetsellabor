@@ -65,5 +65,6 @@ Labor.woerter('richtungssuchsel', {
   'oben': ['up', 'haut'],
   'unten': ['down', 'bas'],
   'links': ['left', 'gauche'],
-  'rechts': ['right', 'droite']
+  'rechts': ['right', 'droite'],
+  '«{s}»': ['«{s}»', '« {s} »']   // der Satz in der Anleitung (Stück zwischen <b> und </b>)
 });
