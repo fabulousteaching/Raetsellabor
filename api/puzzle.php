@@ -4,7 +4,7 @@
    …/P/<ID>/
 
    GET  puzzle.php?status=1   → { bereit }
-   POST puzzle.php            ← { teile, vorlage, bild: 'data:image/jpeg;base64,…' }
+   POST puzzle.php            ← { teile, vorlage, form (Form der Teile, z. B. 'rund'), bild: 'data:image/jpeg;base64,…' }
                               → { id }
 
    Gespeichert in daten/puzzles/<ID>.json, das Bild als P/<ID>/bild.jpg; die Seite P/<ID>/index.php zeigt das
@@ -59,6 +59,9 @@ $teile = (int)($e['teile'] ?? 0);
 if (!in_array($teile, TEILE, true)) antwort(400, ['fehler' => 'teile']);
 $vorlage = !empty($e['vorlage']);
 $inhalt = ['teile' => $teile, 'vorlage' => $vorlage];
+// Form der Teile (nur gespeichert, wenn nicht klassisch – so bleiben bestehende Puzzles gleich)
+$form = (string)($e['form'] ?? 'klassisch');
+if (in_array($form, ['rund', 'eckig', 'schwalbe', 'spitz', 'welle', 'gerade'], true)) $inhalt['form'] = $form;
 // Sprache der Puzzle-Seite (nur gespeichert, wenn nicht Deutsch – so bleiben bestehende Puzzles gleich)
 $sprache = (string)($e['sprache'] ?? 'de');
 if (in_array($sprache, ['en', 'fr'], true)) $inhalt['sprache'] = $sprache;
@@ -106,7 +109,7 @@ for ($k = 0; $k <= 16; $k++) {
 antwort(500, ['fehler' => 'speichern']);
 
 function gleich(array $a, array $b): bool {
-  foreach (['teile', 'vorlage', 'bild'] as $k) if (($a[$k] ?? null) !== ($b[$k] ?? null)) return false;
+  foreach (['teile', 'vorlage', 'form', 'bild'] as $k) if (($a[$k] ?? null) !== ($b[$k] ?? null)) return false;
   return true;
 }
 /* Kleine Seite P/<ID>/index.php, die die gemeinsame Anzeige lädt (so gelten Änderungen für alle Puzzles) */

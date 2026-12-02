@@ -14,7 +14,7 @@ $basis = rtrim(str_replace('\\', '/', dirname((string)($_SERVER['SCRIPT_NAME'] ?
 $spiel = __DIR__ . '/../raetsel/puzzle/puzzle-spiel.js';
 $daten = null;
 if (is_array($p) && isset($p['bild']) && is_file(dirname(__DIR__) . '/P/' . $id . '/bild.jpg'))
-  $daten = ['teile' => (int)($p['teile'] ?? 24), 'vorlage' => !empty($p['vorlage']), 'bild' => $basis . 'P/' . $id . '/bild.jpg?v=' . substr((string)$p['bild'], 0, 8)];
+  $daten = ['teile' => (int)($p['teile'] ?? 24), 'vorlage' => !empty($p['vorlage']), 'form' => (string)($p['form'] ?? 'klassisch'), 'bild' => $basis . 'P/' . $id . '/bild.jpg?v=' . substr((string)$p['bild'], 0, 8)];
 else $p = null;
 header('Content-Type: text/html; charset=utf-8');
 header('X-Robots-Tag: noindex, nofollow');
@@ -113,7 +113,7 @@ function t(string $k): string { global $TEXTE, $sprache; return $TEXTE[$k][['de'
   }
   function los(bild){
     $('laden').remove();
-    spiel = PuzzleSpiel.starte($('spiel'), { bild:bild, teile:P.teile, vorlage:P.vorlage,
+    spiel = PuzzleSpiel.starte($('spiel'), { bild:bild, teile:P.teile, vorlage:P.vorlage, form:P.form,
       status:function(s){ $('status').textContent = T.teile.replace('{a}', s.fest).replace('{b}', s.alle) + ' · ' + zeit(s.sekunden); },
       fertig:function(sek){
         var g = $('geschafft');

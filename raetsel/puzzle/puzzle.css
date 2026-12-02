@@ -83,3 +83,15 @@
   .pz-layout{display:block}
   .pz-blatt{display:block}
 }
+/* Form der Teile: kleine Vorschau je Form */
+.pz-formen{display:flex;flex-wrap:wrap;gap:6px}
+.pz-formen label{position:relative;cursor:pointer}
+.pz-formen input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.pz-formen span{display:grid;justify-items:center;gap:2px;width:74px;padding:6px 4px 5px;border:1px solid var(--line-2);border-radius:10px;background:#fff;transition:border-color .15s,background .15s}
+.pz-formen svg{width:38px;height:38px}
+.pz-formen path{fill:#DDE7F1;stroke:#5B6B7C;stroke-width:5;stroke-linejoin:round}
+.pz-formen small{font-size:.7rem;line-height:1.15;color:var(--muted);text-align:center}
+.pz-formen label:hover span{border-color:var(--accent-line)}
+.pz-formen input:checked + span{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.pz-formen input:checked + span path{fill:#BBD3EA;stroke:var(--accent-2)}
+.pz-formen input:focus-visible + span{outline:2px solid var(--accent-2);outline-offset:2px}

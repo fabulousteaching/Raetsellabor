@@ -17,11 +17,35 @@ var tx = typeof Labor !== 'undefined' && Labor.uebersetzer ? Labor.uebersetzer('
    die Nase sitzt in der Mitte der Kante. out = +1 Nase nach aussen, −1 Mulde nach innen, 0 gerade (Rand).
    Aussen ist links von der Laufrichtung (Umlauf im Uhrzeigersinn). */
 var NASE = [[0.20, 0, 0.42, 0.04, 0.38, 0.12], [0.32, 0.24, 0.40, 0.30, 0.50, 0.30], [0.60, 0.30, 0.68, 0.24, 0.62, 0.12], [0.58, 0.04, 0.80, 0, 1, 0]];
-function kante(p, ax, ay, bx, by, out, k){
-  if (!out){ p.lineTo(bx, by); return; }
+/* Formen der Teile (wie bei Online-Puzzles üblich): je Kante eine Folge von Bézier-Kurven (6 Zahlen) oder Strecken (2 Zahlen)
+   bis (1, 0). Jede Form ist spiegelgleich zur Kantenmitte – so passt die Nase des einen Teils genau in die Mulde des anderen.
+   hoehe: wie weit die Nase höchstens hinausragt (für den Rand ums Teilbild). */
+var FORMEN = {
+  klassisch:{ kante:NASE, hoehe:0.30 },
+  rund:{ kante:[[0.26, 0, 0.44, 0, 0.42, 0.08], [0.39, 0.16, 0.30, 0.34, 0.50, 0.34], [0.70, 0.34, 0.61, 0.16, 0.58, 0.08], [0.56, 0, 0.74, 0, 1, 0]], hoehe:0.34 },
+  eckig:{ kante:[[0.36, 0], [0.36, 0.24], [0.64, 0.24], [0.64, 0], [1, 0]], hoehe:0.24 },
+  schwalbe:{ kante:[[0.41, 0], [0.30, 0.26], [0.70, 0.26], [0.59, 0], [1, 0]], hoehe:0.26 },
+  spitz:{ kante:[[0.32, 0], [0.50, 0.28], [0.68, 0], [1, 0]], hoehe:0.28 },
+  welle:{ kante:[[0.14, 0, 0.26, 0.17, 0.50, 0.17], [0.74, 0.17, 0.86, 0, 1, 0]], hoehe:0.17 },
+  gerade:{ kante:null, hoehe:0 }
+};
+function form(name){ return FORMEN[name] || FORMEN.klassisch; }
+function kante(p, ax, ay, bx, by, out, k, formName){
+  var F = form(formName);
+  if (!out || !F.kante){ p.lineTo(bx, by); return; }
   var dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy), ex = dx / L, ey = dy / L, nx = ey, ny = -ex;   // ex/ey längs, nx/ny nach aussen
   function pt(u, v){ var s = u <= 0 ? 0 : u >= 1 ? L : L / 2 + (u - 0.5) * k; return [ax + ex * s + nx * v * k * out, ay + ey * s + ny * v * k * out]; }
-  NASE.forEach(function(c){ var a = pt(c[0], c[1]), b = pt(c[2], c[3]), e = pt(c[4], c[5]); p.bezierCurveTo(a[0], a[1], b[0], b[1], e[0], e[1]); });
+  F.kante.forEach(function(c){
+    if (c.length === 2){ var q = pt(c[0], c[1]); p.lineTo(q[0], q[1]); return; }
+    var a = pt(c[0], c[1]), b = pt(c[2], c[3]), e = pt(c[4], c[5]); p.bezierCurveTo(a[0], a[1], b[0], b[1], e[0], e[1]);
+  });
+}
+/* Vorschau einer Form als SVG-Pfad: ein Teil (Zelle 0…100) mit Nasen oben und rechts, Mulden unten und links */
+function vorschauPfad(formName, groesse){
+  var d = [], g = groesse || 100;
+  var p = { lineTo:function(x, y){ d.push('L' + x.toFixed(1) + ' ' + y.toFixed(1)); }, bezierCurveTo:function(a, b, c, e, x, y){ d.push('C' + [a, b, c, e, x, y].map(function(z){ return z.toFixed(1); }).join(' ')); } };
+  kante(p, 0, 0, g, 0, 1, g, formName); kante(p, g, 0, g, g, 1, g, formName); kante(p, g, g, 0, g, -1, g, formName); kante(p, 0, g, 0, 0, -1, g, formName);
+  return 'M0 0' + d.join('') + 'Z';
 }
 /* Spalten × Zeilen für n Teile: möglichst genau n Teile, die Zellen möglichst quadratisch (leicht rechteckig ist erlaubt) */
 function raster(n, IW, IH){
@@ -35,7 +59,7 @@ function raster(n, IW, IH){
 
 function starte(behaelter, o){
   o = o || {};
-  var bild = o.bild, IW = bild.naturalWidth || bild.width, IH = bild.naturalHeight || bild.height;
+  var bild = o.bild, IW = bild.naturalWidth || bild.width, IH = bild.naturalHeight || bild.height, formName = FORMEN[o.form] ? o.form : 'klassisch';
   var cv = document.createElement('canvas'); cv.className = 'pz-flaeche'; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', tx('Puzzle'));
   cv.style.cssText = 'display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none';
   behaelter.appendChild(cv);
@@ -52,10 +76,10 @@ function starte(behaelter, o){
   function umriss(t){
     var p = new Path2D(), x0 = M, y0 = M, x1 = M + ZW, y1 = M + ZH;
     p.moveTo(x0, y0);
-    kante(p, x0, y0, x1, y0, -waag[t.r][t.c], K);          // oben: Nase nach oben, wenn die Kante «nach oben» zeigt
-    kante(p, x1, y0, x1, y1, senk[t.r][t.c + 1], K);       // rechts
-    kante(p, x1, y1, x0, y1, waag[t.r + 1][t.c], K);       // unten
-    kante(p, x0, y1, x0, y0, -senk[t.r][t.c], K);          // links
+    kante(p, x0, y0, x1, y0, -waag[t.r][t.c], K, formName);          // oben: Nase nach oben, wenn die Kante «nach oben» zeigt
+    kante(p, x1, y0, x1, y1, senk[t.r][t.c + 1], K, formName);       // rechts
+    kante(p, x1, y1, x0, y1, waag[t.r + 1][t.c], K, formName);       // unten
+    kante(p, x0, y1, x0, y0, -senk[t.r][t.c], K, formName);          // links
     p.closePath();
     return p;
   }
@@ -75,7 +99,7 @@ function starte(behaelter, o){
   function masse(anteil){
     var quer = CW >= CH * 1.05, maxB = quer ? CW * anteil : CW * 0.94, maxH = quer ? CH * 0.86 : CH * (anteil - 0.05);
     var f = Math.min(maxB / IW, maxH / IH);
-    ZW = Math.max(6, IW * f / spalten); ZH = Math.max(6, IH * f / zeilen); K = Math.min(ZW, ZH); M = Math.ceil(K * 0.32);
+    ZW = Math.max(6, IW * f / spalten); ZH = Math.max(6, IH * f / zeilen); K = Math.min(ZW, ZH); M = Math.ceil(K * (form(formName).hoehe + 0.02)) + 1;
     BX = (CW - spalten * ZW) / 2; BY = quer ? (CH - zeilen * ZH) / 2 : Math.max(M, CH * 0.03);
   }
   function anordnen(){
@@ -218,5 +242,5 @@ function starte(behaelter, o){
   };
 }
 
-window.PuzzleSpiel = { starte:starte, raster:raster };
+window.PuzzleSpiel = { starte:starte, raster:raster, FORMEN:Object.keys(FORMEN), vorschauPfad:vorschauPfad };
 })();

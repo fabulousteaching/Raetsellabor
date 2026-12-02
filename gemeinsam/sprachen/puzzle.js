@@ -46,5 +46,14 @@ Labor.woerter('puzzle', {
   'Das Bild ist zu gross. Wähle ein kleineres Bild.': ['The picture is too large. Choose a smaller one.', 'L’image est trop grande. Choisissez une image plus petite.'],
   'Das Puzzle konnte nicht gespeichert werden. Prüfe die Internetverbindung und versuch es nochmals.': ['The jigsaw could not be saved. Check the internet connection and try again.', 'Le puzzle n’a pas pu être enregistré. Vérifiez la connexion internet et réessayez.'],
   'Scanne den QR-Code mit dem Tablet oder Handy. Ziehe die Teile aufs Brett – am richtigen Platz rasten sie ein. ({n} Teile)': ['Scan the QR code with a tablet or phone. Drag the pieces onto the board – they snap into place in the right spot. ({n} pieces)', 'Scanne le code QR avec une tablette ou un téléphone. Fais glisser les pièces sur le plateau – à la bonne place, elles s’emboîtent. ({n} pièces)'],
-  '✓ Kopiert': ['✓ Copied', '✓ Copié']
+  '✓ Kopiert': ['✓ Copied', '✓ Copié'],
+  // Form der Teile
+  'Form der Teile': ['Shape of the pieces', 'Forme des pièces'],
+  'Klassisch': ['Classic', 'Classique'],
+  'Rund': ['Round', 'Rond'],
+  'Eckig': ['Square tabs', 'Carré'],
+  'Schwalbenschwanz': ['Dovetail', 'Queue d’aronde'],
+  'Spitz': ['Pointed', 'Pointu'],
+  'Welle': ['Wave', 'Vague'],
+  'Ohne Nasen': ['No tabs', 'Sans tenons']
 });

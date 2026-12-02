@@ -7,6 +7,8 @@
 var tx = Labor.uebersetzer('puzzle');
 
 var TEILE = [[12, tx('Leicht')], [24, tx('Mittel')], [48, tx('Schwer')], [96, tx('Sehr schwer')], [150, tx('Profi')]];
+// Formen der Teile (gezeichnet in puzzle-spiel.js)
+var FORMEN_NAMEN = [['klassisch', tx('Klassisch')], ['rund', tx('Rund')], ['eckig', tx('Eckig')], ['schwalbe', tx('Schwalbenschwanz')], ['spitz', tx('Spitz')], ['welle', tx('Welle')], ['gerade', tx('Ohne Nasen')]];
 var VORLAGE = '<div class="pz">' +
   tx('<header class="pz-kopf"><p class="augenbraue">Rätselgenerator</p><h1>Online-Puzzle</h1>') +
     tx('<p>Dein eigenes Bild wird zum Puzzle. Gepuzzelt wird direkt am Bildschirm oder mit einem QR-Code auf dem Tablet.</p></header>') +
@@ -21,6 +23,8 @@ var VORLAGE = '<div class="pz">' +
       tx('<div class="pz-stufen" role="radiogroup" aria-label="Anzahl Teile">') +
         TEILE.map(function(t){ return '<label><input type="radio" name="pzTeile" value="' + t[0] + '"><span><b>' + t[0] + tx(' Teile</b><small>') + t[1] + '</small></span></label>'; }).join('') + '</div>' +
       tx('<label class="opt"><input type="checkbox" id="pzVorlage"><span>Bild blass auf dem Brett zeigen (leichter)</span></label>') +
+      tx('<p class="feld-label">Form der Teile</p><div class="pz-formen" role="radiogroup" aria-label="Form der Teile">') +
+        FORMEN_NAMEN.map(function(f){ return '<label title="' + f[1] + '"><input type="radio" name="pzForm" value="' + f[0] + '"><span><svg viewBox="-36 -36 172 172" aria-hidden="true"><path d="' + PuzzleSpiel.vorschauPfad(f[0], 100) + '"/></svg><small>' + f[1] + '</small></span></label>'; }).join('') + '</div>' +
     '</div>' +
     tx('<div class="karte" id="pzQrKarte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">3</span><div><h2>QR-Code zum Puzzle</h2><p>Code mit dem Tablet oder Smartphone scannen und lospuzzeln.</p></div></div>') +
       tx('<button type="button" class="btn primary" id="pzQr">QR-Code erstellen</button>') +
@@ -69,7 +73,7 @@ Labor.registriere({
 function starte(bereich){
   var $ = function(s){ return bereich.querySelector(s); }, esc = Labor.esc, aus = false;
   var OPT = 'puzzle-einstellungen', SERVER = 'api/puzzle.php';
-  var STANDARD = { teile:24, vorlage:false, titelAn:true, anleitungAn:true };
+  var STANDARD = { teile:24, vorlage:false, form:'klassisch', titelAn:true, anleitungAn:true };
   var st = { opt:Object.assign({}, STANDARD) };
   try { var o = JSON.parse(localStorage.getItem(OPT)); if (o) Object.assign(st.opt, o); } catch(x){}
   function speichern(){ try { localStorage.setItem(OPT, JSON.stringify(st.opt)); } catch(x){} }
@@ -113,6 +117,12 @@ function starte(bereich){
     r.checked = +r.value === +st.opt.teile;
     r.addEventListener('change', function(){ if (!r.checked) return; st.opt.teile = +r.value; speichern(); neuesSpiel(); });
   });
+  // Form der Teile
+  if (PuzzleSpiel.FORMEN.indexOf(st.opt.form) < 0) st.opt.form = 'klassisch';
+  [].forEach.call(bereich.querySelectorAll('input[name="pzForm"]'), function(r){
+    r.checked = r.value === st.opt.form;
+    r.addEventListener('change', function(){ if (!r.checked) return; st.opt.form = r.value; speichern(); neuesSpiel(); });
+  });
   $('#pzVorlage').checked = st.opt.vorlage;
   $('#pzVorlage').addEventListener('change', function(){ st.opt.vorlage = this.checked; speichern(); if (spiel) spiel.vorlage(st.opt.vorlage); qrVeraltet(); });
 
@@ -123,7 +133,7 @@ function starte(bereich){
     $('#pzFertig').hidden = true; qrVeraltet();
     $('#pzLeer').hidden = !!bild; $('#pzMischen').disabled = !bild;
     if (!bild){ $('#pzStatus').textContent = ''; return; }
-    spiel = PuzzleSpiel.starte($('#pzSpiel'), { bild:bild, teile:st.opt.teile, vorlage:st.opt.vorlage,
+    spiel = PuzzleSpiel.starte($('#pzSpiel'), { bild:bild, teile:st.opt.teile, vorlage:st.opt.vorlage, form:st.opt.form,
       status:function(s){ $('#pzStatus').textContent = tx('{a} von {b} Teilen', { a:s.fest, b:s.alle }) + ' · ' + zeit(s.sekunden); },
       fertig:function(sek){ var f = $('#pzFertig'); f.innerHTML = '<p>🎉 <b>' + tx('Geschafft!') + '</b> ' + tx('In {z} Minuten.', { z:zeit(sek) }) + '</p><button type="button" class="btn primary klein">' + tx('Nochmals') + '</button>';
         f.hidden = false; f.querySelector('button').addEventListener('click', function(){ f.hidden = true; spiel.neu(); }); } });
@@ -150,7 +160,7 @@ function starte(bereich){
     $('#pzQr').hidden = true;
     $('#pzQrInfo').textContent = tx('QR-Codes zum Puzzle gibt es auf der Website des Rätsellabors (das Puzzle wird dort gespeichert).');
   });
-  function schluessel(){ return JSON.stringify([bildNr, st.opt.teile, st.opt.vorlage]); }
+  function schluessel(){ return JSON.stringify([bildNr, st.opt.teile, st.opt.vorlage, st.opt.form]); }
   function qrVeraltet(){
     if (!qr) return;
     var alt = qr.schluessel !== schluessel();
@@ -161,7 +171,7 @@ function starte(bereich){
   $('#pzQr').addEventListener('click', function(){
     var knopf = this;
     if (!bild){ meldung('fehler', tx('<p>Wähle zuerst ein Bild aus.</p>')); return; }
-    var daten = { teile:st.opt.teile, vorlage:!!st.opt.vorlage, sprache:Labor.sprache };
+    var daten = { teile:st.opt.teile, vorlage:!!st.opt.vorlage, form:st.opt.form, sprache:Labor.sprache };
     [0.85, 0.72, 0.6, 0.45].some(function(q){ daten.bild = bild.toDataURL('image/jpeg', q); return daten.bild.length < 2600000; });   // höchstens etwa 2 MB
     var key = schluessel();
     knopf.disabled = true; $('#pzQrInfo').innerHTML = tx('<span class="lade" aria-hidden="true"></span>Das Puzzle wird gespeichert …');
