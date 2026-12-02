@@ -179,6 +179,9 @@ var DigitalSpiel = (function(){
 
     /* ---------- Markieren (Wörter im Raster) ---------- */
     var W = A.markieren || null, gefunden = (stand.gefunden || []).slice(), zug = null;
+    // Buchstaben des Felds (freiwillig): Steckt ein Wort auch anderswo im Feld (AFFE in GIRAFFE), gilt diese Stelle ebenfalls
+    var buch = W && W.buchstaben ? Array.from(W.buchstaben) : null, orte = stand.orte && typeof stand.orte === 'object' ? stand.orte : {};
+    if (buch && buch.length !== W.zeilen * W.spalten) buch = null;
     function zelleIn(g, p){
       var s = Math.floor((p[0] - g.x) / g.w), z = Math.floor((p[1] - g.y) / g.h);
       return { z:Math.max(0, Math.min(g.zeilen - 1, z)), s:Math.max(0, Math.min(g.spalten - 1, s)), drin:z >= 0 && s >= 0 && z < g.zeilen && s < g.spalten };
@@ -203,7 +206,7 @@ var DigitalSpiel = (function(){
     function zeichneSpur(){
       var c = ctx(cvSpur); c.clearRect(0, 0, B, H);
       if (W){
-        gefunden.forEach(function(i, n){ var w = W.woerter[i]; kapsel(c, W, { z:w[0], s:w[1] }, { z:w[2], s:w[3] }, MARK_FARBEN[n % MARK_FARBEN.length]); });
+        gefunden.forEach(function(i, n){ var w = orte[i] || W.woerter[i]; kapsel(c, W, { z:w[0], s:w[1] }, { z:w[2], s:w[3] }, MARK_FARBEN[n % MARK_FARBEN.length]); });
         if (zug) kapsel(c, W, zug.a, zug.b, zug.falsch ? 'rgba(229,72,77,.4)' : 'rgba(31,111,235,.32)');
       }
       if (G) zeichneWeg(c);
@@ -213,7 +216,19 @@ var DigitalSpiel = (function(){
         var w = W.woerter[i];
         if ((w[0] === a.z && w[1] === a.s && w[2] === b.z && w[3] === b.s) || (w[2] === a.z && w[3] === a.s && w[0] === b.z && w[1] === b.s)) return i;
       }
+      if (!buch) return -1;
+      var t = strecke(a, b);
+      for (var j = 0; j < W.woerter.length; j++){
+        if (gefunden.indexOf(j) >= 0) continue;
+        var v = W.woerter[j], wt = strecke({ z:v[0], s:v[1] }, { z:v[2], s:v[3] });
+        if (t === wt || t === wt.split('').reverse().join('')){ orte[j] = [a.z, a.s, b.z, b.s]; stand.orte = orte; return j; }
+      }
       return -1;
+    }
+    function strecke(a, b){
+      var dz = Math.sign(b.z - a.z), ds = Math.sign(b.s - a.s), n = Math.max(Math.abs(b.z - a.z), Math.abs(b.s - a.s)), t = '';
+      for (var k = 0; k <= n; k++) t += buch[(a.z + dz * k) * W.spalten + a.s + ds * k] || '';
+      return t.toUpperCase();
     }
 
     /* ---------- Weg (Labyrinth) ---------- */

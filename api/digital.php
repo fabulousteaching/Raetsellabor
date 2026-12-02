@@ -133,6 +133,11 @@ function aufgabe($a): array {
       if (count($w) !== 4) throw new Ungueltig();
       $m['woerter'][] = [ganz($w[0], 0, $m['zeilen'] - 1), ganz($w[1], 0, $m['spalten'] - 1), ganz($w[2], 0, $m['zeilen'] - 1), ganz($w[3], 0, $m['spalten'] - 1)];
     }
+    if (isset($g['buchstaben'])) {   // freiwillig: die Buchstaben des Felds, Zeile für Zeile (ein Zeichen pro Feld)
+      $b = text($g['buchstaben'], 6400);
+      if (preg_match_all('/./us', $b) !== $m['zeilen'] * $m['spalten']) throw new Ungueltig();
+      $m['buchstaben'] = $b;
+    }
     $o['markieren'] = $m;
   }
   if (isset($a['weg'])) {

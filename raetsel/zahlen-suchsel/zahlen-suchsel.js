@@ -1274,7 +1274,8 @@ function starte(bereich){
     else a.messen = function(kopie, rechteck){
       var r = rechteck(kopie.querySelector('svg.gitter > rect'));
       return { markieren:{ x:r[0], y:r[1], w:r[2] / f.spalten, h:r[3] / f.zeilen, zeilen:f.zeilen, spalten:f.spalten,
-        woerter:f.woerter.map(function(w){ var s = w.zellen[0], e = w.zellen[w.zellen.length - 1]; return [s[0], s[1], e[0], e[1]]; }) } };
+        woerter:f.woerter.map(function(w){ var s = w.zellen[0], e = w.zellen[w.zellen.length - 1]; return [s[0], s[1], e[0], e[1]]; }),
+          buchstaben:f.gitter.map(function(z){ return z.map(function(ch){ ch = String(ch || ''); return Array.from(ch).length === 1 ? ch : '·'; }).join(''); }).join('') } };   // doppelt versteckte Wörter gelten an jeder Stelle
     };
     return a;
   }, function(t){ meldung('fehler', '<p>' + Labor.esc(t) + '</p>'); });
