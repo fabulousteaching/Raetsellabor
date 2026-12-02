@@ -119,6 +119,26 @@ var Kern = (function(){
     return { breite:best.breite, hoehe:best.hoehe, zellen:zellen, woerter:woerter, fehlend:best.fehlend, kreuzungen:best.kreuzungen };
   }
 
+  /* Lösungswort: für jeden Buchstaben ein Feld im Gitter mit diesem Buchstaben (jedes Feld nur einmal), zufällig und
+     möglichst verteilt (weit weg von den schon gewählten Feldern). → { felder:[{ r, c, b }] (in der Reihenfolge des Worts),
+     fehlt:[Buchstaben, für die kein Feld übrig ist] } */
+  function loesungsfelder(R, loesung, seed){
+    var bs = Array.from(wort(loesung)), rnd = zufall((seed || 1) * 7 + 3), frei = R.zellen.slice(), felder = [], fehlt = [];
+    bs.forEach(function(b){
+      var kand = frei.filter(function(z){ return z.b === b; });
+      if (!kand.length){ fehlt.push(b); return; }
+      // Abstand zum nächsten schon gewählten Feld, etwas Zufall dazu; das Feld mit dem grössten Wert gewinnt
+      var best = null, bw = -1;
+      kand.forEach(function(z){
+        var d = felder.length ? Math.min.apply(null, felder.map(function(f){ return Math.abs(f.r - z.r) + Math.abs(f.c - z.c); })) : 0;
+        var w = Math.min(d, 4) + rnd() * 3;
+        if (w > bw){ bw = w; best = z; }
+      });
+      felder.push({ r:best.r, c:best.c, b:b }); frei.splice(frei.indexOf(best), 1);
+    });
+    return { felder:fehlt.length ? [] : felder, fehlt:fehlt };
+  }
+
   /* ---------- Freie Flächen für Bilder ----------
      belegt: Rechtecke [x, y, b, h] auf der Seite (breite × hoehe); jedes wird um «abstand» vergrössert, der Seitenrand
      bleibt ebenfalls frei. Gesucht wird mit einer Summentabelle auf einem Raster von «schritt» Pixeln. */
@@ -171,12 +191,12 @@ var Kern = (function(){
       belege:function(x, y, w, h){ markiere(x, y, w, h); summen(); }
     };
   }
-  return { wort:wort, pruefen:pruefen, zerlegeText:zerlegeText, eintraege:eintraege, anordnen:anordnen, freieFlaeche:freieFlaeche, zufall:zufall };
+  return { wort:wort, pruefen:pruefen, zerlegeText:zerlegeText, eintraege:eintraege, anordnen:anordnen, freieFlaeche:freieFlaeche, zufall:zufall, loesungsfelder:loesungsfelder };
 })();
 /* KERN-ENDE */
 
 var SEITE_B = 703, SEITE_H = 1032;   // A4 ohne 12 mm Rand bei 96 dpi (wie das PDF)
-var TINTE = '#1C1714';
+var TINTE = '#1C1714', LW_FARBE = '#E4DED6';   // graue Felder fürs Lösungswort (auch schwarz-weiss gedruckt gut zu sehen)
 
 var VORLAGE = '<div class="kw">' +
   tx('<header class="kw-kopf"><p class="augenbraue">Rätselgenerator</p><h1>Kreuzworträtsel</h1>') +
@@ -195,7 +215,12 @@ var VORLAGE = '<div class="kw">' +
       tx('<p class="hinweis">Der Generator setzt die Bilder zuerst auf freie Flächen des Blatts. Danach kannst du jedes Bild auf dem Blatt anklicken: ziehen zum Verschieben, an einer Ecke ziehen für die Grösse, am runden Griff oben drehen. Von Hand gesetzte Bilder bleiben an ihrem Platz.</p>') +
       tx('<button type="button" class="btn klein kw-auto" id="kwBilderAuto" hidden>Bilder automatisch verteilen</button>') +
     '</div>' +
-    tx('<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">3</span><div><h2>Blatt</h2></div></div>') +
+    tx('<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">3</span><div><h2>Lösungswort</h2><p>Freiwillig – wie bei klassischen Kreuzworträtseln.</p></div></div>') +
+      tx('<label class="feld-label" for="kwLoesungswort">Lösungswort</label><input type="text" id="kwLoesungswort" maxlength="20" autocomplete="off" spellcheck="false">') +
+      '<div class="kw-zaehler" id="kwLoesungInfo" aria-live="polite"></div>' +
+      tx('<p class="hinweis">Jeder Buchstabe des Lösungsworts bekommt ein graues Feld im Gitter, mit einer kleinen Zahl. Unter den Hinweisen stehen die Kästchen fürs Lösungswort. «Neu anordnen» wählt auch andere Felder.</p>') +
+    '</div>' +
+    tx('<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">4</span><div><h2>Blatt</h2></div></div>') +
       tx('<label class="opt"><input type="checkbox" id="kwLaenge"><span>Anzahl Buchstaben beim Hinweis angeben</span></label>') +
       tx('<div class="opt-raster"><label for="kwTitel">Titel auf dem Blatt</label><input type="text" id="kwTitel" maxlength="60" autocomplete="off"></div>') +
     '</div>' +
@@ -247,12 +272,12 @@ function starte(bereich){
   var $ = function(s){ return bereich.querySelector(s); }, esc = Labor.esc, aus = false;
   var TAB = 'kreuzwort-eingaben', OPT = 'kreuzwort-einstellungen';
   var STANDARD = { laenge:false, mitLoesung:true, titelAn:true, anleitungAn:true };
-  var st = { paare:[], titel:'', seed:Math.floor(Math.random() * 1e9) + 1, opt:Object.assign({}, STANDARD) };
+  var st = { paare:[], titel:'', loesung:'', seed:Math.floor(Math.random() * 1e9) + 1, opt:Object.assign({}, STANDARD) };
   try { var o = JSON.parse(localStorage.getItem(OPT)); if (o) Object.assign(st.opt, o); } catch(x){}
-  try { var e = JSON.parse(sessionStorage.getItem(TAB)); if (e){ st.paare = Array.isArray(e.paare) ? e.paare.map(function(p){ return { w:String(p.w || ''), h:String(p.h || '') }; }) : []; st.titel = String(e.titel || ''); st.seed = +e.seed || st.seed; } } catch(x){}
+  try { var e = JSON.parse(sessionStorage.getItem(TAB)); if (e){ st.paare = Array.isArray(e.paare) ? e.paare.map(function(p){ return { w:String(p.w || ''), h:String(p.h || '') }; }) : []; st.titel = String(e.titel || ''); st.loesung = String(e.loesung || ''); st.seed = +e.seed || st.seed; } } catch(x){}
   var timer = 0;
   function speichernJetzt(){ clearTimeout(timer); timer = 0;
-    try { sessionStorage.setItem(TAB, JSON.stringify({ paare:st.paare, titel:st.titel, seed:st.seed })); } catch(x){}
+    try { sessionStorage.setItem(TAB, JSON.stringify({ paare:st.paare, titel:st.titel, loesung:st.loesung, seed:st.seed })); } catch(x){}
     try { localStorage.setItem(OPT, JSON.stringify(st.opt)); } catch(x){} }
   function speichern(){ clearTimeout(timer); timer = setTimeout(speichernJetzt, 200); }
   function meldung(art, html){ $('#kwMeldung').innerHTML = html ? '<div class="meldung ' + art + '">' + html + '</div>' : ''; }
@@ -312,6 +337,8 @@ function starte(bereich){
     zeilenZeigen([i + neu.length, 0]); baldErzeugen();
   });
   zeilenZeigen();
+  $('#kwLoesungswort').value = st.loesung;
+  $('#kwLoesungswort').addEventListener('input', function(){ st.loesung = this.value; speichern(); clearTimeout(warte); warte = setTimeout(seiten, 250); });
   $('#kwTitel').value = st.titel;
   $('#kwTitel').addEventListener('input', function(){ st.titel = this.value; speichern(); seiten(); });
   $('#kwLaenge').checked = st.opt.laenge;
@@ -378,6 +405,13 @@ function starte(bereich){
     raetsel = Kern.anordnen(liste, st.seed, liste.length > 18 ? 40 : 70);
     seiten();
   }
+  function lwInfo(){
+    var w = Kern.wort(st.loesung), el = $('#kwLoesungInfo');
+    if (!w || !raetsel){ el.innerHTML = w && !raetsel ? '' : ''; return; }
+    var lw = lwFelder(raetsel);
+    el.innerHTML = lw.fehlt.length ? '<p class="warnung">' + tx('Im Gitter fehlen Buchstaben fürs Lösungswort: {b}. Ergänze Wörter mit diesen Buchstaben oder wähle ein anderes Lösungswort.', { b:esc(lw.fehlt.join(', ')) }) + '</p>'
+      : '<p>' + tx('Lösungswort {w}: {n} graue Felder im Gitter.', { w:'<b>' + esc(w) + '</b>', n:lw.felder.length }) + '</p>';
+  }
   function leer(text){
     $('#kwBlatt').innerHTML = ''; $('#kwLoesung').innerHTML = ''; $('#kwRahmen').hidden = true; gewaehlt = -1; $('#kwBildLeiste').hidden = true; letzte = null;
     ['#kwNeu', '#kwZeigeLoesung', '#kwPdf', '#kwBild', '#kwHerunterladen'].forEach(function(s){ $(s).disabled = true; });
@@ -388,17 +422,24 @@ function starte(bereich){
      Die Seite ist 703 × 1032 Pixel (A4 ohne Rand). Gitter und Hinweise fliessen von oben nach unten; danach werden die
      belegten Flächen gemessen und die Bilder in die grössten freien Flächen gesetzt. Passt nicht alles, wird das Gitter
      kleiner (Feldgrösse 40 … 16 Pixel). */
-  function gitterSvg(R, f, loesung){
+  function gitterSvg(R, f, loesung, lw){
+    var mark = {};
+    (lw || []).forEach(function(z, i){ mark[z.r + ',' + z.c] = i + 1; });
     var h = '<svg class="kw-gitter" width="' + (R.breite * f + 2) + '" height="' + (R.hoehe * f + 2) + '" viewBox="-1 -1 ' + (R.breite * f + 2) + ' ' + (R.hoehe * f + 2) + tx('" role="img" aria-label="Kreuzworträtsel-Gitter">');
-    R.zellen.forEach(function(z){ h += '<rect x="' + z.c * f + '" y="' + z.r * f + '" width="' + f + '" height="' + f + '" fill="#fff" stroke="' + TINTE + '" stroke-width="1.4"/>'; });
+    R.zellen.forEach(function(z){ h += '<rect x="' + z.c * f + '" y="' + z.r * f + '" width="' + f + '" height="' + f + '" fill="' + (mark[z.r + ',' + z.c] ? LW_FARBE : '#fff') + '" stroke="' + TINTE + '" stroke-width="1.4"/>'; });
     R.zellen.forEach(function(z){
       if (z.nr) h += '<text x="' + (z.c * f + 2.2) + '" y="' + (z.r * f + f * 0.3 + 1) + '" font-size="' + (f * 0.3).toFixed(1) + '" style="font-family:var(--blatt-schrift)" font-weight="600" fill="' + TINTE + '">' + z.nr + '</text>';
+      // Feld fürs Lösungswort: kleine Zahl unten rechts (die Nummer des Worts steht oben links)
+      var m = mark[z.r + ',' + z.c];
+      if (m) h += '<text x="' + (z.c * f + f - 2.2) + '" y="' + (z.r * f + f - 2.4) + '" font-size="' + (f * 0.27).toFixed(1) + '" style="font-family:var(--blatt-schrift)" font-weight="700" fill="#5B4F45" text-anchor="end">' + m + '</text>';
       h += '<text class="kw-buchstabe' + (loesung ? ' an' : '') + '" x="' + (z.c * f + f / 2) + '" y="' + (z.r * f + f * 0.74) + '" font-size="' + (f * 0.6).toFixed(1) + '" style="font-family:var(--blatt-buchstaben)" font-weight="700" text-anchor="middle">' + esc(z.b) + '</text>';
     });
     return h + '</svg>';
   }
+  // Felder fürs Lösungswort (leer, wenn keines eingegeben ist oder Buchstaben fehlen)
+  function lwFelder(R){ return Kern.wort(st.loesung) ? Kern.loesungsfelder(R, st.loesung, st.seed) : { felder:[], fehlt:[] }; }
   function seitenHtml(R, f, mitBildern, loesung){
-    var o = st.opt, titel = st.titel.trim() || tx('Kreuzworträtsel');
+    var o = st.opt, titel = st.titel.trim() || tx('Kreuzworträtsel'), lw = lwFelder(R).felder;
     function liste(waag){
       return R.woerter.filter(function(w){ return w.waag === waag; }).sort(function(a, b){ return a.nr - b.nr; }).map(function(w){
         return '<li><span><b>' + w.nr + '</b> ' + esc(w.hinweis) + (o.laenge ? ' <small>(' + w.wort.length + ')</small>' : '') + '</span></li>';   // Lösungsblatt gleich aufgebaut: die Bilder liegen dort am gleichen Platz
@@ -406,9 +447,12 @@ function starte(bereich){
     }
     return '<div class="kw-fluss">' +
       (o.titelAn ? '<h2>' + esc(titel) + (loesung ? tx(' – Lösung') : '') + '</h2>' : '') +
-      (o.anleitungAn ? tx('<p class="kw-anleitung">Lies die Hinweise und schreibe die Wörter waagrecht (→) und senkrecht (↓) ins Gitter. Die Zahl zeigt, wo ein Wort beginnt.</p>') : '') +
-      '<div class="kw-gitter-platz">' + gitterSvg(R, f, loesung) + '</div>' +   // Gitter immer in der Mitte
+      (o.anleitungAn ? '<p class="kw-anleitung">' + tx('Lies die Hinweise und schreibe die Wörter waagrecht (→) und senkrecht (↓) ins Gitter. Die Zahl zeigt, wo ein Wort beginnt.') +
+        (lw.length ? ' ' + tx('Die Buchstaben in den grauen Feldern ergeben der Reihe nach (1, 2, 3 …) das Lösungswort.') : '') + '</p>' : '') +
+      '<div class="kw-gitter-platz">' + gitterSvg(R, f, loesung, lw) + '</div>' +   // Gitter immer in der Mitte
       tx('<div class="kw-hinweise"><section><h3>Waagrecht →</h3><ol>') + liste(true) + tx('</ol></section><section><h3>Senkrecht ↓</h3><ol>') + liste(false) + '</ol></section></div>' +
+      (lw.length ? '<div class="kw-lw"><b>' + tx('Lösungswort:') + '</b><span class="kw-lw-felder">' + lw.map(function(z, i){
+        return '<span class="kw-lw-feld"><small>' + (i + 1) + '</small><b>' + (loesung ? esc(z.b) : '') + '</b></span>'; }).join('') + '</span></div>' : '') +
       '</div>';
   }
   function messen(seite, R, f){
@@ -546,6 +590,7 @@ function starte(bereich){
   }
   function seiten(){
     if (aus) return;
+    lwInfo();
     if (!raetsel){ return; }
     var R = raetsel, seite = $('#kwBlatt');
     $('#kwRahmen').hidden = false;

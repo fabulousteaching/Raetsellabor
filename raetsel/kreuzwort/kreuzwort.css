@@ -123,3 +123,10 @@
   .kw-loesungs-rahmen{display:none}
   body.mit-loesung .kw-loesungs-rahmen{display:block;break-before:page}
 }
+/* Lösungswort: Kästchen unter den Hinweisen */
+.kw-lw{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 12px;margin:22px 0 0;font-size:15px}
+.kw-lw-felder{display:flex;flex-wrap:wrap;gap:0}
+.kw-lw-feld{position:relative;display:grid;place-items:center;width:34px;height:34px;border:1.4px solid #1C1714;margin-left:-1.4px;background:#E4DED6;font-family:var(--blatt-buchstaben);font-size:20px;font-weight:700}
+.kw-lw-feld:first-child{margin-left:0}
+.kw-lw-feld small{position:absolute;right:2px;bottom:0;font-family:var(--blatt-schrift);font-size:9.5px;font-weight:700;color:#5B4F45}
+#kwLoesungswort{width:100%;font-size:1.05rem;letter-spacing:.06em;text-transform:uppercase}

@@ -59,5 +59,13 @@ Labor.woerter('kreuzwort', {
   '{b} liegen über dem Rätsel oder den Hinweisen. Verschiebe sie oder klicke links «Bilder automatisch verteilen».': ['{b} lie over the puzzle or the clues. Move them or click «Place pictures automatically» on the left.', '{b} sont sur la grille ou les définitions. Déplacez-les ou cliquez à gauche sur « Répartir les images automatiquement ».'],
   'Das Rätsel ist für eine A4-Seite sehr gross – im PDF wird das Blatt verkleinert.': ['The puzzle is very large for an A4 page – the sheet will be scaled down in the PDF.', 'L’énigme est très grande pour une page A4 – la fiche sera réduite dans le PDF.'],
   'Kreuzworträtsel – Lösung': ['Crossword – Solution', 'Mots croisés – Solution'],
-  'Zeile {i} löschen': ['Delete row {i}', 'Supprimer la ligne {i}']
+  'Zeile {i} löschen': ['Delete row {i}', 'Supprimer la ligne {i}'],
+  // Lösungswort
+  'Lösungswort': ['Solution word', 'Mot mystère'],
+  'Lösungswort:': ['Solution word:', 'Mot mystère :'],
+  'Freiwillig – wie bei klassischen Kreuzworträtseln.': ['Optional – as in classic crosswords.', 'Facultatif – comme dans les mots croisés classiques.'],
+  'Jeder Buchstabe des Lösungsworts bekommt ein graues Feld im Gitter, mit einer kleinen Zahl. Unter den Hinweisen stehen die Kästchen fürs Lösungswort. «Neu anordnen» wählt auch andere Felder.': ['Each letter of the solution word gets a grey square in the grid, with a small number. Below the clues are the boxes for the solution word. «Rearrange» also picks other squares.', 'Chaque lettre du mot mystère reçoit une case grise dans la grille, avec un petit numéro. Sous les définitions se trouvent les cases du mot mystère. « Réarranger » choisit aussi d’autres cases.'],
+  'Die Buchstaben in den grauen Feldern ergeben der Reihe nach (1, 2, 3 …) das Lösungswort.': ['In order (1, 2, 3 …), the letters in the grey squares spell the solution word.', 'Dans l’ordre (1, 2, 3 …), les lettres des cases grises forment le mot mystère.'],
+  'Im Gitter fehlen Buchstaben fürs Lösungswort: {b}. Ergänze Wörter mit diesen Buchstaben oder wähle ein anderes Lösungswort.': ['The grid is missing letters for the solution word: {b}. Add words with these letters or choose another solution word.', 'Il manque des lettres dans la grille pour le mot mystère : {b}. Ajoutez des mots avec ces lettres ou choisissez un autre mot mystère.'],
+  'Lösungswort {w}: {n} graue Felder im Gitter.': ['Solution word {w}: {n} grey squares in the grid.', 'Mot mystère {w} : {n} cases grises dans la grille.']
 });
