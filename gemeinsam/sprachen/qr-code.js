@@ -227,5 +227,10 @@ Labor.woerter('qr-code', {
   'Ein Buchstabe bleibt für die Felder, die weiss bleiben.': ['One letter is kept for the squares that stay white.', 'Une lettre reste pour les cases qui restent blanches.'],
   'Tippe die Buchstaben an, die ausgemalt werden – z. B. M, A, U und S. Die anderen Felder bekommen die übrigen Buchstaben.': ['Tap the letters to be coloured in – e.g. M, A, U and S. The other squares get the remaining letters.', 'Touchez les lettres à colorier – p. ex. M, A, U et S. Les autres cases reçoivent les autres lettres.'],
   'Ausgemalt werden Felder mit {a}. Die anderen Felder bekommen die übrigen Buchstaben.': ['Squares with {a} are coloured in. The other squares get the remaining letters.', 'On colorie les cases avec {a}. Les autres cases reçoivent les autres lettres.'],
-  'Male alle Felder mit dem Buchstaben {l} aus.': ['Colour in all squares with the letter {l}.', 'Colorie toutes les cases avec la lettre {l}.']
+  'Male alle Felder mit dem Buchstaben {l} aus.': ['Colour in all squares with the letter {l}.', 'Colorie toutes les cases avec la lettre {l}.'],
+  // Digital lösen
+  'Fertige QR-Codes kann man nicht digital lösen – wähle «Zum Ausmalen».': ['Finished QR codes cannot be solved digitally – choose «To colour in».', 'Les codes QR prêts ne peuvent pas être résolus en ligne – choisissez « À colorier ».'],
+  'Die Botschaft im QR-Code:': ['The message in the QR code:', 'Le message du code QR :'],
+  'Der QR-Code öffnet diesen Link:': ['The QR code opens this link:', 'Le code QR ouvre ce lien :'],
+  'Der QR-Code verrät:': ['The QR code reveals:', 'Le code QR révèle :']
 });

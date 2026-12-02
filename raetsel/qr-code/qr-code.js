@@ -373,6 +373,7 @@ var VORLAGE = '<div class="qr">' +
       '<span class="abstand"></span>' +
       '<span class="qr-blatt-schalter" id="qrBlattSchalter">' + Labor.blattSchalterHtml() + '</span>' +
       tx('<label id="qrMitLoesungWahl"><input type="checkbox" id="qrMitLoesung"> mit Lösungsblatt</label>') +
+      Digital.knopfHtml('qrDigital') +
       tx('<button type="button" class="btn klein primary" id="qrDrucken">PDF herunterladen</button>') +
       tx('<button type="button" class="btn klein primary" id="qrHerunterladen" hidden title="Als HTML-Datei speichern, öffnen und drucken">Arbeitsblatt herunterladen</button>') +
     '</div>' +
@@ -461,6 +462,9 @@ function starte(bereich){
     $('#qrMischen').hidden = !malen || (st.opt.art === 'punkte' && !+st.opt.schwarz);   // bei Kreisen ohne Vorgedrucktes gibt es nichts zu mischen
     $('#qrZeigeLoesung').hidden = !malen; $('#qrMalWeg').hidden = !malen;
     $('#qrMitLoesungWahl').hidden = !malen; $('#qrBlattSchalter').hidden = !malen;
+    // Digital lösen gibt es nur zum Ausmalen (fertige Codes haben nichts zu lösen)
+    $('#qrDigital').disabled = !malen;
+    $('#qrDigital').title = malen ? tx('Link und QR-Code: Die Kinder lösen das Rätsel am Tablet oder Handy') : tx('Fertige QR-Codes kann man nicht digital lösen – wähle «Zum Ausmalen».');
   }
   [].forEach.call(bereich.querySelectorAll('.qr-modus [role=tab]'), function(t){
     t.addEventListener('click', function(){
@@ -1080,6 +1084,23 @@ function starte(bereich){
     var malen = st.opt.modus === 'malen';
     var b = [].filter.call(bereich.querySelectorAll('#qrBlaetter .qr-blatt'), function(x){ return !x.classList.contains('qr-loesungsblatt') || (malen && st.opt.mitLoesung); });
     return { blaetter:b, name:Labor.pdfName(malen ? tx('QR-Code-Ausmalen') : tx('QR-Codes'), malen ? st.titel : '') };
+  }, function(t){ meldung('fehler', '<p>' + Labor.esc(t) + '</p>'); });
+  /* Digital lösen: das Raster zum Ausmalen; auszumalen sind die dunklen Felder des Codes, vorgedruckte Felder
+     (Erkennungsquadrate, schon schwarze Felder) sind nicht anmalbar. Nach dem Lösen steht der Inhalt des Codes da. */
+  Digital.knopf($('#qrDigital'), function(){
+    var blatt = bereich.querySelector('#qrBlaetter .qr-blatt:not(.qr-loesungsblatt)');
+    if (st.opt.modus !== 'malen' || !aktuell || !blatt) return null;
+    var r = aktuell.r, n = r.n, b = aktuell.botschaft, soll = '';
+    for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) soll += r.vorgedruckt && r.vorgedruckt[y][x] ? '.' : r.dunkel[y][x] ? '1' : '0';
+    var erfolg = b ? tx('Die Botschaft im QR-Code:') + '\n' + (b.titel ? b.titel + '\n' : '') + b.text
+      : (aktuell.ziel === 'link' ? tx('Der QR-Code öffnet diesen Link:') : tx('Der QR-Code verrät:')) + '\n' + aktuell.text;
+    if (erfolg.length > 590) erfolg = erfolg.slice(0, 589) + '…';
+    return { blatt:blatt, art:'qr-code', titel:st.titel.trim() || tx('Male den QR-Code aus!'), anleitung:st.opt.anleitungAn ? '' : anleitung(), erfolg:erfolg,
+      weg:['.ebene-gemalt', '.ebene-loesung', '.nur-bildschirm'],   // am Bildschirm Ausgemaltes und die Lösung nie ins Bild
+      messen:function(kopie, rechteck){
+        var g = rechteck(kopie.querySelector('svg.qr-raster.spiel rect[fill="#fff"]'));   // weisser Grund = ganzes Raster
+        return { ausmalen:{ x:g[0], y:g[1], w:g[2] / n, h:g[3] / n, zeilen:n, spalten:n, soll:soll, farben:['#1C2530'] } };
+      } };
   }, function(t){ meldung('fehler', '<p>' + Labor.esc(t) + '</p>'); });
   var speicherOrt = null;
   if (Labor.imArtefakt()){

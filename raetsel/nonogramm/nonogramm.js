@@ -176,6 +176,7 @@ var VORLAGE = '<div class="ng">' +
       tx('<button type="button" class="btn klein" id="ngZeigeLoesung" aria-pressed="false">Lösung zeigen</button>') +
       '<span class="abstand"></span>' + Labor.blattSchalterHtml() +
       tx('<label><input type="checkbox" id="ngMitLoesung"> mit Lösungsblatt</label>') +
+      Digital.knopfHtml('ngDigital') +
       tx('<button type="button" class="btn klein primary" id="ngPdf">PDF herunterladen</button>') +
       tx('<button type="button" class="btn klein primary" id="ngHerunterladen" hidden title="Als HTML-Datei speichern, öffnen und drucken">Arbeitsblatt herunterladen</button>') +
     '</div>' +
@@ -291,7 +292,7 @@ function starte(bereich){
     if (gleich.length) h += '<p class="ng-info">' + gleich.map(function(p){ return p[0] + tx(' und ') + p[1]; }).join(', ') + tx(' sehen sich in der Blockschrift ähnlich.</p>');
     $('#ngZaehler').innerHTML = h;
     var leer = !ohne.length;
-    ['#ngPdf', '#ngHerunterladen', '#ngZeigeLoesung'].forEach(function(s){ $(s).disabled = leer; });
+    ['#ngPdf', '#ngHerunterladen', '#ngZeigeLoesung', '#ngDigital'].forEach(function(s){ $(s).disabled = leer; });
     if (leer){ R = null; $('#ngBlatt').parentNode.hidden = true; $('#ngLoesung').parentNode.hidden = true; $('#ngHilfenInfo').textContent = ''; meldung('info', tx('<p>Gib links Ziffern oder Buchstaben ein.</p>')); return; }
     meldung('', ''); $('#ngBlatt').parentNode.hidden = false; $('#ngLoesung').parentNode.hidden = false;
     var zeilen = Kern.zeilenAus(L.zeichen), g = Kern.raster(zeilen, PS.ZEICHEN, PS.BREITE, PS.HOEHE), hw = Kern.hinweise(g);
@@ -302,6 +303,7 @@ function starte(bereich){
     var o = st.opt, wort = zeilen.map(function(z){ return z.join(''); }).join(' ');
     var anleitung = tx('Male in jeder Zeile und jeder Spalte Felder an: Die Zahlen sagen, wie viele Felder nebeneinander angemalt sind – in dieser Reihenfolge. Zwischen zwei Gruppen bleibt mindestens ein Feld leer. 0 heisst: alles leer.') +
       (nh ? tx(' Graue Felder sind schon angemalt') + (nv < nh ? tx(', Felder mit × bleiben leer') : '') + '.' : '') + tx(' Wenn alles stimmt, erscheint die Lösung.');
+    R.wort = wort; R.anleitung = anleitung;   // für «Digital lösen»
     $('#ngBlatt').innerHTML = (o.titelAn ? tx('<h2>Nonogramm</h2>') : '') + (o.anleitungAn ? '<p class="ng-anleitung">' + esc(anleitung) + '</p>' : '') +
       '<div class="ng-mitte">' + rasterSvg(false) + '</div>' + (o.linie ? tx('<p class="ng-antwort">Lösung: <span class="ng-linie"></span></p>') : '');
     $('#ngLoesung').innerHTML = (o.titelAn ? tx('<h2>Nonogramm – Lösung</h2>') : tx('<p class="ng-anleitung"><b>Lösung</b></p>')) + '<div class="ng-mitte">' + rasterSvg(true) + '</div>' +
@@ -314,6 +316,21 @@ function starte(bereich){
   window.addEventListener('beforeprint', druckVorbereiten);
   function fehler(t){ meldung('fehler', '<p>' + esc(t) + '</p>'); }
   Labor.pdfKnopf($('#ngPdf'), function(){ return R && { blaetter:blaetter(), name:Labor.pdfName('Nonogramm', '') }; }, fehler);
+  /* Digital lösen: das Raster zum Ausmalen (Lösungsbild); Hilfsfelder (grau oder ×) sind vorgegeben und nicht anmalbar.
+     Mit «Linie für die Lösung» wird zusätzlich die Lösung eingetippt. */
+  Digital.knopf($('#ngDigital'), function(){
+    if (!R) return null;
+    var g = R.g, H = g.length, W = g[0].length, hilfe = {}, soll = '';
+    R.hilfen.forEach(function(h){ hilfe[h.y * W + h.x] = true; });
+    for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) soll += hilfe[y * W + x] ? '.' : g[y][x] ? '1' : '0';
+    return { blatt:$('#ngBlatt'), art:'nonogramm', titel:tx('Nonogramm'), anleitung:st.opt.anleitungAn ? '' : R.anleitung,
+      antworten:st.opt.linie ? [{ frage:tx('Lösung'), loesung:R.wort, art:'text' }] : undefined,
+      erfolg:tx('Lösung:') + ' ' + R.wort,
+      messen:function(kopie, rechteck){
+        var r = rechteck(kopie.querySelector('.ng-raster rect[fill="none"]'));   // Rand des Rasters
+        return { ausmalen:{ x:r[0], y:r[1], w:r[2] / W, h:r[3] / H, zeilen:H, spalten:W, soll:soll, farben:[TINTE] } };
+      } };
+  }, fehler);
   var speicherOrt = null;
   if (Labor.imArtefakt()){
     $('#ngPdf').hidden = true;

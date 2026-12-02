@@ -35,7 +35,7 @@ var DigitalSpiel = (function(){
     var leiste = $('#leiste'), flaeche = $('#flaeche'), bild = $('#bildEl'), statusEl = $('#status');
     flaeche.style.aspectRatio = B + ' / ' + H;
     var rot = el('div', 'rotfolie'); rot.hidden = true; flaeche.appendChild(rot);
-    var cvMalen = el('canvas', 'ebene'), cvSpur = el('canvas', 'ebene'), cvStift = el('canvas', 'ebene');
+    var cvMalen = el('canvas', 'ebene'), cvSpur = el('canvas', 'ebene spur'), cvStift = el('canvas', 'ebene');   // Spur: Markierungen und Weg wie Leuchtstift (Buchstaben bleiben lesbar)
     [cvMalen, cvSpur, cvStift].forEach(function(c){ c.setAttribute('aria-hidden', 'true'); flaeche.appendChild(c); });
     var fang = el('div', 'fang'); flaeche.appendChild(fang);
     var felderEl = el('div', 'felder'); flaeche.appendChild(felderEl);
@@ -67,7 +67,7 @@ var DigitalSpiel = (function(){
       felderEl.style.pointerEvents = zeichnen ? 'none' : '';
       wurzel.classList.toggle('mit-stift', id === 'stift'); wurzel.classList.toggle('mit-radierer', id === 'radierer');
       farbenEl.hidden = id !== 'stift';
-      malFarbenEl.hidden = id !== 'malen' || !(A.ausmalen && A.ausmalen.farben.length > 1);
+      malFarbenEl.hidden = id !== 'malen';
     }
 
     /* ---------- Felder zum Eintippen ---------- */
@@ -167,6 +167,13 @@ var DigitalSpiel = (function(){
       for (var z = 0; z < M.zeilen; z++) for (var s = 0; s < M.spalten; s++){
         var v = ist[z * M.spalten + s];
         if (v === '0' || v === '.') continue;
+        if (v === 'x'){   // als leer markiert: ein Kreuz wie auf Papier
+          var x0 = M.x + s * M.w, y0 = M.y + z * M.h, r = Math.min(M.w, M.h) * 0.28;
+          c.globalAlpha = 0.8; c.strokeStyle = '#5B6573'; c.lineWidth = Math.max(1, Math.min(M.w, M.h) * 0.08); c.lineCap = 'round';
+          c.beginPath(); c.moveTo(x0 + M.w / 2 - r, y0 + M.h / 2 - r); c.lineTo(x0 + M.w / 2 + r, y0 + M.h / 2 + r);
+          c.moveTo(x0 + M.w / 2 + r, y0 + M.h / 2 - r); c.lineTo(x0 + M.w / 2 - r, y0 + M.h / 2 + r); c.stroke();
+          continue;
+        }
         c.globalAlpha = 0.86; c.fillStyle = M.farben[(+v - 1) % M.farben.length];
         c.fillRect(M.x + s * M.w, M.y + z * M.h, M.w + 0.6, M.h + 0.6);
       }
@@ -177,7 +184,7 @@ var DigitalSpiel = (function(){
       if (z < 0 || s < 0 || z >= M.zeilen || s >= M.spalten) return -1;
       return z * M.spalten + s;
     }
-    function malenStimmt(){ if (!M) return true; for (var i = 0; i < M.soll.length; i++) if (M.soll[i] !== '.' && M.soll[i] !== ist[i]) return false; return true; }
+    function malenStimmt(){ if (!M) return true; for (var i = 0; i < M.soll.length; i++) if (M.soll[i] !== '.' && M.soll[i] !== (ist[i] === 'x' ? '0' : ist[i])) return false; return true; }   // ✕ zählt als leer
 
     /* ---------- Markieren (Wörter im Raster) ---------- */
     var W = A.markieren || null, gefunden = (stand.gefunden || []).slice(), zug = null;
@@ -387,11 +394,19 @@ var DigitalSpiel = (function(){
       if (geschafft || !alleGeloest()) return geschafft;
       geschafft = true;
       var g = $('#geschafft');
-      g.querySelector('.erfolg').textContent = A.erfolg || '';
+      mitLinks(g.querySelector('.erfolg'), A.erfolg || '');
       g.hidden = false; konfetti();
       felder.forEach(function(f){ f.input.classList.add('richtig'); f.input.blur(); });
       antworten.forEach(function(a){ a.zeile.classList.add('richtig'); a.mark.textContent = '✓'; });
       return true;
+    }
+    // Text mit anklickbaren Links (nur http/https; alles andere bleibt reiner Text)
+    function mitLinks(ziel, text){
+      ziel.textContent = '';
+      String(text).split(/(https?:\/\/[^\s<>«»"]*[^\s<>«»".,!?;:)])/).forEach(function(t, i){
+        if (!(i % 2)){ if (t) ziel.appendChild(document.createTextNode(t)); return; }
+        var a = el('a', '', t); a.href = t; a.target = '_blank'; a.rel = 'noopener noreferrer nofollow'; ziel.appendChild(a);
+      });
     }
     function konfetti(){
       if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -427,6 +442,11 @@ var DigitalSpiel = (function(){
       b.addEventListener('click', function(){ malFarbe = i + 1; [].forEach.call(malFarbenEl.children, function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); });
       malFarbenEl.appendChild(b);
     });
+    if (M){
+      var kreuz = el('button', 'farbe kreuz', '✕'); kreuz.type = 'button'; kreuz.title = T.leer; kreuz.setAttribute('aria-label', T.leer); kreuz.setAttribute('aria-pressed', 'false');
+      kreuz.addEventListener('click', function(){ malFarbe = 'x'; [].forEach.call(malFarbenEl.children, function(x){ x.setAttribute('aria-pressed', x === kreuz ? 'true' : 'false'); }); });
+      malFarbenEl.appendChild(kreuz);
+    }
     if (A.stift){
       var zurueck = el('button', 'wz klein'); zurueck.type = 'button'; zurueck.title = T.zurueck; zurueck.setAttribute('aria-label', T.zurueck); zurueck.innerHTML = '<span aria-hidden="true">↶</span>';
       zurueck.addEventListener('click', function(){ striche.pop(); stand.striche = striche; speichern(); zeichneStift(); });

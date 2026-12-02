@@ -169,6 +169,16 @@ var Kern = (function(){
 })();
 /* KERN-ENDE */
 
+/* Für «Digital lösen»: das Raster eines Labyrinths im Bild messen (Felder 10 × 10 im SVG, viewBox wie gezeichnet,
+   in der Mitte des SVG-Kastens) und die offenen Seiten jedes Felds als Hex-Zeichen (1 oben, 2 rechts, 4 unten, 8 links) */
+function digitalWeg(svg, rechteck, lab){
+  var r = rechteck(svg), b = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal;
+  var m = Math.min(b.width / vb.width, b.height / vb.height) * r[2] / b.width;   // SVG-Einheit → Bildpunkte
+  var x0 = r[0] + (r[2] - vb.width * m) / 2 - vb.x * m, y0 = r[1] + (r[3] - vb.height * m) / 2 - vb.y * m;
+  return { x:x0, y:y0, w:10 * m, h:10 * m, zeilen:lab.h, spalten:lab.w, start:lab.start.slice(), ziel:lab.ziel.slice(),
+    offen:lab.offen.map(function(z){ return z.map(function(v){ return (v || 0).toString(16); }).join(''); }).join('') };
+}
+
 /* ===== Vorlage ===== */
 var STUFEN = { leicht:{ faktor:3, neu:0.5, name:tx('Leicht') }, mittel:{ faktor:5, neu:0.6, name:tx('Mittel') }, schwer:{ faktor:8, neu:0.7, name:tx('Schwer') }, sehrschwer:{ faktor:12, neu:0.75, name:tx('Sehr schwer') } };
 // artKarte: die Karte «Art des Labyrinths» (kommt aus labyrinth.js und steht bei beiden Arten zuoberst)
@@ -201,6 +211,7 @@ function vorlage(artKarte){
       '<span class="abstand"></span>' +
       Labor.blattSchalterHtml() +
       tx('<label><input type="checkbox" id="slMitLoesung"> mit Lösungsblatt</label>') +
+      Digital.knopfHtml('slDigital') +
       tx('<button type="button" class="btn klein primary" id="slDrucken">PDF herunterladen</button>') +
       tx('<button type="button" class="btn klein primary" id="slHerunterladen" hidden title="Als HTML-Datei speichern, öffnen und drucken">Arbeitsblatt herunterladen</button>') +
     '</div>' +
@@ -358,6 +369,15 @@ function starte(bereich){
   function druckVorbereiten(){ document.body.classList.toggle('mit-loesung', !!st.opt.mitLoesung); }
   window.addEventListener('beforeprint', druckVorbereiten);
   Labor.pdfKnopf($('#slDrucken'), function(){ return aktuell && { blaetter:[$('#slBlatt'), st.opt.mitLoesung && $('#slLoesung')], name:Labor.pdfName('Labyrinth-Loesungssatz', st.titel) }; }, function(t){ meldung('fehler', '<p>' + Labor.esc(t) + '</p>'); });
+  // Digital lösen: den Weg vom Eingang zum Ausgang ziehen und den Lösungssatz eintippen
+  Digital.knopf($('#slDigital'), function(){
+    if (!aktuell) return null;
+    var lab = aktuell.lab;
+    return { blatt:$('#slBlatt'), art:'labyrinth', titel:st.titel.trim() || tx('Finde den Lösungssatz!'), weg:['.sl-weg', '.sl-loesung', '.nur-bildschirm'],
+      anleitung:st.opt.anleitungAn ? '' : tx('Finde den Weg vom Eingang zum Ausgang (bei den Pfeilen), ohne eine Wand zu überqueren. Die Buchstaben auf dem richtigen Weg ergeben einen Satz – die Wörter stehen ohne Lücke hintereinander. Schreibe ihn auf die Linie') + '.',
+      antworten:[{ frage:tx('Lösungssatz'), loesung:lab.satz, art:'text' }], erfolg:tx('Lösungssatz:') + ' ' + lab.satz,
+      messen:function(kopie, rechteck){ return { weg:digitalWeg(kopie.querySelector('svg.sl-svg'), rechteck, lab) }; } };
+  }, function(t){ meldung('fehler', '<p>' + Labor.esc(t) + '</p>'); });
   var speicherOrt = null;
   if (Labor.imArtefakt()){ $('#slDrucken').hidden = true; Labor.claude('downloads').then(function(d){ if (!d || aus) return; speicherOrt = d; $('#slHerunterladen').hidden = false; }); }
   function sauber(el){

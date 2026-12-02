@@ -189,6 +189,16 @@ var Kern = (function(){
 })();
 /* KERN-ENDE */
 
+/* Für «Digital lösen»: das Raster eines Labyrinths im Bild messen (Felder 10 × 10 im SVG, viewBox wie gezeichnet,
+   in der Mitte des SVG-Kastens) und die offenen Seiten jedes Felds als Hex-Zeichen (1 oben, 2 rechts, 4 unten, 8 links) */
+function digitalWeg(svg, rechteck, lab){
+  var r = rechteck(svg), b = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal;
+  var m = Math.min(b.width / vb.width, b.height / vb.height) * r[2] / b.width;   // SVG-Einheit → Bildpunkte
+  var x0 = r[0] + (r[2] - vb.width * m) / 2 - vb.x * m, y0 = r[1] + (r[3] - vb.height * m) / 2 - vb.y * m;
+  return { x:x0, y:y0, w:10 * m, h:10 * m, zeilen:lab.h, spalten:lab.w, start:lab.start.slice(), ziel:lab.ziel.slice(),
+    offen:lab.offen.map(function(z){ return z.map(function(v){ return (v || 0).toString(16); }).join(''); }).join('') };
+}
+
 /* ===== Vorlage ===== */
 var PAARE = [   // Kürzel, Start, Ziel, «Hilf … », «… zum …»
   ['pfeile', '▶', '🏁', '', tx('zum Ziel')],
@@ -258,6 +268,7 @@ function figurVorlage(karte){
       '<span class="abstand"></span>' +
       Labor.blattSchalterHtml() +
       tx('<label><input type="checkbox" id="lbMitLoesung"> mit Lösungsblatt</label>') +
+      Digital.knopfHtml('lbDigital') +
       tx('<button type="button" class="btn klein primary" id="lbDrucken">PDF herunterladen</button>') +
       tx('<button type="button" class="btn klein primary" id="lbHerunterladen" hidden title="Als HTML-Datei speichern, öffnen und drucken">Arbeitsblatt herunterladen</button>') +
     '</div>' +
@@ -489,6 +500,16 @@ function starteFigur(bereich){
   function druckVorbereiten(){ document.body.classList.toggle('mit-loesung', !!st.opt.mitLoesung); }
   window.addEventListener('beforeprint', druckVorbereiten);
   Labor.pdfKnopf($('#lbDrucken'), function(){ return aktuell && { blaetter:[$('#lbBlatt'), st.opt.mitLoesung && $('#lbLoesung')], name:Labor.pdfName('Labyrinth', st.titel) }; }, function(t){ meldung('fehler', '<p>' + Labor.esc(t) + '</p>'); });
+  // Digital lösen: den Weg vom Start zum Ziel durch die Gänge ziehen (Felder ausserhalb der Form sind ringsum zu)
+  Digital.knopf($('#lbDigital'), function(){
+    if (!aktuell) return null;
+    var lab = aktuell.lab, p = aktuell.paar;
+    var auftrag = p[3] ? tx('Hilf ') + p[3] + ' ' + p[1] + ' ' + p[4] + ' ' + p[2] + '!' : tx('Finde den Weg vom Start ') + p[1] + tx(' zum Ziel ') + p[2] + '!';
+    return { blatt:$('#lbBlatt'), art:'labyrinth', titel:st.titel.trim() || tx('Finde den Weg!'), weg:['.lb-weg', '.lb-loesung', '.nur-bildschirm'],
+      anleitung:st.opt.anleitungAn ? '' : auftrag + ' ' + tx('Zeichne den Weg durch das Labyrinth, ohne eine Wand zu überqueren.'),
+      erfolg:p[3] ? (p[1] + tx(' hat ') + p[2] + tx(' gefunden.')).replace(/\s+\.$/, '.') : tx('Du hast das Ziel gefunden.'),
+      messen:function(kopie, rechteck){ return { weg:digitalWeg(kopie.querySelector('svg.lb-svg'), rechteck, lab) }; } };
+  }, function(t){ meldung('fehler', '<p>' + Labor.esc(t) + '</p>'); });
   var speicherOrt = null;
   if (Labor.imArtefakt()){ $('#lbDrucken').hidden = true; Labor.claude('downloads').then(function(d){ if (!d || aus) return; speicherOrt = d; $('#lbHerunterladen').hidden = false; }); }
   function sauber(el){

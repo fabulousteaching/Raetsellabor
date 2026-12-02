@@ -240,6 +240,16 @@ var Kern = (function(){
 })();
 /* KERN-ENDE */
 
+/* Für «Digital lösen»: das Raster eines Labyrinths im Bild messen (Felder 10 × 10 im SVG, viewBox wie gezeichnet,
+   in der Mitte des SVG-Kastens) und die offenen Seiten jedes Felds als Hex-Zeichen (1 oben, 2 rechts, 4 unten, 8 links) */
+function digitalWeg(svg, rechteck, lab){
+  var r = rechteck(svg), b = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal;
+  var m = Math.min(b.width / vb.width, b.height / vb.height) * r[2] / b.width;   // SVG-Einheit → Bildpunkte
+  var x0 = r[0] + (r[2] - vb.width * m) / 2 - vb.x * m, y0 = r[1] + (r[3] - vb.height * m) / 2 - vb.y * m;
+  return { x:x0, y:y0, w:10 * m, h:10 * m, zeilen:lab.h, spalten:lab.w, start:lab.start.slice(), ziel:lab.ziel.slice(),
+    offen:lab.offen.map(function(z){ return z.map(function(v){ return (v || 0).toString(16); }).join(''); }).join('') };
+}
+
 /* ===== Vorlage ===== */
 var STUFEN = { leicht:{ neu:0.3, name:tx('Leicht') }, mittel:{ neu:0.6, name:tx('Mittel') }, schwer:{ neu:0.85, name:tx('Schwer') } };
 var PLATZ = { b:639, h:740 };   // Platz für das Labyrinth auf dem Blatt (Pixel; 703 Pixel = 186 mm)
@@ -273,6 +283,7 @@ function vorlage(artKarte){
       '<span class="abstand"></span>' +
       Labor.blattSchalterHtml() +
       tx('<label><input type="checkbox" id="lsMitLoesung"> mit Lösungsblatt</label>') +
+      Digital.knopfHtml('lsDigital') +
       tx('<button type="button" class="btn klein primary" id="lsDrucken">PDF herunterladen</button>') +
       tx('<button type="button" class="btn klein primary" id="lsHerunterladen" hidden title="Als HTML-Datei speichern, öffnen und drucken">Arbeitsblatt herunterladen</button>') +
     '</div>' +
@@ -430,6 +441,15 @@ function starte(bereich){
   function druckVorbereiten(){ document.body.classList.toggle('mit-loesung', !!st.opt.mitLoesung); }
   window.addEventListener('beforeprint', druckVorbereiten);
   Labor.pdfKnopf($('#lsDrucken'), function(){ return aktuell && { blaetter:[$('#lsBlatt'), st.opt.mitLoesung && $('#lsLoesung')], name:Labor.pdfName('Labyrinth-Satzweg', st.titel) }; }, function(t){ meldung('fehler', '<p>' + Labor.esc(t) + '</p>'); });
+  // Digital lösen: den Weg ziehen (er schreibt den Satz) und den Satz eintippen
+  Digital.knopf($('#lsDigital'), function(){
+    if (!aktuell) return null;
+    var lab = aktuell.lab;
+    return { blatt:$('#lsBlatt'), art:'labyrinth', titel:st.titel.trim() || tx('Welcher Satz versteckt sich im Weg?'), weg:['.sl-weg', '.ls-felder', '.ls-loesung', '.nur-bildschirm'],
+      anleitung:st.opt.anleitungAn ? '' : tx('Finde den Weg vom Pfeil hinein bis zum Pfeil hinaus, ohne eine Wand zu überqueren, und zeichne ihn mit einem Stift nach. Der Weg schreibt einen Satz. Schreibe ihn auf die Linie') + '.',
+      antworten:[{ frage:tx('Lösungssatz'), loesung:lab.satz, art:'text' }], erfolg:tx('Der Weg schreibt:') + ' ' + lab.satz,
+      messen:function(kopie, rechteck){ return { weg:digitalWeg(kopie.querySelector('svg.sl-svg'), rechteck, lab) }; } };
+  }, function(t){ meldung('fehler', '<p>' + Labor.esc(t) + '</p>'); });
   var speicherOrt = null;
   if (Labor.imArtefakt()){ $('#lsDrucken').hidden = true; Labor.claude('downloads').then(function(d){ if (!d || aus) return; speicherOrt = d; $('#lsHerunterladen').hidden = false; }); }
   function sauber(el){

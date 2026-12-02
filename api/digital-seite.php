@@ -59,6 +59,7 @@ $TEXTE = [
   'wzRadierer' => ['Radierer', 'Eraser', 'Gomme'],
   'wzHand'     => ['Bewegen', 'Move', 'Déplacer'],
   'wzRot'      => ['Rote Folie', 'Red film', 'Film rouge'],
+  'leer'       => ['Als leer markieren (✕)', 'Mark as empty (✕)', 'Marquer comme vide (✕)'],
   'farbe'      => ['Farbe', 'Colour', 'Couleur'],
   'zurueck'    => ['Rückgängig', 'Undo', 'Annuler'],
   'bildFehlt'  => ['Das Bild konnte nicht geladen werden. Lade die Seite neu.', 'The picture could not be loaded. Reload the page.', 'L’image n’a pas pu être chargée. Recharge la page.'],
@@ -102,10 +103,13 @@ $J = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPE
   .farben{display:inline-flex;gap:6px;margin-left:4px}
   .farbe{width:30px;height:30px;padding:0;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #C9D2DA}
   .farbe[aria-pressed="true"]{box-shadow:0 0 0 2px var(--text)}
+  .farbe.kreuz{background:#fff;color:#5B6573;font-weight:700;font-size:1rem;line-height:1}
+  .geschafft .erfolg a{color:var(--blau-dunkel);word-break:break-all}
   /* Rätsel */
   .flaeche{position:relative;width:100%;background:#fff;border-radius:6px;box-shadow:0 8px 28px rgba(16,24,40,.12);overflow:hidden;user-select:none;-webkit-user-select:none}
   .flaeche img{display:block;width:100%;height:100%;pointer-events:none;-webkit-touch-callout:none}
   .ebene{position:absolute;left:0;top:0;pointer-events:none}
+  .ebene.spur{mix-blend-mode:multiply}
   .rotfolie{position:absolute;inset:0;background:#E5262B;mix-blend-mode:multiply;pointer-events:none}
   .fang{position:absolute;inset:0;touch-action:none;touch-action:pinch-zoom;cursor:crosshair}   /* ohne pinch-zoom (ältere Safari): wenigstens zeichnen statt scrollen */
   .mit-radierer .fang{cursor:cell}
