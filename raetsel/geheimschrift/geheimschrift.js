@@ -120,6 +120,14 @@ var Kern = (function(){
     return t;
   }
   function binaer(n){ return ('00000' + n.toString(2)).slice(-5); }
+  function halbAnteil(o){ var a = +o.halbAnteil; return a >= 25 && a <= 60 ? a / 100 : 0.4; }
+  // Beschriftung der Koordinaten-Achsen (je fünf Werte)
+  var KOORD = {
+    zahlen:{ name:'Zahlen', werte:['1', '2', '3', '4', '5'] },
+    buchstaben:{ name:'Buchstaben', werte:['A', 'B', 'C', 'D', 'E'] },
+    emojis:{ name:'Emojis', werte:['🍎', '🍌', '🍇', '🍓', '🍋'], emoji:true },
+    farben:{ name:'Farbpunkte', werte:['#E53935', '#FBC02D', '#43A047', '#1E88E5', '#8E24AA'], farbe:true }
+  };
   function zeichen(art, c, o, vorher){
     var i = ABC.indexOf(c);
     switch (art){
@@ -137,14 +145,17 @@ var Kern = (function(){
       case 'roemisch': return i >= 0 ? { text:roemisch(i + 1) } : /[1-9]/.test(c) ? { text:roemisch(+c) } : null;
       // Binärcode: Stelle im Alphabet als Binärzahl mit 5 Stellen (A = 00001 … Z = 11010), als Ziffern oder Perlen
       case 'binaer': return i < 0 ? null : o.binArt === 'perlen' ? { perlen:binaer(i + 1) } : { text:binaer(i + 1) };
-      // Halbe Schrift: nur die obere oder untere Hälfte jedes Buchstabens (und jeder Ziffer)
-      case 'halb': return /[A-Z0-9]/.test(c) ? { halb:c, ha:o.halbArt === 'unten' ? 'unten' : 'oben' } : null;
+      // Halbierschrift: nur der obere oder untere Teil jedes Buchstabens (und jeder Ziffer); anteil = sichtbarer Teil (0.25–0.6)
+      case 'halb': return /[A-Z0-9]/.test(c) ? { halb:c, ha:o.halbArt === 'unten' ? 'unten' : 'oben', anteil:halbAnteil(o) } : null;
       case 'handy':
         for (var h = 0; h < HANDY.length; h++){ var p = HANDY[h][1].indexOf(c); if (p >= 0) return { text:new Array(p + 2).join(HANDY[h][0]) }; }
         return null;
+      // Koordinaten: wie im Koordinatensystem zuerst waagrecht die Spalte (x), dann senkrecht die Zeile (y): B = 21.
+      // Beschriftung der Achsen wählbar (Zahlen, Buchstaben, Emojis, Farbpunkte); nur mit Zahlen ist es einfach Text.
       case 'polybios':
-        var g = GITTER.indexOf(c === 'J' ? 'I' : c);
-        return g < 0 ? null : { text:String(Math.floor(g / 5) + 1) + String(g % 5 + 1) };
+        var g = GITTER.indexOf(c === 'J' ? 'I' : c), kx = KOORD[o.koordX] ? o.koordX : 'zahlen', ky = KOORD[o.koordY] ? o.koordY : 'zahlen';
+        if (g < 0) return null;
+        return kx === 'zahlen' && ky === 'zahlen' ? { text:String(g % 5 + 1) + String(Math.floor(g / 5) + 1) } : { koord:[g % 5, Math.floor(g / 5)], kx:kx, ky:ky };
       case 'freimaurer': return i < 0 ? null : { freimaurer:freimaurer(c) };
       case 'voegel': return i < 0 ? null : { vogel:VOEGEL[c] };
       case 'kreise': return KREISE[c] ? { kreis:KREISE[c] } : null;
@@ -155,7 +166,7 @@ var Kern = (function(){
       case 'bausteine': return i < 0 ? null : { stein:BAUSTEINE[c] };
       // Erpresserschrift: Buchstaben (mit Umlauten und ß), Ziffern, ! und ? als ausgeschnittene Schnipsel; das Aussehen
       // (Schrift, Farben, Papier, Drehung) kommt beim Zeichnen aus seed und der Nummer des Schnipsels (nr, siehe zerlege)
-      case 'erpresser': return /^[A-ZÄÖÜß0-9!?]$/.test(c) ? { schnipsel:c, seed:o.erpSeed || 1, misch:o.erpMisch !== false } : null;
+      case 'erpresser': return /^[A-ZÄÖÜß0-9!?]$/.test(c) ? { schnipsel:c, seed:o.erpSeed || 1, misch:o.erpMisch !== false, sw:o.erpFarbe === 'sw' } : null;
       case 'noten': return notenBuchstaben(o.notenBS).indexOf(c) >= 0 ? { note:SPR !== 'de' && c === 'B' ? 'H' : c } : null;
       case 'morse': return MORSE[c] ? { morse:MORSE[c] } : null;
       case 'braille':
@@ -314,18 +325,16 @@ var Kern = (function(){
     });
     return aus;
   }
-  /* Spiegelschrift: Gross-/Kleinschreibung, Umlaute und Satzzeichen bleiben; nur die Reihenfolge ändert sich je nach Art:
-     horizontal (Spiegelschrift) und rückwärts: jede Zeile von rechts nach links · Kopf: alles rückwärts, unterste Zeile oben ·
-     vertikal: Zeilen von unten nach oben · Wörter rückwärts: jedes Wort für sich */
+  /* Spiegelschrift: Gross-/Kleinschreibung, Umlaute und Satzzeichen bleiben. Die Zeichen bleiben in der Lesereihenfolge;
+     die Richtung macht das Blatt mit CSS (geheimschrift.css, «gs-sp-art-…»), damit auch automatisch umbrochene Zeilen stimmen:
+     an vertikaler Achse gespiegelt und «von rechts nach links»: jede Zeile von rechts nach links, der Satz beginnt oben rechts ·
+     um 180° gedreht: wie ein umgedrehtes Blatt, beginnt unten rechts · an waagrechter Achse gespiegelt: Zeilen von unten nach oben ·
+     Wörter rückwärts: jedes Wort für sich */
   function spiegelZerlegen(text, o){
     var sp = o.spiegelArt || 'horizontal';
-    var zeilen = String(text || '').normalize('NFC').replace(/\r\n?/g, '\n').split('\n').map(function(z){
+    return String(text || '').normalize('NFC').replace(/\r\n?/g, '\n').split('\n').map(function(z){
       return z.split(/\s+/).filter(Boolean).map(function(w){ return Array.from(w).map(function(c){ return { b:c, code:{ spiegel:c, sp:sp } }; }); });
     });
-    if (sp === 'kopf' || sp === 'vertikal') zeilen.reverse();
-    if (sp === 'horizontal' || sp === 'rueckwaerts' || sp === 'kopf') zeilen.forEach(function(z){ z.reverse(); z.forEach(function(w){ w.reverse(); }); });
-    if (sp === 'woerter') zeilen.forEach(function(z){ z.forEach(function(w){ w.reverse(); }); });
-    return zeilen;
   }
   /* Spiegelschrift als Text zum Kopieren (aus «Text spiegeln»): ähnlich aussehende Unicode-Zeichen – nicht jeder Buchstabe
      hat ein perfektes Gegenstück. Auf dem Blatt wird dagegen die echte Schrift gespiegelt. */
@@ -382,30 +391,30 @@ var Kern = (function(){
   return { ABC:ABC, GITTER:GITTER, MORSE:MORSE, BRAILLE:BRAILLE, ZAHLZEICHEN:ZAHLZEICHEN, HANDY:HANDY, HIERO:HIERO, HIERO_NAME:HIERO_NAME, notenName:notenName, spiegelText:spiegelText,
     normal:normal, zeichen:zeichen, zerlege:zerlege, roemisch:roemisch, binaer:binaer, freimaurer:freimaurer, VOEGEL:VOEGEL, KREISE:KREISE, BUECHER:BUECHER, BILDZEICHEN:BILDZEICHEN,
     SEGMENTE:SEGMENTE, FINGER:FINGER, UMLAUTE:UMLAUTE, BAUSTEINE:BAUSTEINE, STEIN_FARBEN:STEIN_FARBEN,
-    EMOJI_THEMEN:EMOJI_THEMEN, FARB_CODE:FARB_CODE, ANLAUT:ANLAUT, anlautListe:anlautListe, anlautWahl:anlautWahl, anlautTauschen:anlautTauschen, NOTEN:NOTEN, NOTEN_WOERTER:NOTEN_WOERTER, NOTEN_WOERTER_BS:NOTEN_WOERTER_BS, notenFalsch:notenFalsch, notenBuchstaben:notenBuchstaben, notenMidi:notenMidi };
+    EMOJI_THEMEN:EMOJI_THEMEN, FARB_CODE:FARB_CODE, ANLAUT:ANLAUT, anlautListe:anlautListe, anlautWahl:anlautWahl, anlautTauschen:anlautTauschen, NOTEN:NOTEN, NOTEN_WOERTER:NOTEN_WOERTER, NOTEN_WOERTER_BS:NOTEN_WOERTER_BS, notenFalsch:notenFalsch, notenBuchstaben:notenBuchstaben, notenMidi:notenMidi, KOORD:KOORD, halbAnteil:halbAnteil };
 })();
 /* KERN-ENDE */
 
 var SCHRIFTEN = [
   ['caesar', tx('Caesar-Verschiebung'), tx('Jeder Buchstabe rückt im Alphabet weiter.')],
   ['emojis', tx('Emoji-Scheibe'), tx('Wie Caesar, innen 26 Emojis zu einem Thema')],
-  ['farben', tx('Regenbogen-Scheibe'), tx('Wie Caesar, innen 26 Farben im Regenbogen')],
+  ['farben', tx('Farben-Scheibe'), tx('Wie Caesar, innen 26 Farben im Regenbogen')],
   ['anlaut', tx('Anlaut-Emojis'), tx('Jedes Emoji steht für seinen ersten Buchstaben: 🐒 Affe = A')],
   ['atbasch', tx('Rückwärts-Alphabet'), tx('A wird zu Z, B zu Y …')],
-  ['spiegel', tx('Spiegelschrift'), tx('Gespiegelt, auf dem Kopf oder rückwärts')],
-  ['halb', tx('Halbe Schrift'), tx('Nur die obere oder die untere Hälfte jedes Buchstabens')],
+  ['spiegel', tx('Spiegelschriften'), tx('Gespiegelt, gedreht oder von rechts nach links')],
+  ['halb', tx('Halbierschrift'), tx('Nur der obere oder der untere Teil jedes Buchstabens')],
   ['zahlen', tx('Zahlen-Code'), 'A = 1, B = 2 … Z = 26'],
   ['roemisch', tx('Römische Zahlen'), 'A = I, B = II … Z = XXVI'],
-  ['binaer', tx('Binärcode'), tx('Nullen und Einsen wie im Computer: A = 00001')],
-  ['handy', tx('Handy-Tasten'), tx('So oft tippen wie auf der Handytaste: B = 22')],
-  ['polybios', tx('Koordinaten-Gitter'), tx('Zeile und Spalte im Gitter: B = 12')],
+  ['binaer', tx('Binär-Code'), tx('Nullen und Einsen wie im Computer: A = 00001')],
+  ['handy', tx('Handytasten'), tx('So oft tippen wie auf der Handytaste: B = 22')],
+  ['polybios', tx('Koordinaten'), tx('Spalte und Zeile im Gitter: B = 21')],
   ['freimaurer', tx('Freimaurer-Code'), tx('Stücke von Gittern, manche mit Punkt')],
-  ['voegel', tx('Vögel auf dem Draht'), tx('Jeder Vogel sitzt anders (Birds on a Wire)')],
-  ['kreise', tx('Kreis-Code'), tx('Bögen und Striche im Kreis (Circles)')],
+  ['voegel', tx('Vögel-Code'), tx('Jeder Vogel sitzt anders (Birds on a Wire)')],
+  ['kreise', tx('Kreise-Code'), tx('Bögen und Striche im Kreis (Circles)')],
   ['buecher', tx('Bücher-Code'), tx('Buchstaben aus Büchern gelegt')],
   ['baerte', tx('Bärte-Code'), tx('Haare und Bart formen den Buchstaben')],
-  ['segmente', tx('Segment-Code'), tx('Leuchtende Striche wie auf einer Anzeige')],
-  ['bausteine', tx('Bausteine'), tx('Farbe und Anzahl Noppen der Bausteine')],
+  ['segmente', tx('Segmente-Code'), tx('Leuchtende Striche wie auf einer Anzeige')],
+  ['bausteine', tx('Bausteine-Code'), tx('Farbe und Anzahl Noppen der Bausteine')],
   ['erpresser', tx('Erpresserschrift'), tx('Wie aus Zeitungen ausgeschnitten und aufgeklebt')],
   ['noten', tx('Notenschrift'), tx('Wörter aus den Tönen C D E F G A H')],
   ['altlatein', tx('Altlatein'), tx('Alte Buchstaben aus Italien, oft gespiegelt')],
@@ -418,8 +427,8 @@ var SCHRIFTEN = [
 var HIERO_SCHRIFT = '"Noto Sans Egyptian Hieroglyphs"';
 var HIERO_CSS = 'https://fonts.googleapis.com/css2?family=Noto+Sans+Egyptian+Hieroglyphs&display=swap';
 var TINTE = '#1C1714';
-var SPIEGEL_ARTEN = [['horizontal', tx('Spiegelschrift'), tx('von rechts nach links, Buchstaben gespiegelt')], ['kopf', tx('Auf dem Kopf'), tx('um 180° gedreht')],
-  ['vertikal', tx('Vertikal gespiegelt'), tx('an einer waagrechten Linie umgeklappt')], ['rueckwaerts', tx('Rückwärts'), tx('Buchstaben in umgekehrter Reihenfolge')],
+var SPIEGEL_ARTEN = [['horizontal', tx('An vertikaler Achse gespiegelt'), tx('von rechts nach links, Buchstaben gespiegelt')], ['kopf', tx('Um 180° gedreht'), tx('steht auf dem Kopf')],
+  ['vertikal', tx('An waagrechter Achse gespiegelt'), tx('Buchstaben kopfüber, Zeilen von unten nach oben')], ['rueckwaerts', tx('Von rechts nach links'), tx('Buchstaben in umgekehrter Reihenfolge')],
   ['woerter', tx('Wörter rückwärts'), tx('jedes Wort rückwärts, die Reihenfolge bleibt')]];
 var GROESSEN = [['klein', tx('Klein'), 30], ['mittel', tx('Mittel'), 42], ['gross', tx('Gross'), 58]];
 
@@ -695,6 +704,9 @@ var ERP_FARBEN = [   // [Papier, Buchstabe] – immer gut lesbar
   ['#EE9A4A', '#1C1714'], ['#CBC4BA', '#1C1714'], ['#6E4A9E', '#F7D02C'], ['#FFFFFF', '#C8312B'], ['#2F6F62', '#F5EFE0'], ['#D6B98E', '#2D3E87'],
   ['#E3463F', '#FFFFFF'], ['#F2E8CF', '#2E7D4F'], ['#8C5A3C', '#F7E9C8'], ['#FFFFFF', '#2D3E87']
 ];
+// Schwarz-weiss: nur Schwarz, Weiss und Grautöne (für den Schwarz-Weiss-Drucker), ebenfalls immer gut lesbar
+var ERP_SW = [['#FFFFFF', '#1C1714'], ['#F1F1F1', '#1C1714'], ['#1C1714', '#FFFFFF'], ['#D4D4D4', '#1C1714'], ['#5E5E5E', '#FFFFFF'], ['#E6E6E6', '#3B3B3B'],
+  ['#2E2E2E', '#E8E8E8'], ['#BDBDBD', '#111111'], ['#FFFFFF', '#4A4A4A'], ['#8A8A8A', '#FFFFFF']];
 function erpZufall(seed){ var a = seed >>> 0; return function(){ a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 /* Aussehen des Schnipsels Nummer nr: Schrift und Farbe nie gleich wie beim Schnipsel davor */
 var erpListen = {};
@@ -713,19 +725,23 @@ function erpStil(seed, nr){
     var ecke = r() < 0.35 ? Math.floor(r() * 4) : -1, hinten = -1, form2 = [];
     for (var k2 = 0; k2 < 8; k2++) form2.push(r() * 9);
     if (ecke < 0 && r() < 0.2){ hinten = (fa + 1 + Math.floor(r() * (ERP_FARBEN.length - 1))) % ERP_FARBEN.length; }   // zweites Papier dahinter, andere Farbe
-    liste.push({ schrift:sch, farbe:fa, klein:r(), dreh:(r() * 2 - 1) * 8, groesse:0.84 + r() * 0.26, dy:(r() * 2 - 1) * 5, padL:0.1 + r() * 0.16, padR:0.1 + r() * 0.16,
+    // dasselbe für Schwarz-weiss (eigene Ziehung, damit die farbige Variante gleich bleibt)
+    var r2 = erpZufall(seed * 6271 + i * 15731 + 7), sw = vor ? (vor.sw + 1 + Math.floor(r2() * (ERP_SW.length - 1))) % ERP_SW.length : Math.floor(r2() * ERP_SW.length);
+    while (vor && ERP_SW[sw][0] === ERP_SW[vor.sw][0]) sw = (sw + 1) % ERP_SW.length;
+    var swHinten = hinten < 0 ? -1 : (sw + 1 + Math.floor(r2() * (ERP_SW.length - 1))) % ERP_SW.length;
+    liste.push({ sw:sw, swHinten:swHinten, schrift:sch, farbe:fa, klein:r(), dreh:(r() * 2 - 1) * 8, groesse:0.84 + r() * 0.26, dy:(r() * 2 - 1) * 5, padL:0.1 + r() * 0.16, padR:0.1 + r() * 0.16,
       form:form, form2:form2, ecke:ecke, hinten:hinten, kontur:r() < 0.5 });
   }
   return liste[nr];
 }
 /* Ein Schnipsel: zeichen = der Buchstabe, wie er dastehen soll (gross oder klein schon entschieden) */
-function erpHtml(zeichen, stil){
+function erpHtml(zeichen, stil, sw){
   var klein = zeichen !== zeichen.toUpperCase() || zeichen === 'ß', ziffer = !/\p{L}/u.test(zeichen);
   // Schrift passend zu gross/klein: ab der zufälligen die nächste, die passt
   var n = ERP_SCHRIFTEN.length, sch = null;
   for (var k = 0; k < n && !sch; k++){ var s = ERP_SCHRIFTEN[(stil.schrift + k) % n]; if (!(s[4] === 'gross' && (klein || zeichen === 'ß')) && !(s[4] === 'klein' && FRAKTUR_LESBAR.indexOf(zeichen) < 0)) sch = s; }
   // Umriss nur bei heller Schrift auf mittlerem Papier (auf dunklem wäre er unsichtbar) und nur bei Schriften ohne überlappende Konturen
-  var f = ERP_FARBEN[stil.farbe], umriss = stil.kontur && sch[5] && erpHell(f[1]) > 0.7 && erpHell(f[0]) > 0.3;
+  var f = sw ? ERP_SW[stil.sw] : ERP_FARBEN[stil.farbe], hintenFarbe = sw ? (stil.swHinten >= 0 ? ERP_SW[stil.swHinten][0] : '') : (stil.hinten >= 0 ? ERP_FARBEN[stil.hinten][0] : ''), umriss = stil.kontur && sch[5] && erpHell(f[1]) > 0.7 && erpHell(f[0]) > 0.3;
   // Papier: Viereck mit unregelmässigen Ecken, manchmal eine Ecke abgeschnitten; dahinter ein leichter Schatten
   var j = stil.form, P = [[j[0], j[1]], [100 - j[2], j[3]], [100 - j[4], 100 - j[5]], [j[6], 100 - j[7]]];
   if (stil.ecke >= 0){ var e = P[stil.ecke], a = P[(stil.ecke + 3) % 4], b = P[(stil.ecke + 1) % 4];
@@ -734,8 +750,8 @@ function erpHtml(zeichen, stil){
   var pkt = function(dx, dy, g, Q){ return (Q || P).map(function(q){ return ((q[0] - 50) * (g || 1) + 50 + dx).toFixed(1) + ',' + ((q[1] - 50) * (g || 1) + 50 + dy).toFixed(1); }).join(' '); };
   var j2 = stil.form2, H = [[j2[0] - 4, j2[1] - 4], [104 - j2[2], j2[3] - 4], [104 - j2[4], 104 - j2[5]], [j2[6] - 4, 104 - j2[7]]];   // zweites Papier: eigene, grössere Form
   var svg = '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
-    (stil.hinten >= 0 ? '<polygon points="' + pkt(-2, 2, 1.1, H) + '" fill="' + ERP_FARBEN[stil.hinten][0] + '"/>' : '') +
-    '<polygon points="' + pkt(2, 3) + '" fill="#000" fill-opacity=".16"/><polygon points="' + pkt(0, 0) + '" fill="' + f[0] + '"' + (f[0] === '#FFFFFF' || f[0] === '#F3EEE2' ? ' stroke="#CFC6BC" stroke-width="1.2" vector-effect="non-scaling-stroke"' : '') + '/></svg>';
+    (hintenFarbe ? '<polygon points="' + pkt(-2, 2, 1.1, H) + '" fill="' + hintenFarbe + '"/>' : '') +
+    '<polygon points="' + pkt(2, 3) + '" fill="#000" fill-opacity=".16"/><polygon points="' + pkt(0, 0) + '" fill="' + f[0] + '"' + (f[0] === '#FFFFFF' || f[0] === '#F3EEE2' || f[0] === '#F1F1F1' ? ' stroke="#CFC6BC" stroke-width="1.2" vector-effect="non-scaling-stroke"' : '') + '/></svg>';
   var stilText = 'font-family:\'' + sch[0] + '\',' + sch[1] + ';font-weight:' + sch[2] + (sch[3] ? ';font-style:italic' : '') + ';color:' + f[1] +
     (umriss ? ';-webkit-text-stroke:max(1px,.03em) #1C1714' : '');
   return '<span class="gs-erp" style="--s:' + stil.groesse.toFixed(2) + ';--r:' + stil.dreh.toFixed(1) + 'deg;--dy:' + stil.dy.toFixed(1) + '%;--pl:' + stil.padL.toFixed(2) + 'em;--pr:' + stil.padR.toFixed(2) + 'em">' +
@@ -780,7 +796,7 @@ function notenSchluesselSvg(bs){
 }
 function schnipselHtml(code){
   var stil = erpStil(code.seed, code.nr || 0), c = code.schnipsel;
-  return erpHtml(code.misch && stil.klein < 0.42 && c !== 'ß' ? c.toLowerCase() : c, stil);
+  return erpHtml(code.misch && stil.klein < 0.42 && c !== 'ß' ? c.toLowerCase() : c, stil, code.sw);
 }
 /* Binärcode als Perlen: dunkle Perle = 1, helle = 0 */
 function perlenSvg(bits, klasse){
@@ -788,8 +804,9 @@ function perlenSvg(bits, klasse){
   Array.from(bits).forEach(function(b, i){ t += '<circle cx="' + (10 + i * 20) + '" cy="10" r="7.6" fill="' + (b === '1' ? TINTE : '#fff') + '" stroke="' + TINTE + '" stroke-width="1.6"/>'; });
   return '<svg class="' + (klasse || 'gs-perlen') + '" viewBox="0 0 100 20" aria-hidden="true"><path d="M0 10H100" stroke="#9AA4B1" stroke-width="1.2"/>' + t + '</svg>';
 }
-/* Halbe Schrift: der Buchstabe in der Blattschrift, die Hälfte über oder unter der Mitte der Grossbuchstaben weggeschnitten.
-   Die Höhe der Grossbuchstaben wird für die gewählte Schrift gemessen, damit der Schnitt genau in der Mitte liegt. */
+/* Halbierschrift: der Buchstabe in der Blattschrift, oben oder unten nur ein Teil davon sichtbar (anteil der Höhe der
+   Grossbuchstaben, 25–60 %, Standard 40 %). Die Höhe der Grossbuchstaben wird für die gewählte Schrift gemessen, damit der
+   Schnitt genau sitzt. Der Schnitt selbst ist nicht gezeichnet. */
 var halbMass = null;
 function halbMasse(){
   var fam = (getComputedStyle(document.body).getPropertyValue('--blatt-buchstaben') || '').trim() || 'sans-serif';
@@ -800,12 +817,12 @@ function halbMasse(){
   halbMass = { fam:fam, cv:cv, cap:(h.actualBoundingBoxAscent || 70) / 100, unter:Math.max(q.actualBoundingBoxDescent || 0, j.actualBoundingBoxDescent || 0, 0.02) / 100 };
   return halbMass;
 }
-function halbSvg(c, art, klasse){
-  var M = halbMasse(), w = Math.max(30, M.cv.measureText(c).width), B = 100, mitte = B - M.cap * 50, rand = 4;
+function halbSvg(c, art, klasse, anteil){
+  var a = anteil || 0.5, M = halbMasse(), w = Math.max(30, M.cv.measureText(c).width), B = 100, rand = 4;
+  var mitte = art === 'unten' ? B - M.cap * 100 * a : B - M.cap * 100 * (1 - a);   // Höhe des Schnitts
   var y0 = art === 'unten' ? mitte : B - M.cap * 100 - rand, y1 = art === 'unten' ? B + M.unter * 100 + rand : mitte, hoehe = (y1 - y0) / 100;
   return '<svg class="' + (klasse || 'gs-halb') + '" viewBox="0 ' + y0.toFixed(1) + ' ' + (w + 8).toFixed(1) + ' ' + (y1 - y0).toFixed(1) + '" style="--hh:' + hoehe.toFixed(3) + '" aria-hidden="true">' +
-    '<text x="' + ((w + 8) / 2).toFixed(1) + '" y="' + B + '" text-anchor="middle" font-size="100" font-weight="700" fill="' + TINTE + '" style="font-family:var(--blatt-buchstaben)">' + esc(c) + '</text>' +
-    '<path d="M0 ' + mitte.toFixed(1) + 'H' + (w + 8).toFixed(1) + '" stroke="#9AA4B1" stroke-width="2" stroke-dasharray="6 5"/></svg>';
+    '<text x="' + ((w + 8) / 2).toFixed(1) + '" y="' + B + '" text-anchor="middle" font-size="100" font-weight="700" fill="' + TINTE + '" style="font-family:var(--blatt-buchstaben)">' + esc(c) + '</text></svg>';
 }
 /* Anlaut-Emojis: Kann dieses Gerät ein neues Emoji zeigen? Farbig gezeichnet = ja (fehlt es, erscheint ein graues Kästchen).
    Das PDF zeichnet mit denselben Schriften wie der Bildschirm – was hier fehlt, fehlt auch dort. */
@@ -824,6 +841,13 @@ function anlautNeueDa(){
   } catch(x){}
   return da;
 }
+/* Koordinaten mit Buchstaben, Emojis oder Farbpunkten: zwei Zeichen nebeneinander, zuerst waagrecht, dann senkrecht */
+function koordTeil(art, i, klasse){
+  var K = Kern.KOORD[art] || Kern.KOORD.zahlen, v = K.werte[i];
+  if (K.farbe) return '<span class="gs-farbpunkt gs-koord-punkt' + (klasse ? ' ' + klasse : '') + '" style="background:' + v + '"></span>';
+  return '<span class="gs-t' + (K.emoji ? ' gs-emoji' : '') + (klasse ? ' ' + klasse : '') + '">' + v + '</span>';
+}
+function koordHtml(code){ return '<span class="gs-koord">' + koordTeil(code.kx, code.koord[0]) + koordTeil(code.ky, code.koord[1]) + '</span>'; }
 function symbolHtml(code){
   if (code.anlaut) return '<span class="gs-t gs-emoji gs-anlaut-tausch" data-b="' + code.anlaut + '" data-k="' + (code.k || 0) + '" role="button" tabindex="0" title="' + esc(tx('Antippen: ein anderes Emoji mit {b}', { b:code.anlaut })) + '">' + code.emoji + '</span>';
   if (code.emoji) return '<span class="gs-t gs-emoji">' + code.emoji + '</span>';
@@ -836,7 +860,8 @@ function symbolHtml(code){
   if (code.kreis) return kreisSvg(code.kreis);
   if (code.vogel) return vogelSvg(code.vogel);
   if (code.perlen) return perlenSvg(code.perlen);
-  if (code.halb) return halbSvg(code.halb, code.ha);
+  if (code.halb) return halbSvg(code.halb, code.ha, null, code.anteil);
+  if (code.koord) return koordHtml(code);
   if (code.text !== undefined) return '<span class="gs-t">' + esc(code.text) + '</span>';
   if (code.spiegel !== undefined) return '<span class="gs-t gs-sp gs-sp-' + code.sp + '">' + esc(code.spiegel) + '</span>';
   if (code.freimaurer) return fmSvg(code.freimaurer);
@@ -845,9 +870,11 @@ function symbolHtml(code){
   return glyphe(code.glyphe);
 }
 function vorschauHtml(art){
+  if (art === 'werte') return '<span class="gs-vorschau gs-v-werte">' + ['1', 'II', '011'].map(function(t){ return '<span class="gs-vz"><span class="gs-t">' + t + '</span></span>'; }).join('') + '</span>';
   if (art === 'scheibe') return '<span class="gs-vorschau gs-v-scheibe">' + [{ text:'D' }, { emoji:'🐶' }, { farbe:Kern.FARB_CODE[2] }].map(function(z){ return '<span class="gs-vz">' + symbolHtml(z) + '</span>'; }).join('') + '</span>';
   var o = { verschiebung:3, emojiThema:'tiere', bildVerschiebung:0 }, w = art === 'hieroglyphen' ? 'ABC' : art === 'braille' || art === 'morse' ? 'ABC' : 'ABC';
   if (art === 'noten') w = 'CEG';
+  if (art === 'binaer') w = 'A';   // sonst zu breit für die Wahl in den Buchstabenwerte-Codes
   return '<span class="gs-vorschau gs-v-' + art + '">' + Array.from(w).map(function(c, i){ var z = Kern.zeichen(art, c, o); if (z && z.schnipsel){ z.seed = erpVorschau; z.nr = i; z.misch = false; } return '<span class="gs-vz">' + symbolHtml(z) + '</span>'; }).join('') + '</span>';
 }
 
@@ -990,17 +1017,21 @@ function schluesselHtml(art, o){
         tabelle(A.map(function(c, i){ var b = Kern.binaer(i + 1); return perlen ? [c, perlenSvg(b, 'gs-perlen-k'), b] : [c, '<span class="gs-t">' + b + '</span>']; }), perlen ? 'gs-tab-perlen' : 'gs-tab-text');
     case 'halb':
       var ha = o.halbArt === 'unten' ? 'unten' : 'oben';
-      return '<p class="gs-erklaerung">' + (ha === 'oben' ? tx('Von jedem Buchstaben ist nur die obere Hälfte zu sehen. Ergänze im Kopf die untere Hälfte – manche Buchstaben sehen oben gleich aus, dann hilft das Wort.') : tx('Von jedem Buchstaben ist nur die untere Hälfte zu sehen. Ergänze im Kopf die obere Hälfte – manche Buchstaben sehen unten gleich aus, dann hilft das Wort.')) + '</p>' +
-        tabelle(A.concat('0123456789'.split('')).map(function(c){ return [c, halbSvg(c, ha, 'gs-halb-k')]; }), 'gs-tab-halb');
+      return '<p class="gs-erklaerung">' + (ha === 'oben' ? tx('Von jedem Buchstaben ist nur der obere Teil zu sehen. Ergänze im Kopf den Rest – manche Buchstaben sehen oben gleich aus, dann hilft das Wort.') : tx('Von jedem Buchstaben ist nur der untere Teil zu sehen. Ergänze im Kopf den Rest – manche Buchstaben sehen unten gleich aus, dann hilft das Wort.')) + '</p>' +
+        tabelle(A.concat('0123456789'.split('')).map(function(c){ return [c, halbSvg(c, ha, 'gs-halb-k', Kern.halbAnteil(o))]; }), 'gs-tab-halb');
     case 'handy':
       return tx('<p class="gs-erklaerung">Wie früher beim SMS-Schreiben: Die Ziffer zeigt die Taste, und so oft, wie sie dasteht, wird getippt. B ist der zweite Buchstabe auf der Taste 2, also <b>22</b>.</p>') +
         '<div class="gs-handy">' + [['1', ''], ['2', 'ABC'], ['3', 'DEF'], ['4', 'GHI'], ['5', 'JKL'], ['6', 'MNO'], ['7', 'PQRS'], ['8', 'TUV'], ['9', 'WXYZ'], ['*', ''], ['0', ''], ['#', '']]
           .map(function(t){ return '<span class="gs-taste"><b>' + t[0] + '</b><small>' + (t[1] || '&nbsp;') + '</small></span>'; }).join('') + '</div>' +
         tabelle(A.map(function(c){ return [c, '<span class="gs-t">' + Kern.zeichen('handy', c, o).text + '</span>']; }), 'gs-tab-text');
     case 'polybios':
-      var g = '<table class="gs-gitter"><tr><th></th>' + [1, 2, 3, 4, 5].map(function(s){ return '<th>' + s + '</th>'; }).join('') + '</tr>';
-      for (var r = 0; r < 5; r++){ g += '<tr><th>' + (r + 1) + '</th>'; for (var c = 0; c < 5; c++){ var b = Kern.GITTER[r * 5 + c]; g += '<td>' + (b === 'I' ? 'I/J' : b) + '</td>'; } g += '</tr>'; }
-      return tx('<p class="gs-erklaerung">Jeder Buchstabe wird zu zwei Ziffern: zuerst die <b>Zeile</b>, dann die <b>Spalte</b>. B steht in Zeile 1, Spalte 2, also <b>12</b>. I und J teilen sich ein Feld.</p>') + g + '</table>';
+      // zuerst waagrecht (Spalte, x), dann senkrecht (Zeile, y) – wie im Koordinatensystem
+      var kx = Kern.KOORD[o.koordX] ? o.koordX : 'zahlen', ky = Kern.KOORD[o.koordY] ? o.koordY : 'zahlen';
+      var g = '<table class="gs-gitter"><tr><th></th>' + [0, 1, 2, 3, 4].map(function(i){ return '<th>' + koordTeil(kx, i, 'gs-koord-k') + '</th>'; }).join('') + '</tr>';
+      for (var r = 0; r < 5; r++){ g += '<tr><th>' + koordTeil(ky, r, 'gs-koord-k') + '</th>'; for (var c = 0; c < 5; c++){ var b = Kern.GITTER[r * 5 + c]; g += '<td>' + (b === 'I' ? 'I/J' : b) + '</td>'; } g += '</tr>'; }
+      var bsp = Kern.zeichen('polybios', 'B', o);
+      return '<p class="gs-erklaerung">' + tx('Jeder Buchstabe wird zu zwei Zeichen – wie im Koordinatensystem: zuerst <b>waagrecht</b> die Spalte, dann <b>senkrecht</b> die Zeile. B steht in Spalte {x} und Zeile {y}, also {b}. I und J teilen sich ein Feld.',
+        { x:koordTeil(kx, 1, 'gs-koord-k'), y:koordTeil(ky, 0, 'gs-koord-k'), b:'<b class="gs-koord-bsp">' + symbolHtml(bsp) + '</b>' }) + '</p>' + g + '</table>';
     case 'freimaurer':
       return tx('<p class="gs-erklaerung">Jeder Buchstabe wird als das Stück Gitter geschrieben, das ihn umgibt – mit Punkt, wenn neben ihm ein Punkt steht.</p>') +
         '<div class="gs-fm-schluessel">' + [[fmGitter, 0, false, tx('A bis I')], [fmGitter, 9, true, tx('J bis R, mit Punkt')], [fmX, 18, false, tx('S bis V')], [fmX, 22, true, tx('W bis Z, mit Punkt')]]
@@ -1064,15 +1095,28 @@ function schluesselHtml(art, o){
   }
   return '';
 }
-/* In der Auswahl stehen Caesar, Emoji- und Regenbogen-Scheibe unter einem Eintrag «Geheimscheibe»; darin wählt
-   man zuerst die Scheibe. Intern bleiben es drei Schriften (st.opt.art), der Listeneintrag ist st.opt.wahl. */
-var SCHEIBEN = [['caesar', tx('Buchstaben'), tx('Caesar: A wird zu D …')], ['emojis', tx('Emojis'), tx('26 Emojis zu einem Thema')], ['farben', tx('Regenbogen-Farben'), tx('26 Farben im Regenbogen')]];
-var LISTE = [['scheibe', tx('Geheimscheibe'), tx('Buchstaben, Emojis oder Farben – mit Scheibe zum Drehen')]].concat(SCHRIFTEN.filter(function(x){ return !SCHEIBEN.some(function(y){ return y[0] === x[0]; }); }));
-function istScheibe(art){ return SCHEIBEN.some(function(y){ return y[0] === art; }); }
+/* Gruppen in der Auswahl: «Cäsar-Code» (Buchstaben-, Emoji- und Farben-Scheibe) und «Buchstabenwerte-Codes» (Zahlen,
+   römische Zahlen, Binär-Code). In einer Gruppe wählt man danach die Variante (keine Vorauswahl). Intern bleiben es
+   eigene Schriften (st.opt.art); der Listeneintrag ist st.opt.wahl, die Variante steht in st.opt[gruppe.opt]. */
+var SCHEIBEN = [['caesar', tx('Buchstaben'), tx('Caesar: A wird zu D …')], ['emojis', tx('Emojis'), tx('26 Emojis zu einem Thema')], ['farben', tx('Farben'), tx('26 Farben im Regenbogen')]];
+var WERTE = [['zahlen', tx('Zahlen'), 'A = 1 … Z = 26'], ['roemisch', tx('Römische Zahlen'), 'A = I … Z = XXVI'], ['binaer', tx('Binär-Code'), tx('Nullen und Einsen: A = 00001')]];
+var GRUPPEN = {
+  scheibe:{ name:tx('Cäsar-Code'), text:tx('Buchstaben, Emojis oder Farben – mit Scheibe zum Drehen'), teile:SCHEIBEN, opt:'scheibenArt', id:'gsScheibenWahl', radio:'gsScheibenArt',
+    frage:tx('Welche Scheibe?'), info:tx('<p>Wähle links, welche Scheibe: Buchstaben, Emojis oder Farben. Danach schreibst du den Text.</p>') },
+  werte:{ name:tx('Buchstabenwerte-Codes'), text:tx('Die Stelle im Alphabet als Zahl, römisch oder binär'), teile:WERTE, opt:'werteArt', id:'gsWerteWahl', radio:'gsWerteArt',
+    frage:tx('Welcher Code?'), info:tx('<p>Wähle links, welcher Code: Zahlen, römische Zahlen oder Binär-Code. Danach schreibst du den Text.</p>') }
+};
+function gruppeVon(art){ for (var g in GRUPPEN) if (GRUPPEN[g].teile.some(function(y){ return y[0] === art; })) return g; return ''; }
+var LISTE = [];
+SCHRIFTEN.forEach(function(x){
+  var g = gruppeVon(x[0]);
+  if (!g) LISTE.push(x);
+  else if (!LISTE.some(function(y){ return y[0] === g; })) LISTE.push([g, GRUPPEN[g].name, GRUPPEN[g].text]);   // die Gruppe steht dort, wo ihre erste Schrift stand
+});
 function schriftName(art, o){ var s = SCHRIFTEN.filter(function(x){ return x[0] === art; })[0]; return art === 'caesar' ? tx('{s} um {n}', { s:s[1], n:o.verschiebung }) : s[1]; }
 
 var VORLAGE = '<div class="gs">' +
-  tx('<header class="gs-kopf"><p class="augenbraue">Rätselgenerator</p><h1>Geheimschriften</h1>') +
+  tx('<header class="gs-kopf"><p class="augenbraue">Rätselgenerator</p><h1><a class="titel-link" href="#geheimschrift" data-uebersicht title="Zur Übersicht aller Geheimschriften">Geheimschriften</a></h1>') +
     tx('<p>Dein Text in einer Geheimschrift – von der Caesar-Verschiebung über den Freimaurer-Code und das Morsen bis zu Hieroglyphen. Zu jeder Schrift gibt es den Schlüssel zum Entschlüsseln.</p></header>') +
   tx('<div class="gs-layout"><section class="gs-eingabe" aria-label="Eingaben">') +
     tx('<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">1</span><div><h2>Geheimschrift</h2><p id="gsSchriftFrage">Wähle zuerst, in welcher Schrift der Text stehen soll.</p></div></div>') +
@@ -1080,8 +1124,9 @@ var VORLAGE = '<div class="gs">' +
         LISTE.map(function(s){ return '<label><input type="radio" name="gsSchrift" value="' + s[0] + '"><span><i class="gs-vorschau-platz" data-art="' + s[0] + '"></i><b>' + s[1] + '</b><small>' + s[2] + '</small></span></label>'; }).join('') +
       '</div>' +
       tx('<button type="button" class="btn klein gs-andere" id="gsAndere" hidden>Andere Geheimschrift wählen</button>') +
-      tx('<div class="gs-caesar" id="gsScheibenWahl" hidden><p class="feld-label">Welche Scheibe?</p><div class="gs-themen gs-scheiben" role="radiogroup" aria-label="Welche Scheibe">') +
-        SCHEIBEN.map(function(x){ return '<label><input type="radio" name="gsScheibenArt" value="' + x[0] + '"><span><b>' + x[1] + '</b><i class="gs-scheiben-vorschau" data-art="' + x[0] + '"></i><small>' + x[2] + '</small></span></label>'; }).join('') + '</div></div>' +
+      Object.keys(GRUPPEN).map(function(g){ var G = GRUPPEN[g];
+        return '<div class="gs-caesar gs-gruppe-wahl" id="' + G.id + '" hidden><p class="feld-label">' + G.frage + '</p><div class="gs-themen gs-scheiben" role="radiogroup" aria-label="' + Labor.esc(G.frage) + '">' +
+          G.teile.map(function(x){ return '<label><input type="radio" name="' + G.radio + '" value="' + x[0] + '"><span><b>' + x[1] + '</b><i class="gs-scheiben-vorschau" data-art="' + x[0] + '"></i><small>' + x[2] + '</small></span></label>'; }).join('') + '</div></div>'; }).join('') +
       '<div class="gs-caesar" id="gsCaesar">' +
         tx('<div class="opt-raster"><label for="gsVerschiebung">Verschiebung</label><select id="gsVerschiebung">') +
           Array.from({ length:25 }, function(_, i){ return '<option value="' + (i + 1) + '">' + (i + 1) + ' (A → ' + Kern.ABC[i + 1] + ')</option>'; }).join('') + '</select></div>' +
@@ -1106,12 +1151,20 @@ var VORLAGE = '<div class="gs">' +
           [['ziffern', tx('Nullen und Einsen')], ['perlen', tx('Perlen (dunkel = 1)')]].map(function(a){ return '<label><input type="radio" name="gsBinArt" value="' + a[0] + '"><span>' + a[1] + '</span></label>'; }).join('') + '</div>' +
       '</div>' +
       '<div class="gs-caesar" id="gsHalb">' +
-        tx('<p class="feld-label">Welche Hälfte bleibt sichtbar?</p><div class="gs-chips" role="radiogroup" aria-label="Sichtbare Hälfte">') +
-          [['oben', tx('Obere Hälfte')], ['unten', tx('Untere Hälfte')]].map(function(a){ return '<label><input type="radio" name="gsHalbArt" value="' + a[0] + '"><span>' + a[1] + '</span></label>'; }).join('') + '</div>' +
-        tx('<p class="hinweis">Die obere Hälfte ist meist leichter zu lesen als die untere.</p>') +
+        tx('<p class="feld-label">Welcher Teil bleibt sichtbar?</p><div class="gs-chips" role="radiogroup" aria-label="Sichtbarer Teil">') +
+          [['oben', tx('Oberer Teil')], ['unten', tx('Unterer Teil')]].map(function(a){ return '<label><input type="radio" name="gsHalbArt" value="' + a[0] + '"><span>' + a[1] + '</span></label>'; }).join('') + '</div>' +
+        tx('<div class="gs-qr-groesse gs-halb-regler"><label class="feld-label" for="gsHalbAnteil">Sichtbarer Teil: <b id="gsHalbAnteilWert"></b></label><input type="range" id="gsHalbAnteil" min="25" max="60" step="5"></div>') +
+        tx('<p class="hinweis">Je weniger sichtbar ist, desto schwieriger. Der obere Teil ist meist leichter zu lesen als der untere.</p>') +
+      '</div>' +
+      '<div class="gs-caesar" id="gsKoord">' +
+        tx('<p class="feld-label">Beschriftung der Achsen</p>') + '<div class="opt-raster gs-koord-wahl">' +
+        [['gsKoordX', tx('Waagrecht (zuerst)')], ['gsKoordY', tx('Senkrecht (danach)')]].map(function(a){
+          return '<label for="' + a[0] + '">' + a[1] + '</label><select id="' + a[0] + '">' + Object.keys(Kern.KOORD).map(function(k){ var K = Kern.KOORD[k];
+            return '<option value="' + k + '">' + tx(K.name) + (K.farbe ? '' : ' (' + K.werte.join(' ') + ')') + '</option>'; }).join('') + '</select>'; }).join('') + '</div>' +
+        tx('<p class="hinweis">Wie im Koordinatensystem kommt zuerst der Wert waagrecht (Spalte), dann der Wert senkrecht (Zeile).</p>') +
       '</div>' +
       '<div class="gs-caesar" id="gsSegment">' +
-        tx('<p class="feld-label">Aufgabe</p><div class="gs-chips" role="radiogroup" aria-label="Aufgabe beim Segment-Code">') +
+        tx('<p class="feld-label">Aufgabe</p><div class="gs-chips" role="radiogroup" aria-label="Aufgabe beim Segmente-Code">') +
           [['ausmalen', tx('Segmente ausmalen')], ['anzeige', tx('Anzeige lesen')]].map(function(a){ return '<label><input type="radio" name="gsSegArt" value="' + a[0] + '"><span>' + a[1] + '</span></label>'; }).join('') + '</div>' +
         tx('<p class="hinweis">Beim Ausmalen stehen über jeder leeren Anzeige die Namen der Segmente (z. B. «a b c d g2 i l»); wer sie anmalt, sieht den Buchstaben.</p>') +
       '</div>' +
@@ -1126,8 +1179,10 @@ var VORLAGE = '<div class="gs">' +
       '</div>' +
       '<div class="gs-caesar" id="gsErpresser">' +
         tx('<button type="button" class="btn klein" id="gsErpNeu" title="Alle Buchstaben neu ausschneiden und aufkleben">Neu ausschneiden</button>') +
+        tx('<div class="gs-chips gs-erp-farbe" role="radiogroup" aria-label="Farben der Schnipsel">') +
+          [['bunt', tx('Farbig')], ['sw', tx('Schwarz-weiss')]].map(function(a){ return '<label><input type="radio" name="gsErpFarbe" value="' + a[0] + '"><span>' + a[1] + '</span></label>'; }).join('') + '</div>' +
         tx('<label class="opt"><input type="checkbox" id="gsErpMisch"><span>Gross- und Kleinbuchstaben gemischt</span></label>') +
-        tx('<p class="hinweis">Jeder Buchstabe sieht anders aus: Schrift, Farbe, Grösse, Papier und Drehung sind zufällig. «Neu ausschneiden» klebt alles neu.</p>') +
+        tx('<p class="hinweis">Jeder Buchstabe sieht anders aus: Schrift, Farbe, Grösse, Papier und Drehung sind zufällig. «Neu ausschneiden» klebt alles neu. Schwarz-weiss: nur Schwarz, Weiss und Grautöne – gut für den Schwarz-Weiss-Drucker.</p>') +
       '</div>' +
     '</div>' +
     tx('<div class="karte" id="gsTextKarte" hidden><div class="karte-kopf"><span class="stufe" aria-hidden="true">2</span><div><h2>Geheimer Text</h2><p>Wörter oder Sätze, auch mehrere Zeilen.</p></div></div>') +
@@ -1190,8 +1245,8 @@ var SYMBOL = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke
 Labor.registriere({
   id:'geheimschrift',
   titel:'Geheimschriften',
-  kurz:'Geheimscheibe, Freimaurer, Vögel, Bücher, Bärte, Segmente, Bausteine, Erpresserschrift, Noten, Runen, Morse, Hieroglyphen und mehr',
-  beschreibung:'Ein eigener Text in einer von 25 Geheimschriften – Geheimscheibe (Buchstaben wie bei Caesar, Emojis oder Regenbogen-Farben), Anlaut-Emojis, Rückwärts-Alphabet, Spiegelschrift, Halbe Schrift, Zahlen, Römische Zahlen, Binärcode, Handy-Tasten, Koordinaten, Freimaurer-Code, Vögel auf dem Draht, Kreis-Code, Bücher-Code, Bärte-Code, Segment-Code, Bausteine, Erpresserschrift, Notenschrift, Altlatein, Runen, Fingeralphabet, Morse, Blindenschrift oder Hieroglyphen. Mit Schlüssel zum Entschlüsseln.',
+  kurz:'Cäsar-Code, Freimaurer, Vögel, Bücher, Bärte, Segmente, Bausteine, Erpresserschrift, Noten, Runen, Morse, Hieroglyphen und mehr',
+  beschreibung:'Ein eigener Text in einer von 25 Geheimschriften – Cäsar-Code (Buchstaben, Emojis oder Farben), Anlaut-Emojis, Rückwärts-Alphabet, Spiegelschriften, Halbierschrift, Buchstabenwerte-Codes (Zahlen, römische Zahlen oder Binär-Code), Handytasten, Koordinaten, Freimaurer-Code, Vögel-Code, Kreise-Code, Bücher-Code, Bärte-Code, Segmente-Code, Bausteine-Code, Erpresserschrift, Notenschrift, Altlatein, Runen, Fingeralphabet, Morse, Blindenschrift oder Hieroglyphen. Mit Schlüssel zum Entschlüsseln.',
   merkmale:['25 Geheimschriften', 'Schlüssel einzeln als PDF oder Bild', 'Mit Lösungsblatt'],
   symbol:SYMBOL,
   css:'raetsel/geheimschrift/geheimschrift.css',
@@ -1214,18 +1269,19 @@ window.addEventListener('hashchange', alterLink);
 function starte(bereich){
   var $ = function(s){ return bereich.querySelector(s); }, aus = false;
   var TAB = 'geheimschrift-eingaben', OPT = 'geheimschrift-einstellungen';
-  var STANDARD = { art:'', wahl:'', scheibenArt:'', spiegelArt:'horizontal', binArt:'ziffern', halbArt:'oben', verschiebung:3, scheibe:true, segArt:'ausmalen', erpSeed:1, erpMisch:true, anlautSeed:0, anlautTausch:{}, anlautAlle:false, emojiThema:'', bildVerschiebung:0, bildScheibe:true, notenBS:false, notenAudio:false, qrCm:6, groesse:'mittel', linien:true, mitLoesung:true, mitSchluessel:true, titelAn:true, anleitungAn:true };
+  var STANDARD = { art:'', wahl:'', scheibenArt:'', werteArt:'', spiegelArt:'horizontal', binArt:'ziffern', halbArt:'oben', halbAnteil:40, koordX:'zahlen', koordY:'zahlen', erpFarbe:'bunt', verschiebung:3, scheibe:true, segArt:'ausmalen', erpSeed:1, erpMisch:true, anlautSeed:0, anlautTausch:{}, anlautAlle:false, emojiThema:'', bildVerschiebung:0, bildScheibe:true, notenBS:false, notenAudio:false, qrCm:6, groesse:'mittel', linien:true, mitLoesung:true, mitSchluessel:true, titelAn:true, anleitungAn:true };
   var st = { text:'', titel:'', opt:Object.assign({}, STANDARD) };
   try { var o = JSON.parse(localStorage.getItem(OPT)); if (o) Object.assign(st.opt, o); } catch(x){}
   if (Labor.sprache !== 'de') st.opt.notenBS = false;   // B und S (wie bei Bach) gibt es nur mit deutschen Tonnamen
   try { var e = JSON.parse(sessionStorage.getItem(TAB)); if (e){ st.text = String(e.text || ''); st.titel = String(e.titel || ''); } } catch(x){}
   if (vorwahl){ st.opt.art = st.opt.wahl = vorwahl; vorwahl = null; }
   if (!SCHRIFTEN.some(function(s){ return s[0] === st.opt.art; })) st.opt.art = '';   // keine Vorauswahl: zuerst die Schrift wählen
-  // Listeneintrag passend zur Schrift (die drei Scheiben gehören zur «Geheimscheibe»)
-  if (istScheibe(st.opt.art)){ st.opt.wahl = 'scheibe'; st.opt.scheibenArt = st.opt.art; }
+  // Listeneintrag passend zur Schrift (Scheiben gehören zum «Cäsar-Code», Zahlen, römisch und binär zu den «Buchstabenwerte-Codes»)
+  var gr = gruppeVon(st.opt.art);
+  if (gr){ st.opt.wahl = gr; st.opt[GRUPPEN[gr].opt] = st.opt.art; }
   else if (st.opt.art) st.opt.wahl = st.opt.art;
-  else if (st.opt.wahl !== 'scheibe') st.opt.wahl = '';
-  if (!istScheibe(st.opt.scheibenArt)) st.opt.scheibenArt = '';
+  else if (!GRUPPEN[st.opt.wahl]) st.opt.wahl = '';
+  Object.keys(GRUPPEN).forEach(function(g){ if (gruppeVon(st.opt[GRUPPEN[g].opt]) !== g) st.opt[GRUPPEN[g].opt] = ''; });
   st.opt.erpSeed = erpNeuerZufall(); erpVorschau = erpNeuerZufall();   // Erpresserschrift: jedes Mal anders
   st.opt.anlautDa = anlautNeueDa();   // Anlaut-Emojis: welche neuen Emojis dieses Gerät zeigen kann
   var timer = 0;
@@ -1262,7 +1318,7 @@ function starte(bereich){
   $('#gsTitel').addEventListener('input', function(){ st.titel = this.value; speichern(); zeichnen(); schluesselZeichnen(); });
   [].forEach.call(bereich.querySelectorAll('input[name="gsSchrift"]'), function(r){
     r.checked = r.value === st.opt.wahl;
-    r.addEventListener('change', function(){ if (!r.checked) return; st.opt.wahl = r.value; st.opt.art = r.value === 'scheibe' ? st.opt.scheibenArt : r.value;
+    r.addEventListener('change', function(){ if (!r.checked) return; st.opt.wahl = r.value; st.opt.art = GRUPPEN[r.value] ? st.opt[GRUPPEN[r.value].opt] : r.value;
       if (r.value === 'erpresser') st.opt.erpSeed = erpNeuerZufall(); speichern(); listeZu(true);
       // weiter zum nächsten Schritt: Textfeld, wenn noch kein Text da ist
       setTimeout(function(){ if (!st.text.trim()) $('#gsText').focus(); }, 0); $('#gsZeigeLoesung').setAttribute('aria-pressed', 'false'); hieroLaden(); alles(); });
@@ -1308,18 +1364,26 @@ function starte(bereich){
     bereich.querySelector('.gs-schriften').classList.toggle('zu', !!zu && !!st.opt.wahl);
     $('#gsAndere').hidden = !(zu && st.opt.wahl);
     $('#gsSchriftFrage').hidden = !!st.opt.wahl;
+    // Kopfzeile: «Geheimschriften › gewählte Schrift», solange die Liste zu ist
+    var eintrag = LISTE.filter(function(x){ return x[0] === st.opt.wahl; })[0];
+    Labor.pfadUnter(zu && eintrag ? eintrag[1] : '');
   }
-  $('#gsAndere').addEventListener('click', function(){ listeZu(false); var r = bereich.querySelector('input[name="gsSchrift"]:checked'); if (r) r.focus(); });
+  function uebersicht(){ listeZu(false); var r = bereich.querySelector('input[name="gsSchrift"]:checked') || bereich.querySelector('input[name="gsSchrift"]'); if (r) r.focus({ preventScroll:true }); }
+  $('#gsAndere').addEventListener('click', uebersicht);
+  // Klick auf «Geheimschriften» (Titel oder Kopfzeile): zurück zur Übersicht aller Schriften
+  bereich.addEventListener('labor:uebersicht', uebersicht);
   $('#gsErpNeu').addEventListener('click', function(){ st.opt.erpSeed = erpNeuerZufall(); speichern(); alles(); });
   $('#gsAnlautNeu').addEventListener('click', function(){ st.opt.anlautSeed = ((+st.opt.anlautSeed || 0) % 97) + 1; st.opt.anlautTausch = {}; speichern(); alles(); });
   $('#gsVerschiebung').value = String(st.opt.verschiebung);
-  // Geheimscheibe: welche Scheibe?
-  [].forEach.call(bereich.querySelectorAll('input[name="gsScheibenArt"]'), function(r){
-    r.checked = r.value === st.opt.scheibenArt;
-    r.addEventListener('change', function(){
-      if (!r.checked) return; st.opt.scheibenArt = st.opt.art = r.value; speichern();
-      $('#gsZeigeLoesung').setAttribute('aria-pressed', 'false'); alles();
-      setTimeout(function(){ if (r.value !== 'emojis' && !st.text.trim()) $('#gsText').focus(); }, 0);
+  // Cäsar-Code: welche Scheibe? · Buchstabenwerte-Codes: welcher Code?
+  Object.keys(GRUPPEN).forEach(function(g){ var G = GRUPPEN[g];
+    [].forEach.call(bereich.querySelectorAll('input[name="' + G.radio + '"]'), function(r){
+      r.checked = r.value === st.opt[G.opt];
+      r.addEventListener('change', function(){
+        if (!r.checked) return; st.opt[G.opt] = st.opt.art = r.value; speichern();
+        $('#gsZeigeLoesung').setAttribute('aria-pressed', 'false'); alles();
+        setTimeout(function(){ if (r.value !== 'emojis' && !st.text.trim()) $('#gsText').focus(); }, 0);
+      });
     });
   });
   [].forEach.call(bereich.querySelectorAll('input[name="gsEmojiThema"]'), function(r){
@@ -1329,7 +1393,16 @@ function starte(bereich){
   $('#gsBildVerschiebung').value = String(st.opt.bildVerschiebung || 0);
   $('#gsBildVerschiebung').addEventListener('change', function(){ st.opt.bildVerschiebung = +this.value; speichern(); alles(); });
   $('#gsVerschiebung').addEventListener('change', function(){ st.opt.verschiebung = +this.value; speichern(); alles(); });
-  [['gsBinArt', 'binArt', 'ziffern'], ['gsHalbArt', 'halbArt', 'oben']].forEach(function(x){
+  // Halbierschrift: sichtbarer Teil (Regler)
+  function halbAnteilZeigen(){ $('#gsHalbAnteil').value = String(Math.round(Kern.halbAnteil(st.opt) * 100)); $('#gsHalbAnteilWert').textContent = Math.round(Kern.halbAnteil(st.opt) * 100) + ' %'; }
+  halbAnteilZeigen();
+  $('#gsHalbAnteil').addEventListener('input', function(){ st.opt.halbAnteil = +this.value; halbAnteilZeigen(); speichern(); alles(); });
+  // Koordinaten: Beschriftung der Achsen
+  [['#gsKoordX', 'koordX'], ['#gsKoordY', 'koordY']].forEach(function(x){
+    $(x[0]).value = Kern.KOORD[st.opt[x[1]]] ? st.opt[x[1]] : 'zahlen';
+    $(x[0]).addEventListener('change', function(){ st.opt[x[1]] = this.value; speichern(); alles(); });
+  });
+  [['gsBinArt', 'binArt', 'ziffern'], ['gsHalbArt', 'halbArt', 'oben'], ['gsErpFarbe', 'erpFarbe', 'bunt']].forEach(function(x){
     [].forEach.call(bereich.querySelectorAll('input[name="' + x[0] + '"]'), function(r){
       r.checked = r.value === (st.opt[x[1]] || x[2]);
       r.addEventListener('change', function(){ if (!r.checked) return; st.opt[x[1]] = r.value; speichern(); alles(); });
@@ -1384,7 +1457,8 @@ function starte(bereich){
     $('#gsBinaer').hidden = o.art !== 'binaer';
     $('#gsHalb').hidden = o.art !== 'halb';
     $('#gsAnlaut').hidden = o.art !== 'anlaut';
-    $('#gsScheibenWahl').hidden = o.wahl !== 'scheibe';
+    Object.keys(GRUPPEN).forEach(function(g){ $('#' + GRUPPEN[g].id).hidden = o.wahl !== g; });
+    $('#gsKoord').hidden = o.art !== 'polybios';
     // Menüs nacheinander: Text erst nach der Wahl der Schrift, Blatt erst mit Text
     var bild = o.art === 'emojis' || o.art === 'farben', themaFehlt = o.art === 'emojis' && !Kern.EMOJI_THEMEN[o.emojiThema];
     $('#gsBild').hidden = !bild; $('#gsEmojiThemen').hidden = o.art !== 'emojis'; $('#gsBildMehr').hidden = themaFehlt;
@@ -1419,7 +1493,7 @@ function starte(bereich){
       $('#gsBlatt').innerHTML = $('#gsLoesung').innerHTML = '';
       $('#gsTeilText').hidden = true;
       meldung('info', themaFehlt ? tx('<p>Wähle links ein Emoji-Thema. Danach schreibst du den Text.</p>')
-        : o.wahl === 'scheibe' ? tx('<p>Wähle links, welche Scheibe: Buchstaben, Emojis oder Regenbogen-Farben. Danach schreibst du den Text.</p>')
+        : GRUPPEN[o.wahl] ? GRUPPEN[o.wahl].info
         : tx('<p>Wähle links zuerst eine Geheimschrift. Danach schreibst du den Text.</p>'));
       return;
     }

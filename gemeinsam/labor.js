@@ -231,7 +231,9 @@ var Labor = (function(){
       document.title = txL('Rätsellabor'); markiere(''); window.scrollTo(0, 0);
       return;
     }
-    $('#startseite').hidden = true; $('#kopfPfad').hidden = false; $('#kopfPfad span').textContent = titelVon(r);
+    // Kopfzeile: Name des Generators als Link zu seiner Übersicht, dahinter auf Wunsch die gewählte Unterseite (Labor.pfadUnter)
+    $('#startseite').hidden = true; $('#kopfPfad').hidden = false;
+    $('#kopfPfad').innerHTML = '<a class="pfad-link" href="#' + r.id + '" data-uebersicht>' + esc(titelVon(r)) + '</a><span class="pfad-unter" hidden></span>';
     document.title = titelVon(r) + ' – ' + txL('Rätsellabor'); markiere(r.id);
     ladeCss(r, function(){
       if ((location.hash || '').replace(/^#/, '') !== r.id || aktiv) return;   // inzwischen weitergeklickt
@@ -241,6 +243,21 @@ var Labor = (function(){
       var h = bereich.querySelector('h1');
       if (h){ h.setAttribute('tabindex', '-1'); try { h.focus({ preventScroll:true }); } catch(e){} }
     });
+  }
+
+  // Unterseite in der Kopfzeile zeigen («Geheimschriften › Morse-Code»); leer = keine
+  function pfadUnter(t){ var u = $('#kopfPfad .pfad-unter'); if (!u) return; u.textContent = t || ''; u.hidden = !t; }
+  /* «Zur Übersicht»: Klick auf den Namen des Generators (Kopfzeile oder Titel mit data-uebersicht), während er schon offen ist.
+     Der Generator hört auf das Ereignis «labor:uebersicht» an seinem Bereich und zeigt wieder seine Auswahl
+     (z. B. alle Geheimschriften). Die Eingaben bleiben. */
+  function zurUebersicht(e){
+    var a = e.target.closest && e.target.closest('[data-uebersicht]');
+    if (!a || !aktiv || e.defaultPrevented || e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    if ((a.getAttribute('href') || '') !== '#' + aktiv.r.id) return;
+    e.preventDefault(); menueZu(false);
+    var b = $('#raetselBereich'), ev;
+    try { ev = new CustomEvent('labor:uebersicht'); } catch(x){ ev = document.createEvent('Event'); ev.initEvent('labor:uebersicht', false, false); }
+    b.dispatchEvent(ev); window.scrollTo(0, 0);
   }
 
   // Neu laden = frisch anfangen: gespeicherte Eingaben und Einstellungen aller Generatoren löschen
@@ -282,6 +299,7 @@ var Labor = (function(){
     ['.labor-kopf', '#startseite', '.labor-fuss'].forEach(function(s){ uebersetzeDom($(s), 'labor'); });
     var kopfWahl = $('#kopfSprache'); if (kopfWahl) kopfWahl.innerHTML = sprachwahlHtml();
     document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-sprache]'); if (b) spracheWechseln(b.getAttribute('data-sprache')); });
+    document.addEventListener('click', zurUebersicht);
     document.documentElement.classList.remove('sprache-wartet');
     baueMenue(); baueStartseite(); sucheEinrichten();
     knopf.addEventListener('click', function(e){ e.stopPropagation(); if (menue.hidden) menueAuf(); else menueZu(true); });
@@ -760,5 +778,5 @@ var Labor = (function(){
   return { registriere:registriere, start:start, imArtefakt:imArtefakt, claude:claude, sammleCss:sammleCss, blattDatei:blattDatei, dateiname:dateiname, esc:esc,
     blattSchalterHtml:blattSchalterHtml, blattSchalter:blattSchalter, pdfHerunterladen:pdfHerunterladen, pdfKnopf:pdfKnopf, pdfName:pdfName,
     bildHerunterladen:bildHerunterladen, bildKnopf:bildKnopf, bildKopieren:bildKopieren, blattSchrift:blattSchrift,
-    sprache:SPRACHE, version:VERSION, woerter:woerter, uebersetzer:uebersetzer, uebersetzeDom:uebersetzeDom, _fehlt:FEHLT, _liste:liste };
+    pfadUnter:pfadUnter, sprache:SPRACHE, version:VERSION, woerter:woerter, uebersetzer:uebersetzer, uebersetzeDom:uebersetzeDom, _fehlt:FEHLT, _liste:liste };
 })();
