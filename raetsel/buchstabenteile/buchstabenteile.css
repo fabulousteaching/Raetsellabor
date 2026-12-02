@@ -79,7 +79,7 @@
 .bt-inhalt{margin-top:6px}
 .bt-teile{display:flex;flex-wrap:wrap;gap:calc(var(--c) * .45) calc(var(--c) * .4);margin:0 0 calc(var(--c) * 1.2)}
 .bt-teil,.bt-feld{display:inline-grid;grid-template-columns:repeat(var(--k), var(--c));align-items:stretch;height:calc(var(--c) * 1.45);padding:0 calc(var(--c) * .22);border:1.5px solid #1C2530;background:#fff}
-.bt-schneiden .bt-teil{border-style:dashed}
+.bt-schneiden .bt-teil{border:var(--schnitt-breite) dashed var(--schnitt-farbe)}   /* Schnittlinie wie überall */
 .bt-z{display:grid;place-items:center;font-size:calc(var(--c) * .8);line-height:1}
 .bt-abstand{font-style:normal;color:#9AA1AD;font-size:.75em}
 .bt-felder{display:flex;flex-wrap:wrap;row-gap:calc(var(--c) * .55)}

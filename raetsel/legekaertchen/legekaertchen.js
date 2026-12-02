@@ -201,7 +201,7 @@ function kartenInhalt(karte, farbe, z, linie){
     t += '<text x="0" y="' + f1(-z * 0.085) + '" font-size="' + f1(gr) + '" font-weight="700" fill="' + TINTE + '" text-anchor="middle"' + trafo + '>' + esc(x.t) + '</text>';
   });
   if (bild) t += '<clipPath id="' + id + '"><rect x="0" y="0" width="' + f1(W) + '" height="' + f1(H) + '"/></clipPath><g clip-path="url(#' + id + ')">' + bild + '</g>';
-  t += '<rect x="0.4" y="0.4" width="' + f1(W - 0.8) + '" height="' + f1(H - 0.8) + '" fill="none" stroke="' + (linie || RAND) + '" stroke-width="' + (linie && linie !== RAND ? 1.3 : 0.9) + '"/>';
+  t += '<rect x="0.4" y="0.4" width="' + f1(W - 0.8) + '" height="' + f1(H - 0.8) + '" fill="none" ' + Labor.schnitt(MM, linie && linie !== RAND ? linie : null) + '/>';
   return { svg:t, W:W, H:H, waag:waag };
 }
 

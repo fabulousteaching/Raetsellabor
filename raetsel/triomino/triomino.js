@@ -528,7 +528,7 @@ function starte(bereich){
     });
     return '<svg class="tr-figur" viewBox="' + x0.toFixed(1) + ' ' + y0.toFixed(1) + ' ' + (x1 - x0).toFixed(1) + ' ' + (y1 - y0).toFixed(1) + '" role="img" aria-label="' + esc(loesung ? tx('Triomino {name}, Lösung', { name:tx(form().name) }) : tx('Triomino {name}', { name:tx(form().name) })) + '">' +
       '<path d="' + ecken + '" fill="' + farbe + '"/>' +
-      '<path d="' + linien + '" fill="none" stroke="' + TINTE + '" stroke-width="0.9" stroke-linejoin="round"/>' +
+      '<path d="' + linien + '" fill="none" ' + Labor.schnitt((x1 - x0) / (639 / Labor.PX_MM)) + ' stroke-linejoin="round"/>' +   // Figur füllt die Blattbreite (639 px)
       '<g style="font-family:var(--blatt-buchstaben)" fill="' + TINTE + '" text-anchor="middle">' + texte + '</g></svg>';
   }
   function titel(){ return st.titel.trim() || tx('Triomino'); }

@@ -111,7 +111,7 @@ function streifenSvg(s, M, nr, mehrere, loesung){
   var w = s.spalten.length * M.z, x0 = (B - w) / 2, kopf = 18, y0 = kopf + M.m, h = kopf + M.balkenH + 4, t = '';
   t += '<text x="' + f1(x0) + '" y="12" font-size="12" font-weight="700" fill="' + TINTE + '">' + (mehrere ? tx('Streifen ') + nr : tx('Streifen')) + '</text>';
   var lx0 = Math.max(0, x0 - 18), lx1 = Math.min(B, x0 + w + 18);
-  [kopf, kopf + M.balkenH].forEach(function(y){ t += '<line x1="' + f1(lx0) + '" y1="' + f1(y) + '" x2="' + f1(lx1) + '" y2="' + f1(y) + '" stroke="#8A8079" stroke-width="0.8" stroke-dasharray="4 3"/>'; });
+  [kopf, kopf + M.balkenH].forEach(function(y){ t += '<line x1="' + f1(lx0) + '" y1="' + f1(y) + '" x2="' + f1(lx1) + '" y2="' + f1(y) + '" ' + Labor.schnitt() + '/>'; });
   t += '<polygon points="' + f1(x0 - 14) + ',' + f1(y0 + 2.5 * M.z - 6) + ' ' + f1(x0 - 4) + ',' + f1(y0 + 2.5 * M.z) + ' ' + f1(x0 - 14) + ',' + f1(y0 + 2.5 * M.z + 6) + '" fill="#0075BA"/>';
   t += felderSvg(s, x0, y0, M.z);
   if (loesung) s.ziele.forEach(function(x, i){
@@ -126,7 +126,7 @@ function balkenSvg(M, anzahl){
   for (var i = 0; i < anzahl; i++){
     var y = i * dy + 1, fx = (B - fw) / 2;
     t += '<path d="M0 ' + f1(y) + 'H' + B + 'V' + f1(y + M.balkenH) + 'H0Z M' + f1(fx) + ' ' + f1(y + M.m) + 'V' + f1(y + M.m + fh) + 'H' + f1(fx + fw) + 'V' + f1(y + M.m) + 'Z" fill="' + SCHWARZ + '" fill-rule="evenodd"/>';
-    t += '<rect x="' + f1(fx) + '" y="' + f1(y + M.m) + '" width="' + f1(fw) + '" height="' + f1(fh) + '" fill="none" stroke="#9A9A9A" stroke-width="0.6" stroke-dasharray="2 2"/>';
+    t += '<rect x="' + f1(fx) + '" y="' + f1(y + M.m) + '" width="' + f1(fw) + '" height="' + f1(fh) + '" fill="none" ' + Labor.schnitt() + '/>';
   }
   return '<svg class="sf-balken" width="' + B + '" height="' + f1(h) + '" viewBox="0 0 ' + B + ' ' + f1(h) + '">' + t + '</svg>';
 }

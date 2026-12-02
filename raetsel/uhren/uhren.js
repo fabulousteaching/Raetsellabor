@@ -360,7 +360,7 @@ function starte(bereich){
   // Ein Wecker auf einem Kärtchen (x, y, Breite W, Höhe H)
   function wecker(x, y, W, H, U){
     var farbe = st.opt.farbig ? U.farbe : '#E9E4DF', rand = st.opt.farbig ? dunkel(U.farbe, 0.28) : TINTE, t = '';
-    t += '<rect x="' + f1(x) + '" y="' + f1(y) + '" width="' + f1(W) + '" height="' + f1(H) + '" fill="none" stroke="#A39A93" stroke-width="0.9" stroke-dasharray="5 4"/>';
+    t += '<rect x="' + f1(x) + '" y="' + f1(y) + '" width="' + f1(W) + '" height="' + f1(H) + '" fill="none" ' + Labor.schnitt() + '/>';
     var bx = x + W * 0.08, by = y + H * 0.24, bw = W * 0.84, bh = H * 0.56;
     // Schlummertaste, Füsse, Gehäuse
     t += '<rect x="' + f1(x + W * 0.32) + '" y="' + f1(by - H * 0.075) + '" width="' + f1(W * 0.36) + '" height="' + f1(H * 0.11) + '" rx="' + f1(H * 0.04) + '" fill="' + rand + '"/>';

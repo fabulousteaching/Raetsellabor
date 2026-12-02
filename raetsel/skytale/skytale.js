@@ -279,12 +279,12 @@ function starte(bereich){
       s += '<text x="' + (LAB / 2 - 4) + '" y="' + (h / 2 + 6) + '" font-size="17" font-weight="700" fill="' + TINTE + '">' + nr + '</text>';
       // Streifen 1: Anfangsstück (schraffiert, mit ▶) – gehört zum Band, dort wird es am Gegenstand festgeklebt
       if (nr === 1){
-        s += '<rect x="' + x0 + '" y="0" width="' + VOR.toFixed(2) + '" height="' + h.toFixed(2) + '" fill="url(#skSchraffur)" stroke="' + TINTE + '" stroke-width="0.8"/>' +
+        s += '<rect x="' + x0 + '" y="0" width="' + VOR.toFixed(2) + '" height="' + h.toFixed(2) + '" fill="url(#skSchraffur)" ' + Labor.schnitt(MM) + '/>' +
           '<path d="M' + (x0 + VOR / 2 - 4).toFixed(2) + ' ' + (h / 2 - 6).toFixed(2) + 'l9 6-9 6z" fill="' + TINTE + '"/>';
         x0 += VOR;
       }
-      s += '<rect x="' + x0.toFixed(2) + '" y="0" width="' + lang.toFixed(2) + '" height="' + h.toFixed(2) + '" fill="#fff" stroke="' + TINTE + '" stroke-width="0.8"/>';
-      if (!letzter) s += '<rect x="' + (x0 + lang).toFixed(2) + '" y="0" width="' + TAB.toFixed(2) + '" height="' + h.toFixed(2) + '" fill="url(#skSchraffur)" stroke="' + TINTE + '" stroke-width="0.8" stroke-dasharray="3 2"/>' +
+      s += '<rect x="' + x0.toFixed(2) + '" y="0" width="' + lang.toFixed(2) + '" height="' + h.toFixed(2) + '" fill="#fff" ' + Labor.schnitt(MM) + '/>';
+      if (!letzter) s += '<rect x="' + (x0 + lang).toFixed(2) + '" y="0" width="' + TAB.toFixed(2) + '" height="' + h.toFixed(2) + '" fill="url(#skSchraffur)" ' + Labor.schnitt(MM) + '/>' +
         '<text x="' + (x0 + lang + TAB / 2).toFixed(2) + '" y="' + (h / 2 + 4) + '" font-size="11" font-weight="700" fill="#8A8079">' + (nr + 1) + '</text>';
       zellen.forEach(function(c, i){
         var cx = x0 + (i + 0.5) * a, cy = h / 2;

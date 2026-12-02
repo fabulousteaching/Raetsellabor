@@ -917,7 +917,7 @@ function caesarScheibe(z){
     return '<polygon points="' + pkt.join(' ') + '" fill="#005A90" stroke="#fff" stroke-width="0.6"/>';
   }
   function scheibe(cx, R, rText, rInnen, gr, beschriftung, inhalt, farbe, textFarbe, mitStern){
-    var h = '<circle cx="' + cx + '" cy="110" r="' + R + '" fill="#fff" stroke="' + TINTE + '" stroke-width="1.2"/>';
+    var h = '<circle cx="' + cx + '" cy="110" r="' + R + '" fill="#fff" ' + Labor.schnitt(400 / (639 / Labor.PX_MM)) + '/>';   // Schnittlinie (400 Einheiten über 639 Blattpixel)
     if (farbe) for (var k = 0; k < 26; k++) h += feld(cx, R - 0.6, rInnen, k, farbe(k));
     h += '<circle cx="' + cx + '" cy="110" r="' + rInnen + '" fill="none" stroke="#B9AFA6" stroke-width="0.6"/>';
     for (var i = 0; i < 26; i++){

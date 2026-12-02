@@ -348,15 +348,16 @@ function deckel(P, rand, pfeil){
   function pt(r, w){ var a = w * Math.PI / 180; return [r * Math.sin(a), -r * Math.cos(a)]; }
   var s = pt(ra, a0), e = pt(ra, a1), b = a1 * Math.PI / 180, rx = Math.cos(b), ty = Math.sin(b), nx = Math.sin(b), ny = -Math.cos(b);
   var spitze = [e[0] + rx * L, e[1] + ty * L], l = [e[0] + nx * L * 0.62, e[1] + ny * L * 0.62], q = [e[0] - nx * L * 0.62, e[1] - ny * L * 0.62];
-  return '<circle r="' + f1(r0) + '" fill="#fff" stroke="' + (rand || TINTE) + '" stroke-width="' + (rand ? 0.8 : 1) + '"/>' + (pfeil === false ? '' :
+  return '<circle r="' + f1(r0) + '" fill="#fff" ' + (rand ? 'stroke="' + rand + '" stroke-width="0.8"' : Labor.schnitt(P.mm)) + '/>' + (pfeil === false ? '' :
     '<path d="M' + f1(s[0]) + ' ' + f1(s[1]) + 'A' + f1(ra) + ' ' + f1(ra) + ' 0 1 1 ' + f1(e[0]) + ' ' + f1(e[1]) + '" fill="none" stroke="' + PFEIL + '" stroke-width="' + f1(Math.max(1.6, r0 * 0.05)) + '" stroke-linecap="round"/>' +
     '<path d="M' + f1(spitze[0]) + ' ' + f1(spitze[1]) + 'L' + f1(l[0]) + ' ' + f1(l[1]) + 'L' + f1(q[0]) + ' ' + f1(q[1]) + 'Z" fill="' + PFEIL + '"/>') + loch(P);
 }
 // Eine Scheibe zum Ausschneiden (Blatt): Schnittlinie, Stück, gestrichelt der Platz der nächstkleineren Scheibe, Mitte
 function scheibeBlatt(G, k, id){
   var P = G.P, innen = P.r[k - 1];
-  return '<circle r="' + f1(P.r[k]) + '" fill="#fff" stroke="' + TINTE + '" stroke-width="1"/>' + ringInhalt(G, k, id) +
-    '<circle r="' + f1(innen) + '" fill="none" stroke="' + GRAU + '" stroke-width="0.7" stroke-dasharray="3 3"/>' + loch(P);
+  // Schnittlinie wie überall (grau, gestrichelt); der Platz der nächstkleineren Scheibe fein gepunktet, damit man ihn nicht für eine Schnittlinie hält
+  return '<circle r="' + f1(P.r[k]) + '" fill="#fff" ' + Labor.schnitt(P.mm) + '/>' + ringInhalt(G, k, id) +
+    '<circle r="' + f1(innen) + '" fill="none" stroke="#B5ADA6" stroke-width="0.8" stroke-linecap="round" stroke-dasharray="0.1 2.6"/>' + loch(P);
 }
 /* Zusammengesetzte Scheiben (Bildschirm und Lösungsblatt): von unten (äusserste) nach oben, jede um ihren Versatz gedreht.
    spiel: am Bildschirm drehbar (anwählbar mit der Tastatur). */

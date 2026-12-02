@@ -502,7 +502,7 @@ function starte(bereich){
       var teil = karten.slice(s * proSeite, (s + 1) * proSeite), zeilen = Math.ceil(teil.length / K.sp), x0 = (B - K.sp * W) / 2, t = '';
       teil.forEach(function(k, q){
         var x = x0 + (q % K.sp) * W, y = 1 + Math.floor(q / K.sp) * H;
-        t += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + W.toFixed(1) + '" height="' + H.toFixed(1) + '" fill="none" stroke="#A39A93" stroke-width="0.9" stroke-dasharray="5 4"/>';
+        t += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + W.toFixed(1) + '" height="' + H.toFixed(1) + '" fill="none" ' + Labor.schnitt() + '/>';
         t += o.kartenDesign === 'kompass' ? kompassKarte(x, y, W, H, k.marke, punkt(k.p)) : schlichtKarte(x, y, W, H, k.marke, punkt(k.p));
       });
       html += '<div class="ko-rahmen"><article class="ko-blatt ko-kartenblatt">' +

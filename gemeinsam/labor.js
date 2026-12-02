@@ -112,6 +112,16 @@ var Labor = (function(){
     }).join('') + '</div>';
   }
 
+  /* Schnittlinien – überall gleich, wie in den Word-Vorlagen: 50 % Grau, ½ Punkt dick, gestrichelt.
+     Labor.schnitt(proMm, farbe) → SVG-Attribute (stroke …) für eine Schnittlinie; proMm = SVG-Einheiten je Millimeter
+     (Blattpixel: Labor.PX_MM, 703 Pixel = 186 mm wie im PDF); farbe nur, wo man sie wählen kann (Domino).
+     In CSS: var(--schnitt-breite) dashed var(--schnitt-farbe). */
+  var PX_MM = 703 / 186, SCHNITT = { farbe:'#808080', breite:0.5 * 25.4 / 72, strich:1.6, luecke:1.1 };
+  function schnitt(proMm, farbe){
+    var k = proMm || PX_MM, r = function(x){ return String(Math.round(x * 1000) / 1000); };
+    return 'stroke="' + (farbe || SCHNITT.farbe) + '" stroke-width="' + r(SCHNITT.breite * k) + '" stroke-dasharray="' + r(SCHNITT.strich * k) + ' ' + r(SCHNITT.luecke * k) + '"';
+  }
+
   function registriere(r){ liste.push(r); }
   function finde(id){ for (var i = 0; i < liste.length; i++) if (liste[i].id === id) return liste[i]; return null; }
   function esc(t){ return String(t).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
@@ -778,5 +788,5 @@ var Labor = (function(){
   return { registriere:registriere, start:start, imArtefakt:imArtefakt, claude:claude, sammleCss:sammleCss, blattDatei:blattDatei, dateiname:dateiname, esc:esc,
     blattSchalterHtml:blattSchalterHtml, blattSchalter:blattSchalter, pdfHerunterladen:pdfHerunterladen, pdfKnopf:pdfKnopf, pdfName:pdfName,
     bildHerunterladen:bildHerunterladen, bildKnopf:bildKnopf, bildKopieren:bildKopieren, blattSchrift:blattSchrift,
-    pfadUnter:pfadUnter, sprache:SPRACHE, version:VERSION, woerter:woerter, uebersetzer:uebersetzer, uebersetzeDom:uebersetzeDom, _fehlt:FEHLT, _liste:liste };
+    schnitt:schnitt, PX_MM:PX_MM, SCHNITT:SCHNITT, pfadUnter:pfadUnter, sprache:SPRACHE, version:VERSION, woerter:woerter, uebersetzer:uebersetzer, uebersetzeDom:uebersetzeDom, _fehlt:FEHLT, _liste:liste };
 })();

@@ -8,6 +8,8 @@
    Repository) – siehe Schriftwahl in labor.js */
 @font-face{font-family:'DCH Basisschrift';src:local('DCH-Basisschrift'),local('DCHBasisschrift'),local('DCHBasisschrift Regular'),url(schriften/DCH-Basisschrift.woff2) format('woff2');font-display:swap}
 :root{
+  /* Schnittlinien (überall gleich): 50 % Grau, ½ Punkt dick, gestrichelt – siehe Labor.schnitt() */
+  --schnitt-farbe:#808080;--schnitt-breite:.67px;
   --bg:#F4F7F9; --card:#fff; --line:#E2E7EB; --line-2:#CDD5DC; --text:#1C2530; --ink:#000; --muted:#6B7280; --muted-2:#9AA1AD;
   /* Blau aus dem Logo: Flächen in --accent (Schrift darauf weiss: --auf-akzent), Schrift und Hover in --accent-2 */
   --accent:#0075BA; --accent-dunkel:#005A90; --accent-2:#005A90; --accent-hell:#1A8FD6; --accent-soft:#E8F3FA; --accent-line:#B5D8EE;

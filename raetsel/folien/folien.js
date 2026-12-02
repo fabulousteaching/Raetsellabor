@@ -124,7 +124,7 @@ function masse(z){ var rand = Math.max(6, z * 0.32), fuss = Math.max(14, z * 0.6
 /* Inhalt einer Karte bei (x, y): Umriss, feines Gitter, blaue Felder; marke: { art:'nummer', text } oder { art:'symbol', name } */
 function karteInhalt(M, x, y, felder, marke, o){
   o = o || {};
-  var t = o.ohneUmriss ? '' : '<rect x="' + f1(x + 0.4) + '" y="' + f1(y + 0.4) + '" width="' + f1(M.b - 0.8) + '" height="' + f1(M.h - 0.8) + '" rx="' + f1(M.rand * 0.35) + '" fill="' + (o.grund || 'none') + '" stroke="' + RAND + '" stroke-width="0.9"/>';
+  var t = o.ohneUmriss ? '' : '<rect x="' + f1(x + 0.4) + '" y="' + f1(y + 0.4) + '" width="' + f1(M.b - 0.8) + '" height="' + f1(M.h - 0.8) + '" rx="' + f1(M.rand * 0.35) + '" fill="' + (o.grund || 'none') + '" ' + Labor.schnitt(MM) + '/>';
   var x0 = x + M.rand, y0 = y + M.rand, i, r, c;
   for (i = 0; i < 15; i++) if (felder[i]){ r = Math.floor(i / 3); c = i % 3; t += '<rect x="' + f1(x0 + c * M.z) + '" y="' + f1(y0 + r * M.z) + '" width="' + f1(M.z + 0.3) + '" height="' + f1(M.z + 0.3) + '" fill="' + (o.farbe ? o.farbe(i) : BLAU) + '"/>'; }
   var g = '';

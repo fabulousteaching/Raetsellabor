@@ -364,7 +364,7 @@ function starte(bereich){
     for (var j = 0; j <= voll; j++) d += 'M' + f1(x0) + ' ' + f1(j * s) + 'H' + f1(x0 + sp * s);
     for (var i = 0; i <= sp; i++) d += 'M' + f1(x0 + i * s) + ' 0V' + f1(voll * s);
     if (rest){ d += 'M' + f1(x0) + ' ' + f1((voll + 1) * s) + 'H' + f1(x0 + rest * s); for (var k = 0; k <= rest; k++) d += 'M' + f1(x0 + k * s) + ' ' + f1(voll * s) + 'V' + f1((voll + 1) * s); }
-    t += '<path d="' + d + '" stroke="#8A8079" stroke-width="1" stroke-dasharray="4 3"/>';
+    t += '<path d="' + d + '" fill="none" ' + Labor.schnitt() + '/>';
     return '<svg class="pt-plaettchen" width="' + B + '" height="' + f1(zeilen * s + 1) + '" viewBox="0 -0.5 ' + B + ' ' + f1(zeilen * s + 1) + '">' + t + '</svg>';
   }
   var R = null;

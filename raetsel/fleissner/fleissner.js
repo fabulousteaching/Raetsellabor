@@ -92,11 +92,12 @@ function gitterSvg(g, n, feld, loesung){
 // Schablone zum Ausschneiden: Löcher grau, Rand mit den Ziffern 1–4 (die Ziffer oben zeigt die Stellung)
 function schabloneSvg(n, feld){
   var R = Math.max(0.55, 7 / feld), W = n + 2 * R, h = '', loecher = Kern.SCHABLONEN[n];
-  h += '<rect x="0.01" y="0.01" width="' + (W - 0.02) + '" height="' + (W - 0.02) + '" fill="#fff" stroke="' + TINTE + '" stroke-width="0.035"/>';
+  // Schnittlinien wie überall (grau, gestrichelt): aussen und um die Löcher; Einheit = 1 Feld (FELD mm)
+  h += '<rect x="0.01" y="0.01" width="' + (W - 0.02) + '" height="' + (W - 0.02) + '" fill="#fff" ' + Labor.schnitt(1 / FELD) + '/>';
   h += '<g transform="translate(' + R + ' ' + R + ')">';
-  for (var k = 0; k <= n; k++) h += '<path d="M' + k + ' 0V' + n + 'M0 ' + k + 'H' + n + '" stroke="#C9BEB4" stroke-width="0.015" stroke-dasharray="0.06 0.06"/>';
+  for (var k = 0; k <= n; k++) h += '<path d="M' + k + ' 0V' + n + 'M0 ' + k + 'H' + n + '" stroke="#C9BEB4" stroke-width="0.014" stroke-linecap="round" stroke-dasharray="0.001 0.07"/>';
   loecher.forEach(function(p){
-    h += '<rect x="' + p[1] + '" y="' + p[0] + '" width="1" height="1" fill="#B9AEA4" stroke="' + TINTE + '" stroke-width="0.025"/>' +
+    h += '<rect x="' + p[1] + '" y="' + p[0] + '" width="1" height="1" fill="#B9AEA4" ' + Labor.schnitt(1 / FELD) + '/>' +
       '<path d="M' + (p[1] + 0.3) + ' ' + (p[0] + 0.3) + 'L' + (p[1] + 0.7) + ' ' + (p[0] + 0.7) + 'M' + (p[1] + 0.7) + ' ' + (p[0] + 0.3) + 'L' + (p[1] + 0.3) + ' ' + (p[0] + 0.7) + '" stroke="#fff" stroke-width="0.04"/>';
   });
   h += '</g>';
