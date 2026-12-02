@@ -369,5 +369,10 @@ Labor.woerter('geheimschrift', {
   'Farben der Schnipsel': ['Colours of the snippets', 'Couleurs des morceaux'],
   'Farbig': ['Colour', 'En couleur'],
   'Schwarz-weiss': ['Black and white', 'Noir et blanc'],
-  'Zur Übersicht aller Geheimschriften': ['To the overview of all secret codes', 'Vers l’aperçu de toutes les écritures secrètes']
+  'Zur Übersicht aller Geheimschriften': ['To the overview of all secret codes', 'Vers l’aperçu de toutes les écritures secrètes'],
+  // Digital lösen
+  'Zeile {n}': ['Line {n}', 'Ligne {n}'],
+  'Die Erpresserschrift ist keine Geheimschrift – es gibt nichts zu entschlüsseln.': ['The ransom note is not a secret code – there is nothing to decode.', 'La lettre anonyme n’est pas une écriture secrète – il n’y a rien à déchiffrer.'],
+  'Mit Audio geht es nicht: Den QR-Code auf dem Blatt kann man auf dem gleichen Tablet nicht scannen. Schalte «Mit Audio» aus.': ['Not possible with audio: the QR code on the sheet cannot be scanned on the same tablet. Turn off «With audio».', 'Impossible avec l’audio : on ne peut pas scanner le code QR de la fiche avec la même tablette. Désactivez « Avec audio ».'],
+  'Das Blatt ist zu lang für «Digital lösen». Kürze den Text oder wähle kleinere Zeichen.': ['The sheet is too long for «Solve digitally». Shorten the text or choose smaller characters.', 'La fiche est trop longue pour « Résoudre en ligne ». Raccourcissez le texte ou choisissez des signes plus petits.']
 });

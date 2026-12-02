@@ -251,6 +251,7 @@ var VORLAGE = '<div class="rf">' +
       tx('<button type="button" class="btn klein" id="rfNeu" title="Die Tarnung neu verteilen">Neu mischen</button>') +
       '<span class="abstand"></span>' + Labor.blattSchalterHtml() +
       tx('<label><input type="checkbox" id="rfMitLoesung"> mit Lösungsblatt</label>') +
+      Digital.knopfHtml('rfDigital') +
       tx('<button type="button" class="btn klein primary" id="rfPdf">PDF herunterladen</button>') +
       tx('<button type="button" class="btn klein primary" id="rfHerunterladen" hidden title="Als HTML-Datei speichern, öffnen und drucken">Arbeitsblatt herunterladen</button>') +
     '</div>' +
@@ -375,13 +376,13 @@ function starte(bereich){
     if (aus) return;
     var satz = satzJetzt(), h = '';
     var leer = !satz;
-    ['#rfZeigeLoesung', '#rfNeu', '#rfPdf', '#rfHerunterladen', '#rfFolieKnopf'].forEach(function(s){ $(s).disabled = leer; });
+    ['#rfZeigeLoesung', '#rfNeu', '#rfPdf', '#rfHerunterladen', '#rfFolieKnopf', '#rfDigital'].forEach(function(s){ $(s).disabled = leer; });
     if (leer){ P = null; $('#rfZaehler').innerHTML = ''; $('#rfBlatt').parentNode.hidden = true; $('#rfLoesung').parentNode.hidden = true; meldung('info', tx('<p>Gib links den Satz ein, der unter der Tarnung stehen soll.</p>')); return; }
     // Schrift laden, bevor gemessen und gezeichnet wird
     var f = schrift(40);
     if (document.fonts && document.fonts.check && !document.fonts.check(f)){ document.fonts.load(f).then(function(){ if (!aus && document.fonts.check(f)) zeichnen(); }, function(){}); }
     P = plan(satz, st.opt.groesse);
-    if (!P){ $('#rfZaehler').innerHTML = ''; $('#rfBlatt').parentNode.hidden = true; $('#rfLoesung').parentNode.hidden = true; ['#rfZeigeLoesung', '#rfNeu', '#rfPdf', '#rfHerunterladen', '#rfFolieKnopf'].forEach(function(s){ $(s).disabled = true; }); meldung('warnung', tx('<p>Ein Wort ist zu lang für eine Zeile – kürze es oder trenne es mit einem Leerzeichen.</p>')); return; }
+    if (!P){ $('#rfZaehler').innerHTML = ''; $('#rfBlatt').parentNode.hidden = true; $('#rfLoesung').parentNode.hidden = true; ['#rfZeigeLoesung', '#rfNeu', '#rfPdf', '#rfHerunterladen', '#rfFolieKnopf', '#rfDigital'].forEach(function(s){ $(s).disabled = true; }); meldung('warnung', tx('<p>Ein Wort ist zu lang für eine Zeile – kürze es oder trenne es mit einem Leerzeichen.</p>')); return; }
     meldung('', ''); $('#rfBlatt').parentNode.hidden = false; $('#rfLoesung').parentNode.hidden = false;
     $('#rfZaehler').innerHTML = '<p class="rf-zaehler-haupt ok">' + tx(P.zeilen.length === 1 ? '<b>{n}</b> Zeichen · 1 Zeile, Schrift {g} px' : '<b>{n}</b> Zeichen · {z} Zeilen, Schrift {g} px', { n:satz.length, z:P.zeilen.length, g:P.gr }) + '</p>' +
       (P.kleiner ? '<p class="warnung">' + tx('Kleiner gesetzt als gewählt ({g} px): Sonst wäre ein Wort zu lang für die Zeile oder das Bild höher als die Seite.', { g:st.opt.groesse }) + '</p>' : '') + h;
@@ -404,6 +405,14 @@ function starte(bereich){
   function fehler(t){ meldung('fehler', '<p>' + esc(t) + '</p>'); }
   function ohneLoesung(){ var k = $('#rfZeigeLoesung'); if (k.getAttribute('aria-pressed') === 'true'){ k.setAttribute('aria-pressed', 'false'); zeichnen(); } }
   Labor.pdfKnopf($('#rfPdf'), function(){ ohneLoesung(); return P && { blaetter:[$('#rfBlatt'), st.opt.mitLoesung && $('#rfLoesung')], name:Labor.pdfName('Rotfolienraetsel', '') }; }, fehler);
+  // Digital lösen: das Bild wie im PDF, auf der Spielseite mit «Rote Folie» zum Ein- und Ausschalten; der Satz kommt ins Antwortfeld
+  Digital.knopf($('#rfDigital'), function(){
+    ohneLoesung();
+    var satz = satzJetzt();
+    if (!P || !/[A-Za-z0-9ßæœÆŒ]/.test(satz.normalize('NFD'))) return null;   // nur Satzzeichen lässt sich nicht prüfen
+    return { blatt:$('#rfBlatt'), art:'rotfolie', titel:tx('Rotfolienrätsel'), weg:['.rf-folie'], rotfolie:true,
+      antworten:[{ frage:tx('Lösungssatz'), loesung:satz, art:'text' }], erfolg:tx('Der Satz:') + ' ' + satz };
+  }, fehler);
   var speicherOrt = null;
   if (Labor.imArtefakt()){
     $('#rfPdf').hidden = true;

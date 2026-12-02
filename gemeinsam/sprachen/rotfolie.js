@@ -49,5 +49,8 @@ Labor.woerter('rotfolie', {
   'Ein Wort ist zu lang für eine Zeile – kürze es oder trenne es mit einem Leerzeichen.': ['A word is too long for one line – shorten it or split it with a space.', 'Un mot est trop long pour une ligne – raccourcissez-le ou coupez-le avec une espace.'],
   'Zeichen · 1 Zeile, Schrift {g} px': ['characters · 1 line, text {g} px', 'caractères · 1 ligne, texte de {g} px'],
   'Zeichen · {z} Zeilen, Schrift {g} px': ['characters · {z} lines, text {g} px', 'caractères · {z} lignes, texte de {g} px'],
-  'Kleiner gesetzt als gewählt ({g} px): Sonst wäre ein Wort zu lang für die Zeile oder das Bild höher als die Seite.': ['Set smaller than chosen ({g} px): otherwise a word would be too long for the line or the picture taller than the page.', 'Composé plus petit que choisi ({g} px) : sinon un mot serait trop long pour la ligne ou l’image plus haute que la page.']
+  'Kleiner gesetzt als gewählt ({g} px): Sonst wäre ein Wort zu lang für die Zeile oder das Bild höher als die Seite.': ['Set smaller than chosen ({g} px): otherwise a word would be too long for the line or the picture taller than the page.', 'Composé plus petit que choisi ({g} px) : sinon un mot serait trop long pour la ligne ou l’image plus haute que la page.'],
+  // Stücke, die beim Übersetzen von HTML mitkommen (bleiben gleich)
+  '{n}': ['{n}', '{n}'],
+  'px;height:': ['px;height:', 'px;height:']
 });

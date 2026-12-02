@@ -317,9 +317,10 @@ var VORLAGE = tx(`<div class="rb">
         <button type="button" class="btn klein" id="rbWuerfeln" title="Alle Rätsel mit anderen Bildern">Neu würfeln</button>
         <button type="button" class="btn klein" id="rbZeigeLoesung" aria-pressed="false">Lösung zeigen</button>
         <span class="abstand"></span>
-        ${Labor.blattSchalterHtml()}
+        <i data-blatt-schalter></i>
         <label title="Unter jedem Rebus ein eigener Strich, auf den man das Wort schreibt"><input type="checkbox" id="rbStriche"> Schreiblinien</label>
         <label><input type="checkbox" id="rbMitLoesung"> mit Lösungsblatt</label>
+        <i data-digital></i>
         <button type="button" class="btn klein primary" id="rbDrucken">PDF herunterladen</button>
         <button type="button" class="btn klein primary" id="rbHerunterladen" hidden title="Als HTML-Datei speichern, öffnen und drucken">Arbeitsblatt herunterladen</button>
         <p class="rb-tipp">Tipp: Gefällt dir ein Bild nicht? Klicke darauf – dann kommt ein anderer Vorschlag.</p>
@@ -328,7 +329,7 @@ var VORLAGE = tx(`<div class="rb">
       <article class="rb-blatt rb-loesungsblatt" id="rbLoesung" aria-hidden="true"></article>
     </section>
   </div>
-</div>`);
+</div>`).replace('<i data-blatt-schalter></i>', Labor.blattSchalterHtml()).replace('<i data-digital></i>', Digital.knopfHtml('rbDigital'));   // schon übersetzt: erst danach einsetzen
 
 var SYMBOL = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
   '<rect x="4" y="6" width="16" height="14" rx="2.5"/><circle cx="9.5" cy="11" r="1.6"/><path d="m5 18 4.5-4.5 3 3 2-2L20 18"/><path d="M5 2.5 4.2 4.6M8.4 2.5l-.8 2.1"/></svg>';
@@ -566,6 +567,22 @@ function starte(bereich){
   function druckVorbereiten(){ document.body.classList.toggle('mit-loesung', !!st.opt.mitLoesung); }
   window.addEventListener('beforeprint', druckVorbereiten);
   Labor.pdfKnopf($('#rbDrucken'), function(){ return st.eintraege.length && { blaetter:[$('#rbBlatt'), st.opt.mitLoesung && $('#rbLoesung')], name:Labor.pdfName('Rebus', st.titel) }; }, function(t){ meldung('fehler', '<p>' + Labor.esc(t) + '</p>'); });
+  /* Digital lösen: zu jedem Rebus ein Antwortfeld (Nummer wie auf dem Blatt), dazu der Stift für Notizen auf dem Bild.
+     Lange Blätter verkleinert Digital auf höchstens 6300 Bildpunkte Höhe; über 12600 (viele lange Sätze) wäre die Schrift
+     zu klein: dann abbrechen und sagen, was hilft. */
+  var dgZuLang = false;
+  Digital.knopf($('#rbDigital'), function(){
+    dgZuLang = false;
+    if (!st.eintraege.length) return null;
+    sicherstellen();
+    var liste = st.eintraege.map(function(t){ return raetsel[schluessel(t)]; }), mehrere = liste.length > 1;
+    var antworten = liste.map(function(r, i){
+      return { frage:mehrere ? tx('Rebus {n}', { n:i + 1 }) : r.length > 1 ? tx('Lösungssatz') : tx('Lösungswort'), loesung:r.map(function(w){ return w.wort; }).join(' '), art:'text' };
+    });
+    return { blatt:$('#rbBlatt'), art:'rebus', titel:st.titel.trim() || tx('Bilderrätsel'), antworten:antworten, stift:true,
+      erfolg:(mehrere ? tx('Lösungen:') : tx('Lösung:')) + (mehrere ? '\n' : ' ') + antworten.map(function(a, i){ return (mehrere ? (i + 1) + '. ' : '') + a.loesung; }).join('\n'),
+      messen:function(kopie, rechteck){ if (rechteck(kopie)[3] > 12600){ dgZuLang = true; throw new Error('Blatt zu hoch'); } } };
+  }, function(t){ meldung('fehler', '<p>' + Labor.esc(dgZuLang ? tx('Das Blatt ist zu lang für «Digital lösen». Nimm weniger oder kürzere Rätsel aufs Blatt.') : t) + '</p>'); });
   var speicherOrt = null;
   if (Labor.imArtefakt()){
     $('#rbDrucken').hidden = true;

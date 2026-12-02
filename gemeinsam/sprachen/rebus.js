@@ -56,5 +56,9 @@ Labor.woerter('rebus', {
   'Die Wörter sind auf Deutsch.': ['The words are in German.', 'Les mots sont en allemand.'],
   'Die Wörter sind auf Englisch.': ['The words are in English.', 'Les mots sont en anglais.'],
   'Die Wörter sind auf Französisch.': ['The words are in French.', 'Les mots sont en français.'],
-  'Die Wörter sind auf Italienisch.': ['The words are in Italian.', 'Les mots sont en italien.']
+  'Die Wörter sind auf Italienisch.': ['The words are in Italian.', 'Les mots sont en italien.'],
+  // Digital lösen
+  'Rebus {n}': ['Rebus {n}', 'Rébus {n}'],
+  'Lösungen:': ['Solutions:', 'Solutions :'],
+  'Das Blatt ist zu lang für «Digital lösen». Nimm weniger oder kürzere Rätsel aufs Blatt.': ['The sheet is too long for «Solve digitally». Put fewer or shorter puzzles on the sheet.', 'La fiche est trop longue pour « Résoudre en ligne ». Mettez moins de rébus ou des rébus plus courts sur la fiche.']
 });

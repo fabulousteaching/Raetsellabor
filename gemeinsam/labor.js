@@ -754,7 +754,7 @@ var Labor = (function(){
      gemessen ab der linken oberen Ecke des Blatts. → Promise { cv (Canvas), daten (was messen zurückgibt), scale } */
   function blattErfassen(blatt, o){
     o = o || {};
-    var scale = o.scale || 2, daten = null;
+    var scale = o.scale || 2, daten = null, fehlerMessen = null;
     var ausgeschaltet = [].filter.call(document.styleSheets, function(s){ return s.disabled && s.href; }).map(function(s){ return s.href; });
     return ladeSkript('gemeinsam/extern/html2canvas.min.js').then(function(){
       return window.html2canvas(blatt, { scale:scale, backgroundColor:'#ffffff', logging:false, useCORS:true, windowWidth:blatt.classList.contains('blatt-quer') ? 1032 : 703, scrollX:0, scrollY:0,
@@ -763,10 +763,10 @@ var Labor = (function(){
             (o.weg || []).forEach(function(sel){ [].forEach.call(kopie.querySelectorAll(sel), function(el){ el.remove(); }); });
             var basis = kopie.getBoundingClientRect();
             function rechteck(el){ var r = el.getBoundingClientRect(); return [(r.left - basis.left) * scale, (r.top - basis.top) * scale, r.width * scale, r.height * scale].map(function(v){ return Math.round(v * 10) / 10; }); }
-            if (o.messen) daten = o.messen(kopie, rechteck);
+            if (o.messen) try { daten = o.messen(kopie, rechteck); } catch(x){ fehlerMessen = x; }   // erst nach html2canvas melden (räumt seine Kopie dann auf)
           });
         } });
-    }).then(function(cv){ return { cv:cv, daten:daten, scale:scale }; });
+    }).then(function(cv){ if (fehlerMessen) throw fehlerMessen; return { cv:cv, daten:daten, scale:scale }; });
   }
   function alsPng(cv){ return new Promise(function(ok, fehler){ cv.toBlob(function(b){ if (b) ok(b); else fehler(new Error('Bild leer')); }, 'image/png'); }); }
   // Ein Blatt als Bild (PNG) herunterladen

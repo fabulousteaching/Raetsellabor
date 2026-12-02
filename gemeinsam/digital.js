@@ -76,18 +76,32 @@ var Digital = (function(){
   }
 
   /* ---------- Speichern ---------- */
-  // Leeren Rand unten wegschneiden (A4-Blätter sind oft nur halb voll); die Masse oben bleiben gleich
-  function zuschneiden(cv){
-    var w = cv.width, h = cv.height, c = cv.getContext('2d'), d, unten = h;
-    try { d = c.getImageData(0, 0, w, h).data; } catch(e){ return cv; }
-    zeilen: for (var y = h - 1; y >= 0; y--){
-      for (var x = 0; x < w; x += 2){ var i = (y * w + x) * 4; if (d[i] < 245 || d[i + 1] < 245 || d[i + 2] < 245){ unten = y + 1; break zeilen; } }
+  /* Bild zurechtmachen: leeren Rand unten wegschneiden (A4-Blätter sind oft nur halb voll), einen weissen Rand ergänzen,
+     wo der Inhalt bis an den Bildrand geht, und zu grosse Bilder verkleinern (der Server nimmt höchstens 3200 × 6400 Pixel).
+     Felder und Raster der Aufgabe werden genau gleich verschoben und verkleinert. */
+  function zurechtmachen(cv, aufgabe){
+    var w = cv.width, h = cv.height, d, oben = h, unten = 0, links = w, rechts = 0;
+    try { d = cv.getContext('2d').getImageData(0, 0, w, h).data; } catch(e){ return { cv:cv, aufgabe:aufgabe }; }
+    for (var y = 0; y < h; y++) for (var x = 0; x < w; x += 2){
+      var i = (y * w + x) * 4;
+      if (d[i] < 245 || d[i + 1] < 245 || d[i + 2] < 245){ if (y < oben) oben = y; unten = y + 1; if (x < links) links = x; if (x + 2 > rechts) rechts = x + 2; }
     }
-    var neuH = Math.min(h, unten + Math.round(w * 0.04));
-    if (neuH > h - 8) return cv;
-    var n = document.createElement('canvas'); n.width = w; n.height = Math.max(40, neuH);
-    var nc = n.getContext('2d'); nc.fillStyle = '#fff'; nc.fillRect(0, 0, n.width, n.height); nc.drawImage(cv, 0, 0);
-    return n;
+    if (!unten) return { cv:cv, aufgabe:aufgabe };
+    var RAND = Math.round(w * 0.025), pl = Math.max(0, RAND - links), po = Math.max(0, RAND - oben), pr = Math.max(0, RAND - (w - rechts));
+    var B = w + pl + pr, H = po + Math.min(h, unten + RAND) + Math.max(0, unten + RAND - h);
+    var f = Math.min(1, 6300 / H, 3150 / B);
+    if (!pl && !po && !pr && H > h - 8 && f === 1) return { cv:cv, aufgabe:aufgabe };
+    var n = document.createElement('canvas'); n.width = Math.round(B * f); n.height = Math.max(40, Math.round(H * f));
+    var c = n.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, n.width, n.height);
+    c.imageSmoothingQuality = 'high'; c.drawImage(cv, pl * f, po * f, w * f, h * f);
+    function r1(v){ return Math.round(v * 10) / 10; }
+    var a = JSON.parse(JSON.stringify(aufgabe));
+    (a.felder || []).forEach(function(x){ x.r = [r1((x.r[0] + pl) * f), r1((x.r[1] + po) * f), r1(x.r[2] * f), r1(x.r[3] * f)]; });
+    ['ausmalen', 'markieren', 'weg'].forEach(function(k){
+      var g = a[k]; if (!g) return;
+      g.x = r1((g.x + pl) * f); g.y = r1((g.y + po) * f); g.w = r1(g.w * f); g.h = r1(g.h * f);
+    });
+    return { cv:n, aufgabe:a };
   }
   function bildDaten(cv){
     var png = cv.toDataURL('image/png');
@@ -107,16 +121,18 @@ var Digital = (function(){
       Labor.blattErfassen(a.blatt, { weg:a.weg, messen:a.messen }).then(function(e){
         var aufgabe = Object.assign({}, e.daten || {});
         ['antworten', 'erfolg', 'stift', 'rotfolie', 'werkzeug'].forEach(function(k){ if (a[k] !== undefined) aufgabe[k] = a[k]; });
-        var daten = { art:a.art, sprache:Labor.sprache, titel:a.titel || '', anleitung:a.anleitung || '', aufgabe:aufgabe, bild:bildDaten(zuschneiden(e.cv)) };
+        var z = zurechtmachen(e.cv, aufgabe);
+        var daten = { art:a.art, sprache:Labor.sprache, titel:a.titel || '', anleitung:a.anleitung || '', aufgabe:z.aufgabe, bild:bildDaten(z.cv) };
         return fetch(SERVER, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(daten) }).then(function(r){
           return r.json().catch(function(){ return {}; }).then(function(j){ if (!r.ok || !j.id) throw { code:j.fehler || 'server' }; return j.id; });
         });
       }).then(function(id){ fertig(); ergebnis(id, a.art); }, function(e){
         fertig();
-        if (window.console) console.error(e);
         var c = e && e.code;
+        if (!c && window.console) console.error(e);   // Antwort des Servers (c) ist kein Programmfehler
         var t = c === 'zuViele' ? tx('Gerade wurden sehr viele Rätsel gespeichert. Versuch es in einer Stunde nochmals.')
           : c === 'zuGross' ? tx('Das Rätsel ist zu gross zum Speichern.')
+          : c ? tx('Das Rätsel konnte nicht gespeichert werden.') + ' (' + c + ')'
           : tx('Das Rätsel konnte nicht gespeichert werden. Prüfe die Internetverbindung und versuch es nochmals.');
         if (fehler) fehler(t); else zeigen(kopf() + '<p>' + esc(t) + '</p>');
       });

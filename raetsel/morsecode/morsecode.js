@@ -114,6 +114,7 @@ var VORLAGE = '<div class="mc">' +
       tx('<button type="button" class="btn klein" id="mcZeigeLoesung" aria-pressed="false">Lösung zeigen</button>') +
       '<span class="abstand"></span>' + Labor.blattSchalterHtml() +
       tx('<label><input type="checkbox" id="mcMitLoesung"> mit Lösungsblatt</label>') +
+      Digital.knopfHtml('mcDigital') +
       tx('<button type="button" class="btn klein primary" id="mcPdf">PDF herunterladen</button>') +
       tx('<button type="button" class="btn klein primary" id="mcHerunterladen" hidden title="Als HTML-Datei speichern, öffnen und drucken">Arbeitsblatt herunterladen</button>') +
     '</div>' +
@@ -141,7 +142,7 @@ function starte(bereich){
   var $ = function(s){ return bereich.querySelector(s); }, aus = false;
   var TAB = 'morsecode-eingaben', OPT = 'morsecode-einstellungen';
   var STANDARD = { tempo:8, hoehe:650, pausen:true, wdh:1, ch:false, codeZeigen:false, tabelle:true, mitLoesung:true, titelAn:true, anleitungAn:true };
-  var st = { text:'', opt:Object.assign({}, STANDARD) };
+  var st = { text:'', opt:Object.assign({}, STANDARD) }, dgTitel = $('#mcDigital').title;
   try { var o = JSON.parse(localStorage.getItem(OPT)); if (o) Object.assign(st.opt, o); } catch(x){}
   try { var e = JSON.parse(sessionStorage.getItem(TAB)); if (e) st.text = String(e.text || ''); } catch(x){}
   var timer = 0;
@@ -199,7 +200,9 @@ function starte(bereich){
     if (n) h += '<p class="mc-info">' + tx(r.L.woerter.length === 1 ? '{n} Zeichen in 1 Wort.' : '{n} Zeichen in {w} Wörtern.', { n:n, w:r.L.woerter.length }) + '</p>';
     $('#mcZaehler').innerHTML = h;
     var leer = !n;
-    ['#mcPdf', '#mcHerunterladen', '#mcZeigeLoesung', '#mcSpielen', '#mcMp3'].forEach(function(s){ $(s).disabled = leer; });
+    ['#mcPdf', '#mcHerunterladen', '#mcZeigeLoesung', '#mcSpielen', '#mcMp3', '#mcDigital'].forEach(function(s){ $(s).disabled = leer; });
+    // Digital lösen: Zum Hören gibt es auf der Spielseite keinen Ton – die Töne spielt man in der Klasse ab
+    $('#mcDigital').title = st.opt.codeZeigen ? dgTitel : tx('Link und QR-Code: Die Kinder tippen die Buchstaben am Tablet oder Handy ein. Die Töne spielst du in der Klasse ab – auf der Spielseite gibt es keinen Ton.');
     if (leer){ R = null; $('#mcSpieler').hidden = true; $('#mcBlatt').parentNode.hidden = true; $('#mcLoesung').parentNode.hidden = true; meldung('info', tx('<p>Schreibe links einen Text.</p>')); return; }
     R = r; meldung(''); $('#mcSpieler').hidden = false; $('#mcBlatt').parentNode.hidden = false; $('#mcLoesung').parentNode.hidden = false;
     var s = Math.round(r.ton.dauer); $('#mcDauer').textContent = tx('Dauer: ') + (s >= 60 ? Math.floor(s / 60) + tx(' min ') + (s % 60) + ' s' : s + ' s');
@@ -287,6 +290,16 @@ function starte(bereich){
   window.addEventListener('beforeprint', druckVorbereiten);
   function fehler(t){ meldung('fehler', '<p>' + esc(t) + '</p>'); }
   Labor.pdfKnopf($('#mcPdf'), function(){ return R && { blaetter:blaetter(), name:Labor.pdfName('Morsecode', '') }; }, fehler);
+  // Digital lösen: jedes Kästchen wird ein Eingabefeld mit seinem Zeichen
+  Digital.knopf($('#mcDigital'), function(){
+    if (!R) return null;
+    var zeichen = [].concat.apply([], R.L.woerter);
+    return { blatt:$('#mcBlatt'), art:'morsecode', titel:tx('Morsecode'), stift:true,
+      erfolg:tx('Lösung:') + ' ' + R.L.woerter.map(function(w){ return w.join(''); }).join(' '),
+      messen:function(kopie, rechteck){
+        return { felder:[].map.call(kopie.querySelectorAll('.mc-kaestchen'), function(k, i){ return { r:rechteck(k), l:zeichen[i] }; }).filter(function(f){ return f.l; }) };
+      } };
+  }, fehler);
   if (Labor.imArtefakt()){
     $('#mcPdf').hidden = true;
     Labor.claude('downloads').then(function(d){ if (!d || aus) return; speicherOrt = d; $('#mcHerunterladen').hidden = false; });

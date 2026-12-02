@@ -90,6 +90,8 @@ var DigitalSpiel = (function(){
         if (Math.abs(g.r[0] - f.r[0]) < f.r[2] * 0.3 && Math.abs(g.r[1] - (f.r[1] + f.r[3])) < f.r[3] * 0.35) { f.unten = g; g.oben = f; }
       });
     });
+    // nur waagrechte Kästchenreihen (Morsecode, Code-Kästchen …): am Ende eines Worts weiter zum nächsten Wort
+    var nurWaagrecht = !felder.some(function(f){ return f.unten; });
     var richtung = 'h', aktiv = null;
     function wortVon(f){
       var l = [f], a = f, v = richtung === 'h' ? 'links' : 'oben', n = richtung === 'h' ? 'rechts' : 'unten';
@@ -138,7 +140,7 @@ var DigitalSpiel = (function(){
     function weiter(f, s, loeschen){
       var n = s > 0 ? (richtung === 'h' ? f.rechts : f.unten) : (richtung === 'h' ? f.links : f.oben);
       var hatNachbarn = f.rechts || f.links || f.oben || f.unten;
-      if (!n && !hatNachbarn) n = felder[f.i + s];
+      if (!n && (!hatNachbarn || nurWaagrecht && richtung === 'h')) n = felder[f.i + s];
       if (!n) return;
       n.input.focus();
       if (loeschen){ n.input.value = ''; (stand.felder || (stand.felder = []))[n.i] = ''; speichern(); }

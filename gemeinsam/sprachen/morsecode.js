@@ -46,5 +46,8 @@ Labor.woerter('morsecode', {
   'Dieser Browser kann keine Töne abspielen.': ['This browser cannot play sounds.', 'Ce navigateur ne peut pas jouer de sons.'],
   'MP3 wird erstellt …': ['Creating MP3 …', 'Création du MP3 …'],
   'Die MP3-Datei konnte nicht erstellt werden.': ['The MP3 file could not be created.', 'Le fichier MP3 n’a pas pu être créé.'],
-  'Die Nachricht kommt {n}-mal.': ['The message is played {n} times.', 'Le message passe {n} fois.']
+  'Die Nachricht kommt {n}-mal.': ['The message is played {n} times.', 'Le message passe {n} fois.'],
+  'LAME': ['LAME', 'LAME'],
+  // Digital lösen
+  'Link und QR-Code: Die Kinder tippen die Buchstaben am Tablet oder Handy ein. Die Töne spielst du in der Klasse ab – auf der Spielseite gibt es keinen Ton.': ['Link and QR code: the children type the letters on a tablet or phone. Play the beeps to the class – the puzzle page has no sound.', 'Lien et code QR : les enfants tapent les lettres sur une tablette ou un téléphone. Faites écouter les sons en classe – la page de l’énigme n’a pas de son.']
 });

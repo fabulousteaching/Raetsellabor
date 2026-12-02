@@ -197,6 +197,7 @@ Labor.woerter('labor', {
   'Gerade wurden sehr viele Rätsel gespeichert. Versuch es in einer Stunde nochmals.': ['A great many puzzles have just been saved. Please try again in an hour.', 'Un très grand nombre d’énigmes viennent d’être enregistrées. Réessayez dans une heure.'],
   'Das Rätsel ist zu gross zum Speichern.': ['The puzzle is too large to save.', 'L’énigme est trop grande pour être enregistrée.'],
   'Das Rätsel konnte nicht gespeichert werden. Prüfe die Internetverbindung und versuch es nochmals.': ['The puzzle could not be saved. Check the internet connection and try again.', 'L’énigme n’a pas pu être enregistrée. Vérifiez la connexion Internet et réessayez.'],
+  'Das Rätsel konnte nicht gespeichert werden.': ['The puzzle could not be saved.', 'L’énigme n’a pas pu être enregistrée.'],
   'Lösungswort': ['Solution word', 'Mot solution'],
   'Lösungssatz': ['Solution sentence', 'Phrase solution'],
   'Lösungszahl': ['Solution number', 'Nombre solution'],

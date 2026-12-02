@@ -1220,6 +1220,7 @@ var VORLAGE = '<div class="gs">' +
         tx('<label class="gs-nur-geheim"><input type="checkbox" id="gsMitLoesung"> mit Lösungsblatt</label>') +
         tx('<label class="gs-nur-geheim gs-mit-schluessel"><input type="checkbox" id="gsMitSchluessel"> mit Schlüssel</label>') +
         tx('<button type="button" class="btn klein" id="gsCodeBild">Als Bild</button>') +
+        Digital.knopfHtml('gsDigital') +
         tx('<button type="button" class="btn klein primary" id="gsPdf">PDF herunterladen</button>') +
         tx('<button type="button" class="btn klein primary" id="gsHerunterladen" hidden title="Als HTML-Datei speichern, öffnen und drucken">Arbeitsblatt herunterladen</button>') +
       '</div>' +
@@ -1270,7 +1271,7 @@ function starte(bereich){
   var $ = function(s){ return bereich.querySelector(s); }, aus = false;
   var TAB = 'geheimschrift-eingaben', OPT = 'geheimschrift-einstellungen';
   var STANDARD = { art:'', wahl:'', scheibenArt:'', werteArt:'', spiegelArt:'horizontal', binArt:'ziffern', halbArt:'oben', halbAnteil:40, koordX:'zahlen', koordY:'zahlen', erpFarbe:'bunt', verschiebung:3, scheibe:true, segArt:'ausmalen', erpSeed:1, erpMisch:true, anlautSeed:0, anlautTausch:{}, anlautAlle:false, emojiThema:'', bildVerschiebung:0, bildScheibe:true, notenBS:false, notenAudio:false, qrCm:6, groesse:'mittel', linien:true, mitLoesung:true, mitSchluessel:true, titelAn:true, anleitungAn:true };
-  var st = { text:'', titel:'', opt:Object.assign({}, STANDARD) };
+  var st = { text:'', titel:'', opt:Object.assign({}, STANDARD) }, dgTitel = $('#gsDigital').title;
   try { var o = JSON.parse(localStorage.getItem(OPT)); if (o) Object.assign(st.opt, o); } catch(x){}
   if (Labor.sprache !== 'de') st.opt.notenBS = false;   // B und S (wie bei Bach) gibt es nur mit deutschen Tonnamen
   try { var e = JSON.parse(sessionStorage.getItem(TAB)); if (e){ st.text = String(e.text || ''); st.titel = String(e.titel || ''); } } catch(x){}
@@ -1499,6 +1500,9 @@ function starte(bereich){
     }
     $('#gsBlatt').hidden = $('#gsLoesung').hidden = leer;
     ['#gsZeigeLoesung', '#gsCodeBild', '#gsPdf', '#gsHerunterladen'].forEach(function(s){ $(s).disabled = leer; });
+    // Digital lösen: nicht bei der Erpresserschrift (nichts zu entschlüsseln) und nicht bei Noten mit Audio (QR-Code auf dem Blatt)
+    var dgGrund = digitalGrund();
+    $('#gsDigital').disabled = leer || !!dgGrund; $('#gsDigital').title = dgGrund || dgTitel;
     $('#gsTipp').hidden = leer;
     if (leer){
       $('#gsBlatt').innerHTML = $('#gsLoesung').innerHTML = '';
@@ -1567,6 +1571,60 @@ function starte(bereich){
   Labor.pdfKnopf($('#gsSchluesselPdf'), function(){ return { blaetter:[$('#gsSchluessel')], name:tx('Schluessel-') + (Labor.dateiname(schriftName(st.opt.art, st.opt)) || tx('Geheimschrift')) + '.pdf' }; }, fehler);
   Labor.bildKnopf($('#gsCodeBild'), function(){ return hatZeichen() && { blatt:$('#gsBlatt'), name:dateiName(tx('Geheimschrift'), 'png') }; }, fehler);
   Labor.bildKnopf($('#gsSchluesselBild'), function(){ return { blatt:$('#gsSchluessel'), name:tx('Schluessel-') + (Labor.dateiname(schriftName(st.opt.art, st.opt)) || tx('Geheimschrift')) + '.png' }; }, fehler);
+  /* ---------- Digital lösen ---------- */
+  function digitalGrund(){
+    return st.opt.art === 'erpresser' ? tx('Die Erpresserschrift ist keine Geheimschrift – es gibt nichts zu entschlüsseln.')
+      : st.opt.art === 'noten' && st.opt.notenAudio ? tx('Mit Audio geht es nicht: Den QR-Code auf dem Blatt kann man auf dem gleichen Tablet nicht scannen. Schalte «Mit Audio» aus.') : '';
+  }
+  /* Antworten: der Klartext, je Zeile auf dem Blatt ein Feld («Zeile 1» = die oberste Zeile, so wie sie das Kind sieht).
+     Die Zeilen werden im Bild gemessen: Wörter, die nebeneinander stehen, gehören zusammen. Höchstens 40 Felder (sonst
+     werden die kürzesten Nachbarn zusammengelegt) zu höchstens 300 Zeichen; Zeilen ohne Buchstaben und Ziffern (nur
+     Satzzeichen) lassen sich nicht prüfen und fallen weg. */
+  function digitalWoerter(){ var l = []; zellen().forEach(function(z){ z.forEach(function(w){ l.push(w.map(function(c){ return c.b; }).join('')); }); }); return l; }
+  // je Zeile des Textes (Absätze), falls sich die Zeilen im Bild nicht messen lassen – und für «Geschafft!»
+  function digitalAbsaetze(){ return zellen().map(function(z){ return z.map(function(w){ return w.map(function(c){ return c.b; }).join(''); }).join(' '); }).filter(Boolean); }
+  function digitalAntworten(zeilen){
+    var teile = [];
+    zeilen.forEach(function(t){
+      while (t.length > 300){ var k = t.lastIndexOf(' ', 300); if (k < 1) k = 300; teile.push(t.slice(0, k)); t = t.slice(k).trim(); }
+      if (t) teile.push(t);
+    });
+    teile = teile.filter(function(t){ return /[A-Za-z0-9ßæœÆŒ]/.test(t.normalize('NFD')); });
+    while (teile.length > 40){
+      var b = 0;
+      for (var i = 1; i < teile.length - 1; i++) if (teile[i].length + teile[i + 1].length < teile[b].length + teile[b + 1].length) b = i;
+      teile.splice(b, 2, teile[b] + ' ' + teile[b + 1]);
+    }
+    return teile.map(function(t, i){ return { frage:teile.length > 1 ? tx('Zeile {n}', { n:i + 1 }) : /\s/.test(t) ? tx('Lösung') : tx('Lösungswort'), loesung:t, art:'text' }; });
+  }
+  /* Das Bild: der Geheimtext wie im PDF, mit dem Schlüssel darunter, wenn «mit Schlüssel» gewählt ist (ohne ihn lässt sich
+     am Tablet nichts entschlüsseln). Dafür wird der ganze Ausgabebereich fotografiert – ohne Knöpfe, Titel und Lösungsblatt.
+     Lange Blätter verkleinert Digital auf höchstens 6300 Bildpunkte Höhe; über 12600 (halbe Grösse, langer Text in grosser
+     Schrift) wäre die Schrift zu klein: dann gleich abbrechen und sagen, was hilft. */
+  var dgZuLang = false;
+  Digital.knopf($('#gsDigital'), function(){
+    dgZuLang = false;
+    if (!hatZeichen() || digitalGrund() || !digitalAntworten(digitalAbsaetze()).length) return null;
+    var mitSchluessel = !!st.opt.mitSchluessel, absaetze = digitalAbsaetze();
+    return { blatt:mitSchluessel ? bereich.querySelector('.gs-ausgabe') : $('#gsBlatt'), art:'geheimschrift', titel:titel(), stift:true,
+      weg:mitSchluessel ? ['#gsMeldung', '.gs-teil-titel', '.gs-werkzeug', '#gsTipp', '#gsLoesung'] : [],
+      erfolg:tx('Lösung:') + (absaetze.length > 1 ? '\n' : ' ') + absaetze.join('\n'),
+      messen:function(kopie, rechteck){
+        var sl = kopie.querySelector('#gsSchluessel');   // Schlüssel deutlich abgesetzt (im PDF steht er auf einer eigenen Seite)
+        if (sl) sl.style.cssText += ';margin-top:36px;padding-top:24px;border-top:2px dashed #B9C3CC';
+        if (rechteck(kopie)[3] > 12600){ dgZuLang = true; throw new Error('Blatt zu hoch'); }
+        var code = kopie.querySelector('.gs-code'), el = code ? code.querySelectorAll('.gs-wort') : [], woerter = digitalWoerter();
+        if (!el.length || el.length !== woerter.length) return { antworten:digitalAntworten(absaetze) };
+        // Wörter der Reihe nach: eine neue Zeile beginnt, wo ein Wort höher oder tiefer steht als das vorige
+        var zeilen = [], oben = null;
+        [].forEach.call(el, function(w, i){
+          var r = rechteck(w);
+          if (oben === null || Math.abs(r[1] - oben) > r[3] * 0.5){ zeilen.push([]); oben = r[1]; }
+          zeilen[zeilen.length - 1].push(woerter[i]);
+        });
+        return { antworten:digitalAntworten(zeilen.map(function(z){ return z.join(' '); })) };
+      } };
+  }, function(t){ fehler(dgZuLang ? tx('Das Blatt ist zu lang für «Digital lösen». Kürze den Text oder wähle kleinere Zeichen.') : t); });
   /* ---------- Als Bild kopieren (zum Einfügen in Word) ---------- */
   var kopiertZeit = 0;
   function bestaetigen(text){

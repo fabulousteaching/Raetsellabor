@@ -232,6 +232,7 @@ var VORLAGE = '<div class="bw">' +
       tx('<button type="button" class="btn klein" id="bwZeigeLoesung" aria-pressed="false">Lösung zeigen</button>') +
       '<span class="abstand"></span>' + Labor.blattSchalterHtml() +
       tx('<label><input type="checkbox" id="bwMitLoesung"> mit Lösungsblatt</label>') +
+      Digital.knopfHtml('bwDigital') +
       tx('<button type="button" class="btn klein primary" id="bwPdf">PDF herunterladen</button>') +
       tx('<button type="button" class="btn klein primary" id="bwHerunterladen" hidden title="Als HTML-Datei speichern, öffnen und drucken">Arbeitsblatt herunterladen</button>') +
     '</div>' +
@@ -440,7 +441,7 @@ function starte(bereich){
       else if (n.satz.fuellung < 0.5) h += '<p class="bw-info">' + tx('Tipp: Nachricht {i} ist kurz und füllt nur einen schmalen Streifen. Längere Sätze füllen die Form besser.', { i:n.i + 1 }) + '</p>'; });
     $('#bwZaehler').innerHTML = h;
     var leer = !!fehlt || !P.length;
-    ['#bwPdf', '#bwHerunterladen', '#bwZeigeLoesung'].forEach(function(s){ $(s).disabled = leer; });
+    ['#bwPdf', '#bwHerunterladen', '#bwZeigeLoesung', '#bwDigital'].forEach(function(s){ $(s).disabled = leer; });
     $('#bwBlick').hidden = leer;
     if (leer){ $('#bwBlatt').parentNode.hidden = true; $('#bwLoesung').classList.remove('zeigen'); meldung('info', '<p>' + tx('Wähle links {x}.', { x:tx(fehlt || 'eine Nachricht (ein Wort oder einen kurzen Satz)') }) + '</p>'); return; }
     meldung('', ''); $('#bwBlatt').parentNode.hidden = false;
@@ -469,6 +470,18 @@ function starte(bereich){
   window.addEventListener('beforeprint', druckVorbereiten);
   function fehler(t){ meldung('fehler', '<p>' + esc(t) + '</p>'); }
   Labor.pdfKnopf($('#bwPdf'), function(){ return P && P.length && { blaetter:blaetter(), name:Labor.pdfName('Blickwinkel', '') }; }, fehler);
+  /* Digital lösen: je Nachricht ein Antwortfeld – in der Reihenfolge der Linien auf dem Blatt, mit der Nummer am Rand (falls
+     markiert) und der Seite, von der man flach über das Bild schaut. Dazu der Stift. */
+  Digital.knopf($('#bwDigital'), function(){
+    if (!P || !P.length || fehltNoch()) return null;
+    var liste = P.slice().sort(function(a, b){ return a.richtung - b.richtung; });
+    var antworten = liste.map(function(n){
+      return { frage:(st.opt.marken ? n.richtung + ' · ' : '') + tx('von {r}', { r:tx(Kern.richtungsName(n.richtung, nR())) }), loesung:n.text, art:'text' };
+    }).filter(function(a){ return /[A-Z0-9]/.test(a.loesung); });   // nur Satzzeichen lässt sich nicht prüfen
+    if (!antworten.length) return null;
+    return { blatt:$('#bwBlatt'), art:'blickwinkel', titel:tx('Blickwinkel'), antworten:antworten, stift:true,
+      erfolg:tx('Lösung:') + (antworten.length > 1 ? '\n' : ' ') + antworten.map(function(a){ return (antworten.length > 1 ? a.frage + ' – ' : '') + a.loesung; }).join('\n') };
+  }, fehler);
   var speicherOrt = null;
   if (Labor.imArtefakt()){
     $('#bwPdf').hidden = true;
