@@ -216,5 +216,16 @@ Labor.woerter('qr-code', {
   'Als PNG klappt es mit diesem Logo nicht – speichere den Code als SVG.': ['PNG does not work with this logo – save the code as SVG.', 'Le PNG ne fonctionne pas avec ce logo – enregistrez le code en SVG.'],
   'Das Bild konnte nicht erstellt werden – speichere den Code als SVG.': ['The picture could not be created – save the code as SVG.', 'L’image n’a pas pu être créée – enregistrez le code en SVG.'],
   'QR-Code-Ausmalen': ['QR-code-colouring', 'Code-QR-a-colorier'],
-  'QR-Code-zum-Ausmalen': ['QR-code-to-colour', 'Code-QR-a-colorier']
+  'QR-Code-zum-Ausmalen': ['QR-code-to-colour', 'Code-QR-a-colorier'],
+  // Selbst gewählte Buchstaben, Mal und Geteilt
+  'selbst gewählte Buchstaben (z. B. M, A, U, S)': ['letters of your choice (e.g. M, A, U, S)', 'lettres choisies (p. ex. M, A, U, S)'],
+  'Diese Buchstaben ausmalen': ['Colour in these letters', 'Colorier ces lettres'],
+  'Mal und Geteilt (Einmaleins)': ['Times and divided by (times tables)', 'Multiplication et division (livrets)'],
+  'Wähle unten noch die Buchstaben, die ausgemalt werden.': ['Now choose the letters to colour in below.', 'Choisissez encore ci-dessous les lettres à colorier.'],
+  'Noch keine Buchstaben gewählt': ['No letters chosen yet', 'Aucune lettre choisie'],
+  'Tippe bei «Welche Felder ausmalen?» die Buchstaben an, die ausgemalt werden sollen.': ['Under «Which squares to colour in?», tap the letters to be coloured in.', 'Sous « Quelles cases colorier ? », touchez les lettres à colorier.'],
+  'Ein Buchstabe bleibt für die Felder, die weiss bleiben.': ['One letter is kept for the squares that stay white.', 'Une lettre reste pour les cases qui restent blanches.'],
+  'Tippe die Buchstaben an, die ausgemalt werden – z. B. M, A, U und S. Die anderen Felder bekommen die übrigen Buchstaben.': ['Tap the letters to be coloured in – e.g. M, A, U and S. The other squares get the remaining letters.', 'Touchez les lettres à colorier – p. ex. M, A, U et S. Les autres cases reçoivent les autres lettres.'],
+  'Ausgemalt werden Felder mit {a}. Die anderen Felder bekommen die übrigen Buchstaben.': ['Squares with {a} are coloured in. The other squares get the remaining letters.', 'On colorie les cases avec {a}. Les autres cases reçoivent les autres lettres.'],
+  'Male alle Felder mit dem Buchstaben {l} aus.': ['Colour in all squares with the letter {l}.', 'Colorie toutes les cases avec la lettre {l}.']
 });
