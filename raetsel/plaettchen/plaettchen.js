@@ -129,6 +129,9 @@ var SPRACHFACH = { en:'English', fr:'Français' }[Labor.sprache] || 'Deutsch';
 var FAECHER = [['deutsch', SPRACHFACH], ['mathe', tx('Mathe')], ['englisch', Labor.sprache === 'de' ? tx('Englisch') : tx('Deutsch – Englisch')], ['franzoesisch', Labor.sprache === 'de' ? tx('Französisch') : tx('Deutsch – Französisch')], ['eigene', tx('Eigene Paare')]];
 var DEUTSCH = [['reime', tx('Reimwörter')], ['mehrzahl', tx('Einzahl – Mehrzahl')], ['gegenteile', tx('Gegenteile')]];
 var MATHE = [['plusminus', tx('Plus & Minus')], ['einmaleins', tx('Einmaleins')], ['dezimal', tx('Brüche')]];
+// Brüche als Zahl (Bruch ↔ Dezimalzahl, nur abbrechende) oder als Bild (Bruch ↔ Kreis, alle Nenner bis 12)
+var DARSTELLUNG = [['zahl', tx('Bruch ↔ Dezimalzahl')], ['bild', tx('Bruch ↔ Bild')]];
+var BILD_STUFEN = [['1', tx('Halbe bis Sechstel')], ['2', tx('bis Zehntel')], ['3', tx('bis Zwölftel')]];
 var KOEPFE = { englisch:[tx('Deutsch'), tx('Englisch'), tx('Körper = body')], franzoesisch:[tx('Deutsch'), tx('Französisch'), tx('Pferd = le cheval')], eigene:[tx('Aufgabe (Plättchen)'), tx('Antwort (Raster)'), tx('Hauptstadt der Schweiz = Bern')] };
 var PLATTFARBE = '#D6EAF8';
 function esc(t){ return Labor.esc(t); }
@@ -158,8 +161,15 @@ var VORLAGE = '<div class="pt">' +
           tx('<p class="feld-label">Reihen</p><div class="pt-chips pt-reihen">') + kaestchen('ptReihen', [2, 3, 4, 5, 6, 7, 8, 9, 10].map(function(r){ return [r, r]; })) + '</div>' +
           tx('<p class="feld-label">Rechenarten</p><div class="pt-chips">') + kaestchen('ptEOps', [['mal', tx('Mal')], ['geteilt', tx('Geteilt')]]) + '</div></div>' +
         '<div class="pt-stufe pt-unter" data-mathe="dezimal">' +
-          tx('<p class="feld-label">Nenner</p><div class="pt-chips" role="radiogroup" aria-label="Nenner">') + chips('ptDez', [['1', tx('Halbe bis Zehntel')], ['2', tx('bis Hundertstel')], ['3', tx('bis Tausendstel')]]) + '</div>' +
-          tx('<p class="hinweis">Bruch und Dezimalzahl, z. B. 3/4 und 0.75: Halbe, Viertel, Fünftel und Zehntel – mit «bis Hundertstel» auch Achtel, Zwanzigstel, Fünfundzwanzigstel …</p></div>') +
+          tx('<p class="feld-label">Darstellung</p><div class="pt-chips" role="radiogroup" aria-label="Darstellung der Brüche">') + chips('ptDarst', DARSTELLUNG) + '</div>' +
+          '<div data-darst="zahl">' +
+            tx('<p class="feld-label">Nenner</p><div class="pt-chips" role="radiogroup" aria-label="Nenner">') + chips('ptDez', [['1', tx('Halbe bis Zehntel')], ['2', tx('bis Hundertstel')], ['3', tx('bis Tausendstel')]]) + '</div>' +
+            tx('<p class="hinweis">Bruch und Dezimalzahl, z. B. 3/4 und 0.75: Halbe, Viertel, Fünftel und Zehntel – mit «bis Hundertstel» auch Achtel, Zwanzigstel, Fünfundzwanzigstel …</p>') +
+          '</div>' +
+          '<div data-darst="bild">' +
+            tx('<p class="feld-label">Nenner</p><div class="pt-chips" role="radiogroup" aria-label="Nenner">') + chips('ptBildN', BILD_STUFEN) + '</div>' +
+            tx('<p class="hinweis">Bruch und Bild, z. B. 3/4 und ein Kreis mit 4 gleichen Teilen, 3 davon gefärbt. Hier gibt es alle Nenner, auch Drittel, Sechstel, Siebtel und Neuntel – nur Brüche kleiner als 1.</p>') +
+          '</div></div>' +
       '</div>' +
       '<div class="pt-stufe pt-teil pt-paarliste" data-fach="englisch franzoesisch eigene" id="ptPaarliste">' + Paarliste.html() + '</div>' +
       '<div class="pt-zaehler" id="ptPaarInfo" aria-live="polite"></div>' +
@@ -205,7 +215,7 @@ function starte(bereich){
   var $ = function(s){ return bereich.querySelector(s); }, aus = false, PS = window.Pixelschrift, KK = window.KettenKern;
   var TAB = 'plaettchen-eingaben', OPT = 'plaettchen-einstellungen';
   // Keine Vorauswahl: jede Stufe klappt erst auf, wenn darüber etwas gewählt ist
-  var STANDARD = { fach:'', deutschArt:'', matheArt:'', zr:'', ops:[], reihen:[], eOps:[], dez:'', nenner:'', rand:false, farbig:true, linie:true, mitLoesung:true, titelAn:true, anleitungAn:true };
+  var STANDARD = { fach:'', deutschArt:'', matheArt:'', zr:'', ops:[], reihen:[], eOps:[], dez:'', darst:'', bildN:'', nenner:'', rand:false, farbig:true, linie:true, mitLoesung:true, titelAn:true, anleitungAn:true };
   var st = { code:'', zeilen:{ englisch:[], franzoesisch:[], eigene:[] }, seed:Math.floor(Math.random() * 1e9) + 1, opt:Object.assign({}, STANDARD) };
   try { var o = JSON.parse(localStorage.getItem(OPT)); if (o) Object.assign(st.opt, o); } catch(x){}
   if (st.opt.matheArt === 'brueche') st.opt.matheArt = 'dezimal';   // «Brüche in Worten» gibt es nicht mehr; «Brüche» ist jetzt Bruch ↔ Dezimalzahl
@@ -241,7 +251,7 @@ function starte(bereich){
       });
     });
   }
-  radios('ptFach', 'fach'); radios('ptDeutsch', 'deutschArt'); radios('ptMathe', 'matheArt'); radios('ptZr', 'zr'); radios('ptDez', 'dez'); radios('ptNenner', 'nenner');
+  radios('ptFach', 'fach'); radios('ptDeutsch', 'deutschArt'); radios('ptMathe', 'matheArt'); radios('ptZr', 'zr'); radios('ptDez', 'dez'); radios('ptDarst', 'darst'); radios('ptBildN', 'bildN'); radios('ptNenner', 'nenner');
   haekchen('ptOps', 'ops'); haekchen('ptReihen', 'reihen', true); haekchen('ptEOps', 'eOps');
   [['#ptRand', 'rand'], ['#ptFarbig', 'farbig'], ['#ptLinie', 'linie'], ['#ptMitLoesung', 'mitLoesung']].forEach(function(x){
     $(x[0]).checked = !!st.opt[x[1]];
@@ -266,6 +276,7 @@ function starte(bereich){
   function teileZeigen(){
     [].forEach.call(bereich.querySelectorAll('.pt-teil'), function(d){ d.hidden = d.dataset.fach.split(' ').indexOf(st.opt.fach) < 0; });
     [].forEach.call(bereich.querySelectorAll('.pt-unter'), function(d){ d.hidden = d.dataset.mathe !== st.opt.matheArt; });
+    [].forEach.call(bereich.querySelectorAll('[data-darst]'), function(d){ d.hidden = d.dataset.darst !== st.opt.darst; });
     if (KOEPFE[st.opt.fach]) paarliste.zeigen();
   }
   teileZeigen();
@@ -281,7 +292,8 @@ function starte(bereich){
       if (o.matheArt === 'plusminus' && !o.ops.length) return tx('mindestens eine Rechenart');
       if (o.matheArt === 'einmaleins' && !o.reihen.length) return tx('mindestens eine Reihe');
       if (o.matheArt === 'einmaleins' && !o.eOps.length) return tx('mindestens eine Rechenart');
-      if (o.matheArt === 'dezimal' && !o.dez) return tx('die Nenner');
+      if (o.matheArt === 'dezimal' && !o.darst) return tx('die Darstellung der Brüche');
+      if (o.matheArt === 'dezimal' && !(o.darst === 'bild' ? o.bildN : o.dez)) return tx('die Nenner');
       if (o.matheArt === 'brueche' && !o.nenner) return tx('den grössten Nenner');
     }
     return '';
@@ -293,6 +305,7 @@ function starte(bereich){
       if (o.matheArt === 'plusminus') return Kern.plusMinus(o.ops, +o.zr, rnd);
       if (o.matheArt === 'einmaleins') return Kern.einmaleins(o.reihen, o.eOps);
       // Brüche: so viele wie nötig, reihum über die Nenner (sonst wären es fast nur Hundertstel)
+      if (o.matheArt === 'dezimal' && o.darst === 'bild') return KK.bruchBilder(+o.bildN, Math.max(40, (bedarf || 0) + 8), rnd);
       if (o.matheArt === 'dezimal') return KK.dezimal(+o.dez, '.', 'echt', Math.max(40, (bedarf || 0) + 8), rnd);
       return KK.brueche(+o.nenner, 'echt', 999, rnd);
     }
@@ -306,7 +319,8 @@ function starte(bereich){
   /* Möglichkeiten, einen Text in ein Feld (Seite s) zu setzen: eine Zeile, zwei Zeilen an einem Leerzeichen, ein langes
      Wort mit Silbentrennung – je mit der grössten Schrift, die passt. Brüche übereinander. → [{ g, z, bruch }] */
   function varianten(t, s){
-    var m = /^(\d+)\/(\d+)$/.exec(t);
+    var m = /^(\d+)\/(\d+)$/.exec(t), bb = KK.BRUCH_BILD.exec(t);
+    if (bb) return [{ g:s * 0.3, bild:bb }];
     if (m) return [{ g:Math.min(s * 0.28, (s * 0.8) / (Math.max(m[1].length, m[2].length) * 0.62)), bruch:m }];
     var l = [{ g:Math.min(s * 0.3, s * 0.86 / (breite(t, 100) / 100)), z:[t] }], w = t.split(' ');
     var zwei = function(a, b){ return { g:Math.min(s * 0.26, s * 0.86 / (Math.max(breite(a, 100), breite(b, 100)) / 100)), z:[a, b] }; };
@@ -328,6 +342,7 @@ function starte(bereich){
   function feldText(x, y, s, t, g){
     var l = varianten(t, s), v = l[0];
     if (!v.bruch && v.g < g - 0.01) v = l.filter(function(x2){ return x2.g >= g - 0.01; })[0] || l.reduce(function(a, b2){ return b2.g > a.g ? b2 : a; });
+    if (v.bild) return KK.bruchBild(x, y, s * 0.34, +v.bild[1], +v.bild[2], TINTE);
     if (v.bruch){
       var m = v.bruch, n = Math.max(m[1].length, m[2].length);
       return '<text x="' + f1(x) + '" y="' + f1(y - g * 0.18) + '" font-size="' + f1(g) + '" font-weight="600" text-anchor="middle" fill="' + TINTE + '">' + m[1] + '</text>' +

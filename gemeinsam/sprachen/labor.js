@@ -172,4 +172,14 @@ Labor.woerter('labor', {
   'Rad {r} hat kein «{c}».': ['Wheel {r} has no «{c}».', 'La roue {r} n’a pas de « {c} ».'],
   '🔒 Lässt sich am Buchstabenschloss einstellen (Rad 5 auf «–»).': ['🔒 Can be set on the letter lock (wheel 5 on «–»).', '🔒 Peut être réglé sur le cadenas à lettres (roue 5 sur « – »).'],
   '🔒 Lässt sich am Buchstabenschloss einstellen.': ['🔒 Can be set on the letter lock.', '🔒 Peut être réglé sur le cadenas à lettres.'],
+  // Brüche als Zahl oder Bild (Verbinderätsel, Domino, Mosaik)
+  'Darstellung': ['Display', 'Présentation'],
+  'Darstellung der Brüche': ['How fractions are shown', 'Présentation des fractions'],
+  'Bruch ↔ Dezimalzahl': ['Fraction ↔ decimal', 'Fraction ↔ nombre décimal'],
+  'Bruch ↔ Bild': ['Fraction ↔ picture', 'Fraction ↔ image'],
+  'Halbe bis Sechstel': ['halves to sixths', 'des demis aux sixièmes'],
+  'bis Zehntel': ['up to tenths', 'jusqu’aux dixièmes'],
+  'bis Zwölftel': ['up to twelfths', 'jusqu’aux douzièmes'],
+  'Bruch und Bild, z. B. 3/4 und ein Kreis mit 4 gleichen Teilen, 3 davon gefärbt. Hier gibt es alle Nenner, auch Drittel, Sechstel, Siebtel und Neuntel – nur Brüche kleiner als 1.': ['Fraction and picture, e.g. 3/4 and a circle with 4 equal parts, 3 of them coloured. All denominators are possible here, also thirds, sixths, sevenths and ninths – only fractions smaller than 1.', 'Fraction et image, p. ex. 3/4 et un cercle à 4 parts égales, dont 3 colorées. Ici, tous les dénominateurs sont possibles, aussi les tiers, sixièmes, septièmes et neuvièmes – seulement des fractions plus petites que 1.'],
+  'die Darstellung der Brüche': ['how the fractions are shown', 'la présentation des fractions'],
 });

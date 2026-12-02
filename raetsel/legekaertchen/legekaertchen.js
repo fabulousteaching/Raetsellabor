@@ -156,6 +156,9 @@ var FAECHER = [['deutsch', SPRACHFACH], ['mathe', tx('Mathe')], ['englisch', Lab
 // Lustige Worttrennungen gibt es nur auf Deutsch
 var DEUTSCH = (Labor.sprache === 'de' ? [['trennung', tx('Lustige Worttrennungen')]] : []).concat([['reime', tx('Reimwörter')], ['mehrzahl', tx('Einzahl – Mehrzahl')], ['gegenteile', tx('Gegenteile')]]);
 var MATHE = [['plusminus', tx('Plus & Minus')], ['einmaleins', tx('Einmaleins')], ['dezimal', tx('Brüche')], ['vorsilben', tx('Vorsilben (kilo, milli …)')]];
+// Brüche als Zahl (Bruch ↔ Dezimalzahl, nur abbrechende) oder als Bild (Bruch ↔ Kreis, alle Nenner bis 12)
+var DARSTELLUNG = [['zahl', tx('Bruch ↔ Dezimalzahl')], ['bild', tx('Bruch ↔ Bild')]];
+var BILD_STUFEN = [['1', tx('Halbe bis Sechstel')], ['2', tx('bis Zehntel')], ['3', tx('bis Zwölftel')]];
 var BILDTHEMEN = [['tiere', tx('Tiere')], ['essen', tx('Essen')], ['fahrzeuge', tx('Fahrzeuge')], ['instrumente', tx('Instrumente')], ['gesichter', tx('Gesichter')], ['sport', tx('Sportgeräte')], ['gemischt', tx('gemischt')]];
 var KOEPFE = { englisch:[tx('Deutsch'), tx('Englisch'), tx('Körper = body')], franzoesisch:[tx('Deutsch'), tx('Französisch'), tx('Pferd = le cheval')], eigene:[tx('Wort'), tx('Partner'), tx('Albert = Einstein')] };
 var ABLENKER = [['keine', tx('keine')], ['wenige', tx('wenige')], ['viele', tx('viele')]];
@@ -186,7 +189,8 @@ function kartenInhalt(karte, farbe, z, linie){
       bild += '<text x="0" y="0" font-size="' + f1(z * 0.5) + '" text-anchor="middle" dominant-baseline="central" transform="translate(' + f1(px) + ' ' + f1(py) + ') rotate(' + (w + dreh) + ')">' + x.t + '</text>';
       return;
     }
-    var trafo = ' transform="translate(' + f1(px) + ' ' + f1(py) + ') rotate(' + w + ')"', bruch = BRUCH.exec(x.t);
+    var trafo = ' transform="translate(' + f1(px) + ' ' + f1(py) + ') rotate(' + w + ')"', bruch = BRUCH.exec(x.t), bb = window.KettenKern.BRUCH_BILD.exec(x.t);
+    if (bb){ t += '<g' + trafo + '>' + window.KettenKern.bruchBild(0, -z * 0.165, z * 0.1, +bb[1], +bb[2], TINTE) + '</g>'; return; }
     if (bruch){
       // Bruch übereinander: Nenner näher an der Kante, Zähler darüber (im gedrehten Bild)
       var g2 = z * 0.085, bw = Math.max(breite(bruch[1], g2), breite(bruch[2], g2)) + g2 * 0.4, ym = -z * 0.07 - 1.2 * g2;
@@ -236,8 +240,15 @@ var VORLAGE = '<div class="lk">' +
           tx('<p class="feld-label">Reihen</p><div class="lk-chips lk-reihen">') + kaestchen('lkReihen', [2, 3, 4, 5, 6, 7, 8, 9, 10].map(function(r){ return [r, r]; })) + '</div>' +
           tx('<p class="feld-label">Rechenarten</p><div class="lk-chips">') + kaestchen('lkEOps', [['mal', tx('Mal')], ['geteilt', tx('Geteilt')]]) + '</div></div>' +
         '<div class="lk-stufe lk-unter" data-mathe="dezimal">' +
-          tx('<p class="feld-label">Nenner</p><div class="lk-chips" role="radiogroup" aria-label="Nenner">') + chips('lkDez', [['1', tx('Halbe bis Zehntel')], ['2', tx('bis Hundertstel')], ['3', tx('bis Tausendstel')]]) + '</div>' +
-          tx('<p class="hinweis">Bruch und Dezimalzahl, z. B. 3/4 und 0.75: Halbe, Viertel, Fünftel und Zehntel – mit «bis Hundertstel» auch Achtel, Zwanzigstel, Fünfundzwanzigstel …</p></div>') +
+          tx('<p class="feld-label">Darstellung</p><div class="lk-chips" role="radiogroup" aria-label="Darstellung der Brüche">') + chips('lkDarst', DARSTELLUNG) + '</div>' +
+          '<div data-darst="zahl">' +
+            tx('<p class="feld-label">Nenner</p><div class="lk-chips" role="radiogroup" aria-label="Nenner">') + chips('lkDez', [['1', tx('Halbe bis Zehntel')], ['2', tx('bis Hundertstel')], ['3', tx('bis Tausendstel')]]) + '</div>' +
+            tx('<p class="hinweis">Bruch und Dezimalzahl, z. B. 3/4 und 0.75: Halbe, Viertel, Fünftel und Zehntel – mit «bis Hundertstel» auch Achtel, Zwanzigstel, Fünfundzwanzigstel …</p>') +
+          '</div>' +
+          '<div data-darst="bild">' +
+            tx('<p class="feld-label">Nenner</p><div class="lk-chips" role="radiogroup" aria-label="Nenner">') + chips('lkBildN', BILD_STUFEN) + '</div>' +
+            tx('<p class="hinweis">Bruch und Bild, z. B. 3/4 und ein Kreis mit 4 gleichen Teilen, 3 davon gefärbt. Hier gibt es alle Nenner, auch Drittel, Sechstel, Siebtel und Neuntel – nur Brüche kleiner als 1.</p>') +
+          '</div></div>' +
         tx('<p class="hinweis lk-unter" data-mathe="vorsilben">KILO | 1\'000, MILLI | 0.001, MEGA | 1\'000\'000 … – zehn Vorsilben.</p></div>') +
       tx('<div class="lk-stufe lk-teil" data-fach="bilder"><p class="feld-label">Bilder: Thema</p>') +
         tx('<div class="lk-chips" role="radiogroup" aria-label="Bilder">') + chips('lkBild', BILDTHEMEN) + '</div>' +
@@ -292,7 +303,7 @@ function starte(bereich){
   var $ = function(s){ return bereich.querySelector(s); }, aus = false, KK = window.KettenKern;
   var TAB = 'legekaertchen-eingaben', OPT = 'legekaertchen-einstellungen';
   // Keine Vorauswahl: Jede Stufe klappt erst auf, wenn in der Stufe darüber etwas gewählt ist
-  var STANDARD = { modus:'', fach:'', deutschArt:'', matheArt:'', zr:'', ops:[], reihen:[], eOps:[], dez:'', nenner:'', bild:'', ablenker:'',
+  var STANDARD = { modus:'', fach:'', deutschArt:'', matheArt:'', zr:'', ops:[], reihen:[], eOps:[], dez:'', darst:'', bildN:'', nenner:'', bild:'', ablenker:'',
     schnitt:'', farbig:true, linie:true, mitLoesung:true, titelAn:true, anleitungAn:true };
   var st = { code:'', zeilen:{ englisch:[], franzoesisch:[], eigene:[] }, seed:Math.floor(Math.random() * 1e9) + 1, opt:Object.assign({}, STANDARD) };
   try { var o = JSON.parse(localStorage.getItem(OPT)); if (o) Object.assign(st.opt, o); } catch(x){}
@@ -361,7 +372,7 @@ function starte(bereich){
       });
     });
   }
-  radios('lkFach', 'fach'); radios('lkDeutsch', 'deutschArt'); radios('lkMathe', 'matheArt'); radios('lkZr', 'zr'); radios('lkDez', 'dez'); radios('lkNenner', 'nenner');
+  radios('lkFach', 'fach'); radios('lkDeutsch', 'deutschArt'); radios('lkMathe', 'matheArt'); radios('lkZr', 'zr'); radios('lkDez', 'dez'); radios('lkDarst', 'darst'); radios('lkBildN', 'bildN'); radios('lkNenner', 'nenner');
   radios('lkBild', 'bild'); radios('lkAblenker', 'ablenker');
   haekchen('lkOps', 'ops'); haekchen('lkReihen', 'reihen', true); haekchen('lkEOps', 'eOps');
   [['#lkFarbig', 'farbig'], ['#lkLinie', 'linie'], ['#lkMitLoesung', 'mitLoesung']].forEach(function(x){
@@ -404,6 +415,7 @@ function starte(bereich){
   function teileZeigen(){
     [].forEach.call(bereich.querySelectorAll('.lk-teil'), function(d){ d.hidden = d.dataset.fach.split(' ').indexOf(st.opt.fach) < 0; });
     [].forEach.call(bereich.querySelectorAll('.lk-unter'), function(d){ d.hidden = d.dataset.mathe !== st.opt.matheArt; });
+    [].forEach.call(bereich.querySelectorAll('[data-darst]'), function(d){ d.hidden = d.dataset.darst !== st.opt.darst; });
     [].forEach.call(bereich.querySelectorAll('[data-deutsch]'), function(d){ d.hidden = d.dataset.deutsch !== st.opt.deutschArt; });
     $('#lkAblenkerInfo').textContent = st.opt.ablenker ? tx('Ablenker sind Wörter ohne Partner – so sieht man nicht sofort, welche Kanten aussen liegen.') : tx('Noch nichts gewählt: ohne Ablenker. Ablenker sind Wörter ohne Partner – so sieht man nicht sofort, welche Kanten aussen liegen.');
     if (KOEPFE[st.opt.fach]) paarliste.zeigen();
@@ -423,7 +435,8 @@ function starte(bereich){
       if (o.matheArt === 'plusminus' && !o.ops.length) return tx('mindestens eine Rechenart');
       if (o.matheArt === 'einmaleins' && !o.reihen.length) return tx('mindestens eine Reihe');
       if (o.matheArt === 'einmaleins' && !o.eOps.length) return tx('mindestens eine Rechenart');
-      if (o.matheArt === 'dezimal' && !o.dez) return tx('die Nenner');
+      if (o.matheArt === 'dezimal' && !o.darst) return tx('die Darstellung der Brüche');
+      if (o.matheArt === 'dezimal' && !(o.darst === 'bild' ? o.bildN : o.dez)) return tx('die Nenner');
       if (o.matheArt === 'brueche' && !o.nenner) return tx('den grössten Nenner');
     }
     return '';
@@ -436,6 +449,7 @@ function starte(bereich){
       var gleich = function(p){ return { a:p.a, b:'= ' + p.b }; };
       if (o.matheArt === 'plusminus') return KK.plusMinus(o.ops, +o.zr, anzahl, rnd).map(gleich);
       if (o.matheArt === 'einmaleins') return KK.einmaleins(o.reihen, o.eOps, anzahl, rnd).map(gleich);
+      if (o.matheArt === 'dezimal' && o.darst === 'bild') return KK.bruchBilder(+o.bildN, anzahl, rnd);
       if (o.matheArt === 'dezimal') return KK.dezimal(+o.dez, '.', 'echt', anzahl, rnd);
       if (o.matheArt === 'brueche') return KK.brueche(+o.nenner, 'echt', anzahl, rnd);
       return Kern.vorsilben();
