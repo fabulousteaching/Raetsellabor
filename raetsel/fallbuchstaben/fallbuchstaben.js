@@ -122,6 +122,7 @@ var VORLAGE = '<div class="fb">' +
       tx('<button type="button" class="btn klein" id="fbNeu" title="Andere Buchstaben fallen herunter">Neu mischen</button>') +
       '<span class="abstand"></span>' + Labor.blattSchalterHtml() +
       tx('<label><input type="checkbox" id="fbMitLoesung"> mit Lösungsblatt</label>') +
+      Digital.knopfHtml('fbDigital') +
       tx('<button type="button" class="btn klein primary" id="fbPdf">PDF herunterladen</button>') +
       tx('<button type="button" class="btn klein primary" id="fbHerunterladen" hidden title="Als HTML-Datei speichern, öffnen und drucken">Arbeitsblatt herunterladen</button>') +
     '</div>' +
@@ -255,7 +256,7 @@ function starte(bereich){
     var anzahl = !m || !n ? 0 : o.menge === 'zahl' ? Math.max(1, Math.min(st.zahl, n)) : Math.max(1, Math.round(n * m[2]));
     $('#fbMengeInfo').textContent = m && n ? tx('{a} von {n} Buchstaben fallen herunter.', { a:anzahl, n:n }) + (o.menge === 'zahl' && st.zahl > n ? ' ' + tx('(Mehr hat der Satz nicht.)') : '') : '';
     var fehlt = !n ? tx('Schreib links einen Satz oder lass dir einen vorschlagen.') : !o.schreib ? tx('Wähle links, ob die Buchstaben im Raster GROSS oder wie geschrieben stehen.') : !m ? tx('Wähle links, wie viele Buchstaben herunterfallen.') : '';
-    ['#fbPdf', '#fbHerunterladen', '#fbZeigeLoesung', '#fbNeu'].forEach(function(s){ $(s).disabled = !!fehlt; });
+    ['#fbPdf', '#fbDigital', '#fbHerunterladen', '#fbZeigeLoesung', '#fbNeu'].forEach(function(s){ $(s).disabled = !!fehlt; });
     if (fehlt){ F = null; $('#fbBlatt').hidden = true; $('#fbBlatt').innerHTML = ''; $('#fbLoesung').parentNode.hidden = true; meldung('info', '<p>' + fehlt + '</p>'); return; }
     meldung(''); $('#fbBlatt').hidden = false; $('#fbLoesung').parentNode.hidden = false;
     var R = Kern.zeilen(W, breite, o.trennen);
@@ -278,6 +279,24 @@ function starte(bereich){
   function fehler(t){ meldung('fehler', '<p>' + esc(t) + '</p>'); }
   function dateiname(){ var w = st.satz.trim().split(/\s+/).slice(0, 3).join(' '); return Labor.pdfName('Fallende-Buchstaben', w); }
   Labor.pdfKnopf($('#fbPdf'), function(){ return F && { blaetter:blaetter(), name:dateiname() }; }, fehler);
+  /* Digital lösen: jedes leere Feld im Raster (dort fehlt ein gefallener Buchstabe) wird ein Eingabefeld. Das Raster ist
+     ein SVG im Massstab 1:1 (viewBox mit 2 px Rand): Feldgrösse = (Breite − 4) / Spalten. «ß» als Lösung «SS» (gilt dort
+     als gleich): In einem Feld für ein Zeichen würde aus dem getippten «ß» beim Grossschreiben nur «S». */
+  Digital.knopf($('#fbDigital'), function(){
+    if (!F) return null;
+    var f = F, satz = $('#fbLoesung .fb-loesung-text');   // der Satz, wie er auf dem Lösungsblatt steht
+    return { blatt:$('#fbBlatt'), art:'fallbuchstaben', titel:tx('Fallende Buchstaben'), erfolg:satz ? satz.textContent : '',
+      messen:function(kopie, rechteck){
+        var svg = kopie.querySelector('.fb-svg'), felder = [];
+        if (!svg || !f.raster.length) return { felder:felder };
+        var R = rechteck(svg), vb = svg.viewBox.baseVal, c = (vb.width - 4) / f.raster[0].length, kx = R[2] / vb.width, ky = R[3] / vb.height;
+        function rund(v){ return Math.round(v * 10) / 10; }
+        f.raster.forEach(function(z, zr){ z.forEach(function(zelle, sp){
+          if (zelle && zelle.f) felder.push({ r:[rund(R[0] + (sp * c - vb.x) * kx), rund(R[1] + (zr * c - vb.y) * ky), rund(c * kx), rund(c * ky)], l:zelle.z === 'ß' ? 'SS' : zelle.z });
+        }); });
+        return { felder:felder };
+      } };
+  }, fehler);
   var speicherOrt = null;
   if (Labor.imArtefakt()){
     $('#fbPdf').hidden = true;

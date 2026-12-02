@@ -223,6 +223,7 @@ var VORLAGE = '<div class="em">' +
       '<span class="abstand"></span>' +
       Labor.blattSchalterHtml() +
       tx('<label><input type="checkbox" id="emMitLoesung"> mit Lösungsblatt</label>') +
+      Digital.knopfHtml('emDigital') +
       tx('<button type="button" class="btn klein primary" id="emPdf">PDF herunterladen</button>') +
       tx('<button type="button" class="btn klein primary" id="emHerunterladen" hidden title="Als HTML-Datei speichern, öffnen und drucken">Arbeitsblatt herunterladen</button>') +
     '</div>' +
@@ -374,7 +375,7 @@ function starte(bereich){
   function zeichnen(){
     var blatt = $('#emBlatt'), loes = $('#emLoesung'), o = st.opt, titel = st.titel.trim() || tx('Emoji-Rechnen'), klasse = rasterKlasse();
     blatt.classList.remove('zeige-loesung');
-    ['#emNeu', '#emZeigeLoesung', '#emLeeren', '#emPdf', '#emHerunterladen'].forEach(function(s){ $(s).disabled = !raetsel.length; });
+    ['#emNeu', '#emZeigeLoesung', '#emLeeren', '#emPdf', '#emDigital', '#emHerunterladen'].forEach(function(s){ $(s).disabled = !raetsel.length; });
     if (!raetsel.length){
       blatt.innerHTML = ''; loes.innerHTML = '';
       if (mitCode() && zielZiffern().some(function(z){ return z === ''; })) meldung('info', tx('<p>Gib links alle Zielziffern ein.</p>'));
@@ -419,6 +420,26 @@ function starte(bereich){
   window.addEventListener('beforeprint', druckVorbereiten);
   Labor.pdfKnopf($('#emPdf'), function(){ return raetsel.length && { blaetter:[$('#emBlatt'), st.opt.mitLoesung && $('#emLoesung')], name:Labor.pdfName('Emoji-Rechnen', st.titel) }; },
     function(t){ meldung('fehler', '<p>' + esc(t) + '</p>'); });
+  /* Digital lösen: die Hilfsfelder (falls auf dem Blatt), das Ergebnisfeld jedes Rätsels und beim Code die Code-Kästchen
+     werden Eingabefelder – der Reihe nach: zuerst die Werte der Emojis, dann das Ergebnis. Ohne Hilfsfelder gibt es den
+     Stift, damit man sich die Werte notieren kann. */
+  Digital.knopf($('#emDigital'), function(){
+    if (!raetsel.length) return null;
+    var R = raetsel.slice(), ergebnisse = R.map(function(r){ return r.schluss.r; });
+    return { blatt:$('#emBlatt'), art:'emoji-rechnen', titel:st.titel.trim() || tx('Emoji-Rechnen'),
+      erfolg:mitCode() ? tx('Code:') + ' ' + ergebnisse.join('') : tx('Lösung:') + ' ' + ergebnisse.join(' · '), stift:!st.opt.hilfe,
+      messen:function(kopie, rechteck){
+        var felder = [];
+        [].forEach.call(kopie.querySelectorAll('.em-raetsel'), function(sec){
+          var r = R[+sec.dataset.i], a = sec.querySelector('.em-frage');
+          if (!r) return;
+          [].forEach.call(sec.querySelectorAll('.em-hfeld'), function(f, k){ felder.push({ r:rechteck(f), l:String(r.werte[k]) }); });
+          if (a) felder.push({ r:rechteck(a), l:String(r.schluss.r) });
+        });
+        [].forEach.call(kopie.querySelectorAll('.em-code-feld'), function(f){ var r = R[+f.dataset.i]; if (r) felder.push({ r:rechteck(f), l:String(r.schluss.r) }); });
+        return { felder:felder };
+      } };
+  }, function(t){ meldung('fehler', '<p>' + esc(t) + '</p>'); });
   var speicherOrt = null;
   if (Labor.imArtefakt()){ $('#emPdf').hidden = true; Labor.claude('downloads').then(function(d){ if (!d || aus) return; speicherOrt = d; $('#emHerunterladen').hidden = false; }); }
   function sauber(el){

@@ -197,6 +197,7 @@ var VORLAGE = '<div class="sd">' +
       tx('<button type="button" class="btn klein" id="sdZeigeLoesung" aria-pressed="false">Lösung zeigen</button>') +
       '<span class="abstand"></span>' + Labor.blattSchalterHtml() +
       tx('<label><input type="checkbox" id="sdMitLoesung"> mit Lösungsblatt</label>') +
+      Digital.knopfHtml('sdDigital') +
       tx('<button type="button" class="btn klein primary" id="sdPdf">PDF herunterladen</button>') +
       tx('<button type="button" class="btn klein primary" id="sdHerunterladen" hidden title="Als HTML-Datei speichern, öffnen und drucken">Arbeitsblatt herunterladen</button>') +
     '</div>' +
@@ -393,6 +394,22 @@ function starte(bereich){
   window.addEventListener('beforeprint', druckVorbereiten);
   function fehlerMeldung(t){ meldung('fehler', '<p>' + esc(t) + '</p>'); }
   Labor.pdfKnopf($('#sdPdf'), function(){ return E && { blaetter:[$('#sdBlatt'), st.opt.mitLoesung && $('#sdLoesung')], name:Labor.pdfName('Sudoku', Z.join('')) }; }, fehlerMeldung);
+  /* Digital lösen: jedes leere Feld im Gitter wird ein Eingabefeld (Zahl – beim Emoji-Sudoku das Zeichen aus der Legende,
+     wie es die Anleitung auf dem Blatt erlaubt), dazu die Kästchen für den Code, wenn sie auf dem Blatt stehen */
+  Digital.knopf($('#sdDigital'), function(){
+    if (!E || !CP) return null;
+    var e = E, z = Z.slice(), zeichen = {};
+    (CP.legende || []).forEach(function(l){ zeichen[l.sym] = l.zeichen; });
+    function loesung(v){ return themaEmojis ? String(zeichen[v] || '') : String(v); }
+    return { blatt:$('#sdBlatt'), art:'sudoku', titel:tx('Sudoku'), erfolg:tx('Code:') + ' ' + z.join(''),
+      anleitung:themaEmojis && !st.opt.anleitungAn ? tx('Schreibe in jedes leere Feld das Zeichen, das die Legende für das Bild angibt.') : '',
+      messen:function(kopie, rechteck){
+        var felder = [];
+        [].forEach.call(kopie.querySelectorAll('.sd-gitter .sd-feld'), function(f, i){ if (!e.raetsel[i] && e.loesung[i]) felder.push({ r:rechteck(f), l:loesung(e.loesung[i]) }); });
+        [].forEach.call(kopie.querySelectorAll('.sd-codefeld'), function(f, q){ if (z[q]) felder.push({ r:rechteck(f), l:z[q] }); });
+        return { felder:felder };
+      } };
+  }, fehlerMeldung);
   var speicherOrt = null;
   if (Labor.imArtefakt()){
     $('#sdPdf').hidden = true;

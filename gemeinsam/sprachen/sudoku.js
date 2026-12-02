@@ -79,5 +79,7 @@ Labor.woerter('sudoku', {
   'Die Felder mit den Nummern ergeben der Reihe nach den Code.': ['The numbered squares give the code in order.', 'Les cases numérotées donnent le code dans l’ordre.'],
   'Die farbigen Felder ergeben den Code – in der Reihenfolge der Farben unten.': ['The coloured squares give the code – in the order of the colours below.', 'Les cases colorées donnent le code – dans l’ordre des couleurs en dessous.'],
   'Die markierten Felder ergeben den Code – in der Reihenfolge der Nummern und Farben unten.': ['The marked squares give the code – in the order of the numbers and colours below.', 'Les cases marquées donnent le code – dans l’ordre des numéros et couleurs en dessous.'],
-  'Die Legende übersetzt sie in die Zeichen des Codes.': ['The key turns them into the characters of the code.', 'La légende les traduit en signes du code.']
+  'Die Legende übersetzt sie in die Zeichen des Codes.': ['The key turns them into the characters of the code.', 'La légende les traduit en signes du code.'],
+  // Digital lösen
+  'Schreibe in jedes leere Feld das Zeichen, das die Legende für das Bild angibt.': ['In each empty square, type the character that the key gives for the picture.', 'Dans chaque case vide, écris le signe que la légende donne pour l’image.']
 });

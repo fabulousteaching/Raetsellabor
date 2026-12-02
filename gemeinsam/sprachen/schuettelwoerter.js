@@ -29,5 +29,7 @@ Labor.woerter('schuettelwoerter', {
   'Der erste Buchstabe stimmt schon.': ['The first letter is already correct.', 'La première lettre est déjà juste.'],
   'Schüttelwörter:': ['Word Scramble:', 'Mots mélangés :'],
   'Schüttelwörter – Seite': ['Word Scramble – page', 'Mots mélangés – page'],
-  'Schüttelwörter – Lösung': ['Word Scramble – Solution', 'Mots mélangés – Solution']
+  'Schüttelwörter – Lösung': ['Word Scramble – Solution', 'Mots mélangés – Solution'],
+  // Digital lösen
+  'Für «Digital lösen» sind es zu viele Wörter. Lass einige weg oder verteile sie auf zwei Rätsel.': ['Too many words for “Solve digitally”. Leave some out or split them into two puzzles.', 'Trop de mots pour « Résoudre en ligne ». Enlève-en quelques-uns ou répartis-les sur deux énigmes.']
 });

@@ -57,6 +57,7 @@ var VORLAGE = '<div class="sw">' +
       tx('<button type="button" class="btn klein" id="swNeu" title="Die Buchstaben neu schütteln">Neu schütteln</button>') +
       '<span class="abstand"></span>' + Labor.blattSchalterHtml() +
       tx('<label><input type="checkbox" id="swMitLoesung"> mit Lösungsblatt</label>') +
+      Digital.knopfHtml('swDigital') +
       tx('<button type="button" class="btn klein primary" id="swPdf">PDF herunterladen</button>') +
       tx('<button type="button" class="btn klein primary" id="swHerunterladen" hidden title="Als HTML-Datei speichern, öffnen und drucken">Arbeitsblatt herunterladen</button>') +
     '</div>' +
@@ -142,7 +143,7 @@ function starte(bereich){
     $('#wortInfo').innerHTML = z.join(' · ');
     $('#wortZaehler').textContent = W.gut.length ? String(W.gut.length) : '';
     var fehlt = !W.gut.length ? tx('Gib links einige Wörter ein oder lass sie zum Thema vorschlagen.') : !o.schreib ? tx('Wähle links, ob die Schüttelwörter klein oder GROSS geschrieben sind.') : '';
-    ['#swPdf', '#swHerunterladen', '#swZeigeLoesung', '#swNeu'].forEach(function(s){ $(s).disabled = !!fehlt; });
+    ['#swPdf', '#swDigital', '#swHerunterladen', '#swZeigeLoesung', '#swNeu'].forEach(function(s){ $(s).disabled = !!fehlt; });
     if (fehlt){ R = null; $('#swSeiten').innerHTML = ''; $('#swLoesung').parentNode.hidden = true; meldung('info', '<p>' + fehlt + '</p>'); return; }
     meldung(''); $('#swLoesung').parentNode.hidden = false;
     var rnd = Kern.zufall(st.seed), nicht = [];
@@ -212,6 +213,30 @@ function starte(bereich){
   window.addEventListener('beforeprint', druckVorbereiten);
   function fehler(t){ meldung('fehler', '<p>' + esc(t) + '</p>'); }
   Labor.pdfKnopf($('#swPdf'), function(){ return R && { blaetter:blaetter(), name:Labor.pdfName('Schuettelwoerter', st.titel) }; }, fehler);
+  /* Digital lösen: Mit Kästchen wird jedes Kästchen ein Eingabefeld (ein Buchstabe der Lösung; «ß» als «SS», sonst würde
+     aus dem getippten «ß» beim Grossschreiben im Feld nur «S»), ohne Kästchen gibt es
+     unter dem Bild ein Antwortfeld je Wort (Frage = Nummer und Schüttelwort). Bei mehreren Seiten kommen alle Seiten
+     untereinander ins Bild – höchstens drei (sonst wird das Bild zu hoch), ohne Kästchen höchstens 40 Wörter. */
+  Digital.knopf($('#swDigital'), function(){
+    if (!R) return null;
+    var liste = R.slice(), seiten = bereich.querySelectorAll('#swSeiten .sw-blatt'), titel = st.titel.trim();
+    if (!seiten.length) return null;
+    if (seiten.length > 3 || (!st.opt.kaestchen && liste.length > 40)){ fehler(tx('Für «Digital lösen» sind es zu viele Wörter. Lass einige weg oder verteile sie auf zwei Rätsel.')); return null; }
+    var a = { blatt:seiten.length > 1 ? $('#swSeiten') : seiten[0], art:'schuettelwoerter', titel:titel ? tx('Schüttelwörter: ') + titel : tx('Schüttelwörter') };
+    if (st.opt.kaestchen) a.messen = function(kopie, rechteck){
+      var felder = [];
+      [].forEach.call(kopie.querySelectorAll('.sw-zeile'), function(z, i){
+        var e = liste[i]; if (!e) return;
+        var b = []; e.teile.forEach(function(p){ if (p.wort) b = b.concat(Array.from(p.t)); });
+        [].forEach.call(z.querySelectorAll('.sw-kaestchen'), function(k, j){ if (b[j]) felder.push({ r:rechteck(k), l:b[j] === 'ß' ? 'SS' : b[j] }); });
+      });
+      return { felder:felder };
+    };
+    else a.antworten = liste.map(function(e, i){
+      return { frage:(i + 1) + '. ' + e.teile.map(function(p){ return p.wort ? p.b.join('') : /-/.test(p.t) ? '-' : ' '; }).join(''), loesung:e.loesung, art:'text' };
+    });
+    return a;
+  }, fehler);
   var speicherOrt = null;
   if (Labor.imArtefakt()){
     $('#swPdf').hidden = true;

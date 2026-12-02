@@ -113,7 +113,7 @@ var DigitalSpiel = (function(){
         else if (richtung === 'h' && !h && v) richtung = 'v';
         else if (richtung === 'v' && !v && h) richtung = 'h';
         aktiv = f; markiereWort();
-        setTimeout(function(){ if (document.activeElement === inp) try { inp.select(); } catch(e){} }, 0);
+        var vorher = inp.value; setTimeout(function(){ if (document.activeElement === inp && inp.value === vorher) try { inp.select(); } catch(e){} }, 0);   // nicht, wenn schon getippt wurde
       });
       inp.addEventListener('click', function(){
         // nochmals tippen: Richtung wechseln
@@ -121,7 +121,7 @@ var DigitalSpiel = (function(){
         if (letzterTipp && h && v){ richtung = richtung === 'h' ? 'v' : 'h'; markiereWort(); letzterTipp = 0; }
       });
       inp.addEventListener('input', function(){
-        var v = inp.value.toUpperCase();
+        var v = inp.value.replace(/ß/g, 'ẞ').toUpperCase();   // «ß» bleibt ein Zeichen (sonst «SS» und nur noch «S»)
         if (f.l.length <= 1) v = v.replace(/\s/g, '').slice(-1);
         inp.value = v; inp.classList.remove('falsch');
         (stand.felder || (stand.felder = []))[f.i] = v; speichern();
@@ -365,7 +365,7 @@ var DigitalSpiel = (function(){
       });
       if (!fertigPruefen()){
         var falsch = felder.filter(function(f){ return f.input.classList.contains('falsch'); }).length;
-        statusEl.textContent = (falsch ? T.felderFalsch.replace('{n}', falsch) + ' ' : '') + T.nochNicht;
+        statusEl.textContent = (falsch ? (falsch === 1 ? T.felderFalsch1 : T.felderFalsch).replace('{n}', falsch) + ' ' : '') + T.nochNicht;
         statusEl.className = 'status hinweis';
       }
     }
@@ -377,8 +377,8 @@ var DigitalSpiel = (function(){
     }
     function zeigeStatus(){
       var t = [];
-      if (W) t.push(T.woerter.replace('{a}', gefunden.length).replace('{b}', W.woerter.length));
-      if (felder.length){ var v = felder.filter(function(f){ return f.input.value.trim(); }).length; t.push(T.felder.replace('{a}', v).replace('{b}', felder.length)); }
+      if (W) t.push((W.woerter.length === 1 ? T.woerter1 : T.woerter).replace('{a}', gefunden.length).replace('{b}', W.woerter.length));
+      if (felder.length){ var v = felder.filter(function(f){ return f.input.value.trim(); }).length; t.push((felder.length === 1 ? T.felder1 : T.felder).replace('{a}', v).replace('{b}', felder.length)); }
       if (G && wegFertig()) t.push(T.zielErreicht);
       statusEl.textContent = t.join(' · '); statusEl.className = 'status';
     }
