@@ -1111,8 +1111,10 @@ var LISTE = [];
 SCHRIFTEN.forEach(function(x){
   var g = gruppeVon(x[0]);
   if (!g) LISTE.push(x);
-  else if (!LISTE.some(function(y){ return y[0] === g; })) LISTE.push([g, GRUPPEN[g].name, GRUPPEN[g].text]);   // die Gruppe steht dort, wo ihre erste Schrift stand
+  else if (!LISTE.some(function(y){ return y[0] === g; })) LISTE.push([g, GRUPPEN[g].name, GRUPPEN[g].text]);   // eine Gruppe erscheint nur einmal
 });
+// Übersicht alphabetisch nach dem Namen in der gewählten Sprache (Gruppen samt ihren Unterarten als ein Eintrag)
+LISTE.sort(function(a, b){ return a[1].localeCompare(b[1], Labor.sprache, { sensitivity:'base' }); });
 function schriftName(art, o){ var s = SCHRIFTEN.filter(function(x){ return x[0] === art; })[0]; return art === 'caesar' ? tx('{s} um {n}', { s:s[1], n:o.verschiebung }) : s[1]; }
 
 var VORLAGE = '<div class="gs">' +
@@ -1157,10 +1159,11 @@ var VORLAGE = '<div class="gs">' +
         tx('<p class="hinweis">Je weniger sichtbar ist, desto schwieriger. Der obere Teil ist meist leichter zu lesen als der untere.</p>') +
       '</div>' +
       '<div class="gs-caesar" id="gsKoord">' +
-        tx('<p class="feld-label">Beschriftung der Achsen</p>') + '<div class="opt-raster gs-koord-wahl">' +
-        [['gsKoordX', tx('Waagrecht (zuerst)')], ['gsKoordY', tx('Senkrecht (danach)')]].map(function(a){
-          return '<label for="' + a[0] + '">' + a[1] + '</label><select id="' + a[0] + '">' + Object.keys(Kern.KOORD).map(function(k){ var K = Kern.KOORD[k];
-            return '<option value="' + k + '">' + tx(K.name) + (K.farbe ? '' : ' (' + K.werte.join(' ') + ')') + '</option>'; }).join('') + '</select>'; }).join('') + '</div>' +
+        // beide Achsen gleich beschriftet: Zahlen, Buchstaben, Emojis oder Farbpunkte
+        tx('<p class="feld-label">Beschriftung der beiden Achsen</p><div class="gs-chips gs-koord-wahl" role="radiogroup" aria-label="Beschriftung der beiden Achsen">') +
+          Object.keys(Kern.KOORD).map(function(k){ var K = Kern.KOORD[k];
+            return '<label><input type="radio" name="gsKoordArt" value="' + k + '"><span>' + tx(K.name) + ' <i class="gs-koord-muster" aria-hidden="true">' +
+              K.werte.map(function(v){ return K.farbe ? '<b style="background:' + v + '"></b>' : v; }).join(K.farbe ? '' : ' ') + '</i></span></label>'; }).join('') + '</div>' +
         tx('<p class="hinweis">Wie im Koordinatensystem kommt zuerst der Wert waagrecht (Spalte), dann der Wert senkrecht (Zeile).</p>') +
       '</div>' +
       '<div class="gs-caesar" id="gsSegment">' +
@@ -1398,10 +1401,12 @@ function starte(bereich){
   function halbAnteilZeigen(){ $('#gsHalbAnteil').value = String(Math.round(Kern.halbAnteil(st.opt) * 100)); $('#gsHalbAnteilWert').textContent = Math.round(Kern.halbAnteil(st.opt) * 100) + ' %'; }
   halbAnteilZeigen();
   $('#gsHalbAnteil').addEventListener('input', function(){ st.opt.halbAnteil = +this.value; halbAnteilZeigen(); speichern(); alles(); });
-  // Koordinaten: Beschriftung der Achsen
-  [['#gsKoordX', 'koordX'], ['#gsKoordY', 'koordY']].forEach(function(x){
-    $(x[0]).value = Kern.KOORD[st.opt[x[1]]] ? st.opt[x[1]] : 'zahlen';
-    $(x[0]).addEventListener('change', function(){ st.opt[x[1]] = this.value; speichern(); alles(); });
+  // Koordinaten: beide Achsen mit derselben Art beschriften
+  if (!Kern.KOORD[st.opt.koordX]) st.opt.koordX = 'zahlen';
+  st.opt.koordY = st.opt.koordX;
+  [].forEach.call(bereich.querySelectorAll('input[name="gsKoordArt"]'), function(r){
+    r.checked = r.value === (Kern.KOORD[st.opt.koordX] ? st.opt.koordX : 'zahlen');
+    r.addEventListener('change', function(){ if (!r.checked) return; st.opt.koordX = st.opt.koordY = r.value; speichern(); alles(); });
   });
   [['gsBinArt', 'binArt', 'ziffern'], ['gsHalbArt', 'halbArt', 'oben'], ['gsErpFarbe', 'erpFarbe', 'bunt']].forEach(function(x){
     [].forEach.call(bereich.querySelectorAll('input[name="' + x[0] + '"]'), function(r){

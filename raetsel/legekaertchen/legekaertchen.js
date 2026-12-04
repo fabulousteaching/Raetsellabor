@@ -263,7 +263,7 @@ var VORLAGE = '<div class="lk">' +
         LINIENFARBEN.map(function(f){ return '<label title="' + f[1] + '"><input type="radio" name="lkSchnitt" value="' + f[0] + '"><span style="background:' + f[0] + '"></span><b class="vh">' + f[1] + '</b></label>'; }).join('') +
         tx('<label class="lk-eigene" title="Eigene Farbe"><input type="color" id="lkSchnittEigen" value="#8A8079"><span>eigene</span></label></div>') +
       '<p class="hinweis" id="lkSchnittInfo"></p>' +
-      tx('<label class="opt"><input type="checkbox" id="lkFarbig"><span>Jede Figur in einer eigenen Farbe (so weiss man, welche Kärtchen zusammengehören)</span></label>') +
+      tx('<label class="opt"><input type="checkbox" id="lkFarbig"><span>Hintergrundfarbe: jede Figur in einer eigenen Farbe (so weiss man, welche Kärtchen zusammengehören – braucht mehr Tinte)</span></label>') +
       tx('<label class="opt"><input type="checkbox" id="lkLinie"><span>Linie für die Lösung</span></label>') +
       tx('<p class="hinweis">Die Kärtchen sind 5 × 10 cm gross, sechs auf einer Seite – in Originalgrösse (100 %) drucken.</p>') +
     '</div>' +
@@ -304,7 +304,7 @@ function starte(bereich){
   var TAB = 'legekaertchen-eingaben', OPT = 'legekaertchen-einstellungen';
   // Keine Vorauswahl: Jede Stufe klappt erst auf, wenn in der Stufe darüber etwas gewählt ist
   var STANDARD = { modus:'', fach:'', deutschArt:'', matheArt:'', zr:'', ops:[], reihen:[], eOps:[], dez:'', darst:'', bildN:'', nenner:'', bild:'', ablenker:'',
-    schnitt:'', farbig:true, linie:true, mitLoesung:true, titelAn:true, anleitungAn:true };
+    schnitt:'', farbig:false, linie:true, mitLoesung:true, titelAn:true, anleitungAn:true };
   var st = { code:'', zeilen:{ englisch:[], franzoesisch:[], eigene:[] }, seed:Math.floor(Math.random() * 1e9) + 1, opt:Object.assign({}, STANDARD) };
   try { var o = JSON.parse(localStorage.getItem(OPT)); if (o) Object.assign(st.opt, o); } catch(x){}
   if (st.opt.matheArt === 'brueche') st.opt.matheArt = 'dezimal';   // «Brüche in Worten» gibt es nicht mehr; «Brüche» ist jetzt Bruch ↔ Dezimalzahl

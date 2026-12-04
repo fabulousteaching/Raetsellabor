@@ -104,7 +104,9 @@ var Labor = (function(){
     if (l === SPRACHE) return;
     try { localStorage.setItem(SPRACH_SPEICHER, l); sessionStorage.setItem(SPRACH_WECHSEL, '1'); } catch(e){}
     var q = location.search.replace(/([?&])(lang|sprache)=[a-z]{2}&?/g, '$1').replace(/[?&]$/, '');
-    location.replace(location.pathname + q + location.hash);
+    // Gleiche Adresse (z. B. …/#suchsel): replace() spränge nur zur Marke, ohne neu zu laden – dann ausdrücklich neu laden
+    if (q === location.search) location.reload();
+    else location.replace(location.pathname + q + location.hash);
   }
   function sprachwahlHtml(klasse){
     return '<div class="sprachwahl ' + (klasse || '') + '" role="group" aria-label="' + esc(txL('Sprache')) + '">' + SPRACHEN.map(function(x){
@@ -123,6 +125,10 @@ var Labor = (function(){
   }
 
   function registriere(r){ liste.push(r); }
+  // Menü und Startseite: Generatoren alphabetisch nach dem Titel in der gewählten Sprache
+  function alphabetisch(){
+    return liste.slice().sort(function(a, b){ return titelVon(a).localeCompare(titelVon(b), SPRACHE, { sensitivity:'base' }); });
+  }
   function finde(id){ for (var i = 0; i < liste.length; i++) if (liste[i].id === id) return liste[i]; return null; }
   function esc(t){ return String(t).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
 
@@ -134,7 +140,7 @@ var Labor = (function(){
       '<li><a class="menue-link" href="#start" data-ziel=""><span class="sym" aria-hidden="true">' + HAUS + '</span>' +
       '<span><b>' + txL('Startseite') + '</b><small>' + txL('Was das Rätsellabor kann') + '</small></span></a></li></ul></div>' +
       '<div class="menue-gruppe"><p class="menue-titel">' + txL('Rätselgeneratoren') + '</p><ul class="menue-liste">';
-    liste.forEach(function(r){
+    alphabetisch().forEach(function(r){
       html += '<li><a class="menue-link" href="#' + r.id + '" data-ziel="' + r.id + '"><span class="sym" aria-hidden="true">' + r.symbol + '</span>' +
         '<span><b>' + esc(titelVon(r)) + '</b><small>' + esc(uebersetze(r.id, r.kurz)) + '</small></span></a></li>';
     });
@@ -157,7 +163,7 @@ var Labor = (function(){
   function vorschauBild(id, l){ return 'gemeinsam/vorschau/' + id + '.' + l + '.webp' + (VERSION ? '?v=' + VERSION : ''); }
   function baueStartseite(){
     var karten = '';
-    liste.forEach(function(r){
+    alphabetisch().forEach(function(r){
       // Suche: übersetzter und deutscher Titel, dazu frühere Namen (r.frueher), damit man den Generator auch unter dem alten Namen findet
       // Kachel: Beispielrätsel oben rechts (Bild aus gemeinsam/vorschau/<id>.<sprache>.webp, blendet nach unten und links aus),
       // darunter Titel, kurzer Erklärtext und Knopf
@@ -166,8 +172,6 @@ var Labor = (function(){
         '<span class="karte-text"><h3>' + esc(titelVon(r)) + '</h3><p>' + esc(uebersetze(r.id, r.kurz)) + '</p></span>' +
         '<span class="oeffnen">' + txL('Öffnen →') + '</span></a>';
     });
-    karten += '<div class="raetsel-karte bald"><span class="sym" aria-hidden="true">' + PLUS + '</span><h3>' + txL('Weitere Generatoren') + '</h3>' +
-      '<p>' + txL('Neue Rätselarten kommen Schritt für Schritt dazu. Sie erscheinen dann hier und im Menü.') + '</p></div>';
     $('#raetselKarten').innerHTML = karten;
     // Fehlt das Bild in der Sprache: deutsches Bild; fehlt auch das: nur das Symbol
     [].forEach.call(document.querySelectorAll('#raetselKarten .karte-bild img'), function(img){
@@ -186,9 +190,9 @@ var Labor = (function(){
   function sucheFiltern(){
     var feld = $('#sucheFeld'), q = titelSuche(feld.value), n = 0;
     [].forEach.call(document.querySelectorAll('#raetselKarten .raetsel-karte'), function(k){
-      var passt = k.hasAttribute('data-suche') ? !q || k.getAttribute('data-suche').indexOf(q) >= 0 : !q;   // «Weitere Generatoren» nur ohne Suche
+      var passt = !q || (k.getAttribute('data-suche') || '').indexOf(q) >= 0;
       k.hidden = !passt;
-      if (passt && k.hasAttribute('data-suche')) n++;
+      if (passt) n++;
     });
     $('#sucheWeg').hidden = !feld.value;
     $('#sucheLeer').hidden = n > 0;
@@ -323,7 +327,6 @@ var Labor = (function(){
   }
 
   var HAUS = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>';
-  var PLUS = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
 
   /* ---------- Helfer für alle Generatoren ---------- */
   // Läuft die Seite als Claude-Artefakt? Dort gibt es kein Drucken, dafür Download und Claude.

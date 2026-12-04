@@ -1,4 +1,4 @@
-/* Rätsellabor · Gegenlicht-Rätsel – nur aktiv, solange dieser Generator offen ist.
+/* Rätsellabor · Durchsicht – nur aktiv, solange dieser Generator offen ist.
    Gemeinsame Bausteine (Karten, Knöpfe, Eingabefelder, Meldungen) stehen in gemeinsam/labor.css.
    Blatt 703 Pixel breit (= 186 mm im PDF). Die Rückseite ist dieselbe Seite wie die Vorderseite, aber alles unsichtbar
    ausser den Zeichen und waagrecht gespiegelt – darum stimmen Umbruch und Lage überein. */
@@ -138,3 +138,5 @@
   .gl-vorne .gl-w,.gl-vorne .gl-w.an{background:none!important;box-shadow:none!important}
   body.mit-loesung .gl-loesungsblatt{display:block}
 }
+/* Lösungsblatt kurz sichtbar machen, um die Schriftgrösse einzupassen */
+.gl-loesungsblatt.gl-messen{display:block!important;position:absolute;visibility:hidden;pointer-events:none}

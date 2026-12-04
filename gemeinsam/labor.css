@@ -273,9 +273,6 @@ a.raetsel-karte:hover .karte-bild img{transform:scale(1.03)}
 .oeffnen{position:relative;z-index:1;align-self:flex-start;margin:4px 18px 18px;display:inline-flex;align-items:center;padding:8px 16px;border-radius:999px;background:var(--accent-soft);
   color:var(--accent-2);font-weight:650;font-size:.9rem;transition:background .15s,color .15s}
 a.raetsel-karte:hover .oeffnen{background:var(--accent);color:var(--auf-akzent)}
-.raetsel-karte.bald{justify-content:flex-start;min-height:0;padding:20px;gap:12px;background:transparent;border-style:dashed;border-color:var(--line-2);box-shadow:none;color:var(--muted)}
-.raetsel-karte.bald .sym{width:44px;height:44px;border-radius:11px;display:grid;place-items:center;background:#ECEFF3;color:var(--muted)}
-.raetsel-karte.bald h3{color:#4B5563}
 .schritte{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;counter-reset:schritt}
 .schritte li{counter-increment:schritt;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:start}
 .schritte li::before{content:counter(schritt);grid-row:span 2;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;

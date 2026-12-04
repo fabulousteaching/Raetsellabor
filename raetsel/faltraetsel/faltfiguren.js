@@ -197,14 +197,23 @@ var TINTE = '#1C2530', RUECK = '#E3F0FA';
 function f1(x){ return (Math.round(x * 100) / 100).toString(); }
 function pts(poly, T){ return poly.map(function(p){ var q = T ? Figuren.abb(T, p) : p; return f1(q[0]) + ',' + f1(q[1]); }).join(' '); }
 function matrix(T){ return 'matrix(' + T.map(f1).join(' ') + ')'; }
-/* Füllbuchstaben in einem Stück: Zeilen in zufälliger Richtung (wie die Stücke der Botschaft), gleiche Grösse */
-function fueller(P, rnd, B, vorrat){
-  var fs = P.fs * B, adv = VOR * fs, zh = ZEILE * fs, t = '', dreh = Math.floor(rnd() * 8) * 45;
+/* Füllbuchstaben in einem Stück: Zeilen in zufälliger Richtung (wie die Stücke der Botschaft), gleiche Grösse.
+   Nur Buchstaben, die (gedreht) im Rechteck um das Stück liegen – sonst wären es zehntausende Textelemente pro Blatt,
+   die das Zeichnen fürs PDF (besonders auf Tablets) zum Absturz bringen. poly: das Stück in Pixeln der Seite. */
+function fueller(P, rnd, B, vorrat, poly){
+  var fs = P.fs * B, adv = VOR * fs, zh = ZEILE * fs, t = '', dreh = Math.floor(rnd() * 8) * 45, c = B / 2;
+  var w = dreh * Math.PI / 180, cos = Math.cos(w), sin = Math.sin(w), rand = fs;
+  var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  (poly || [[0, 0], [B, B]]).forEach(function(p){ x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); });
+  x0 = Math.max(0, x0 - rand); y0 = Math.max(0, y0 - rand); x1 = Math.min(B, x1 + rand); y1 = Math.min(B, y1 + rand);
   for (var y = -B; y < 2 * B; y += zh) for (var x = -B + rnd() * adv; x < 2 * B; x += adv){
-    if (rnd() < 0.12) continue;
-    t += '<text x="' + f1(x) + '" y="' + f1(y) + '">' + esc(vorrat[Math.floor(rnd() * vorrat.length)]) + '</text>';
+    var leer = rnd() < 0.12, z = vorrat[Math.floor(rnd() * vorrat.length)];
+    if (leer) continue;
+    var X = c + (x - c) * cos - (y - c) * sin, Y = c + (x - c) * sin + (y - c) * cos;   // Lage auf der Seite (wie rotate(dreh))
+    if (X < x0 || X > x1 || Y < y0 || Y > y1) continue;
+    t += '<text x="' + f1(x) + '" y="' + f1(y) + '">' + esc(z) + '</text>';
   }
-  return '<g transform="rotate(' + dreh + ' ' + f1(B / 2) + ' ' + f1(B / 2) + ')">' + t + '</g>';
+  return '<g transform="rotate(' + dreh + ' ' + f1(c) + ' ' + f1(c) + ')">' + t + '</g>';
 }
 /* Botschaft im fertigen Modell (Koordinaten des Modells × B) */
 function botschaft(P, B){
@@ -221,7 +230,7 @@ function blattSvg(P, seite, B, o){
   P.ende.forEach(function(st, i){
     var oben = (Figuren.det(st.M) > 0 ? 'v' : 'r') === seite, ziel = Figuren.mal(SP, Figuren.invers(st.M));   // Modell → Seite
     t += '<clipPath id="' + id + 'c' + i + '"><polygon points="' + pts(st.poly, SP) + '"/></clipPath>';
-    var fuell = fueller(P, rnd, B, vorrat);
+    var fuell = fueller(P, rnd, B, vorrat, st.poly.map(function(p){ return Figuren.abb(SP, p); }));
     if (!oben){ inhalt += '<g clip-path="url(#' + id + 'c' + i + ')">' + schrift(P, B, fuell) + '</g>'; return; }
     // was am Schluss darüber liegt: Stücke mit grösserer Höhe, in die Lage dieses Stücks auf der Seite gebracht
     var drueber = P.ende.filter(function(q){ return q.z > st.z; }).map(function(q){ return '<polygon points="' + pts(Figuren.jetzt(q), ziel) + '" fill="black"/>'; }).join('');
@@ -231,7 +240,7 @@ function blattSvg(P, seite, B, o){
       '<g transform="' + matrix(ziel) + '">' + schrift(P, 1, botschaft(P, 1)) + '</g></g><g mask="url(#' + id + 'n' + i + ')">' + schrift(P, B, fuell) + '</g></g>';
   });
   t += '</defs>';
-  var grund = seite === 'r' ? '<rect width="' + B + '" height="' + B + '" fill="' + RUECK + '"/>' : '';
+  var grund = seite === 'r' && o.grund ? '<rect width="' + B + '" height="' + B + '" fill="' + RUECK + '"/>' : '';
   var falz = P.falz.map(function(l){ var a = Figuren.abb(SP, l[0]), b = Figuren.abb(SP, l[1]); return 'M' + f1(a[0]) + ' ' + f1(a[1]) + 'L' + f1(b[0]) + ' ' + f1(b[1]); }).join('');
   var f = o.massstab || 1;
   return '<svg class="ft-gitter" width="' + f1(B * f) + '" height="' + f1(B * f) + '" viewBox="0 0 ' + B + ' ' + B + '">' + t + grund + inhalt +

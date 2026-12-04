@@ -44,7 +44,11 @@
 .dr-farbe input::-webkit-color-swatch{border:1px solid rgba(0,0,0,.15);border-radius:50%}
 .dr-farbe input::-moz-color-swatch{border:1px solid rgba(0,0,0,.15);border-radius:50%}
 .dr-farbe span{font-family:var(--blatt-buchstaben);font-weight:700;font-size:1.05rem;min-width:.8em;text-align:center}
-.dr-farb-knoepfe{display:flex;gap:6px;margin-top:8px}
+.dr-farb-knoepfe{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.dr-gesamt{margin-top:14px}
+.dr-gesamt[hidden]{display:none}
+.dr-gesamt input[type=range]{width:100%;accent-color:var(--accent)}
+.dr-gesamt .hinweis{margin:4px 0 0}
 /* Satz: je Wort Farbe und Grösse */
 .dr-farben.mit-groesse{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
 .dr-wort-zeile{display:flex;align-items:center;justify-content:space-between;gap:8px}

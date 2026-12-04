@@ -158,11 +158,14 @@ var VORLAGE = '<div class="tf">' +
       tx('<div class="tf-chips" role="radiogroup" aria-label="Form">') + chips('tfForm', FORMEN) + '</div>' +
     '</div>' +
     tx('<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">3</span><div><h2>Farbe und Blatt</h2></div></div>') +
-      tx('<div class="tf-chips" role="radiogroup" aria-label="Schriftfarbe">') + chips('tfFarbe', FARBEN) + '</div>' +
+      tx('<div class="tf-chips" role="radiogroup" aria-label="Schriftfarbe">') + chips('tfFarbe', FARBEN) +
+        // beliebige Schriftfarbe: Farbwähler, der wie ein Knopf aussieht
+        tx('<label class="tf-eigen" id="tfEigenChip"><input type="color" id="tfFarbeEigen" value="#1A3E8C" aria-label="Eigene Schriftfarbe wählen"><span><i id="tfEigenPunkt"></i>eigene Farbe</span></label>') + '</div>' +
       '<p class="hinweis" id="tfFarbInfo"></p>' +
       tx('<div class="tf-groesse"><label class="feld-label" for="tfGroesse">Schriftgrösse: <b id="tfGroesseWert"></b></label><input type="range" id="tfGroesse" min="50" max="100" step="5"></div>') +
       tx('<p class="hinweis">100 % = so gross, dass der Text die Form füllt. Kleiner = enger: mehr Runden, die Form wird deutlicher, und in der Mitte bleibt mehr Platz.</p>') +
       tx('<label class="opt" id="tfMitteOpt"><input type="checkbox" id="tfMitte"><span>Kleine Form in der Mitte</span></label>') +
+      tx('<div class="tf-formfarbe" id="tfFormFarbeZeile"><label for="tfFormFarbe">Farbe der kleinen Form</label><input type="color" id="tfFormFarbe"><button type="button" class="btn klein" id="tfFormFarbeStandard">Standardfarbe</button></div>') +
       tx('<label class="opt"><input type="checkbox" id="tfLinien"><span>Linien zum Abschreiben</span></label>') +
     '</div>' +
   '</section>' +
@@ -200,12 +203,14 @@ function starte(bereich){
   var $ = function(s){ return bereich.querySelector(s); }, aus = false;
   var TAB = 'textformen-eingaben', OPT = 'textformen-einstellungen';
   // Keine Vorauswahl: Form wählt man selbst; Farbe ohne Wahl schwarz
-  var STANDARD = { form:'', farbe:'', groesse:100, mitte:true, linien:false, mitLoesung:true, titelAn:true, anleitungAn:true };
+  var STANDARD = { form:'', farbe:'', formFarbe:'', groesse:100, mitte:true, linien:false, mitLoesung:true, titelAn:true, anleitungAn:true };
   var st = { text:'', opt:Object.assign({}, STANDARD) };
   try { var o = JSON.parse(localStorage.getItem(OPT)); if (o) Object.assign(st.opt, o); } catch(x){}
   try { var e = JSON.parse(sessionStorage.getItem(TAB)); if (e) st.text = String(e.text || ''); } catch(x){}
   if (!FORMEN.some(function(x){ return x[0] === st.opt.form; })) st.opt.form = '';
-  if (!FARBEN.some(function(x){ return x[0] === st.opt.farbe; })) st.opt.farbe = '';
+  var HEX = /^#[0-9a-f]{6}$/i;   // eigene Farben (Schrift, kleine Form)
+  if (!FARBEN.some(function(x){ return x[0] === st.opt.farbe; }) && !HEX.test(st.opt.farbe)) st.opt.farbe = '';
+  if (!HEX.test(st.opt.formFarbe)) st.opt.formFarbe = '';
   var timer = 0;
   function speichernJetzt(){ clearTimeout(timer); timer = 0;
     try { sessionStorage.setItem(TAB, JSON.stringify({ text:st.text })); } catch(x){}
@@ -223,6 +228,19 @@ function starte(bereich){
     });
   }
   radios('tfForm', 'form'); radios('tfFarbe', 'farbe');
+  // Eigene Schriftfarbe: Farbwähler statt der festen Farben
+  function eigenZeigen(){
+    var eigen = HEX.test(st.opt.farbe);
+    $('#tfEigenChip').classList.toggle('aktiv', eigen);
+    if (eigen){ $('#tfFarbeEigen').value = st.opt.farbe; [].forEach.call(bereich.querySelectorAll('input[name="tfFarbe"]'), function(r){ r.checked = false; }); }
+    $('#tfEigenPunkt').style.background = eigen ? st.opt.farbe : '';
+  }
+  $('#tfFarbeEigen').addEventListener('input', function(){ st.opt.farbe = this.value; eigenZeigen(); speichern(); clearTimeout(warte); warte = setTimeout(zeichnen, 120); });
+  [].forEach.call(bereich.querySelectorAll('input[name="tfFarbe"]'), function(r){ r.addEventListener('change', eigenZeigen); });
+  eigenZeigen();
+  // Farbe der kleinen Form in der Mitte: frei wählbar, «Standardfarbe» = die Farbe, die zur Form passt
+  $('#tfFormFarbe').addEventListener('input', function(){ st.opt.formFarbe = this.value; speichern(); clearTimeout(warte); warte = setTimeout(zeichnen, 120); });
+  $('#tfFormFarbeStandard').addEventListener('click', function(){ st.opt.formFarbe = ''; speichern(); zeichnen(); });
   // Schriftgrösse in Prozent der grössten, die die Form füllt (50–100 %)
   function faktor(){ var g = +st.opt.groesse; return g >= 50 && g <= 100 ? g / 100 : 1; }
   function groesseZeigen(){ $('#tfGroesse').value = String(Math.round(faktor() * 100)); $('#tfGroesseWert').textContent = Math.round(faktor() * 100) + ' %'; }
@@ -266,7 +284,7 @@ function starte(bereich){
       if (st.opt.form === 'stern') for (i = 0; i < 10; i++){ var d = Kern.dir(i * Math.PI / 5), rr = i % 2 ? 0.45 : 1; m.push([d[0] * rr * s, d[1] * rr * s]); }
       else if (st.opt.form === 'blume') for (i = 0; i < Kern.N; i += 4){ var w = i * 2 * Math.PI / Kern.N, d2 = Kern.dir(w), r2 = 0.55 + 0.45 * Math.abs(Math.cos(3 * w)); m.push([d2[0] * r2 * s, d2[1] * r2 * s]); }
       else for (i = 0; i < Kern.N; i += 4) m.push(Kern.punkt(r, i * 2 * Math.PI / Kern.N, s));
-      if (s > f * 0.8) t += '<path d="' + pfad(m, cx, cy) + 'Z" fill="' + MITTE[st.opt.form] + '" stroke="' + TINTE + '" stroke-width="1"/>';
+      if (s > f * 0.8) t += '<path d="' + pfad(m, cx, cy) + 'Z" fill="' + (st.opt.formFarbe || MITTE[st.opt.form]) + '" stroke="' + TINTE + '" stroke-width="1"/>';
     }
     return { svg:'<svg class="tf-form" width="' + B + '" height="' + f1(H) + '" viewBox="0 0 ' + B + ' ' + f1(H) + '">' + t + '</svg>', f:f };
   }
@@ -312,7 +330,10 @@ function starte(bereich){
     if (aus) return;
     var o = st.opt, text = st.text.replace(/\s+/g, ' ').trim(), h = '';
     $('#tfMitteOpt').hidden = !!o.form && !SPIRALE[o.form];
-    $('#tfFarbInfo').textContent = o.farbe ? (o.farbe === 'bunt' ? (o.form === 'regenbogen' ? tx('Jeder Bogen eine Farbe.') : tx('Jedes Wort eine Farbe.')) : '') : tx('Noch nichts gewählt: schwarz.');
+    $('#tfFormFarbeZeile').hidden = !o.form || !SPIRALE[o.form] || !o.mitte;
+    if (o.form && MITTE[o.form]) $('#tfFormFarbe').value = o.formFarbe || MITTE[o.form];
+    $('#tfFormFarbeStandard').disabled = !o.formFarbe;
+    $('#tfFarbInfo').textContent = o.farbe ? (HEX.test(o.farbe) ? '' : o.farbe === 'bunt' ? (o.form === 'regenbogen' ? tx('Jeder Bogen eine Farbe.') : tx('Jedes Wort eine Farbe.')) : '') : tx('Noch nichts gewählt: schwarz.');
     if (text) h += '<p class="tf-info">' + text.length + tx(' Zeichen.</p>');
     var fehlt = !text ? 'text' : !o.form ? 'form' : '';
     ['#tfPdf', '#tfHerunterladen', '#tfZeigeLoesung'].forEach(function(s){ $(s).disabled = !!fehlt; });

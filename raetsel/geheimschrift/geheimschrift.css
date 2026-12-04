@@ -337,5 +337,6 @@
 .gs-gitter th .gs-koord-k{font-size:1.05rem}
 .gs-gitter th .gs-koord-k.gs-farbpunkt{display:block;margin:auto}
 .gs-koord-bsp .gs-koord{--fm:30px;vertical-align:middle}
-.gs-koord-wahl{grid-template-columns:auto 1fr;align-items:center;column-gap:10px}
+.gs-koord-muster{font-style:normal;font-weight:500;margin-left:4px;opacity:.85}
+.gs-koord-muster b{display:inline-block;width:.8em;height:.8em;border-radius:50%;margin-left:3px;vertical-align:-.05em;border:1px solid rgba(28,37,48,.35)}
 .gs-erp-farbe{margin:10px 0 2px}

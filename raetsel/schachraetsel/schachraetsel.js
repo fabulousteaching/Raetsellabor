@@ -1,4 +1,4 @@
-/* Rätsellabor – Generator «Schachrätsel»
+/* Rätsellabor – Generator «Schachzüge»
    Schachfiguren ziehen über ein Brett (A–H, 1–8). Wer jeden Zug als Linie von Feldmitte zu Feldmitte einzeichnet, sieht
    am Schluss eine Ziffer oder einen Buchstaben. Jedes Zeichen ist eine Strichfigur auf einem Raster von 5 × 7 Feldern
    aus geraden und schrägen (45°) Linien – genau den Wegen, die Turm, Läufer, Dame, König und Bauer gehen können.
@@ -95,12 +95,12 @@ var ARTEN = [['vonnach', tx('Von – nach'), tx('♖ Turm von A3 nach A6')], ['r
 function esc(t){ return Labor.esc(t); }
 
 var VORLAGE = '<div class="sr">' +
-  tx('<header class="sr-kopf"><p class="augenbraue">Rätselgenerator</p><h1>Schachrätsel</h1>') +
+  tx('<header class="sr-kopf"><p class="augenbraue">Rätselgenerator</p><h1>Schachzüge</h1>') +
     tx('<p>Schachfiguren ziehen über das Brett. Wer jeden Zug als Linie einzeichnet, sieht am Schluss eine Ziffer oder einen Buchstaben.</p></header>') +
   tx('<div class="sr-layout"><section class="sr-eingabe" aria-label="Eingaben">') +
-    tx('<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">1</span><div><h2>Was soll herauskommen?</h2><p>1 bis 4 Ziffern oder Buchstaben – je ein Schachbrett.</p></div></div>') +
+    tx('<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">1</span><div><h2>Was soll herauskommen?</h2><p>1 bis 8 Ziffern oder Buchstaben – je ein Schachbrett.</p></div></div>') +
       tx('<label class="feld-label" for="srCode">Ziffern oder Buchstaben</label>') +
-      '<input type="text" id="srCode" class="sr-code" maxlength="4" autocomplete="off" spellcheck="false" inputmode="text">' +
+      '<input type="text" id="srCode" class="sr-code" maxlength="8" autocomplete="off" spellcheck="false" inputmode="text">' +
       '<p class="hinweis" id="srCodeInfo"></p>' +
     '</div>' +
     tx('<div class="karte" id="srZugKarte" hidden><div class="karte-kopf"><span class="stufe" aria-hidden="true">2</span><div><h2>Züge</h2></div></div>') +
@@ -130,7 +130,8 @@ var SYMBOL = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke
 
 Labor.registriere({
   id:'schachraetsel',
-  titel:'Schachrätsel',
+  titel:'Schachzüge',
+  frueher:'Schachrätsel',
   kurz:'Figuren ziehen übers Brett – die Linien ergeben ein Zeichen',
   beschreibung:'Turm, Läufer, Dame, König und Bauer ziehen über das Schachbrett. Wer jeden Zug als Linie einzeichnet, sieht am Schluss eine Ziffer oder einen Buchstaben. Für einen Code mit bis zu 4 Zeichen. Mit Lösungsblatt.',
   merkmale:['Echte Schachzüge', 'Ziffern und Buchstaben', 'Mit Lösungsblatt'],
@@ -212,7 +213,7 @@ function starte(bereich){
     var gut = zeichen.filter(function(c){ return Kern.Z[c]; });
     $('#srCodeInfo').textContent = falsch.length ? tx('Nicht möglich: {z} – es gehen die Ziffern 0–9 und die Buchstaben A–Z (ohne Umlaute und Akzente).', { z:falsch.join(' ') }) : gut.length ? tx(gut.length === 1 ? '1 Zeichen – 1 Schachbrett' : '{n} Zeichen – {n} Schachbretter', { n:gut.length }) : '';
     $('#srZugKarte').hidden = !gut.length || !!falsch.length;
-    var fehlt = !gut.length ? tx('Schreib links, was herauskommen soll: 1 bis 4 Ziffern oder Buchstaben, z. B. 7 oder A3.') : falsch.length ? tx('Bitte nur Ziffern 0–9 und Buchstaben A–Z verwenden.') : !o.art ? tx('Wähle links, wie die Züge auf dem Blatt stehen sollen.') : '';
+    var fehlt = !gut.length ? tx('Schreib links, was herauskommen soll: 1 bis 8 Ziffern oder Buchstaben, z. B. 7, A3 oder MAUS.') : falsch.length ? tx('Bitte nur Ziffern 0–9 und Buchstaben A–Z verwenden.') : !o.art ? tx('Wähle links, wie die Züge auf dem Blatt stehen sollen.') : '';
     ['#srPdf', '#srHerunterladen', '#srZeigeLoesung', '#srNeu', '#srDigital'].forEach(function(s){ $(s).disabled = !!fehlt; });
     if (fehlt){ R = null; $('#srSeiten').innerHTML = ''; $('#srLoesung').parentNode.hidden = true; meldung('info', '<p>' + fehlt + '</p>'); return; }
     meldung(''); $('#srLoesung').parentNode.hidden = false;
@@ -231,19 +232,19 @@ function starte(bereich){
           '<p class="sr-antwort">' + (R.length > 1 ? tx('Zeichen') : tx('Das Zeichen')) + ': <span class="sr-linie"></span></p>') + '</div></section>';
     }
     // Seiten: alles zuerst auf ein Blatt, Höhen messen, dann so aufteilen, dass jede Seite auf A4 passt
-    var kopf1 = (o.titelAn ? tx('<h2>Schachrätsel</h2>') : '') + (o.anleitungAn ? '<p class="sr-anleitung">' + esc(anleitung) + '</p>' + (o.regeln ? regeln : '') : '');
+    var kopf1 = (o.titelAn ? tx('<h2>Schachzüge</h2>') : '') + (o.anleitungAn ? '<p class="sr-anleitung">' + esc(anleitung) + '</p>' + (o.regeln ? regeln : '') : '');
     var codeZeile = R.length > 1 ? tx('<p class="sr-antwort sr-code-antwort">Code: <span class="sr-linie sr-lang"></span></p>') : '';
     var bloecke = R.map(function(r, k){ return block(r, k, false); });
     function seitenHtml(seiten){
       return seiten.map(function(liste, si){
-        var kopf = si === 0 ? kopf1 : '<p class="sr-seitenkopf">' + tx('Schachrätsel – Seite {i} von {n}', { i:si + 1, n:seiten.length }) + '</p>';
+        var kopf = si === 0 ? kopf1 : '<p class="sr-seitenkopf">' + tx('Schachzüge – Seite {i} von {n}', { i:si + 1, n:seiten.length }) + '</p>';
         return '<div class="sr-rahmen"><article class="sr-blatt sr-seite">' + kopf + liste.map(function(k){ return bloecke[k]; }).join('') +
           (si === seiten.length - 1 ? codeZeile : '') + '</article></div>';
       }).join('');
     }
     $('#srSeiten').innerHTML = seitenHtml([R.map(function(r, k){ return k; })]);
     $('#srSeiten').innerHTML = seitenHtml(aufteilen($('#srSeiten .sr-blatt')));
-    $('#srLoesung').innerHTML = (o.titelAn ? tx('<h2>Schachrätsel – Lösung</h2>') : tx('<p class="sr-anleitung"><b>Lösung</b></p>')) +
+    $('#srLoesung').innerHTML = (o.titelAn ? tx('<h2>Schachzüge – Lösung</h2>') : tx('<p class="sr-anleitung"><b>Lösung</b></p>')) +
       '<div class="sr-loesung-raster">' + R.map(function(r, k){ return block(r, k, true); }).join('') + '</div>' +
       (R.length > 1 ? tx('<p class="sr-loesung-code">Code: <b>') + esc(R.map(function(r){ return r.zeichen; }).join('')) + '</b></p>' : '');
     meldung('erfolg', '<p><b>' + tx('Fertig!') + '</b> ' + tx(R.length === 1 ? '1 Brett mit {z} Zügen.' : '{n} Bretter mit zusammen {z} Zügen.', { n:R.length, z:nZ }) + '</p>');
@@ -284,7 +285,7 @@ function starte(bereich){
   Digital.knopf($('#srDigital'), function(){
     if (!R) return null;
     var code = R.map(function(r){ return r.zeichen; }).join('');
-    return { blatt:bereich.querySelector('#srSeiten .sr-blatt'), art:'schachraetsel', titel:tx('Schachrätsel'), stift:true, werkzeug:'stift',
+    return { blatt:bereich.querySelector('#srSeiten .sr-blatt'), art:'schachraetsel', titel:tx('Schachzüge'), stift:true, werkzeug:'stift',
       erfolg:R.length > 1 ? tx('Code:') + ' ' + code : tx('Das Zeichen') + ': ' + code,
       messen:function(kopie, rechteck){
         var seiten = kopie.closest('.sr-seiten');
@@ -307,7 +308,7 @@ function starte(bereich){
   $('#srHerunterladen').addEventListener('click', function(){
     if (!speicherOrt || !R) return;
     var inhalt = blaetter().map(function(b, i){ var k = b.cloneNode(true); k.removeAttribute('id'); k.removeAttribute('aria-hidden'); k.removeAttribute('hidden'); k.classList.remove('zeigen'); if (i) k.classList.add('neue-seite'); return k.outerHTML; }).join('');
-    speicherOrt.save({ filename:dateiname().replace(/\.pdf$/, '.html'), data:Labor.blattDatei(tx('Schachrätsel'), inhalt, '.sr-loesungsblatt{display:block}') }).catch(function(e){
+    speicherOrt.save({ filename:dateiname().replace(/\.pdf$/, '.html'), data:Labor.blattDatei(tx('Schachzüge'), inhalt, '.sr-loesungsblatt{display:block}') }).catch(function(e){
       if (e && e.code === 'declined') return;
       meldung('warnung', tx('<p>Das Speichern hat nicht geklappt') + (e && e.message ? ' (' + esc(e.message) + ')' : '') + '.</p>');
     });

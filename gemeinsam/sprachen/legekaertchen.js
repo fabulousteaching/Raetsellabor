@@ -68,7 +68,7 @@ Labor.woerter('legekaertchen', {
   'Farbe der Schnittlinien': ['Colour of the cutting lines', 'Couleur des lignes de découpe'],
   'Eigene Farbe': ['Own colour', 'Couleur personnalisée'],
   'eigene': ['own', 'perso'],
-  'Jede Figur in einer eigenen Farbe (so weiss man, welche Kärtchen zusammengehören)': ['Each figure in its own colour (so you know which cards belong together)', 'Chaque figure dans sa propre couleur (on sait ainsi quelles cartes vont ensemble)'],
+  'Hintergrundfarbe: jede Figur in einer eigenen Farbe (so weiss man, welche Kärtchen zusammengehören – braucht mehr Tinte)': ['Background colour: each figure in its own colour (so you know which cards belong together – uses more ink)', 'Couleur de fond : chaque figure dans sa propre couleur (on sait ainsi quelles cartes vont ensemble – plus d’encre)'],
   'Die Kärtchen sind 5 × 10 cm gross, sechs auf einer Seite – in Originalgrösse (100 %) drucken.': ['The cards are 5 × 10 cm, six to a page – print at actual size (100 %).', 'Les cartes mesurent 5 × 10 cm, six par page – imprimer en taille réelle (100 %).'],
   'Die zusammengelegten Figuren hier oben zeigen': ['Show the assembled figures up here', 'Afficher ici les figures assemblées'],
   'Andere Paare und Lage': ['Other pairs and positions', 'Autres paires et positions'],

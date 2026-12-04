@@ -105,5 +105,9 @@ Labor.woerter('drehscheiben', {
   'Geschafft!': ['Done!', 'Bravo !'],
   'Alle Scheiben passen.': ['All discs fit.', 'Tous les disques sont bien placés.'],
   'So passen die Scheiben zusammen.': ['This is how the discs fit together.', 'Voici comment les disques s’assemblent.'],
-  'Drehe die Scheiben mit der Maus oder dem Finger, bis die Zeichen erscheinen. Mit der Tabulatortaste wählst du eine Scheibe, mit den Pfeiltasten drehst du sie.': ['Turn the discs with the mouse or your finger until the characters appear. Use the Tab key to choose a disc and the arrow keys to turn it.', 'Tourne les disques avec la souris ou le doigt jusqu’à ce que les signes apparaissent. La touche Tab permet de choisir un disque, les flèches de le tourner.']
+  'Drehe die Scheiben mit der Maus oder dem Finger, bis die Zeichen erscheinen. Mit der Tabulatortaste wählst du eine Scheibe, mit den Pfeiltasten drehst du sie.': ['Turn the discs with the mouse or your finger until the characters appear. Use the Tab key to choose a disc and the arrow keys to turn it.', 'Tourne les disques avec la souris ou le doigt jusqu’à ce que les signes apparaissent. La touche Tab permet de choisir un disque, les flèches de le tourner.'],
+  // Grösse aller Wörter (Satz)
+  'Alle gleich gross': ['All the same size', 'Tous de la même taille'],
+  'Grösse aller Wörter:': ['Size of all words:', 'Taille de tous les mots :'],
+  'Alle Wörter auf einmal kleiner oder grösser. 100 % ist so gross, wie es auf die Scheiben passt.': ['Make all words smaller or larger at once. 100 % is as large as fits on the discs.', 'Rendre tous les mots plus petits ou plus grands d’un coup. 100 % correspond à la plus grande taille qui tient sur les disques.'],
 });

@@ -84,6 +84,11 @@ var Kern = (function(){
       var zq = dunkel ? o.ziffern : ZIFFERN.replace(new RegExp('[' + o.ziffern + ']', 'g'), '');
       return zq.charAt(Math.floor(r() * zq.length));
     }
+    if (o.art === 'zahlen' && o.regel === 'eigene'){   // auszumalende Felder: eine der gewählten Zahlen; die anderen: eine andere Zahl aus dem gleichen Zahlenraum
+      if (dunkel) return String(o.zahlen[Math.floor(r() * o.zahlen.length)]);
+      for (var j = 0; j < 500; j++){ var w = zahl(0, o.zahlenBis, r); if (o.zahlen.indexOf(w) < 0) return String(w); }
+      return '';
+    }
     if (o.art === 'zahlen'){
       var k = o.regel === 'reihe' ? o.reihe : 2, max = o.regel === 'reihe' ? o.reihe * 10 : o.zahlenraum, x;   // Reihen wie im Einmaleins bis 10·k
       for (var i = 0; i < 500; i++){ x = zahl(1, max, r); if ((x % k === 0) === dunkel) return String(x); }
@@ -96,8 +101,18 @@ var Kern = (function(){
   function buchstabenNorm(t){ var a = ''; String(t || '').toUpperCase().split('').forEach(function(c){ if (ABC.indexOf(c) >= 0 && a.indexOf(c) < 0) a += c; }); return a; }
   /* Gewählte Ziffern aufräumen: nur 0–9, jede einmal, aufsteigend */
   function ziffernNorm(t){ return ZIFFERN.split('').filter(function(z){ return String(t || '').indexOf(z) >= 0; }).join(''); }
+  /* Selbst gewählte Zahlen aufräumen: ganze Zahlen 0–999, jede einmal, in der eingegebenen Reihenfolge, höchstens 12 */
+  function zahlenNorm(t){
+    var a = [];
+    (String(t || '').match(/\d+/g) || []).forEach(function(z){ var x = +z; if (x <= 999 && a.indexOf(x) < 0 && a.length < 12) a.push(x); });
+    return a;
+  }
+  /* Zahlenraum für die weissen Felder: so klein wie möglich, aber mindestens bis zur grössten gewählten Zahl (bis 9, 20, 100 oder 999) */
+  function zahlenBis(a){ var m = Math.max.apply(null, a); return m <= 9 && a.length < 10 ? 9 : m <= 20 ? 20 : m <= 100 ? 100 : 999; }
+  /* Nur einstellige Zahlen im Raster? Dann dürfen Raster und Schrift grösser sein */
+  function einstellig(o){ return o.art === 'zahlen' && (o.regel === 'ziffern' || (o.regel === 'eigene' && zahlenNorm(o.zahlen).length && zahlenBis(zahlenNorm(o.zahlen)) === 9)); }
   /* Grösstes Raster für die gewählte Art (einzelne Ziffern brauchen weniger Platz als mehrstellige Zahlen) */
-  function grenze(o){ return GRENZE[o.art === 'zahlen' && o.regel === 'ziffern' ? 'ziffern' : o.art] || 41; }
+  function grenze(o){ return GRENZE[einstellig(o) ? 'ziffern' : o.art] || 41; }
   /* Drei zufällige Buchstaben zum Ausmalen (Art «Buchstaben – zufällig»), alphabetisch */
   function auswahl(seed){
     var r = zufall((seed || 1) * 31 + 7), vorrat = (VOKALE + KONSONANTEN).split(''), a = [];
@@ -136,6 +151,11 @@ var Kern = (function(){
     if (o.art === 'zahlen' && o.regel === 'ziffern'){   // mindestens eine Ziffer zum Ausmalen, mindestens eine für die weissen Felder
       o = Object.assign({}, o, { ziffern:ziffernNorm(o.ziffern) });
       if (!o.ziffern || o.ziffern.length > 9) return { fehler:'ziffern' };
+    }
+    if (o.art === 'zahlen' && o.regel === 'eigene'){   // mindestens eine Zahl zum Ausmalen
+      o = Object.assign({}, o, { zahlen:zahlenNorm(o.zahlen) });
+      if (!o.zahlen.length) return { fehler:'zahlen' };
+      o.zahlenBis = zahlenBis(o.zahlen);
     }
     if (o.art === 'buchstaben' && o.buchstaben === 'gewaehlt'){   // mindestens ein Buchstabe zum Ausmalen, mindestens einer für die weissen Felder
       o = Object.assign({}, o, { eigene:buchstabenNorm(o.eigene) });
@@ -258,7 +278,7 @@ var Kern = (function(){
     }
     return h + '</svg>';
   }
-  return { STUFEN:STUFEN, GRENZE:GRENZE, grenze:grenze, ZIFFERN:ZIFFERN, ziffernNorm:ziffernNorm, buchstabenNorm:buchstabenNorm, ABC:ABC, code:code, muster:muster, raster:raster, rechnung:rechnung, zufall:zufall, GROESSEN:GROESSEN, imRaster:imRaster, auswahl:auswahl, VOKALE:VOKALE, KONSONANTEN:KONSONANTEN, kleinstesRaster:kleinstesRaster, verzeiht:verzeiht,
+  return { STUFEN:STUFEN, GRENZE:GRENZE, grenze:grenze, ZIFFERN:ZIFFERN, ziffernNorm:ziffernNorm, zahlenNorm:zahlenNorm, zahlenBis:zahlenBis, einstellig:einstellig, buchstabenNorm:buchstabenNorm, ABC:ABC, code:code, muster:muster, raster:raster, rechnung:rechnung, zufall:zufall, GROESSEN:GROESSEN, imRaster:imRaster, auswahl:auswahl, VOKALE:VOKALE, KONSONANTEN:KONSONANTEN, kleinstesRaster:kleinstesRaster, verzeiht:verzeiht,
     gestaltet:gestaltet, modulPfad:modulPfad, rahmenPfad:rahmenPfad, mittePfad:mittePfad, MITTE_ZU:MITTE_ZU, passendeMitte:passendeMitte };
 })();
 /* KERN-ENDE */
@@ -297,16 +317,19 @@ var VORLAGE = '<div class="qr">' +
       tx('<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">3</span><div><h2>Welche Felder ausmalen?</h2><p>Woran die Kinder erkennen, welche Felder sie ausmalen.</p></div></div>') +
         tx('<div class="qr-arten" role="radiogroup" aria-label="Ausmal-Art">') +
           tx('<label class="qr-art"><input type="radio" name="qrArt" value="punkte"><span><b>Kreise</b><small>Felder mit einem Kreis ausmalen – schon ab der 1. Klasse</small></span></label>') +
-          tx('<label class="qr-art"><input type="radio" name="qrArt" value="zahlen"><span><b>Zahlen</b><small>gerade Zahlen, Zahlen einer Einmaleins-Reihe oder bestimmte Ziffern ausmalen</small></span></label>') +
+          tx('<label class="qr-art"><input type="radio" name="qrArt" value="zahlen"><span><b>Zahlen</b><small>gerade Zahlen, Zahlen einer Einmaleins-Reihe, bestimmte Ziffern oder selbst gewählte Zahlen ausmalen</small></span></label>') +
           tx('<label class="qr-art"><input type="radio" name="qrArt" value="rechnungen"><span><b>Rechnungen</b><small>rechnen – ist das Ergebnis gerade, wird ausgemalt</small></span></label>') +
           tx('<label class="qr-art"><input type="radio" name="qrArt" value="buchstaben"><span><b>Buchstaben</b><small>Vokale, Konsonanten oder bestimmte Buchstaben ausmalen</small></span></label>') +
         '</div>' +
-        tx('<div class="opt-raster" data-fuer="zahlen"><label for="qrRegel">Ausmalen, wenn die Zahl …</label><select id="qrRegel"><option value="gerade">gerade ist</option><option value="ziffern">eine der gewählten Ziffern ist</option>') +
+        tx('<div class="opt-raster" data-fuer="zahlen"><label for="qrRegel">Ausmalen, wenn die Zahl …</label><select id="qrRegel"><option value="gerade">gerade ist</option><option value="ziffern">eine der selbst gewählten Ziffern ist</option><option value="eigene">eine der selbst gewählten Zahlen ist</option>') +
           [3, 4, 5, 6, 7, 8, 9, 10].map(function(k){ return '<option value="' + k + '">' + tx('in der {k}er-Reihe ist', { k:k }) + '</option>'; }).join('') + '</select>' +
           tx('<label for="qrZahlenraum" data-gerade>Zahlenraum</label><select id="qrZahlenraum" data-gerade><option value="20">bis 20</option><option value="50">bis 50</option><option value="100">bis 100</option></select></div>') +
         tx('<div class="qr-ziffern-wahl" id="qrZiffernWahl" hidden><p class="feld-label" id="qrZiffernTitel">Diese Ziffern ausmalen</p>') +
           '<div class="qr-ziffern" role="group" aria-labelledby="qrZiffernTitel">' + '0123456789'.split('').map(function(z){ return '<button type="button" class="qr-ziffer" data-z="' + z + '" aria-pressed="false">' + z + '</button>'; }).join('') + '</div>' +
           '<p class="hinweis" id="qrZiffernInfo" aria-live="polite"></p></div>' +
+        tx('<div class="qr-ziffern-wahl" id="qrZahlenWahl" hidden><label class="feld-label" for="qrZahlen">Diese Zahlen ausmalen</label>') +
+          '<input type="text" id="qrZahlen" maxlength="80" autocomplete="off">' +
+          '<p class="hinweis" id="qrZahlenInfo" aria-live="polite"></p></div>' +
         tx('<div class="opt-raster" data-fuer="buchstaben"><label for="qrBuchstaben">Ausmalen</label><select id="qrBuchstaben">') +
           tx('<option value="vokale">Vokale (A, E, I, O, U)</option><option value="konsonanten">Konsonanten</option><option value="zufall">zufällige Buchstaben (z. B. B, M, R)</option><option value="gewaehlt">selbst gewählte Buchstaben (z. B. M, A, U, S)</option></select></div>') +
         tx('<div class="qr-ziffern-wahl qr-buchstaben-wahl" id="qrBuchstabenWahl" hidden><p class="feld-label" id="qrBuchstabenTitel">Diese Buchstaben ausmalen</p>') +
@@ -314,7 +337,7 @@ var VORLAGE = '<div class="qr">' +
           '<p class="hinweis" id="qrBuchstabenInfo" aria-live="polite"></p></div>' +
         tx('<div class="opt-raster" data-fuer="rechnungen"><label for="qrRechenart">Rechnungen</label><select id="qrRechenart">') +
           tx('<option value="plus20">Plus bis 20</option><option value="minus20">Minus bis 20</option><option value="pm100">Plus und Minus bis 100</option>') +
-          tx('<option value="mal">Einmaleins (mal)</option><option value="geteilt">Einmaleins (geteilt)</option><option value="malgeteilt">Mal und Geteilt (Einmaleins)</option></select></div>') +
+          tx('<option value="mal">Einmaleins (mal)</option><option value="geteilt">Einmaleins (geteilt)</option><option value="malgeteilt">Einmaleins (mal und geteilt)</option></select></div>') +
       '</div>' +
       tx('<div class="karte"><details class="optionen"><summary>Einstellungen</summary>') +
         '<div class="opt-raster">' +
@@ -400,7 +423,7 @@ Labor.registriere({
 function starte(bereich){
   var $ = function(s){ return bereich.querySelector(s); }, esc = Labor.esc, aus = false;
   var TAB = 'qr-code-eingaben', OPT = 'qr-code-einstellungen', NS = 'http://www.w3.org/2000/svg';
-  var STANDARD = { modus:'malen', ziel:'text', symbol:'🎉', art:'punkte', regel:'gerade', ziffern:'', eigene:'', zahlenraum:20, rechenart:'plus20', buchstaben:'vokale', raster:0, schwarz:0.75, ecken:true, nummern:true, mitLoesung:true, titelAn:true, anleitungAn:true,
+  var STANDARD = { modus:'malen', ziel:'text', symbol:'🎉', art:'punkte', regel:'gerade', ziffern:'', zahlen:'', eigene:'', zahlenraum:20, rechenart:'plus20', buchstaben:'vokale', raster:0, schwarz:0.75, ecken:true, nummern:true, mitLoesung:true, titelAn:true, anleitungAn:true,
     proBlatt:4, stufeFertig:'M', titelZeigen:true, inhaltZeigen:false, schnitt:true };
 
   /* ---------- Zustand: Inhalte nur für diesen Tab, Einstellungen bleiben ---------- */
@@ -512,9 +535,10 @@ function starte(bereich){
     if (rasterWahl.selectedIndex < 0 || rasterWahl.options[rasterWahl.selectedIndex].disabled){ rasterWahl.value = '0'; if (st.opt.raster){ st.opt.raster = 0; speichern(); } }
     var info = $('#qrRasterInfo');
     if (!gueltig){ info.textContent = tx('Das Raster richtet sich nach dem Inhalt: Je kürzer, desto kleiner.'); return; }
-    var o = { art:st.opt.art, regel:st.opt.regel, reihe:st.opt.reihe || 3, ziffern:Kern.ziffernNorm(st.opt.ziffern), eigene:Kern.buchstabenNorm(st.opt.eigene), zahlenraum:st.opt.zahlenraum, rechenart:st.opt.rechenart, buchstaben:st.opt.buchstaben, raster:+rasterWahl.value, schwarz:+st.opt.schwarz || 0, ecken:st.opt.ecken, seed:st.seed };
+    var o = { art:st.opt.art, regel:st.opt.regel, reihe:st.opt.reihe || 3, ziffern:Kern.ziffernNorm(st.opt.ziffern), zahlen:Kern.zahlenNorm(st.opt.zahlen), eigene:Kern.buchstabenNorm(st.opt.eigene), zahlenraum:st.opt.zahlenraum, rechenart:st.opt.rechenart, buchstaben:st.opt.buchstaben, raster:+rasterWahl.value, schwarz:+st.opt.schwarz || 0, ecken:st.opt.ecken, seed:st.seed };
     var r = Kern.raster(t, o);
     if (r.fehler === 'ziffern'){ info.textContent = tx('Wähle unten noch die Ziffern, die ausgemalt werden.'); return; }
+    if (r.fehler === 'zahlen'){ info.textContent = tx('Gib unten noch die Zahlen ein, die ausgemalt werden.'); return; }
     if (r.fehler === 'buchstaben'){ info.textContent = tx('Wähle unten noch die Buchstaben, die ausgemalt werden.'); return; }
     if (r.fehler === 'zuLang'){ info.textContent = tx('Der Inhalt ist zu lang für einen QR-Code.'); return; }
     if (r.fehler === 'passtNicht'){ info.textContent = tx('Für diesen Inhalt braucht es mindestens {n} × {n} Felder.', { n:r.min }); return; }
@@ -566,19 +590,33 @@ function starte(bereich){
     [].forEach.call(bereich.querySelectorAll('[data-fuer]'), function(d){ d.hidden = d.dataset.fuer !== st.opt.art; });
     [].forEach.call(bereich.querySelectorAll('[data-gerade]'), function(d){ d.hidden = st.opt.regel !== 'gerade'; });   // Reihen gehen immer bis 10·k
     $('#qrZiffernWahl').hidden = !(st.opt.art === 'zahlen' && st.opt.regel === 'ziffern');
+    $('#qrZahlenWahl').hidden = !(st.opt.art === 'zahlen' && st.opt.regel === 'eigene');
     $('#qrBuchstabenWahl').hidden = !(st.opt.art === 'buchstaben' && st.opt.buchstaben === 'gewaehlt');
   }
   // Fehlen noch die selbst gewählten Ziffern oder Buchstaben?
   function zifferFehlt(){ return (st.opt.art === 'zahlen' && st.opt.regel === 'ziffern' && !Kern.ziffernNorm(st.opt.ziffern)) ||
+    (st.opt.art === 'zahlen' && st.opt.regel === 'eigene' && !Kern.zahlenNorm(st.opt.zahlen).length) ||
     (st.opt.art === 'buchstaben' && st.opt.buchstaben === 'gewaehlt' && !Kern.buchstabenNorm(st.opt.eigene)); }
   // Neu erstellen, wenn schon ein Blatt da ist – fehlen noch die Ziffern, bleibt das alte Blatt (als veraltet markiert) stehen
   function neu(){ if (!erstellt) return; if (zifferFehlt()) veraltet(); else erstellen(); }
-  var regel = $('#qrRegel'); regel.value = st.opt.regel === 'gerade' || st.opt.regel === 'ziffern' ? st.opt.regel : String(st.opt.reihe || 3);
+  var regel = $('#qrRegel'); regel.value = st.opt.regel === 'reihe' ? String(st.opt.reihe || 3) : st.opt.regel;
   regel.addEventListener('change', function(){
-    if (regel.value === 'gerade' || regel.value === 'ziffern') st.opt.regel = regel.value; else { st.opt.regel = 'reihe'; st.opt.reihe = +regel.value; }
+    if (/^\d+$/.test(regel.value)){ st.opt.regel = 'reihe'; st.opt.reihe = +regel.value; } else st.opt.regel = regel.value;
     speichern(); unteroptionen(); textInfo(); neu();
     if (st.opt.regel === 'ziffern' && zifferFehlt()) bereich.querySelector('.qr-ziffer[data-z]').focus();
+    if (st.opt.regel === 'eigene' && zifferFehlt()) $('#qrZahlen').focus();
   });
+  /* Selbst gewählte Zahlen (z. B. 4, 7, 12): eintippen, getrennt mit Komma oder Leerzeichen */
+  function zahlenListe(a){ return a.join(', ').replace(/, (\d+)$/, ' ' + tx('oder') + ' $1'); }
+  function zahlenZeigen(){
+    var a = Kern.zahlenNorm(st.opt.zahlen);
+    $('#qrZahlenInfo').innerHTML = !a.length ? tx('Zahlen von 0 bis 999 eintippen, getrennt mit Komma oder Leerzeichen, z. B. 4, 7, 12 (höchstens 12 Zahlen). Die anderen Felder bekommen andere Zahlen.')
+      : tx('Ausgemalt werden Felder mit {a}. Die anderen Felder bekommen andere Zahlen bis {b}.', { a:'<b>' + zahlenListe(a) + '</b>', b:Kern.zahlenBis(a) });
+  }
+  var zahlenFeld = $('#qrZahlen'); zahlenFeld.value = st.opt.zahlen || '';
+  zahlenFeld.addEventListener('input', function(){ st.opt.zahlen = zahlenFeld.value; speichern(); zahlenZeigen(); textInfo(); });
+  zahlenFeld.addEventListener('change', function(){ neu(); });
+  zahlenZeigen();
   /* Ziffern zum Ausmalen: antippen = an/aus; eine Ziffer muss für die weissen Felder übrig bleiben */
   function ziffernListe(z){ return z.split('').join(', ').replace(/, (\d)$/, ' ' + tx('oder') + ' $1'); }
   function zifferZeigen(){
@@ -655,11 +693,12 @@ function starte(bereich){
     var link = ziel === 'link';
     if (!t){ nichts(link ? tx('<h3>Noch kein Link</h3><p>Gib zuerst den Ziellink ein, z. B. www.fabulousteaching.ch.</p>') : tx('<h3>Noch keine Botschaft</h3><p>Gib zuerst einen Text ein.</p>')); return; }
     if (link && !linkGueltig(t)){ nichts(tx('<h3>Kein gültiger Link</h3>') + '<p>' + tx('«{l}» sieht nicht wie ein Link aus. Gib eine Adresse wie www.beispiel.ch oder https://www.beispiel.ch/seite ein.', { l:esc(st.link.trim()) }) + '</p>'); return; }
-    var o = { art:st.opt.art, regel:st.opt.regel, reihe:st.opt.reihe || 3, ziffern:Kern.ziffernNorm(st.opt.ziffern), eigene:Kern.buchstabenNorm(st.opt.eigene), zahlenraum:st.opt.zahlenraum, rechenart:st.opt.rechenart, buchstaben:st.opt.buchstaben, raster:st.opt.raster || 0, schwarz:+st.opt.schwarz || 0, ecken:st.opt.ecken, seed:st.seed };
+    var o = { art:st.opt.art, regel:st.opt.regel, reihe:st.opt.reihe || 3, ziffern:Kern.ziffernNorm(st.opt.ziffern), zahlen:Kern.zahlenNorm(st.opt.zahlen), eigene:Kern.buchstabenNorm(st.opt.eigene), zahlenraum:st.opt.zahlenraum, rechenart:st.opt.rechenart, buchstaben:st.opt.buchstaben, raster:st.opt.raster || 0, schwarz:+st.opt.schwarz || 0, ecken:st.opt.ecken, seed:st.seed };
     var r = Kern.raster(t, o);
     if (r.fehler){
       aktuell = null; $('#qrBlaetter').innerHTML = ''; $('#qrWerkzeug').hidden = true;
       if (r.fehler === 'ziffern') meldung('fehler', tx('<h3>Noch keine Ziffern gewählt</h3><p>Tippe bei «Welche Felder ausmalen?» die Ziffern an, die ausgemalt werden sollen.</p>'));
+      else if (r.fehler === 'zahlen') meldung('fehler', tx('<h3>Noch keine Zahlen gewählt</h3><p>Gib bei «Welche Felder ausmalen?» die Zahlen ein, die ausgemalt werden sollen.</p>'));
       else if (r.fehler === 'buchstaben') meldung('fehler', tx('<h3>Noch keine Buchstaben gewählt</h3><p>Tippe bei «Welche Felder ausmalen?» die Buchstaben an, die ausgemalt werden sollen.</p>'));
       else if (r.fehler === 'zuLang') meldung('fehler', '<h3>' + (link ? tx('Der Link ist zu lang') : tx('Der Text ist zu lang')) + tx('</h3><p>So viel passt in keinen QR-Code. Kürze ihn bitte.</p>'));
       else if (r.fehler === 'passtNicht') meldung('fehler', tx('<h3>Das Raster ist zu klein</h3>') + '<p>' + (link ? tx('Für diesen Inhalt braucht es mindestens {n} × {n} Felder. Wähle unter «Raster» eine grössere Grösse oder «So klein wie möglich» – oder nimm einen kürzeren Link.', { n:r.min })
@@ -686,6 +725,7 @@ function starte(bereich){
     if (o.art === 'punkte') a = tx('Male alle Felder mit einem Kreis aus.');
     else if (o.art === 'zahlen' && o.regel === 'ziffern') a = o.ziffern.length === 1 ? tx('Male alle Felder mit der Ziffer {l} aus.', { l:o.ziffern })
       : tx('Male alle Felder mit den Ziffern {l} aus.', { l:ziffernListe(o.ziffern) });
+    else if (o.art === 'zahlen' && o.regel === 'eigene'){ var zl = Kern.zahlenNorm(o.zahlen); a = zl.length === 1 ? tx('Male alle Felder mit der Zahl {l} aus.', { l:zl[0] }) : tx('Male alle Felder mit den Zahlen {l} aus.', { l:zahlenListe(zl) }); }
     else if (o.art === 'zahlen') a = o.regel === 'reihe'
       ? tx('Male alle Felder aus, deren Zahl in der {r}er-Reihe vorkommt ({l}).', { r:o.reihe, l:o.reihe + ', ' + 2 * o.reihe + ', ' + 3 * o.reihe + ' … ' + 10 * o.reihe })
       : tx('Male alle Felder mit einer geraden Zahl aus (2, 4, 6, 8, …).');
@@ -714,7 +754,7 @@ function starte(bereich){
     var r = aktuell.r, n = r.n, S = 10, rand = st.opt.nummern && art === 'spiel' ? 9 : 0, w = n * S + rand;
     var s = document.createElementNS(NS, 'svg');
     s.setAttribute('viewBox', (-rand) + ' ' + (-rand) + ' ' + w + ' ' + w);
-    var ao = aktuell.o, groesse = ao.art === 'buchstaben' || (ao.art === 'zahlen' && ao.regel === 'ziffern') ? 'gross' : 'mittel';
+    var ao = aktuell.o, groesse = ao.art === 'buchstaben' || Kern.einstellig(ao) ? 'gross' : 'mittel';
     s.setAttribute('class', 'qr-raster ' + (art === 'spiel' ? 'spiel schrift-' + groesse : 'fertig'));
     s.style.setProperty('--felder', n);
     s.setAttribute('role', 'img');
@@ -725,7 +765,7 @@ function starte(bereich){
       h.push('<text class="nr" x="' + (-rand / 2) + '" y="' + (i * S + S / 2) + '">' + (i + 1) + '</text>');
     }
     h.push('<rect x="0" y="0" width="' + n * S + '" height="' + n * S + '" fill="#fff"/>');
-    var schrift = aktuell.o.art === 'rechnungen' ? RECHNUNG_SCHRIFT : aktuell.o.art === 'zahlen' ? (aktuell.o.regel === 'ziffern' ? 5.2 : 4) : aktuell.o.art === 'buchstaben' ? 5.2 : 6;
+    var schrift = aktuell.o.art === 'rechnungen' ? RECHNUNG_SCHRIFT : aktuell.o.art === 'zahlen' ? (Kern.einstellig(aktuell.o) ? 5.2 : 4) : aktuell.o.art === 'buchstaben' ? 5.2 : 6;
     for (var y = 0; y < n; y++) for (var x = 0; x < n; x++){
       var dunkel = r.dunkel[y][x], vor = r.vorgedruckt && r.vorgedruckt[y][x];
       if (art === 'loesung'){ if (dunkel) h.push('<rect x="' + x * S + '" y="' + y * S + '" width="' + S + '" height="' + S + '" fill="#000"/>'); continue; }

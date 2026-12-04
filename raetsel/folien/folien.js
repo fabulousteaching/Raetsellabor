@@ -136,12 +136,23 @@ function karteInhalt(M, x, y, felder, marke, o){
   if (marke && marke.art === 'symbol') t += symbolSvg(marke.name, x + M.b - M.rand - M.fuss * 0.3, fy, M.fuss * 0.3, TINTE);
   return t;
 }
-/* Karten in Reihen: n Karten, höchstens proReihe nebeneinander, gleichmässig verteilt und mittig → [{ x, y }], Höhe */
-function reihen(n, M, breite, y0){
-  var abstand = Math.max(8 * MM, M.b * 0.28), pro = Math.max(1, Math.floor((breite + abstand) / (M.b + abstand))), zeilen = Math.ceil(n / pro), proZ = Math.ceil(n / zeilen), l = [], dy = M.h + 6 * MM;
+/* Karten in Reihen: n Karten, höchstens proReihe nebeneinander, gleichmässig verteilt und mittig → [{ x, y }], Höhe.
+   dicht (zum Ausschneiden): ohne Zwischenraum, alle Reihen links bündig in einem mittigen Block – so teilen sich
+   Nachbarn eine Schnittlinie (schnitt: der Pfad aller Schnittlinien, jede nur einmal). */
+function reihen(n, M, breite, y0, dicht){
+  var abstand = dicht ? 0 : Math.max(8 * MM, M.b * 0.28), pro = Math.max(1, Math.floor((breite + abstand) / (M.b + abstand))), zeilen = Math.ceil(n / pro), proZ = Math.ceil(n / zeilen), l = [], dy = dicht ? M.h : M.h + 6 * MM;
+  var links = (breite - proZ * M.b) / 2, d = '';
   for (var i = 0; i < n; i++){ var z = Math.floor(i / proZ), inZ = Math.min(proZ, n - z * proZ), s = i - z * proZ, w = inZ * M.b + (inZ - 1) * abstand;
-    l.push({ x:(breite - w) / 2 + s * (M.b + abstand), y:y0 + z * dy }); }
-  return { orte:l, hoehe:zeilen * dy - 6 * MM };
+    l.push({ x:dicht ? links + s * M.b : (breite - w) / 2 + s * (M.b + abstand), y:y0 + z * dy }); }
+  if (dicht && n){
+    for (var r = 0; r < zeilen; r++){
+      var inR = Math.min(proZ, n - r * proZ), y = y0 + r * M.h, oben = r ? Math.max(inR, Math.min(proZ, n - (r - 1) * proZ)) : inR;
+      d += 'M' + f1(links) + ' ' + f1(y) + 'H' + f1(links + oben * M.b);
+      for (var k = 0; k <= inR; k++) d += 'M' + f1(links + k * M.b) + ' ' + f1(y) + 'V' + f1(y + M.h);
+    }
+    d += 'M' + f1(links) + ' ' + f1(y0 + zeilen * M.h) + 'H' + f1(links + (n - (zeilen - 1) * proZ) * M.b);
+  }
+  return { orte:l, hoehe:dicht ? zeilen * M.h : zeilen * dy - 6 * MM, schnitt:d };
 }
 
 var VORLAGE = '<div class="uf">' +
@@ -257,9 +268,10 @@ function starte(bereich){
   function kartenSvg(M, teile){
     var t = '', y = 0;
     function abschnitt(titel, karten, marke){
-      var r = reihen(karten.length, M, B, y + 22);
+      var r = reihen(karten.length, M, B, y + 22, true);
       t += '<text x="0" y="' + f1(y + 12) + '" font-size="13" font-weight="700" fill="' + TINTE + '">' + titel + '</text>';
-      karten.forEach(function(k, i){ t += karteInhalt(M, r.orte[i].x, r.orte[i].y, k.felder, marke(k, i)); });
+      karten.forEach(function(k, i){ t += karteInhalt(M, r.orte[i].x, r.orte[i].y, k.felder, marke(k, i), { ohneUmriss:true }); });
+      t += '<path d="' + r.schnitt + '" fill="none" ' + Labor.schnitt(MM) + '/>';
       y += 22 + r.hoehe + 22;
     }
     if (teile !== 'unten') abschnitt(tx('Obere Karten'), P.oben, function(k, i){ return { art:'nummer', text:String(i + 1) }; });

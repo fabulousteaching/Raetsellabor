@@ -1,4 +1,4 @@
-/* Rätsellabor – Generator «Gegenlicht-Rätsel»
+/* Rätsellabor – Generator «Durchsicht»
    Ein eigener Text; die Lehrperson tippt Wörter an und markiert sie so. Auf der Rückseite des Blatts steht genau hinter
    jedem markierten Wort ein Zeichen (Zahl, Buchstabe, eigenes Zeichen, Punkt, Stern oder Kreis). Hält man das Blatt
    gegen das Licht, scheint das Zeichen durch, und man sieht, welche Wörter markiert sind.
@@ -73,7 +73,7 @@ var GROESSEN = [['klein', tx('Klein'), 22], ['mittel', tx('Mittel'), 28], ['gros
 var FARBWAHL = [['schwarz', tx('Schwarz')], ['blau', tx('Blau')], ['rot', tx('Rot')], ['gruen', tx('Grün')], ['violett', tx('Violett')], ['bunt', tx('Bunt')]];
 
 var VORLAGE = '<div class="gl">' +
-  tx('<header class="gl-kopf"><p class="augenbraue">Rätselgenerator</p><h1>Gegenlicht-Rätsel</h1>') +
+  tx('<header class="gl-kopf"><p class="augenbraue">Rätselgenerator</p><h1>Durchsicht</h1>') +
     tx('<p>Tippe in deinem Text Wörter an. Auf der Rückseite des Blatts steht hinter jedem dieser Wörter ein Zeichen – hält man das Blatt gegen das Licht, scheint es durch.</p></header>') +
   tx('<div class="gl-layout"><section class="gl-eingabe" aria-label="Eingaben">') +
     tx('<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">1</span><div><h2>Text</h2><p>Schreibe einen Text oder füge ihn ein.</p></div></div>') +
@@ -133,7 +133,8 @@ var SYMBOL = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke
 
 Labor.registriere({
   id:'gegenlicht',
-  titel:'Gegenlicht-Rätsel',
+  titel:'Durchsicht',
+  frueher:'Gegenlicht-Rätsel',
   kurz:'Markierte Wörter scheinen durchs Papier',
   beschreibung:'Ein eigener Text: Die Wörter, die du antippst, bekommen auf der Rückseite ein Zeichen – eine Zahl, einen Buchstaben, ein eigenes Zeichen, einen Punkt, einen Stern oder einen Kreis. Hält man das Blatt gegen das Licht, scheint das Zeichen genau hinter dem Wort durch. Schriftgrösse und Farben wählbar, beidseitig drucken, mit Lösungsblatt.',
   merkmale:['Wörter antippen', 'Zeichen auf der Rückseite', 'Beidseitig drucken'],
@@ -316,8 +317,23 @@ function starte(bereich){
     $('#glVorne').classList.toggle('ungespiegelt', !o.spiegeln);
     $('#glVorne').classList.toggle('licht', licht);
     $('#glLoesung').innerHTML = blattHtml('loesung', Z, nummer, labels);
+    /* Langer Text: Schrift so weit verkleinern (bis 14 px), dass das Blatt auf eine A4-Seite passt – sonst verkleinert das
+       PDF die ganze Seite, und links und rechts bleiben breite Ränder. Rückseite gleich wie Vorderseite (die Zeichen müssen
+       genau hinter ihren Wörtern liegen); das Lösungsblatt für sich. */
+    var hoechstens = quer ? 703 : 1032, start = (GROESSEN.filter(function(g){ return g[0] === o.groesse; })[0] || GROESSEN[1])[2];
+    function einpassen(blaetter){
+      var px = start, t = blaetter.map(function(bl){ return bl.querySelector('.gl-text'); });
+      while (blaetter[0].offsetHeight > hoechstens && px > 14){ px--; t.forEach(function(x){ if (x) x.style.fontSize = px + 'px'; }); }
+      return px;
+    }
+    var pxVorne = einpassen([$('#glVorne'), $('#glHinten')]);
+    var loes = $('#glLoesung'), versteckt = getComputedStyle(loes).display === 'none';
+    if (versteckt) loes.classList.add('gl-messen');
+    einpassen([loes]);
+    if (versteckt) loes.classList.remove('gl-messen');
     var b = $('#glVorne');
-    if (b.offsetHeight > (quer ? 703 : 1032)) meldung('warnung', (quer ? tx('<p>Der Text ist lang für eine A4-Seite quer – im PDF werden Vorder- und Rückseite gleich stark verkleinert (die Zeichen bleiben hinter ihren Wörtern). Kürze den Text, wähle eine kleinere Schrift oder das Hochformat.</p>') : tx('<p>Der Text ist lang für eine A4-Seite – im PDF werden Vorder- und Rückseite gleich stark verkleinert (die Zeichen bleiben hinter ihren Wörtern). Kürze den Text oder wähle eine kleinere Schrift.</p>')));
+    if (b.offsetHeight > hoechstens) meldung('warnung', (quer ? tx('<p>Der Text ist lang für eine A4-Seite quer – im PDF werden Vorder- und Rückseite gleich stark verkleinert (die Zeichen bleiben hinter ihren Wörtern). Kürze den Text, wähle eine kleinere Schrift oder das Hochformat.</p>') : tx('<p>Der Text ist lang für eine A4-Seite – im PDF werden Vorder- und Rückseite gleich stark verkleinert (die Zeichen bleiben hinter ihren Wörtern). Kürze den Text oder wähle eine kleinere Schrift.</p>')));
+    else if (pxVorne < start) meldung('info', tx('<p>Der Text ist lang: Die Schrift ist etwas kleiner, damit alles auf eine Seite passt.</p>'));
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ if (!aus) zeichnen(); });
 
@@ -326,7 +342,7 @@ function starte(bereich){
   window.addEventListener('beforeprint', druckVorbereiten);
   function blaetter(){ return [$('#glVorne'), $('#glHinten'), st.opt.mitLoesung && $('#glLoesung')]; }
   function fehlerMeldung(t){ meldung('fehler', '<p>' + esc(t) + '</p>'); }
-  Labor.pdfKnopf($('#glPdf'), function(){ druckVorbereiten(); return !$('#glWerkzeug').hidden && { blaetter:blaetter(), name:Labor.pdfName(tx('Gegenlicht'), st.titel) }; }, fehlerMeldung);
+  Labor.pdfKnopf($('#glPdf'), function(){ druckVorbereiten(); return !$('#glWerkzeug').hidden && { blaetter:blaetter(), name:Labor.pdfName(tx('Durchsicht'), st.titel) }; }, fehlerMeldung);
   var speicherOrt = null;
   if (Labor.imArtefakt()){
     $('#glPdf').hidden = true;
@@ -334,9 +350,9 @@ function starte(bereich){
   }
   $('#glHerunterladen').addEventListener('click', function(){
     if (!speicherOrt || $('#glWerkzeug').hidden) return;
-    var name = Labor.pdfName(tx('Gegenlicht'), st.titel).replace(/\.pdf$/, '.html');
+    var name = Labor.pdfName(tx('Durchsicht'), st.titel).replace(/\.pdf$/, '.html');
     var inhalt = blaetter().filter(Boolean).map(function(b, i){ var k = b.cloneNode(true); k.removeAttribute('id'); k.removeAttribute('aria-hidden'); k.classList.remove('licht'); if (i) k.classList.add('neue-seite'); return k.outerHTML; }).join('');
-    speicherOrt.save({ filename:name, data:Labor.blattDatei(tx('Gegenlicht-Rätsel'), inhalt, '.gl-loesungsblatt{display:block}') }).catch(function(e){
+    speicherOrt.save({ filename:name, data:Labor.blattDatei(tx('Durchsicht'), inhalt, '.gl-loesungsblatt{display:block}') }).catch(function(e){
       if (e && e.code === 'declined') return;
       meldung('warnung', tx('<p>Das Speichern hat nicht geklappt') + (e && e.message ? ' (' + esc(e.message) + ')' : '') + '.</p>');
     });

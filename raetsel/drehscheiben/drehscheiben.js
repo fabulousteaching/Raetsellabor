@@ -74,7 +74,7 @@ var Kern = (function(){
      Jede Zeile reicht so weit, wie der Kreis «aussen» an ihrer engsten Stelle breit ist; wo sie am Deckel («kappe»)
      vorbeiführt, hat sie einen linken und einen rechten Teil. Gesucht wird die grösste Grundschrift f, bei der alles passt.
      → { f, zeilen:[{ y, teile:[{ woerter:[{ i, x (Anfang), y (Mitte), f (Schriftgrösse) }] }] }] } (Mitte der Scheibe = 0, 0) */
-  function satzSetzen(breiten, leer, aussen, kappe, rnd, groessen){
+  function satzSetzen(breiten, leer, aussen, kappe, rnd, groessen, gesamt){
     var n = breiten.length, gross = breiten.map(function(_, i){ return groessen && groessen[i] > 0 ? groessen[i] : 1; });
     function liste(anzahl, von, bis){ var l = []; for (var i = 0; i < anzahl; i++) l.push(von === bis ? von : von + (bis - von) * rnd()); return l; }
     // Spielraum der Anordnung: neutral (alles mittig, ohne Zufall) oder zufällig («Neu anordnen»)
@@ -139,6 +139,8 @@ var Kern = (function(){
     }
     var beste = null;
     for (var f = Math.floor(aussen * 0.6); f >= 5 && !beste; f--){ var l = mittig(f, neutral()); if (l) beste = { f:f, zeilen:l }; }
+    // Grösse aller Wörter (gesamt: 0.5–1 der grössten Schrift, die passt)
+    if (beste && gesamt > 0 && gesamt < 1){ var fg = Math.max(5, Math.floor(beste.f * gesamt)), lg = mittig(fg, neutral()); if (lg) beste = { f:fg, zeilen:lg }; }
     if (!beste || !rnd) return beste;
     /* Abwandlung: immer dieselbe Grundschrift (90 % der grössten) – so bleiben die gewählten Grössen bei jedem
        «Neu anordnen» gleich, und es bleibt Platz, die Wörter zu verschieben. */
@@ -158,7 +160,7 @@ var Kern = (function(){
       /* Satz: kleiner Deckel (12 mm Radius); die Zeilen bleiben 4 mm vom Rand. Die Ringe teilen den Bereich, den der Text
          wirklich belegt (bis zur äussersten Wortecke), gleichmässig – so trägt auch die grösste Scheibe genug davon. */
       var kap = 12 * mm, aussenText = kap + 6 * mm;
-      satz = satzSetzen(o.satz.breiten, o.satz.leer, gb, kap + 2 * mm, rnd, o.satz.groessen);
+      satz = satzSetzen(o.satz.breiten, o.satz.leer, gb, kap + 2 * mm, rnd, o.satz.groessen, o.satz.gesamt);
       if (satz) satz.zeilen.forEach(function(z){ z.teile.forEach(function(t){ t.woerter.forEach(function(w){
         var x1 = w.x + o.satz.breiten[w.i] * w.f / 100, y1 = Math.abs(w.y) + 0.42 * w.f;
         aussenText = Math.max(aussenText, Math.hypot(Math.max(Math.abs(w.x), Math.abs(x1)), y1));
@@ -387,7 +389,9 @@ var VORLAGE = '<div class="dr">' +
       tx('<p class="hinweis" id="drSatzHinweis" hidden>Ein Satz mit bis zu 80 Zeichen. Er steht in Zeilen von oben nach unten auf der Scheibe, so gross wie möglich.</p>') +
       '<div class="dr-zaehler" id="drZaehler" aria-live="polite"></div>' +
       tx('<p class="feld-label" id="drFarbenTitel">Farben</p><div class="dr-farben" id="drFarben"></div>') +
-      tx('<div class="dr-farb-knoepfe"><button type="button" class="btn klein" id="drSchwarz">Alle schwarz</button><button type="button" class="btn klein" id="drBunt">Bunt</button></div>') +
+      tx('<div class="dr-farb-knoepfe"><button type="button" class="btn klein" id="drSchwarz">Alle schwarz</button><button type="button" class="btn klein" id="drBunt">Bunt</button><button type="button" class="btn klein" id="drGleich" hidden>Alle gleich gross</button></div>') +
+      tx('<div class="dr-gesamt" id="drGesamtTeil" hidden><label class="feld-label" for="drGesamt">Grösse aller Wörter: <b id="drGesamtWert"></b></label><input type="range" id="drGesamt" min="50" max="100" step="5">') +
+        tx('<p class="hinweis">Alle Wörter auf einmal kleiner oder grösser. 100 % ist so gross, wie es auf die Scheiben passt.</p></div>') +
     '</div>' +
     tx('<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">2</span><div><h2>Kreise</h2></div></div>') +
       tx('<p class="feld-label">Anzahl Kreise (mit Deckel)</p><div class="dr-chips" role="radiogroup" aria-label="Anzahl Kreise mit Deckel">') + chips('drRinge', [[2, tx('3 · leicht')], [3, '4'], [4, '5'], [5, tx('6 · schwer')]]) + '</div>' +
@@ -434,7 +438,7 @@ function starte(bereich){
   var $ = function(s){ return bereich.querySelector(s); }, aus = false;
   var TAB = 'drehscheiben-eingaben', OPT = 'drehscheiben-einstellungen';
   // ringe: Scheiben mit Zeichen (dazu kommt der Deckel → 3 bis 6 Kreise)
-  var STANDARD = { art:'ziffern', anzahl:4, ringe:4, pfeil:true, punkte:false, mitLoesung:true, titelAn:true, anleitungAn:true };
+  var STANDARD = { art:'ziffern', anzahl:4, gesamt:100, ringe:4, pfeil:true, punkte:false, mitLoesung:true, titelAn:true, anleitungAn:true };
   // farben: je Stelle (Zeichen bzw. Buchstabe im Wort) eine Farbe; leer = schwarz
   // farbenSatz: je Wort des Satzes eine Farbe
   // groessenSatz: je Wort des Satzes die Grösse (Faktor, 1 = normal)
@@ -482,7 +486,7 @@ function starte(bereich){
   // Zahlen/Buchstaben: Anzahl zeigen; Wort: eigenes Feld (beide Eingaben bleiben erhalten, wenn man wechselt)
   function artZeigen(){
     var w = istWort(), sa = istSatz(), f = $('#drZeichen');
-    $('#drAnzahlTeil').hidden = w || sa; $('#drWortHinweis').hidden = !w; $('#drSatzHinweis').hidden = !sa; $('#drPfeilWahl').hidden = w || sa;
+    $('#drAnzahlTeil').hidden = w || sa; $('#drWortHinweis').hidden = !w; $('#drSatzHinweis').hidden = !sa; $('#drGesamtTeil').hidden = !sa; $('#drGleich').hidden = !sa; $('#drPfeilWahl').hidden = w || sa;
     $('#drFeldName').textContent = w ? tx('Wort') : sa ? tx('Satz') : tx('Zeichen');
     f.maxLength = sa ? 80 : 40; f.classList.toggle('dr-satz-feld', sa);
     f.value = w ? st.wortText : sa ? st.satzText : st.zeichen;
@@ -541,6 +545,11 @@ function starte(bereich){
     speichern(); zeichnen();
   }
   $('#drSchwarz').addEventListener('click', function(){ farbenSetzen(function(){ return ''; }); });
+  // Satz: alle Wörter wieder gleich gross (normal) – und die Grösse aller Wörter auf einmal
+  $('#drGleich').addEventListener('click', function(){ st.groessenSatz = []; farbSchluessel = null; speichern(); zeichnen(); });
+  function gesamtZeigen(){ var g = Math.min(100, Math.max(50, +st.opt.gesamt || 100)); $('#drGesamt').value = String(g); $('#drGesamtWert').textContent = g + ' %'; }
+  gesamtZeigen();
+  $('#drGesamt').addEventListener('input', function(){ st.opt.gesamt = +this.value; gesamtZeigen(); speichern(); baldZeichnen(); });
   $('#drBunt').addEventListener('click', function(){
     var z = istSatz() ? satzWoerter() : istWort() ? Kern.wort(st.wortText) : Kern.zeichen(st.zeichen), stelle = [], k = 0;
     z.forEach(function(c, i){ if (c !== ' ') stelle[i] = BUNT[k++ % BUNT.length]; });   // Lücken im Wort überspringen
@@ -636,7 +645,7 @@ function starte(bereich){
     farbenZeigen(woerter);
     messer.font = '700 100px ' + Labor.blattSchrift('buchstaben');
     var leer = messer.measureText(' ').width, breiten = woerter.map(function(w){ return messer.measureText(w).width + STRICH_SATZ * 100; });
-    var P = Kern.planen({ satz:{ breiten:breiten, leer:leer, groessen:woerter.map(function(_, i){ return st.groessenSatz[i] || 1; }) }, ringe:o.ringe, punkte:o.punkte, seed:st.seed });
+    var P = Kern.planen({ satz:{ breiten:breiten, leer:leer, groessen:woerter.map(function(_, i){ return st.groessenSatz[i] || 1; }), gesamt:Math.min(100, Math.max(50, +st.opt.gesamt || 100)) / 100 }, ringe:o.ringe, punkte:o.punkte, seed:st.seed });
     if (!P.satz){
       G = null; $('#drInhalt').hidden = true;
       meldung('warnung', tx('<p>Dieser Satz passt nicht auf die Scheibe – ein Wort ist zu lang. Ein kürzerer Satz hilft.</p>'));

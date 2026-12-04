@@ -68,9 +68,9 @@ Labor.woerter('faltraetsel', {
   'Lege das Faltblatt mit der Vorderseite nach oben vor dich.': ['Place the folding sheet in front of you, front side up.', 'Pose la feuille devant toi, recto vers le haut.'],
   'Falte Schritt für Schritt immer durch alle Lagen und streiche jede Falte gut glatt. Die gelbe Fläche wird gefaltet.': ['Fold step by step, always through all layers, and press each fold flat. The yellow area is the part you fold.', 'Plie étape par étape, toujours à travers toutes les couches, et aplatis bien chaque pli. La zone jaune est celle que l’on plie.'],
   'Talfalte:': ['Valley fold:', 'Pli vallée :'],
-  'nach vorne falten (der Teil liegt danach oben)': ['fold forwards (the part ends up on top)', 'plier vers l’avant (la partie se retrouve dessus)'],
+  '{r} falten (der Teil liegt danach oben)': ['fold {r} (the part ends up on top)', 'plier {r} (la partie se retrouve dessus)'],
   'Bergfalte:': ['Mountain fold:', 'Pli montagne :'],
-  'nach hinten falten (der Teil liegt danach unten)': ['fold backwards (the part ends up underneath)', 'plier vers l’arrière (la partie se retrouve dessous)'],
+  '{r} falten (der Teil liegt danach unten)': ['fold {r} (the part ends up underneath)', 'plier {r} (la partie se retrouve dessous)'],
   'Vorderseite': ['Front', 'Recto'],
   'Rückseite': ['Back', 'Verso'],
   'Rückseite (leer)': ['Back (blank)', 'Verso (vide)'],
@@ -144,5 +144,7 @@ Labor.woerter('faltraetsel', {
   'Fertig ist der Stern! Was steht in der Mitte?': ['The star is done! What is written in the middle?', 'L’étoile est prête ! Qu’est-ce qui est écrit au milieu ?'],
   'Fertig ist das Segelboot! Was steht darauf?': ['The sailing boat is done! What is written on it?', 'Le voilier est prêt ! Qu’est-ce qui est écrit dessus ?'],
   'Faltblatt: gelb die Stücke der Botschaft': ['Folding sheet: the pieces of the message in yellow', 'Feuille à plier : en jaune, les morceaux du message'],
-  'So sieht die fertige Figur aus': ['This is what the finished figure looks like', 'Voici la figure terminée']
+  'So sieht die fertige Figur aus': ['This is what the finished figure looks like', 'Voici la figure terminée'],
+  // Hintergrund der Rückseite (Option)
+  'Bedruckte Rückseite hellblau hinterlegen (man sieht sofort, welche Seite welche ist – braucht mehr Tinte)': ['Shade the printed back light blue (you can tell the sides apart at once – uses more ink)', 'Colorer le verso imprimé en bleu clair (on distingue tout de suite les faces – plus d’encre)'],
 });

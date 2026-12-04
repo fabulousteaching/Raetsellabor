@@ -1,4 +1,4 @@
-/* Rätsellabor · Buchstaben-Teile – nur aktiv, solange dieser Generator offen ist.
+/* Rätsellabor · Satzfragmente – nur aktiv, solange dieser Generator offen ist.
    Gemeinsame Bausteine (Karten, Knöpfe, Eingabefelder, Meldungen) stehen in gemeinsam/labor.css.
    Das Blatt ist 703 Pixel breit (= 186 mm im PDF). */
 .bt{max-width:1440px;margin:0 auto;padding-block:22px 48px;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
@@ -80,6 +80,10 @@
 .bt-teile{display:flex;flex-wrap:wrap;gap:calc(var(--c) * .45) calc(var(--c) * .4);margin:0 0 calc(var(--c) * 1.2)}
 .bt-teil,.bt-feld{display:inline-grid;grid-template-columns:repeat(var(--k), var(--c));align-items:stretch;height:calc(var(--c) * 1.45);padding:0 calc(var(--c) * .22);border:1.5px solid #1C2530;background:#fff}
 .bt-schneiden .bt-teil{border:var(--schnitt-breite) dashed var(--schnitt-farbe)}   /* Schnittlinie wie überall */
+/* Zum Ausschneiden: Teile ohne Zwischenraum – zwei Nachbarn teilen sich eine Schnittlinie (die Ränder liegen genau
+   aufeinander), so schneidet man nur halb so viel */
+.bt-schneiden .bt-teile{gap:0;padding:0 var(--schnitt-breite) var(--schnitt-breite) 0}
+.bt-schneiden .bt-teil{margin:0 calc(var(--schnitt-breite) * -1) calc(var(--schnitt-breite) * -1) 0}
 .bt-z{display:grid;place-items:center;font-size:calc(var(--c) * .8);line-height:1}
 .bt-abstand{font-style:normal;color:#9AA1AD;font-size:.75em}
 .bt-felder{display:flex;flex-wrap:wrap;row-gap:calc(var(--c) * .55)}

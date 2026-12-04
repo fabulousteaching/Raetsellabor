@@ -278,13 +278,18 @@ function starte(bereich){
       s += '<g>';
       s += '<text x="' + (LAB / 2 - 4) + '" y="' + (h / 2 + 6) + '" font-size="17" font-weight="700" fill="' + TINTE + '">' + nr + '</text>';
       // Streifen 1: Anfangsstück (schraffiert, mit ▶) – gehört zum Band, dort wird es am Gegenstand festgeklebt
+      // Flächen ohne Rand; die Schnittlinien zeichnet schnittLinien() für alle Streifen einer Seite zusammen.
+      // Grenzen zum Anfangsstück und zur Klebefläche werden nicht geschnitten: fein gepunktet.
+      var HILFE = ' stroke="#B5ADA6" stroke-width="0.8" stroke-linecap="round" stroke-dasharray="0.1 2.6"';
       if (nr === 1){
-        s += '<rect x="' + x0 + '" y="0" width="' + VOR.toFixed(2) + '" height="' + h.toFixed(2) + '" fill="url(#skSchraffur)" ' + Labor.schnitt(MM) + '/>' +
+        s += '<rect x="' + x0 + '" y="0" width="' + VOR.toFixed(2) + '" height="' + h.toFixed(2) + '" fill="url(#skSchraffur)"/>' +
           '<path d="M' + (x0 + VOR / 2 - 4).toFixed(2) + ' ' + (h / 2 - 6).toFixed(2) + 'l9 6-9 6z" fill="' + TINTE + '"/>';
         x0 += VOR;
+        s += '<path d="M' + x0.toFixed(2) + ' 0V' + h.toFixed(2) + '" fill="none"' + HILFE + '/>';
       }
-      s += '<rect x="' + x0.toFixed(2) + '" y="0" width="' + lang.toFixed(2) + '" height="' + h.toFixed(2) + '" fill="#fff" ' + Labor.schnitt(MM) + '/>';
-      if (!letzter) s += '<rect x="' + (x0 + lang).toFixed(2) + '" y="0" width="' + TAB.toFixed(2) + '" height="' + h.toFixed(2) + '" fill="url(#skSchraffur)" ' + Labor.schnitt(MM) + '/>' +
+      s += '<rect x="' + x0.toFixed(2) + '" y="0" width="' + lang.toFixed(2) + '" height="' + h.toFixed(2) + '" fill="#fff"/>';
+      if (!letzter) s += '<rect x="' + (x0 + lang).toFixed(2) + '" y="0" width="' + TAB.toFixed(2) + '" height="' + h.toFixed(2) + '" fill="url(#skSchraffur)"/>' +
+        '<path d="M' + (x0 + lang).toFixed(2) + ' 0V' + h.toFixed(2) + '" fill="none"' + HILFE + '/>' +
         '<text x="' + (x0 + lang + TAB / 2).toFixed(2) + '" y="' + (h / 2 + 4) + '" font-size="11" font-weight="700" fill="#8A8079">' + (nr + 1) + '</text>';
       zellen.forEach(function(c, i){
         var cx = x0 + (i + 0.5) * a, cy = h / 2;
@@ -293,8 +298,24 @@ function starte(bereich){
       });
       return s + '</g>';
     }
+    // Ende eines Streifens (x, rechts) – Anfang ist immer LAB
+    function streifenEnde(i){ return LAB + (i === 0 ? VOR : 0) + streifen[i].length * a + (i === streifen.length - 1 ? 0 : TAB); }
+    /* Schnittlinien einer Seite: Die Streifen liegen ohne Zwischenraum untereinander, so teilen sich zwei Streifen eine
+       Linie – man schneidet nur halb so viel. Waagrecht: oben, zwischen den Streifen (so lang wie der längere), unten;
+       senkrecht: Anfang und Ende jedes Streifens. */
+    function schnittLinien(liste, y0){
+      var d = '';
+      liste.forEach(function(i, zi){
+        var y = y0 + zi * w, oben = zi === 0 ? streifenEnde(i) : Math.max(streifenEnde(i), streifenEnde(liste[zi - 1]));
+        d += 'M' + LAB + ' ' + y.toFixed(2) + 'H' + oben.toFixed(2);
+        d += 'M' + LAB + ' ' + y.toFixed(2) + 'V' + (y + w).toFixed(2) + 'M' + streifenEnde(i).toFixed(2) + ' ' + y.toFixed(2) + 'V' + (y + w).toFixed(2);
+      });
+      var letzt = liste[liste.length - 1], yu = y0 + liste.length * w;
+      d += 'M' + LAB + ' ' + yu.toFixed(2) + 'H' + streifenEnde(letzt).toFixed(2);
+      return '<path d="' + d + '" fill="none" ' + Labor.schnitt(MM) + '/>';
+    }
     // Seiten: erste Seite mit Titel, Anleitung und Kontrolllinie
-    var ABST = 14, hoch = w + ABST, seiten = [[]], platz = (o.titelAn ? 0 : 40) + (o.anleitungAn ? 470 : 600), frei = platz;
+    var ABST = 0, hoch = w + ABST, seiten = [[]], platz = (o.titelAn ? 0 : 40) + (o.anleitungAn ? 470 : 600), frei = platz;
     streifen.forEach(function(z, i){ if (hoch > frei && seiten[seiten.length - 1].length){ seiten.push([]); frei = 640; } seiten[seiten.length - 1].push(i); frei -= hoch; });
     var ding = dingName();
     var anleitung = '<ol class="sk-anleitung">' +
@@ -307,10 +328,11 @@ function starte(bereich){
     var defs = '<defs><pattern id="skSchraffur" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#EFE8E1"/><path d="M0 0V6" stroke="#C9BFB6" stroke-width="2"/></pattern></defs>';
     var html = '';
     seiten.forEach(function(liste, si){
-      var hS = liste.length * hoch;
+      var hS = liste.length * hoch + 4;
       var svg = '<svg class="sk-svg" width="' + BREIT + '" height="' + hS.toFixed(1) + '" viewBox="0 0 ' + BREIT + ' ' + hS.toFixed(1) + '" role="img" aria-label="' + tx('Streifen {a} bis {b}', { a:liste[0] + 1, b:liste[liste.length - 1] + 1 }) + '">' + defs +
         '<g style="font-family:var(--blatt-buchstaben)" font-weight="700" font-size="' + fs.toFixed(1) + '" fill="' + TINTE + '" text-anchor="middle">' +
-        liste.map(function(i, zi){ return '<g transform="translate(0 ' + (zi * hoch + 2).toFixed(2) + ')">' + streifenSvg(i + 1, streifen[i], i === streifen.length - 1) + '</g>'; }).join('') + '</g></svg>';
+        liste.map(function(i, zi){ return '<g transform="translate(0 ' + (zi * hoch + 2).toFixed(2) + ')">' + streifenSvg(i + 1, streifen[i], i === streifen.length - 1) + '</g>'; }).join('') + '</g>' +
+        schnittLinien(liste, 2) + '</svg>';
       var kopf = si === 0 ? (o.titelAn ? tx('<h2>Skytale – Geheimband</h2>') : '') + (o.anleitungAn ? anleitung + kontrolle : '')
         : '<p class="sk-seitenkopf">' + tx('Skytale – Streifen {a} bis {b}', { a:liste[0] + 1, b:liste[liste.length - 1] + 1 }) + '</p>';
       html += '<div class="sk-rahmen"><article class="sk-blatt sk-seite blatt-quer">' + kopf + svg + '</article></div>';

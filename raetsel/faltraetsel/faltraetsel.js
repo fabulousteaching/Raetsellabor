@@ -305,7 +305,7 @@ function faltblattSvg(plan, beleg, seite, o){
   var C = plan.C, R = plan.R, s = Kern.feldMm(C, R) * MM, B = C * s, H = R * s, t = '', i, j;
   for (j = 0; j < R; j++) for (i = 0; i < C; i++){
     var f = beleg[seite][j][i], p = Kern.ort(C, i, j, seite), x = p.px * s, y = p.py * s;
-    if (seite === 'r') t += '<rect x="' + f1(x) + '" y="' + f1(y) + '" width="' + f1(s) + '" height="' + f1(s) + '" fill="' + RUECKSEITE + '"/>';
+    if (seite === 'r' && o.grund) t += '<rect x="' + f1(x) + '" y="' + f1(y) + '" width="' + f1(s) + '" height="' + f1(s) + '" fill="' + RUECKSEITE + '"/>';
     if (o.marke && f && f.teil >= 0) t += '<rect x="' + f1(x + 1) + '" y="' + f1(y + 1) + '" width="' + f1(s - 2) + '" height="' + f1(s - 2) + '" fill="' + MARKE + '"/>';
     if (f) t += zelle(x, y, s, zellInhalt(f, s, f.dreh, plan));
     if (o.marke && f && f.teil >= 0 && !f.schnitt) t += '<text x="' + f1(x + s - 4) + '" y="' + f1(y + 4) + '" text-anchor="end" dominant-baseline="hanging" font-size="' + f1(Math.max(9, s * 0.16)) + '" font-weight="700" fill="' + BLAU + '">' + (f.teil + 1) + '</text>';
@@ -357,6 +357,12 @@ function schrittSvg(Z, op, d, o){
   }
   return '<svg class="ft-schritt-bild" width="' + f1(B) + '" height="' + f1(Hh) + '" viewBox="0 0 ' + f1(B) + ' ' + f1(Hh) + '">' + t + '</svg>';
 }
+/* Legende: Tal- und Bergfalte, «nach vorne» / «nach hinten» fett */
+function faltLegende(t){
+  // in einem eigenen Element (i), damit der Abstand der Legende (gap) nicht zwischen die Wörter fällt
+  return '<i class="ft-legende-text">' + (t === 'tal' ? '<b>' + esc(tx('Talfalte:')) + '</b> ' + tx('{r} falten (der Teil liegt danach oben)', { r:'<b>' + esc(tx('nach vorne')) + '</b>' })
+    : '<b>' + esc(tx('Bergfalte:')) + '</b> ' + tx('{r} falten (der Teil liegt danach unten)', { r:'<b>' + esc(tx('nach hinten')) + '</b>' })) + '</i>';
+}
 /* Text eines Schritts */
 function schrittText(Z, op){
   if (op.a === 'w') return tx('Drehe das Päckchen um – wie eine Buchseite.');
@@ -364,14 +370,15 @@ function schrittText(Z, op){
   if (2 * m === dim) teil = senk ? (plus ? tx('die rechte Hälfte') : tx('die linke Hälfte')) : (plus ? tx('die untere Hälfte') : tx('die obere Hälfte'));
   else if (m === 1) teil = senk ? (plus ? tx('die rechte Spalte') : tx('die linke Spalte')) : (plus ? tx('die unterste Reihe') : tx('die oberste Reihe'));
   else teil = senk ? (plus ? tx('die rechten {n} Spalten', { n:m }) : tx('die linken {n} Spalten', { n:m })) : (plus ? tx('die untersten {n} Reihen', { n:m }) : tx('die obersten {n} Reihen', { n:m }));
-  return tx('Falte {teil} {richtung}.', { teil:teil, richtung:op.t === 'tal' ? tx('nach vorne') : tx('nach hinten') });
+  // als HTML: «nach vorne» / «nach hinten» fett, damit niemand in die falsche Richtung faltet
+  return esc(tx('Falte {teil} {richtung}.', { teil:teil, richtung:'\u0001' })).replace('\u0001', '<b>' + esc(op.t === 'tal' ? tx('nach vorne') : tx('nach hinten')) + '</b>');
 }
 function legendeHtml(beide){
   function kasten(farbe){ return '<svg width="18" height="18" viewBox="0 0 18 18"><rect x="1" y="1" width="16" height="16" fill="' + farbe + '" stroke="#7D8895"/></svg>'; }
   function linie(muster){ return '<svg width="34" height="10" viewBox="0 0 34 10"><line x1="1" x2="33" y1="5" y2="5" stroke="' + ROT + '" stroke-width="2.2" stroke-dasharray="' + muster + '"/></svg>'; }
   return '<div class="ft-legende">' +
-    '<span>' + linie('7 4') + tx('<b>Talfalte:</b> nach vorne falten (der Teil liegt danach oben)') + '</span>' +
-    '<span>' + linie('9 3 2 3') + tx('<b>Bergfalte:</b> nach hinten falten (der Teil liegt danach unten)') + '</span>' +
+    '<span>' + linie('7 4') + faltLegende('tal') + '</span>' +
+    '<span>' + linie('9 3 2 3') + faltLegende('berg') + '</span>' +
     '<span>' + kasten('#fff') + tx('Vorderseite') + '</span>' +
     '<span>' + kasten(beide ? RUECKSEITE : LEER) + (beide ? tx('Rückseite') : tx('Rückseite (leer)')) + '</span></div>';
 }
@@ -413,6 +420,7 @@ var VORLAGE = '<div class="ft">' +
     '</div>' +
     tx('<div class="karte" id="ftEinstKarte" hidden><details class="optionen"><summary>Einstellungen</summary>') +
       tx('<label class="opt" id="ftAusBotschaftZeile"><input type="checkbox" id="ftAusBotschaft"><span>Füllzeichen vor allem aus der Botschaft (schwieriger zu erraten)</span></label>') +
+      tx('<label class="opt" id="ftGrundZeile"><input type="checkbox" id="ftGrund"><span>Bedruckte Rückseite hellblau hinterlegen (man sieht sofort, welche Seite welche ist – braucht mehr Tinte)</span></label>') +
       tx('<label class="opt" id="ftSternZeile"><input type="checkbox" id="ftStern"><span>Stern ★ oben links als Startmarke</span></label>') +
       tx('<label class="opt" id="ftNummernZeile"><input type="checkbox" id="ftNummern"><span>Lesereihenfolge am Schluss der Anleitung zeigen</span></label>') +
       tx('<label class="opt"><input type="checkbox" id="ftKaestchen"><span>Kästchen für die Botschaft auf der Anleitung</span></label>') +
@@ -455,7 +463,7 @@ Labor.registriere({
 function starte(bereich){
   var $ = function(s){ return bereich.querySelector(s); }, aus = false;
   var TAB = 'faltraetsel-eingaben', OPT = 'faltraetsel-einstellungen';
-  var STANDARD = { form:'', art:'', seiten:'', stufe:'', ausBotschaft:false, stern:true, nummern:true, kaestchen:true, mitLoesung:true, titelAn:true, anleitungAn:true };
+  var STANDARD = { form:'', art:'', seiten:'', stufe:'', ausBotschaft:false, grund:false, stern:true, nummern:true, kaestchen:true, mitLoesung:true, titelAn:true, anleitungAn:true };
   var st = { text:'', seed:Math.floor(Math.random() * 1e9) + 1, opt:Object.assign({}, STANDARD) }, zeigeLoesung = false;
   try { var o0 = JSON.parse(localStorage.getItem(OPT)); if (o0) Object.assign(st.opt, o0); } catch(x){}
   try { var e0 = JSON.parse(sessionStorage.getItem(TAB)); if (e0){ st.text = String(e0.text || ''); st.seed = +e0.seed || st.seed; } } catch(x){}
@@ -487,7 +495,7 @@ function starte(bereich){
     });
   }
   radios('ftForm', 'form'); radios('ftArt', 'art'); radios('ftSeiten', 'seiten'); radios('ftStufe', 'stufe');
-  [['#ftAusBotschaft', 'ausBotschaft'], ['#ftStern', 'stern'], ['#ftNummern', 'nummern'], ['#ftKaestchen', 'kaestchen'], ['#ftMitLoesung', 'mitLoesung']].forEach(function(x){
+  [['#ftAusBotschaft', 'ausBotschaft'], ['#ftGrund', 'grund'], ['#ftStern', 'stern'], ['#ftNummern', 'nummern'], ['#ftKaestchen', 'kaestchen'], ['#ftMitLoesung', 'mitLoesung']].forEach(function(x){
     $(x[0]).checked = !!st.opt[x[1]];
     $(x[0]).addEventListener('change', function(){ st.opt[x[1]] = this.checked; speichern(); if (x[1] !== 'mitLoesung') zeichnen(); });
   });
@@ -535,6 +543,7 @@ function starte(bereich){
     $('#ftStufeKarte').hidden = !bereit || !raster || !st.opt.art || !st.opt.seiten;
     $('#ftEinstKarte').hidden = !bereit || (raster ? !st.opt.art || !st.opt.seiten || !st.opt.stufe : !FIGUR);
     $('#ftSternZeile').hidden = !!FIGUR;
+    $('#ftGrundZeile').hidden = raster && st.opt.seiten !== 'beide';   // nur einseitig gedruckt: keine bedruckte Rückseite
     $('#ftAusBotschaftZeile').hidden = $('#ftNummernZeile').hidden = schnitt;
     if (!bereit){ alleZu(); P = null; meldung('info', tx('<p>Gib links die Botschaft ein – zum Beispiel ein Lösungswort oder einen Zahlencode.</p>')); return; }
     if (!st.opt.form){ alleZu(); P = null; meldung('info', tx('<p>Wähle die Faltform: ein Raster oder eine Figur (Himmel und Hölle, Stern, Segelboot).</p>')); return; }
@@ -571,7 +580,7 @@ function starte(bereich){
     rahmen('#ftVorne').hidden = false;
     rahmen('#ftHinten').hidden = !beide;
     $('#ftNameHinten').textContent = tx('Seite 2 · Faltblatt, Rückseite');
-    $('#ftHinten').innerHTML = beide ? faltblattSvg(P, BL, 'r', {}) + tx('<p class="ft-notiz">Rückseite des Faltblatts</p>') : '';
+    $('#ftHinten').innerHTML = beide ? faltblattSvg(P, BL, 'r', { grund:o.grund }) + tx('<p class="ft-notiz">Rückseite des Faltblatts</p>') : '';
     $('#ftNameAnleitung').textContent = tx('Seite {n} · Faltanleitung', { n:beide ? 3 : 2 });
     $('#ftAnleitung').innerHTML = anleitungHtml(beide);
     rahmen('#ftAnleitung').hidden = false;
@@ -593,7 +602,7 @@ function starte(bereich){
       tx('Falte Schritt für Schritt immer durch alle Lagen und streiche jede Falte gut glatt. Die gelbe Fläche wird gefaltet.') + '</p>';
     h += legendeHtml(beide) + '<ol class="ft-schritte">';
     P.ops.forEach(function(op, n){
-      h += '<li><div class="ft-schritt-kopf"><span class="ft-nr">' + (n + 1) + '</span><span>' + esc(schrittText(zust[n], op)) + '</span></div>' + schrittSvg(zust[n], op, d, { beide:beide, stern:o.stern }) + '</li>';
+      h += '<li><div class="ft-schritt-kopf"><span class="ft-nr">' + (n + 1) + '</span><span>' + schrittText(zust[n], op) + '</span></div>' + schrittSvg(zust[n], op, d, { beide:beide, stern:o.stern }) + '</li>';
     });
     var ende = zust[zust.length - 1];
     h += '<li class="ft-schluss"><div class="ft-schritt-kopf"><span class="ft-nr">✓</span><span>' + (schnitt ? tx('Fertig! Jetzt setzen sich die Stücke zusammen – lies die Botschaft.') : o.nummern ? tx('Fertig! Lies die Felder in dieser Reihenfolge.') : tx('Fertig! Lies die Felder Reihe für Reihe von links nach rechts.')) + '</span></div>' +
@@ -612,7 +621,7 @@ function starte(bereich){
     // Faltblatt verkleinert, die Felder der Botschaft gelb mit Nummer
     var platz = beide ? 300 : 420, s = Kern.feldMm(P.C, P.R) * MM, f = Math.min(1, platz / (P.C * s), 300 / (P.R * s));
     h += '<div class="ft-loesung-blaetter"><figure>' + faltblattSvg(P, BL, 'v', { stern:o.stern, marke:true, massstab:f, klein:true }) + '<figcaption>' + tx('Vorderseite') + '</figcaption></figure>' +
-      (beide ? '<figure>' + faltblattSvg(P, BL, 'r', { marke:true, massstab:f, klein:true }) + '<figcaption>' + tx('Rückseite (so, wie sie gedruckt ist)') + '</figcaption></figure>' : '') + '</div>';
+      (beide ? '<figure>' + faltblattSvg(P, BL, 'r', { marke:true, massstab:f, klein:true, grund:o.grund }) + '<figcaption>' + tx('Rückseite (so, wie sie gedruckt ist)') + '</figcaption></figure>' : '') + '</div>';
     h += tx('<p class="ft-anleitung">So sieht das Päckchen nach jedem Schritt von oben aus:</p>') + '<ol class="ft-schritte klein">';
     P.ops.forEach(function(op, n){ h += '<li><div class="ft-schritt-kopf"><span class="ft-nr">' + (n + 1) + '</span></div>' + schrittSvg(zust[n + 1], null, n + 1 === P.ops.length && schnitt ? Math.max(d, Math.min(44, 150 / Math.max(zust[n + 1].W, zust[n + 1].H))) : d, { beide:beide, stern:o.stern, beleg:BL, plan:P, markiert:n + 1 === P.ops.length }) + '</li>'; });
     return h + '</ol>';
@@ -641,7 +650,7 @@ function starte(bereich){
     $('#ftDruck').innerHTML = tx('<b>Drucken:</b> einseitig in Originalgrösse (100 %). Das Quadrat ist 18 cm gross.');
     var vorrat = Z.filter(function(c){ return /[A-Z0-9ÄÖÜÀÂÇÉÈÊËÎÏÔÙÛŸ]/.test(c); }).concat(Z, 'ABDEGHIKLMNORSTUW'.split(''));
     $('#ftNameVorne').textContent = tx('Seite 1 · Faltblatt');
-    $('#ftVorne').innerHTML = '<p class="ft-oben">' + tx('▲ oben') + '</p>' + window.Faltfiguren.blattSvg(FIG, 'r', B, { vorrat:vorrat, id:'b' }) +
+    $('#ftVorne').innerHTML = '<p class="ft-oben">' + tx('▲ oben') + '</p>' + window.Faltfiguren.blattSvg(FIG, 'r', B, { vorrat:vorrat, id:'b', grund:o.grund }) +
       (o.titelAn ? '<h2>' + esc(tx('Falträtsel')) + ' · ' + esc(FIG_NAME[FIGUR]()) + '</h2>' : '') +
       (o.anleitungAn ? '<p class="ft-anleitung">' + tx('Schneide das Quadrat entlang der dicken Linie aus und falte es nach der Faltanleitung. Die bedruckte Seite liegt am Anfang unten – am Schluss steht auf ihr die Botschaft.') + '</p>' : '');
     rahmen('#ftVorne').hidden = false;
@@ -656,7 +665,7 @@ function starte(bereich){
   function figurLegende(){
     function kasten(farbe){ return '<svg width="18" height="18" viewBox="0 0 18 18"><rect x="1" y="1" width="16" height="16" fill="' + farbe + '" stroke="#7D8895"/></svg>'; }
     function linie(muster){ return '<svg width="34" height="10" viewBox="0 0 34 10"><line x1="1" x2="33" y1="5" y2="5" stroke="' + ROT + '" stroke-width="2.2" stroke-dasharray="' + muster + '"/></svg>'; }
-    return '<div class="ft-legende"><span>' + linie('7 4') + tx('<b>Talfalte:</b> nach vorne falten (der Teil liegt danach oben)') + '</span>' +
+    return '<div class="ft-legende"><span>' + linie('7 4') + faltLegende('tal') + '</span>' +
       '<span>' + kasten('#fff') + tx('leere Seite') + '</span><span>' + kasten(RUECKSEITE) + tx('bedruckte Seite') + '</span></div>';
   }
   function figurAnleitung(){
@@ -676,7 +685,7 @@ function starte(bereich){
   function figurLoesung(vorrat){
     var o = st.opt, h = o.titelAn ? '<h2>' + tx('Falträtsel – Lösung') + '</h2>' : tx('<p class="ft-anleitung"><b>Lösung</b></p>');
     h += '<p class="ft-loesungswort">' + tx('Botschaft:') + ' <b>' + esc(TEXT) + '</b></p>';
-    h += '<div class="ft-loesung-blaetter"><figure>' + window.Faltfiguren.blattSvg(FIG, 'r', 180 * MM, { vorrat:vorrat, id:'l', marke:true, massstab:0.45, klein:true }) + '<figcaption>' + tx('Faltblatt: gelb die Stücke der Botschaft') + '</figcaption></figure>' +
+    h += '<div class="ft-loesung-blaetter"><figure>' + window.Faltfiguren.blattSvg(FIG, 'r', 180 * MM, { vorrat:vorrat, id:'l', marke:true, massstab:0.45, klein:true, grund:o.grund }) + '<figcaption>' + tx('Faltblatt: gelb die Stücke der Botschaft') + '</figcaption></figure>' +
       '<figure>' + window.Faltfiguren.schrittSvg(FIG, FIG.modell.schritte.length, 300, { id:'lz', mitText:true }) + '<figcaption>' + tx('So sieht die fertige Figur aus') + '</figcaption></figure></div>';
     return h;
   }

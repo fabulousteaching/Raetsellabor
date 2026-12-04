@@ -1,4 +1,4 @@
-/* Rätsellabor – Generator «Buchstaben-Teile»
+/* Rätsellabor – Generator «Satzfragmente»
    Ein Satz wird – mit den Abständen zwischen den Wörtern – in gleich lange Teile geschnitten (2 bis 5 Zeichen je Teil).
    Die Teile stehen gemischt oben auf dem Blatt, darunter so viele leere Felder, wie es Teile hat. Wer die Teile in die
    richtige Reihenfolge bringt, kann den Satz wieder lesen. Lösungsblatt, PDF. */
@@ -47,7 +47,7 @@ function esc(t){ return Labor.esc(t); }
 function chips(name, liste, label){ return '<div class="bt-chips" role="radiogroup" aria-label="' + label + '">' + liste.map(function(a){ return '<label><input type="radio" name="' + name + '" value="' + a[0] + '"><span>' + a[1] + '</span></label>'; }).join('') + '</div>'; }
 
 var VORLAGE = '<div class="bt">' +
-  tx('<header class="bt-kopf"><p class="augenbraue">Rätselgenerator</p><h1>Buchstaben-Teile</h1>') +
+  tx('<header class="bt-kopf"><p class="augenbraue">Rätselgenerator</p><h1>Satzfragmente</h1>') +
     tx('<p>Ein Satz ist in gleich lange Teile zerschnitten. In der richtigen Reihenfolge ergeben sie wieder den Satz.</p></header>') +
   tx('<div class="bt-layout"><section class="bt-eingabe" aria-label="Eingaben">') +
     tx('<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">1</span><div><h2>Satz</h2><p>Ein Satz oder mehrere – bis 200 Zeichen.</p></div></div>') +
@@ -87,7 +87,8 @@ var SYMBOL = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke
 
 Labor.registriere({
   id:'buchstabenteile',
-  titel:'Buchstaben-Teile',
+  titel:'Satzfragmente',
+  frueher:'Buchstaben-Teile',
   kurz:'Ein Satz in Teile zerschnitten – in die richtige Reihenfolge bringen',
   beschreibung:'Ein eigener Satz wird mit den Abständen in gleich lange Teile geschnitten (2 bis 5 Zeichen) und gemischt. Wer die Teile richtig in die Felder legt oder schreibt, kann den Satz wieder lesen. Mit Lösungsblatt.',
   merkmale:['Eigener Satz', 'Teile 2 bis 5 Zeichen', 'Mit Lösungsblatt'],
@@ -165,16 +166,16 @@ function starte(bereich){
     var anleitung = tx('Der Satz ist in Teile zu je {k} Zeichen zerschnitten – auch die Abstände zwischen den Wörtern sind darin.', { k:k }) + ' ' +
       (o.schneiden ? tx('Schneide die Teile aus (zweites Blatt), bringe sie in die richtige Reihenfolge und lege oder klebe sie in die Felder.') : tx('Bringe die Teile in die richtige Reihenfolge und schreibe sie in die Felder.')) +
       tx(' Dann kannst du den Satz lesen.') + (o.leer ? tx(' ␣ steht für einen Abstand.') : '') + (o.erstes ? tx(' Das erste Teil ist schon eingesetzt.') : '');
-    var kopf = (o.titelAn ? tx('<h2>Buchstaben-Teile</h2>') : '') + (o.anleitungAn ? '<p class="bt-anleitung">' + esc(anleitung) + '</p>' : '');
+    var kopf = (o.titelAn ? tx('<h2>Satzfragmente</h2>') : '') + (o.anleitungAn ? '<p class="bt-anleitung">' + esc(anleitung) + '</p>' : '');
     var klassen = 'bt-inhalt' + (o.unterteilt ? ' bt-unterteilt' : '') + (o.schneiden ? ' bt-schneiden' : '');
     var teileHtml = '<div class="bt-teile">' + reihe.map(function(i){ return teilHtml(T[i]); }).join('') + '</div>';
     var felderHtml = '<div class="bt-felder">' + T.map(function(t, i){ return feldHtml(o.erstes && i === 0 ? t : null, o.erstes && i === 0); }).join('') + '</div>';
     // Zum Ausschneiden: Felder auf dem ersten Blatt, die Teile auf einem eigenen zweiten; sonst beides auf einem Blatt
     $('#btBlatt').innerHTML = kopf + '<div class="' + klassen + '" style="--k:' + k + '">' + (o.schneiden ? felderHtml : teileHtml + felderHtml) + '</div>';
     $('#btTeileRahmen').hidden = !o.schneiden;
-    $('#btTeileBlatt').innerHTML = o.schneiden ? (o.titelAn ? tx('<h2>Buchstaben-Teile – zum Ausschneiden</h2>') : '') +
+    $('#btTeileBlatt').innerHTML = o.schneiden ? (o.titelAn ? tx('<h2>Satzfragmente – zum Ausschneiden</h2>') : '') +
       (o.anleitungAn ? tx('<p class="bt-anleitung">Schneide die Teile entlang der gestrichelten Linien aus.</p>') : '') + '<div class="' + klassen + '" style="--k:' + k + '">' + teileHtml + '</div>' : '';
-    $('#btLoesung').innerHTML = (o.titelAn ? tx('<h2>Buchstaben-Teile – Lösung</h2>') : tx('<p class="bt-anleitung"><b>Lösung</b></p>')) +
+    $('#btLoesung').innerHTML = (o.titelAn ? tx('<h2>Satzfragmente – Lösung</h2>') : tx('<p class="bt-anleitung"><b>Lösung</b></p>')) +
       '<div class="' + klassen + '" style="--k:' + k + '"><div class="bt-felder">' + T.map(function(t){ return feldHtml(t, true); }).join('') + '</div></div>' +
       '<p class="bt-loesung-text">' + esc(z.join('')) + '</p>';
     passen();
@@ -201,7 +202,7 @@ function starte(bereich){
   function druckVorbereiten(){ document.body.classList.toggle('mit-loesung', !!st.opt.mitLoesung); }
   window.addEventListener('beforeprint', druckVorbereiten);
   function fehler(t){ meldung('fehler', '<p>' + esc(t) + '</p>'); }
-  function dateiname(){ return Labor.pdfName('Buchstaben-Teile', st.satz.trim().split(/\s+/).slice(0, 3).join(' ')); }
+  function dateiname(){ return Labor.pdfName(tx('Satzfragmente'), st.satz.trim().split(/\s+/).slice(0, 3).join(' ')); }
   Labor.pdfKnopf($('#btPdf'), function(){ return R && { blaetter:blaetter(), name:dateiname() }; }, fehler);
   var speicherOrt = null;
   if (Labor.imArtefakt()){
@@ -212,7 +213,7 @@ function starte(bereich){
     if (!speicherOrt || !R) return;
     var name = dateiname().replace(/\.pdf$/, '.html');
     var inhalt = blaetter().map(function(b, i){ var k = b.cloneNode(true); k.removeAttribute('id'); k.removeAttribute('aria-hidden'); k.removeAttribute('hidden'); k.classList.remove('zeigen'); if (i) k.classList.add('neue-seite'); return k.outerHTML; }).join('');
-    speicherOrt.save({ filename:name, data:Labor.blattDatei(tx('Buchstaben-Teile'), inhalt, '.bt-loesungsblatt{display:block}') }).catch(function(e){
+    speicherOrt.save({ filename:name, data:Labor.blattDatei(tx('Satzfragmente'), inhalt, '.bt-loesungsblatt{display:block}') }).catch(function(e){
       if (e && e.code === 'declined') return;
       meldung('warnung', tx('<p>Das Speichern hat nicht geklappt') + (e && e.message ? ' (' + esc(e.message) + ')' : '') + '.</p>');
     });

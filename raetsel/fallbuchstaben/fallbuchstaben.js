@@ -1,4 +1,4 @@
-/* Rätsellabor – Generator «Fallende Buchstaben»
+/* Rätsellabor – Generator «Gefallene Buchstaben»
    Ein Satz steht in einem Raster (schwarze Felder trennen die Wörter). Ein Teil der Buchstaben – so viele, wie man
    wählt – ist aus seinem Feld nach unten gefallen: Unter jeder Spalte stehen ihre fehlenden Buchstaben, alphabetisch
    geordnet. In welche Zeile ein Buchstabe gehört, muss man selbst herausfinden. Raster als SVG, Lösungsblatt, PDF. */
@@ -90,7 +90,7 @@ function esc(t){ return Labor.esc(t); }
 function chips(name, liste, label){ return '<div class="fb-chips" role="radiogroup" aria-label="' + label + '">' + liste.map(function(a){ return '<label><input type="radio" name="' + name + '" value="' + a[0] + '"><span>' + a[1] + '</span></label>'; }).join('') + '</div>'; }
 
 var VORLAGE = '<div class="fb">' +
-  tx('<header class="fb-kopf"><p class="augenbraue">Rätselgenerator</p><h1>Fallende Buchstaben</h1>') +
+  tx('<header class="fb-kopf"><p class="augenbraue">Rätselgenerator</p><h1>Gefallene Buchstaben</h1>') +
     tx('<p>Aus einem Satz sind Buchstaben nach unten gefallen. Sie stehen unter ihrer Spalte – aber in welche Zeile gehören sie?</p></header>') +
   tx('<div class="fb-layout"><section class="fb-eingabe" aria-label="Eingaben">') +
     tx('<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">1</span><div><h2>Satz</h2><p>Ein Satz oder mehrere – bis 240 Zeichen.</p></div></div>') +
@@ -136,7 +136,8 @@ var SYMBOL = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke
 
 Labor.registriere({
   id:'fallbuchstaben',
-  titel:'Fallende Buchstaben',
+  titel:'Gefallene Buchstaben',
+  frueher:'Fallende Buchstaben',
   kurz:'Buchstaben sind aus dem Satz gefallen – zurück an ihren Platz!',
   beschreibung:'Ein eigener Satz steht im Raster, ein Teil der Buchstaben ist nach unten gefallen. Unter jeder Spalte stehen die fehlenden Buchstaben – in welche Zeile sie gehören, findet man selbst heraus. Wie viele fallen, wählst du. Mit Lösungsblatt.',
   merkmale:['Eigener Satz', 'Anzahl wählbar', 'Mit Lösungsblatt'],
@@ -266,9 +267,9 @@ function starte(bereich){
     var c = Math.min(46, 639 / breite, hMax / (R.length + (F.hoch ? 0.5 + 0.8 * F.hoch : 0)));
     var anleitung = tx('Die Buchstaben unter dem Raster sind aus ihrer Spalte heruntergefallen. Setze jeden zurück in ein leeres Feld derselben Spalte – in welche Zeile, musst du selbst herausfinden. ') +
       tx(o.farbe.toLowerCase() === '#1c1714' ? 'Schwarze Felder trennen die Wörter' : 'Farbige Felder trennen die Wörter') + (o.trennen ? tx('; ein Wort kann am Zeilenende in der nächsten Zeile weitergehen.') : '.');
-    var kopf = (o.titelAn ? tx('<h2>Fallende Buchstaben</h2>') : '') + (o.anleitungAn ? '<p class="fb-anleitung">' + esc(anleitung) + '</p>' : '');
+    var kopf = (o.titelAn ? tx('<h2>Gefallene Buchstaben</h2>') : '') + (o.anleitungAn ? '<p class="fb-anleitung">' + esc(anleitung) + '</p>' : '');
     $('#fbBlatt').innerHTML = kopf + '<div class="fb-bild">' + rasterSvg(F, c, false, o.farbe) + '</div>';
-    $('#fbLoesung').innerHTML = (o.titelAn ? tx('<h2>Fallende Buchstaben – Lösung</h2>') : tx('<p class="fb-anleitung"><b>Lösung</b></p>')) +
+    $('#fbLoesung').innerHTML = (o.titelAn ? tx('<h2>Gefallene Buchstaben – Lösung</h2>') : tx('<p class="fb-anleitung"><b>Lösung</b></p>')) +
       '<div class="fb-bild">' + rasterSvg(F, Math.min(c, 46), true, o.farbe) + '</div><p class="fb-loesung-text">' + esc(o.schreib === 'gross' ? satz.toLocaleUpperCase('de-CH') : satz) + '</p>';
   }
 
@@ -285,7 +286,7 @@ function starte(bereich){
   Digital.knopf($('#fbDigital'), function(){
     if (!F) return null;
     var f = F, satz = $('#fbLoesung .fb-loesung-text');   // der Satz, wie er auf dem Lösungsblatt steht
-    return { blatt:$('#fbBlatt'), art:'fallbuchstaben', titel:tx('Fallende Buchstaben'), erfolg:satz ? satz.textContent : '',
+    return { blatt:$('#fbBlatt'), art:'fallbuchstaben', titel:tx('Gefallene Buchstaben'), erfolg:satz ? satz.textContent : '',
       messen:function(kopie, rechteck){
         var svg = kopie.querySelector('.fb-svg'), felder = [];
         if (!svg || !f.raster.length) return { felder:felder };
@@ -306,7 +307,7 @@ function starte(bereich){
     if (!speicherOrt || !F) return;
     var name = dateiname().replace(/\.pdf$/, '.html');
     var inhalt = blaetter().map(function(b, i){ var k = b.cloneNode(true); k.removeAttribute('id'); k.removeAttribute('aria-hidden'); k.removeAttribute('hidden'); k.classList.remove('zeigen'); if (i) k.classList.add('neue-seite'); return k.outerHTML; }).join('');
-    speicherOrt.save({ filename:name, data:Labor.blattDatei(tx('Fallende Buchstaben'), inhalt, '.fb-loesungsblatt{display:block}') }).catch(function(e){
+    speicherOrt.save({ filename:name, data:Labor.blattDatei(tx('Gefallene Buchstaben'), inhalt, '.fb-loesungsblatt{display:block}') }).catch(function(e){
       if (e && e.code === 'declined') return;
       meldung('warnung', tx('<p>Das Speichern hat nicht geklappt') + (e && e.message ? ' (' + esc(e.message) + ')' : '') + '.</p>');
     });

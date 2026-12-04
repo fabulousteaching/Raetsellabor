@@ -1,6 +1,6 @@
 /* Rätsellabor – Generator «Koordinaten-Rätsel»
    Punkte ins Koordinatensystem eintragen und verbinden. Zwei Arten (keine Vorauswahl):
-   – «Zeichen zeichnen»: 1–4 Ziffern oder Buchstaben als Strichfiguren (wie im Schachrätsel: Linienzüge auf 5 × 7 Punkten);
+   – «Zeichen zeichnen»: 1–4 Ziffern oder Buchstaben als Strichfiguren (wie bei den Schachzügen: Linienzüge auf 5 × 7 Punkten);
      das Blatt nennt die Punkte Linie für Linie, zwischen den Linien wird der Stift abgesetzt. Auf Wunsch alle Linien gemischt.
    – «Für ein Richtungsschloss»: Punkte A, B, C …, jede Strecke 1–3 Einheiten lang, waagrecht oder senkrecht; ihre Richtungen
      sind der Code. Aus vielen Versuchen wird ein Weg gewählt, der sich nicht selbst überdeckt (ausser bei einer Umkehr).
@@ -19,7 +19,7 @@ var Kern = (function(){
   }
   function ganz(rnd, a, b){ return a + Math.floor(rnd() * (b - a + 1)); }
   function mischen(a, rnd){ for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(rnd() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
-  /* Strichfiguren (wie im Schachrätsel): Linienzüge aus Punkten, x 0–4 von links, y 0–6 von unten */
+  /* Strichfiguren (wie bei den Schachzügen): Linienzüge aus Punkten, x 0–4 von links, y 0–6 von unten */
   var Z = {
     '0':[[[0, 0], [4, 0], [4, 6], [0, 6], [0, 0]], [[0, 1], [4, 5]]],
     '1':[[[0, 4], [2, 6], [2, 0]], [[0, 0], [4, 0]]],

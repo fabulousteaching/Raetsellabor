@@ -1,6 +1,6 @@
-/* Rätsellabor – Wörterbuch für «Schachrätsel»: deutscher Text → [Englisch, Französisch] */
+/* Rätsellabor – Wörterbuch für «Schachzüge»: deutscher Text → [Englisch, Französisch] */
 Labor.woerter('schachraetsel', {
-  'Schachrätsel': ['Chess Puzzle', 'Énigme d’échecs'],
+  'Schachzüge': ['Chess Moves', 'Coups d’échecs'],
   'Figuren ziehen übers Brett – die Linien ergeben ein Zeichen': ['Pieces move across the board – the lines form a character', 'Les pièces se déplacent sur l’échiquier – les lignes forment un signe'],
   'Turm, Läufer, Dame, König und Bauer ziehen über das Schachbrett. Wer jeden Zug als Linie einzeichnet, sieht am Schluss eine Ziffer oder einen Buchstaben. Für einen Code mit bis zu 4 Zeichen. Mit Lösungsblatt.':
     ['Rook, bishop, queen, king and pawn move across the chessboard. Draw each move as a line and a digit or a letter appears at the end. For a code with up to 4 characters. With solution sheet.',
@@ -9,7 +9,7 @@ Labor.woerter('schachraetsel', {
   'Ziffern und Buchstaben': ['Digits and letters', 'Chiffres et lettres'],
   'Schachfiguren ziehen über das Brett. Wer jeden Zug als Linie einzeichnet, sieht am Schluss eine Ziffer oder einen Buchstaben.': ['Chess pieces move across the board. Draw each move as a line and a digit or a letter appears at the end.', 'Des pièces d’échecs se déplacent sur l’échiquier. En traçant chaque coup comme une ligne, on voit apparaître à la fin un chiffre ou une lettre.'],
   'Was soll herauskommen?': ['What should appear?', 'Que doit-on voir apparaître ?'],
-  '1 bis 4 Ziffern oder Buchstaben – je ein Schachbrett.': ['1 to 4 digits or letters – one chessboard each.', '1 à 4 chiffres ou lettres – un échiquier par signe.'],
+  '1 bis 8 Ziffern oder Buchstaben – je ein Schachbrett.': ['1 to 8 digits or letters – one chessboard each.', '1 à 8 chiffres ou lettres – un échiquier par signe.'],
   'Ziffern oder Buchstaben': ['Digits or letters', 'Chiffres ou lettres'],
   'Züge': ['Moves', 'Coups'],
   'So stehen die Züge auf dem Blatt': ['How the moves appear on the sheet', 'Présentation des coups sur la fiche'],
@@ -44,7 +44,7 @@ Labor.woerter('schachraetsel', {
   'Nicht möglich: {z} – es gehen die Ziffern 0–9 und die Buchstaben A–Z (ohne Umlaute und Akzente).': ['Not possible: {z} – you can use the digits 0–9 and the letters A–Z (without accents).', 'Impossible : {z} – on peut utiliser les chiffres 0 à 9 et les lettres A à Z (sans accents).'],
   '1 Zeichen – 1 Schachbrett': ['1 character – 1 chessboard', '1 signe – 1 échiquier'],
   '{n} Zeichen – {n} Schachbretter': ['{n} characters – {n} chessboards', '{n} signes – {n} échiquiers'],
-  'Schreib links, was herauskommen soll: 1 bis 4 Ziffern oder Buchstaben, z. B. 7 oder A3.': ['On the left, type what should appear: 1 to 4 digits or letters, e.g. 7 or A3.', 'Écrivez à gauche ce qui doit apparaître : 1 à 4 chiffres ou lettres, p. ex. 7 ou A3.'],
+  'Schreib links, was herauskommen soll: 1 bis 8 Ziffern oder Buchstaben, z. B. 7, A3 oder MAUS.': ['On the left, type what should appear: 1 to 8 digits or letters, e.g. 7, A3 or MAUS.', 'Écrivez à gauche ce qui doit apparaître : 1 à 8 chiffres ou lettres, p. ex. 7, A3 ou MAUS.'],
   'Bitte nur Ziffern 0–9 und Buchstaben A–Z verwenden.': ['Please use only the digits 0–9 and the letters A–Z.', 'Veuillez utiliser uniquement les chiffres 0 à 9 et les lettres A à Z.'],
   'Wähle links, wie die Züge auf dem Blatt stehen sollen.': ['On the left, choose how the moves should appear on the sheet.', 'Choisissez à gauche comment les coups doivent figurer sur la fiche.'],
   '1 Brett mit {z} Zügen.': ['1 board with {z} moves.', '1 échiquier avec {z} coups.'],
@@ -62,7 +62,7 @@ Labor.woerter('schachraetsel', {
   'ein Feld nach oben (vom Startfeld in Reihe 2 auch zwei)': ['one square up (two from its starting square in row 2)', 'une case vers le haut (deux depuis sa case de départ en rangée 2)'],
   'Brett': ['Board', 'Échiquier'],
   'Das Zeichen': ['The character', 'Le signe'],
-  'Schachrätsel – Seite {i} von {n}': ['Chess Puzzle – page {i} of {n}', 'Énigme d’échecs – page {i} sur {n}'],
-  'Schachrätsel – Lösung': ['Chess Puzzle – Solution', 'Énigme d’échecs – Solution'],
+  'Schachzüge – Seite {i} von {n}': ['Chess Moves – page {i} of {n}', 'Coups d’échecs – page {i} sur {n}'],
+  'Schachzüge – Lösung': ['Chess Moves – Solution', 'Coups d’échecs – Solution'],
   'Zeichen': ['Character', 'Signe']
 });
