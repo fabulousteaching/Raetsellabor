@@ -53,7 +53,7 @@ details.optionen[open] summary{margin-bottom:12px}
 .rb-eintrag:last-child{border-bottom:0;padding-bottom:0}
 .rb-nr{font-family:var(--blatt-display);font-weight:600;font-size:1.25rem;color:var(--marke);padding-top:12px}
 .rb-inhalt{min-width:0;display:grid;gap:12px}
-.rb-zeile{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px 6px}
+.rb-zeile{display:flex;flex-wrap:wrap;align-items:flex-start;gap:28px 6px}   /* senkrecht genug Platz zum Ausschneiden unter der Schreiblinie */
 .rb-wort{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px}
 .rb-wortgrenze{width:26px}
 /* Schreiblinien: unter jedem Wort-Rebus ein eigener Strich (so breit wie Kärtchen bzw. Kasten), mit Platz zum Schreiben darüber */
