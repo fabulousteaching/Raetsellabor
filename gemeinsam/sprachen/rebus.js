@@ -21,7 +21,6 @@ Labor.woerter('rebus', {
   'Neu würfeln': ['Roll again', 'Relancer', 'Rilancia'],
   'Tipp: Gefällt dir ein Bild nicht? Klicke darauf – dann kommt ein anderer Vorschlag.': ['Tip: don’t like a picture? Click on it – another suggestion appears.', 'Astuce : une image ne vous plaît pas ? Cliquez dessus – une autre proposition apparaît.', 'Suggerimento: un’immagine non ti piace? Cliccaci sopra – arriva un’altra proposta.'],
   '«{t}» enthält keine Buchstaben': ['«{t}» contains no letters', '« {t} » ne contient aucune lettre', '«{t}» non contiene lettere'],
-  '«{t}» ist zu lang (höchstens 60 Buchstaben)': ['«{t}» is too long (at most 60 letters)', '« {t} » est trop long (60 lettres au plus)', '«{t}» è troppo lungo (al massimo 60 lettere)'],
   '«{t}» ist schon in der Liste': ['«{t}» is already in the list', '« {t} » est déjà dans la liste', '«{t}» è già nella lista'],
   'Höchstens {n} Rätsel pro Blatt': ['At most {n} puzzles per sheet', 'Au plus {n} rébus par fiche', 'Al massimo {n} rebus per scheda'],
   'Anderes Bild': ['Other picture', 'Autre image', 'Altra immagine'],

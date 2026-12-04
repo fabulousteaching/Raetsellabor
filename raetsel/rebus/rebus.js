@@ -271,7 +271,7 @@ var VORLAGE = tx(`<div class="rb">
           <div><h2>Wörter und Sätze</h2><p>Jedes Wort oder jeder Satz wird ein eigener Rebus, meist mit einem Bild pro Wort.</p></div>
         </div>
         <div class="zeile">
-          <input type="text" id="rbNeu" maxlength="90" autocomplete="off" aria-label="Wort oder Satz">
+          <input type="text" id="rbNeu" autocomplete="off" aria-label="Wort oder Satz">
           <button type="button" class="btn" id="rbPlus">Hinzufügen</button>
         </div>
         <ol class="rb-liste" id="rbListe" aria-label="Lösungswörter"></ol>
@@ -325,8 +325,8 @@ var VORLAGE = tx(`<div class="rb">
         <button type="button" class="btn klein primary" id="rbHerunterladen" hidden title="Als HTML-Datei speichern, öffnen und drucken">Arbeitsblatt herunterladen</button>
         <p class="rb-tipp">Tipp: Gefällt dir ein Bild nicht? Klicke darauf – dann kommt ein anderer Vorschlag.</p>
       </div>
-      <article class="rb-blatt" id="rbBlatt"></article>
-      <article class="rb-blatt rb-loesungsblatt" id="rbLoesung" aria-hidden="true"></article>
+      <article class="rb-blatt" id="rbBlatt" data-umbruch=".rb-eintrag, .rb-wortblock"></article>
+      <article class="rb-blatt rb-loesungsblatt" id="rbLoesung" aria-hidden="true" data-umbruch=".rb-eintrag, .rb-wortblock, .rb-loesungswort"></article>
     </section>
   </div>
 </div>`).replace('<i data-blatt-schalter></i>', Labor.blattSchalterHtml()).replace('<i data-digital></i>', Digital.knopfHtml('rbDigital'));   // schon übersetzt: erst danach einsetzen
@@ -386,7 +386,6 @@ function starte(bereich){
     teile.forEach(function(t){
       var w = Kern.woerter(t);
       if (!w.length){ notiz.push(tx('«{t}» enthält keine Buchstaben', { t:esc(t) })); return; }
-      if (w.join('').length > 60){ notiz.push(tx('«{t}» ist zu lang (höchstens 60 Buchstaben)', { t:esc(t) })); return; }
       if (st.eintraege.some(function(x){ return schluessel(x) === w.join(' '); })){ notiz.push(tx('«{t}» ist schon in der Liste', { t:esc(t) })); return; }
       if (st.eintraege.length >= MAX){ notiz.push(tx('Höchstens {n} Rätsel pro Blatt', { n:MAX })); return; }
       st.eintraege.push(t);

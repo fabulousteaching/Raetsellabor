@@ -703,16 +703,49 @@ var Labor = (function(){
     var BREITE = 703, BREITE_QUER = 1032;   // 186 mm (hoch) und 273 mm (quer) bei 96 dpi: A4 mit 12 mm Rand
     // Ein Blatt mit der Klasse «blatt-quer» kommt auf eine Seite im Querformat (A4 quer), alle anderen hochkant
     var quer = blaetter.map(function(b){ return b.classList.contains('blatt-quer'); });
+    /* Ein Blatt mit data-umbruch="Selektor" (z. B. Rebus mit langen Sätzen) wird nicht verkleinert, wenn es mehr als 1.6 Seiten
+       lang ist, sondern auf mehrere Seiten verteilt – geschnitten wird oberhalb eines der Elemente des Selektors
+       (z. B. vor einer Bildzeile), nie mitten hindurch. Sehr lange Blätter mit etwas weniger Auflösung (Tablets erlauben
+       keine beliebig grossen Bilder). */
+    var umbruch = blaetter.map(function(b){ return b.getAttribute('data-umbruch'); });
     return Promise.all([ladeSkript('gemeinsam/extern/html2canvas.min.js'), ladeSkript('gemeinsam/extern/jspdf.umd.min.js')]).then(function(){
       var pdf = new window.jspdf.jsPDF({ unit:'mm', format:'a4', orientation:quer[0] ? 'landscape' : 'portrait', compress:true });
-      var kette = Promise.resolve();
+      var kette = Promise.resolve(), seiten = 0;
       blaetter.forEach(function(blatt, i){
+        var stellen = null, breiteCss = quer[i] ? BREITE_QUER : BREITE, scale = 3;
+        if (umbruch[i] && blatt.clientWidth){
+          var hoeheSchaetzung = blatt.scrollHeight * blatt.clientWidth / breiteCss;
+          scale = Math.max(1.2, Math.min(3, Math.sqrt(15000000 / (breiteCss * Math.max(1, hoeheSchaetzung)))));
+        }
         kette = kette.then(function(){
-          return window.html2canvas(blatt, { scale:3, backgroundColor:'#ffffff', logging:false, useCORS:true, windowWidth:quer[i] ? BREITE_QUER : BREITE, scrollX:0, scrollY:0,
-            onclone:function(doc, kopie){ return druckKopie(doc, kopie, blatt, ausgeschaltet); } });
+          return window.html2canvas(blatt, { scale:scale, backgroundColor:'#ffffff', logging:false, useCORS:true, windowWidth:breiteCss, scrollX:0, scrollY:0,
+            onclone:function(doc, kopie){ return Promise.resolve(druckKopie(doc, kopie, blatt, ausgeschaltet)).then(function(){
+              if (!umbruch[i]) return;
+              var r = kopie.getBoundingClientRect();
+              stellen = [].map.call(kopie.querySelectorAll(umbruch[i]), function(el){ return el.getBoundingClientRect().top - r.top; });
+            }); } });
         }).then(function(cv){
-          if (i) pdf.addPage('a4', quer[i] ? 'landscape' : 'portrait');
           var bw = quer[i] ? 273 : 186, bh = quer[i] ? 186 : 273, pw = quer[i] ? 297 : 210, w = bw, h = cv.height * w / cv.width;
+          if (stellen && h > bh * 1.6){   // bis 1.6 Seiten wie bisher verkleinert auf eine Seite
+            // auf Seiten verteilen: je Seite so viel wie möglich, Schnitt knapp oberhalb eines Umbruch-Elements
+            var px = cv.width / breiteCss, seite = cv.width * bh / bw, start = 0;
+            var schnitte = stellen.map(function(y){ return Math.round(y * px - 4 * px); }).sort(function(a, b){ return a - b; });
+            while (start < cv.height - 2){
+              var ende = Math.min(cv.height, start + seite);
+              if (ende < cv.height){
+                var gut = schnitte.filter(function(y){ return y > start + seite * 0.3 && y <= ende; });
+                if (gut.length) ende = gut[gut.length - 1];
+              }
+              var teil = document.createElement('canvas'); teil.width = cv.width; teil.height = Math.max(1, Math.round(ende - start));
+              var g = teil.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, teil.width, teil.height);
+              g.drawImage(cv, 0, start, cv.width, teil.height, 0, 0, cv.width, teil.height);
+              if (seiten++) pdf.addPage('a4', quer[i] ? 'landscape' : 'portrait');
+              pdf.addImage(teil, 'PNG', (pw - bw) / 2, 12, bw, teil.height * bw / cv.width, undefined, 'FAST');
+              start = ende;
+            }
+            return;
+          }
+          if (seiten++) pdf.addPage('a4', quer[i] ? 'landscape' : 'portrait');
           if (h > bh){ h = bh; w = cv.width * h / cv.height; }
           pdf.addImage(cv, 'PNG', (pw - w) / 2, 12, w, h, undefined, 'FAST');
         });
