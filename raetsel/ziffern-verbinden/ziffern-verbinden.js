@@ -154,23 +154,80 @@ var Kern = (function(){
     if (rnd() < 0.5){ a = zahl(lo, max - lo, rnd); b = zahl(lo, max - a, rnd); return { t:a + ' + ' + b, v:a + b }; }
     a = zahl(2 * lo, max, rnd); b = zahl(lo, a - lo, rnd); return { t:a + ' − ' + b, v:a - b };
   }
-  // Längen zwischen 2 cm und 5 m (auf 5 mm), Gewichte zwischen 10 g und 20 kg (auf 5 g) – in gemischten Einheiten
-  function logZahl(a, b, schritt, rnd){ return Math.max(schritt, Math.round(Math.exp(Math.log(a) + rnd() * (Math.log(b) - Math.log(a))) / schritt) * schritt); }
-  function laenge(rnd){
-    var v = logZahl(20, 5000, 5, rnd), m = [];
+  /* Grössen: echte Referenzgrössen aus dem Alltag (Stützpunktvorstellungen), je Gegenstand und typischer Wert.
+     [Wert in mm bzw. g, Deutsch, Englisch, Französisch, Italienisch]. Auf der Karte stehen Gegenstand und Wert;
+     die Einheit wechselt (z. B. 2 m, 20 dm oder 200 cm), so wird beim Ordnen auch umgerechnet. */
+  var LAENGEN = [
+    [5, 'Ameise', 'ant', 'fourmi', 'formica'],
+    [7, 'Marienkäfer', 'ladybird', 'coccinelle', 'coccinella'],
+    [16, 'Spielwürfel', 'dice', 'dé à jouer', 'dado da gioco'],
+    [23, '1-Franken-Stück', '1-franc coin', 'pièce de 1 franc', 'moneta da 1 franco'],
+    [50, 'Zündholz', 'match', 'allumette', 'fiammifero'],
+    [140, 'Kugelschreiber', 'ballpoint pen', 'stylo à bille', 'penna a sfera'],
+    [175, 'neuer Bleistift', 'new pencil', 'crayon neuf', 'matita nuova'],
+    [297, 'A4-Blatt', 'A4 sheet', 'feuille A4', 'foglio A4'],
+    [300, 'Lineal', 'ruler', 'règle', 'righello'],
+    [750, 'Tischhöhe', 'table height', 'hauteur d’une table', 'altezza di un tavolo'],
+    [1000, 'Gitarre', 'guitar', 'guitare', 'chitarra'],
+    [1300, '8-jähriges Kind', '8-year-old child', 'enfant de 8 ans', 'bambino di 8 anni'],
+    [1700, 'erwachsene Person', 'adult', 'adulte', 'adulto'],
+    [1800, 'Velo', 'bike', 'vélo', 'bicicletta'],
+    [2000, 'Türhöhe', 'door height', 'hauteur d’une porte', 'altezza di una porta'],
+    [2500, 'Zimmerhöhe', 'room height', 'hauteur d’une pièce', 'altezza di una stanza'],
+    [4500, 'Auto', 'car', 'voiture', 'automobile'],
+    [5000, 'Giraffe', 'giraffe', 'girafe', 'giraffa'],
+    [12000, 'Bus', 'bus', 'bus', 'autobus'],
+    [25000, 'Hallenbad', 'indoor pool', 'piscine couverte', 'piscina coperta'],
+    [28000, 'Turnhalle', 'gym', 'salle de gym', 'palestra'],
+    [100000, 'Fussballfeld', 'football pitch', 'terrain de foot', 'campo da calcio']
+  ];
+  var GEWICHTE = [
+    [1, 'Büroklammer', 'paper clip', 'trombone', 'graffetta'],
+    [3, 'Würfelzucker', 'sugar cube', 'morceau de sucre', 'zolletta di zucchero'],
+    [5, 'A4-Blatt', 'A4 sheet', 'feuille A4', 'foglio A4'],
+    [20, 'Maus', 'mouse', 'souris', 'topo'],
+    [60, 'Ei', 'egg', 'œuf', 'uovo'],
+    [100, 'Tafel Schokolade', 'bar of chocolate', 'tablette de chocolat', 'tavoletta di cioccolato'],
+    [150, 'Apfel', 'apple', 'pomme', 'mela'],
+    [250, 'Packung Butter', 'pack of butter', 'plaque de beurre', 'panetto di burro'],
+    [430, 'Fussball', 'football', 'ballon de foot', 'pallone da calcio'],
+    [500, 'Packung Spaghetti', 'packet of spaghetti', 'paquet de spaghettis', 'pacco di spaghetti'],
+    [1000, '1 Liter Wasser', '1 litre of water', '1 litre d’eau', '1 litro d’acqua'],
+    [2500, 'Sack Kartoffeln', 'bag of potatoes', 'sac de pommes de terre', 'sacco di patate'],
+    [3500, 'neugeborenes Baby', 'newborn baby', 'nouveau-né', 'neonato'],
+    [4000, 'Katze', 'cat', 'chat', 'gatto'],
+    [15000, 'Velo', 'bike', 'vélo', 'bicicletta'],
+    [25000, '8-jähriges Kind', '8-year-old child', 'enfant de 8 ans', 'bambino di 8 anni'],
+    [70000, 'erwachsene Person', 'adult', 'adulte', 'adulto']
+  ];
+  // Schreibweisen eines Werts: Längen in mm (unter 1 m), cm (unter 10 m), dm (10 cm bis 10 m), m (ab 10 cm); Gewichte in g (unter 10 kg), kg (ab 100 g)
+  function laengeText(v){
+    var m = [];
     if (v < 1000) m.push(v + ' mm');
-    m.push(dezimal(v / 10) + ' cm');
-    if (v % 10 === 0){ m.push(dezimal(v / 100) + ' dm'); if (v >= 100) m.push(dezimal(v / 1000) + ' m'); }
-    return { t:m[Math.floor(rnd() * m.length)], v:v };
+    if (v < 10000) m.push(dezimal(v / 10) + ' cm');
+    if (v % 10 === 0 && v >= 100 && v <= 10000) m.push(dezimal(v / 100) + ' dm');
+    if (v >= 100) m.push(dezimal(v / 1000) + ' m');
+    return m;
   }
-  function gewicht(rnd){
-    var v = logZahl(10, 20000, 5, rnd), m = [];
+  function gewichtText(v){
+    var m = [];
     if (v < 10000) m.push(v + ' g');
-    if (v % 10 === 0 && v >= 100) m.push(dezimal(v / 1000) + ' kg');
-    if (!m.length) m.push(v + ' g');
-    return { t:m[Math.floor(rnd() * m.length)], v:v };
+    if (v >= 100 && v % 10 === 0) m.push(dezimal(v / 1000) + ' kg');
+    return m;
   }
-  function reihe(art, unter, k, rnd, sp, eigene){
+  // benutzt: Gegenstände anderer Farben – möglichst nicht wiederholen
+  function groessen(L, schreib, k, rnd, sp, benutzt){
+    if (k > L.length) return null;
+    var s = spalte(sp), frei = [];
+    L.forEach(function(e, i){ if (!benutzt || !benutzt[e[1]]) frei.push(i); });
+    var wahl = frei.length >= k ? ziehe(frei.length, k, rnd).map(function(j){ return frei[j]; }) : ziehe(L.length, k, rnd);
+    return wahl.map(function(i){
+      var e = L[i], m = schreib(e[0]), d = e[s] || e[1];
+      if (benutzt) benutzt[e[1]] = 1;
+      return { t:m[Math.floor(rnd() * m.length)], v:e[0], ding:d.charAt(0).toUpperCase() + d.slice(1) };
+    }).sort(function(a, b){ return a.v - b.v; });
+  }
+  function reihe(art, unter, k, rnd, sp, eigene, benutzt){
     sp = sp || SPRACHE;
     if (art === 'dynamik') return k > DYNAMIK.length ? null : ziehe(DYNAMIK.length, k, rnd).map(function(i){ return { t:DYNAMIK[i], v:i, dyn:true }; });
     if (art === 'monate') return k > 12 ? null : ziehe(12, k, rnd).map(function(i){ return { t:(MONATE[sp] || MONATE.de)[i], v:i }; });
@@ -190,7 +247,7 @@ var Kern = (function(){
       : unter === 'mal' ? function(){ var a = zahl(1, 10, rnd), b = zahl(1, 10, rnd); return { t:a + ' · ' + b, v:a * b }; } : null;
     if (art === 'uhr') mk = unter === 'digital' ? function(){ var m = zahl(72, 263, rnd) * 5; return { t:zwei(Math.floor(m / 60)) + ':' + zwei(m % 60), v:m }; }
       : unter === 'analog' ? function(){ var m = zahl(12, 143, rnd) * 5; return { t:Math.floor(m / 60) + ':' + zwei(m % 60), v:m, uhr:m }; } : null;
-    if (art === 'groessen') mk = unter === 'laengen' ? function(){ return laenge(rnd); } : unter === 'gewichte' ? function(){ return gewicht(rnd); } : null;
+    if (art === 'groessen') return unter === 'laengen' ? groessen(LAENGEN, laengeText, k, rnd, sp, benutzt) : unter === 'gewichte' ? groessen(GEWICHTE, gewichtText, k, rnd, sp, benutzt) : null;
     return mk ? verschiedene(k, mk) : null;
   }
 
@@ -199,12 +256,12 @@ var Kern = (function(){
   function raetsel(o, seed){
     var rnd = zufall(seed), sp = o.sprache || SPRACHE, code = String(o.code || '');
     var P = o.quelle === 'eigene' ? (o.woerter || []) : pool(o.quelle, sp);
-    var farben = mischen([0, 1, 2, 3, 4], rnd), genutzt = {}, saetze = [];
+    var farben = mischen([0, 1, 2, 3, 4], rnd), genutzt = {}, saetze = [], keysGenutzt = {};
     for (var i = 0; i < code.length; i++){
       var s = satz(code[i], P, rnd, genutzt);
       if (!s) return { fehler:'woerter' };
       s.karten.forEach(function(k){ genutzt[k.i] = 1; });
-      var keys = reihe(o.art, o.unter, s.karten.length, rnd, sp, o.eigeneReihe);
+      var keys = reihe(o.art, o.unter, s.karten.length, rnd, sp, o.eigeneReihe, keysGenutzt);
       if (!keys) return { fehler:'reihe' };
       s.karten.forEach(function(k, j){ k.key = keys[j]; k.nr = j; });
       s.farbe = farben[i];
@@ -551,7 +608,9 @@ function starte(bereich){
     var t = String(key.t);
     n = Math.max(n || 0, Array.from(t).length);
     var g = klein ? (n <= 4 ? 18 : n <= 8 ? 14 : 12) : (n <= 3 ? 46 : n <= 6 ? 34 : n <= 10 ? 25 : n <= 18 ? 19 : 15);
-    return '<span class="zv-key' + (key.dyn ? ' zv-dyn' : '') + '" style="font-size:' + g + 'px">' + esc(t) + '</span>';
+    // Grössen: Gegenstand klein darüber, der Wert gross darunter
+    var ding = key.ding ? '<span class="zv-ding" style="font-size:' + (klein ? 10 : 15) + 'px">' + esc(key.ding) + '</span>' : '';
+    return '<span class="zv-key' + (key.dyn ? ' zv-dyn' : '') + '" style="font-size:' + g + 'px">' + ding + esc(t) + '</span>';
   }
   function zelle(i){ return { z:Math.floor(i / SPALTEN), s:i % SPALTEN }; }
   function karteVorne(k, s, pos){
@@ -608,7 +667,7 @@ function starte(bereich){
         return '<div class="zv-ls" style="--f:' + FARBEN[s.farbe] + '">' + punktekarte(s, true, 0.72) +
           '<div class="zv-ls-text"><p class="zv-ls-kopf">' + (o.zeichen ? symbol(s.farbe, 16) : '') + '<span>' + esc(tx('Ziffer {z}', { z:s.ziffer })) + '</span></p><ol class="zv-ls-liste">' +
           s.karten.map(function(k){
-            var key = k.key.uhr !== undefined ? uhrSvg(k.key.uhr, 22) + ' ' + esc(k.key.t) : '<span class="' + (k.key.dyn ? 'zv-dyn' : '') + '">' + esc(k.key.t) + '</span>';
+            var key = k.key.uhr !== undefined ? uhrSvg(k.key.uhr, 22) + ' ' + esc(k.key.t) : '<span class="' + (k.key.dyn ? 'zv-dyn' : '') + '">' + (k.key.ding ? esc(k.key.ding) + ' ' : '') + esc(k.key.t) + '</span>';
             return '<li><span class="zv-ls-key">' + key + '</span><span class="zv-ls-wort">' + Kern.zeichen(k.wort).map(function(c, i){ return i === k.pos ? '<b class="zv-ls-k">' + esc(c) + '</b>' : esc(c); }).join('') + '</span><b class="zv-ls-b">' + k.b + '</b></li>';
           }).join('') + '</ol></div></div>';
       }).join('') + '</div>' +
