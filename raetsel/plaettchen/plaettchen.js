@@ -125,7 +125,7 @@ var Kern = (function(){
 
 var TINTE = '#1C1714', B = 639, MM = 703 / 186, MAX = 4;
 // Fach «deutsch» = Sprache der Seite (Reime, Mehrzahl, Gegenteile in dieser Sprache); Englisch und Französisch = Wörter mit deutscher Übersetzung
-var SPRACHFACH = { en:'English', fr:'Français' }[Labor.sprache] || 'Deutsch';
+var SPRACHFACH = { en:'English', fr:'Français', it:'Italiano' }[Labor.sprache] || 'Deutsch';
 var FAECHER = [['deutsch', SPRACHFACH], ['mathe', tx('Mathe')], ['englisch', Labor.sprache === 'de' ? tx('Englisch') : tx('Deutsch – Englisch')], ['franzoesisch', Labor.sprache === 'de' ? tx('Französisch') : tx('Deutsch – Französisch')], ['eigene', tx('Eigene Paare')]];
 var DEUTSCH = [['reime', tx('Reimwörter')], ['mehrzahl', tx('Einzahl – Mehrzahl')], ['gegenteile', tx('Gegenteile')]];
 var MATHE = [['plusminus', tx('Plus & Minus')], ['einmaleins', tx('Einmaleins')], ['dezimal', tx('Brüche')]];

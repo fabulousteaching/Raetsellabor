@@ -63,24 +63,26 @@
   // Tonalphabet: [MIDI, Buchstabe, Zusatz, Farbe]; S (Es) und B nur mit bs=1
   var ABC = [[60, 'C', 'tief', '#E5484D'], [62, 'D', '', '#F2843B'], [63, 'S', 'Es', '#C9822B'], [64, 'E', '', '#E2B203'], [65, 'F', '', '#4CAF50'],
     [67, 'G', '', '#1E9E8B'], [69, 'A', '', '#3B82F6'], [70, 'B', '', '#5B5BD6'], [71, 'H', '', '#8B5CF6'], [72, 'C', 'hoch', '#D6409F']];
-  var q = new URLSearchParams(location.search), L = { en:1, fr:2 }[q.get('l')] || 0, bs = !L && q.get('bs') === '1';
-  // Sprache (l=en|fr, sonst Deutsch): auf Englisch und Französisch heisst der Ton zwischen A und dem hohen C «B» (deutsch H)
+  var q = new URLSearchParams(location.search), L = { en:1, fr:2, it:3 }[q.get('l')] || 0, bs = !L && q.get('bs') === '1';
+  // Sprache (l=en|fr|it, sonst Deutsch): auf Englisch, Französisch und Italienisch heisst der Ton zwischen A und dem hohen C «B» (deutsch H)
   var TEXTE = {
-    titel:['🎵 Hör genau hin!', '🎵 Listen carefully!', '🎵 Écoute bien !'],
+    titel:['🎵 Hör genau hin!', '🎵 Listen carefully!', '🎵 Écoute bien !', '🎵 Ascolta bene!'],
     einleitung:['Die Geheimbotschaft besteht aus Tönen. Tippe auf einen Ton der Botschaft und dann auf die Töne im Tonalphabet unten. Klingen zwei Töne gleich, hast du den Buchstaben gefunden.',
       'The secret message is made of notes. Tap a note of the message and then the notes in the note alphabet below. When two notes sound the same, you have found the letter.',
-      'Le message secret est fait de notes. Touche une note du message, puis les notes de l’alphabet des notes en bas. Quand deux notes sonnent pareil, tu as trouvé la lettre.'],
-    toene:['Die Töne der Botschaft', 'The notes of the message', 'Les notes du message'],
-    alles:['▶ Ganze Botschaft', '▶ Whole message', '▶ Tout le message'], stopp:['■ Stopp', '■ Stop', '■ Stop'],
-    abc:['Tonalphabet', 'Note alphabet', 'Alphabet des notes'],
+      'Le message secret est fait de notes. Touche une note du message, puis les notes de l’alphabet des notes en bas. Quand deux notes sonnent pareil, tu as trouvé la lettre.',
+      'Il messaggio segreto è fatto di note. Tocca una nota del messaggio e poi le note dell’alfabeto delle note qui sotto. Quando due note suonano uguali, hai trovato la lettera.'],
+    toene:['Die Töne der Botschaft', 'The notes of the message', 'Les notes du message', 'Le note del messaggio'],
+    alles:['▶ Ganze Botschaft', '▶ Whole message', '▶ Tout le message', '▶ Tutto il messaggio'], stopp:['■ Stopp', '■ Stop', '■ Stop', '■ Stop'],
+    abc:['Tonalphabet', 'Note alphabet', 'Alphabet des notes', 'Alfabeto delle note'],
     tipp:['Tipp: Hör dir zuerst einen Ton der Botschaft an, dann probierst du die Töne im Tonalphabet aus. Das C gibt es zweimal: tief und hoch.',
       'Tip: first listen to a note of the message, then try the notes in the note alphabet. There are two Cs: low and high.',
-      'Astuce : écoute d’abord une note du message, puis essaie les notes de l’alphabet des notes. Le C existe deux fois : grave et aigu.'],
-    leer:['Dieser Link enthält keine Töne. Scanne den QR-Code auf dem Arbeitsblatt nochmals.', 'This link contains no notes. Scan the QR code on the worksheet again.', 'Ce lien ne contient pas de notes. Scanne à nouveau le code QR de la fiche.'],
-    wort:['Wort {n}', 'Word {n}', 'Mot {n}'], ton:['Ton {n} anhören', 'Play note {n}', 'Écouter la note {n}'], wortTon:['▶ Wort', '▶ Word', '▶ Mot'],
-    wortGanz:['Wort {n} ganz anhören', 'Play the whole word {n}', 'Écouter tout le mot {n}'],
-    tief:['tief', 'low', 'grave'], hoch:['hoch', 'high', 'aigu'],
-    geht:['Dieser Browser kann leider keine Töne abspielen. Versuche es mit einem anderen Browser.', 'Sorry, this browser cannot play sounds. Try another browser.', 'Désolé, ce navigateur ne peut pas jouer de sons. Essaie un autre navigateur.']
+      'Astuce : écoute d’abord une note du message, puis essaie les notes de l’alphabet des notes. Le C existe deux fois : grave et aigu.',
+      'Consiglio: ascolta prima una nota del messaggio, poi prova le note dell’alfabeto delle note. Il C c’è due volte: basso e alto.'],
+    leer:['Dieser Link enthält keine Töne. Scanne den QR-Code auf dem Arbeitsblatt nochmals.', 'This link contains no notes. Scan the QR code on the worksheet again.', 'Ce lien ne contient pas de notes. Scanne à nouveau le code QR de la fiche.', 'Questo link non contiene note. Scansiona di nuovo il codice QR sulla scheda.'],
+    wort:['Wort {n}', 'Word {n}', 'Mot {n}', 'Parola {n}'], ton:['Ton {n} anhören', 'Play note {n}', 'Écouter la note {n}', 'Ascolta la nota {n}'], wortTon:['▶ Wort', '▶ Word', '▶ Mot', '▶ Parola'],
+    wortGanz:['Wort {n} ganz anhören', 'Play the whole word {n}', 'Écouter tout le mot {n}', 'Ascolta tutta la parola {n}'],
+    tief:['tief', 'low', 'grave', 'basso'], hoch:['hoch', 'high', 'aigu', 'alto'],
+    geht:['Dieser Browser kann leider keine Töne abspielen. Versuche es mit einem anderen Browser.', 'Sorry, this browser cannot play sounds. Try another browser.', 'Désolé, ce navigateur ne peut pas jouer de sons. Essaie un autre navigateur.', 'Purtroppo questo browser non può riprodurre suoni. Prova con un altro browser.']
   };
   function t(k, n){ return TEXTE[k][L].replace('{n}', n); }
   if (L){

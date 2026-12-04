@@ -232,7 +232,18 @@ var Kern = (function(){
       P:'🍎 pomme|🐧 pingouin|🐔 poule|🍐 poire|🦜 perroquet|🍕 pizza|🐼 panda|🍑 pêche|🦋 papillon|🧩 puzzle|☂️ parapluie|🐟 poisson|🍞 pain', Q:'🎳 quilles', R:'🤖 robot|🌹 rose|🦊 renard|🦈 requin|🍇 raisin|🐀 rat|🦏 rhinocéros|🍚 riz|🎀 ruban',
       S:'🐍 serpent|🐭 souris|🐒 singe|☀️ soleil|🍲 soupe|🎒 sac|🧜 sirène|🌲 sapin|🍭 sucette|🧂 sel|🎷 saxophone', T:'🐯 tigre|🍅 tomate|🐢 tortue|🚂 train|🚜 tracteur|🐂 taureau|🥁 tambour|☎️ téléphone|🌻 tournesol|🥧 tarte|🎾 tennis', U:'🏭 usine',
       V:'🚲 vélo|🐄 vache|🌋 volcan|🎻 violon|🚗 voiture|🧛 vampire|🏺 vase|🌬️ vent', W:'🚃 wagon', X:'',
-      Y:'👀 yeux|🪀 yo-yo|🧘 yoga', Z:'🦓 zèbre|🧟 zombie' }
+      Y:'👀 yeux|🪀 yo-yo|🧘 yoga', Z:'🦓 zèbre|🧟 zombie' },
+    it:{ A:'🐝 ape|🍍 ananas|🌳 albero|⚓ ancora|🥑 avocado|✈️ aereo|🚑 ambulanza|🌈 arcobaleno|🦅 aquila|🍊 arancia', B:'🍌 banana|⛵ barca|🐳 balena|🚲 bicicletta|🍾 bottiglia|🚩 bandiera|🧈 burro|🥦 broccolo|🍪 biscotto|🐛 bruco|👶 bambino',
+      C:'🐶 cane|🏠 casa|🐴 cavallo|❤️ cuore|🐰 coniglio|🎩 cappello|🥕 carota|👑 corona|🕯️ candela|🌵 cactus|🐊 coccodrillo', D:'🐉 drago|🐬 delfino|🎲 dado|🦷 dente|🦕 dinosauro|🍩 donut|💎 diamante',
+      E:'🐘 elefante|🚁 elicottero|🌿 erba|🏷️ etichetta', F:'🌸 fiore|🍓 fragola|🔥 fuoco|🍄 fungo|🐜 formica|🦩 fenicottero|🍁 foglia|✂️ forbici|🦋 farfalla|*🪟 finestra',
+      G:'🐱 gatto|🦒 giraffa|🍦 gelato|🦍 gorilla|🐔 gallina|🦀 granchio|🦉 gufo|🧤 guanti|🦵 gamba', H:'🍔 hamburger|🏨 hotel|🏒 hockey', I:'🏝️ isola|🦛 ippopotamo|🥗 insalata',
+      J:'👖 jeans|🃏 jolly|🥋 judo', K:'🥝 kiwi|🐨 koala|🛶 kayak', L:'🦁 leone|🌙 luna|🍋 limone|🐌 lumaca|💡 lampadina|📖 libro|🐺 lupo|🥛 latte|🦎 lucertola',
+      M:'🍎 mela|🐮 mucca|✋ mano|🌊 mare|🏍️ moto|🏔️ montagna|🌽 mais|🎭 maschera|🔨 martello|🍯 miele|🥭 mango|*🪼 medusa', N:'🚢 nave|☁️ nuvola|👃 naso|❄️ neve|🌃 notte|🎵 nota|*🪺 nido',
+      O:'🐻 orso|⌚ orologio|☂️ ombrello|👓 occhiali|👂 orecchio|*🫒 oliva|*🪿 oca', P:'🍕 pizza|🐧 pinguino|🐼 panda|🍐 pera|🐟 pesce|🦜 pappagallo|🍞 pane|🧩 puzzle|🍅 pomodoro|🍑 pesca',
+      Q:'🟦 quadrato|📒 quaderno|🖼️ quadro|🍀 quadrifoglio', R:'🤖 robot|🚀 razzo|🐸 rana|🌹 rosa|🦔 riccio|🕷️ ragno|🎁 regalo|📻 radio',
+      S:'☀️ sole|🐍 serpente|⭐ stella|🐒 scimmia|🪑 sedia|👟 scarpa|🧼 sapone|🐿️ scoiattolo|🦈 squalo|🎿 sci', T:'🐯 tigre|🚂 treno|🎂 torta|🐢 tartaruga|📞 telefono|🥁 tamburo|⛺ tenda|🐭 topo|🚜 trattore|🌷 tulipano',
+      U:'🍇 uva|🥚 uovo|🐦 uccello|🦄 unicorno', V:'🦊 volpe|🌋 vulcano|🎻 violino|🏺 vaso|🧛 vampiro|🌬️ vento', W:'🌭 würstel', X:'',
+      Y:'🧘 yoga|🪀 yo-yo', Z:'🦓 zebra|🎃 zucca|🎒 zaino|🦟 zanzara|🧟 zombie' }
   };
   var ANLAUT = {};   // Sprache → Buchstabe → [[Emoji, Wort, neu], …]
   Object.keys(ANLAUT_ROH).forEach(function(sp){
@@ -295,7 +306,7 @@ var Kern = (function(){
   /* Regenbogen-Scheibe: 13 Regenbogenfarben, je dunkel und hell abwechselnd – Nachbarn sind so gut zu unterscheiden */
   var FARB_CODE = ['#B71C1C', '#FF8A80', '#E65100', '#FFB74D', '#A86400', '#FFD54F', '#8C8500', '#FFF176', '#4E7D16', '#C5E384', '#1B5E20', '#7FCF86', '#00695C',
     '#7ED3C8', '#00707F', '#84E0EC', '#01579B', '#8BD3F9', '#1A3FA8', '#9DB4F0', '#311B92', '#B8A6E0', '#6A1B9A', '#DDA0E8', '#A0105A', '#F7A1C4'];
-  // Sprache der Seite: auf Englisch und Französisch heissen die Töne C D E F G A B (B = deutsches H, ohne ♭); in Node-Tests Deutsch
+  // Sprache der Seite: auf Englisch, Französisch und Italienisch heissen die Töne C D E F G A B (B = deutsches H, ohne ♭); in Node-Tests Deutsch
   var SPR = typeof Labor !== 'undefined' && Labor.sprache ? Labor.sprache : 'de';
   var NOTEN = SPR === 'de' ? 'CDEFGAH' : 'CDEFGAB';
   // Mit B und S (wie bei Bach, nur Deutsch): B = H mit ♭, S = Es = E mit ♭
@@ -309,6 +320,7 @@ var Kern = (function(){
   function notenMidi(code){ return code.note === 'C' && code.hoch ? 72 : NOTEN_MIDI[code.note]; }
   var NOTEN_WOERTER = SPR === 'en' ? ['bad', 'bag', 'bed', 'bee', 'cab', 'dad', 'egg', 'add', 'age', 'ace', 'fee', 'face', 'cafe', 'cage', 'bead', 'beef', 'edge',
       'fade', 'deaf', 'aged', 'badge', 'faced', 'baggage', 'cabbage', 'decade']
+    : SPR === 'it' ? ['da', 'dà', 'ad', 'dea', 'acca', 'bada', 'cade', 'cede', 'ebbe', 'fede', 'gag', 'bega', 'babà', 'bebè', 'caffè', 'bacca', 'beffa', 'gabba', 'accade', 'decade', 'eccede']
     : SPR === 'fr' ? ['bac', 'bec', 'dé', 'fée', 'âge', 'âgé', 'gag', 'abbé', 'bébé', 'café', 'cage', 'face', 'fade', 'baba', 'dada', 'gaffe', 'baffe', 'bagage', 'dégage', 'décade']
     : ['da', 'ach', 'aha', 'ade', 'Ehe', 'Fee', 'Gag', 'Hag', 'fad', 'geh', 'haha', 'Dach', 'Fach', 'Chef', 'Cafe', 'Affe', 'Egge', 'Gage', 'gaga', 'Dada',
     'fade', 'Hege', 'gehe', 'fege', 'Haff', 'Fehde', 'gaffe', 'Cache', 'Gehege'];

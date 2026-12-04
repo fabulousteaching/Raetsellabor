@@ -33,13 +33,13 @@ var Labor = (function(){
      sonst die Sprache des Browsers, wenn er kein Deutsch kann) und schreibt sie in <html lang>. Für Englisch und
      Französisch lädt labor.js gleich danach die Wörterbücher (gemeinsam/sprachen/*.js, je Generator eine Datei) – noch
      bevor die Generatoren laden, damit auch ihre Tabellen übersetzt sind. Der deutsche Text ist der Schlüssel:
-     Labor.woerter('suchsel', { 'Lösung zeigen':['Show solution', 'Afficher la solution'], … }).
+     Labor.woerter('suchsel', { 'Lösung zeigen':['Show solution', 'Afficher la solution', 'Mostra la soluzione'], … }).
      In den Generatoren: var tx = Labor.uebersetzer('suchsel'); … tx('Lösung zeigen') bzw. tx('<p>Text <b>fett</b></p>')
      oder mit Platzhaltern tx('Seite {i} von {n}', { i:2, n:3 })
      – bei HTML werden die Textstücke zwischen den Tags (und title/aria-label/alt) einzeln übersetzt. Fehlt eine
      Übersetzung, bleibt der deutsche Text. Ein Sprachwechsel lädt die Seite neu; die Eingaben bleiben dabei erhalten. */
-  var SPRACHEN = [['de', 'Deutsch'], ['en', 'English'], ['fr', 'Français']];
-  var SPRACHE = (function(){ var l = String(document.documentElement.lang || '').slice(0, 2).toLowerCase(); return l === 'en' || l === 'fr' ? l : 'de'; })();
+  var SPRACHEN = [['de', 'Deutsch'], ['en', 'English'], ['fr', 'Français'], ['it', 'Italiano']];
+  var SPRACHE = (function(){ var l = String(document.documentElement.lang || '').slice(0, 2).toLowerCase(); return l === 'en' || l === 'fr' || l === 'it' ? l : 'de'; })();
   var SPRACH_SPEICHER = 'labor-sprache', SPRACH_WECHSEL = 'labor-sprachwechsel';
   var SPRACHDATEIEN = ['labor', 'bausteine', 'zahlen-suchsel', 'suchsel', 'rebus', 'qr-code', 'labyrinth', 'emoji-rechnen', 'puzzle', 'geheimschrift',
     'triomino', 'kreuzwort', 'fleissner', 'kette', 'drehscheiben', 'codeschloss', 'regenbogen', 'rotfolie', 'folien', 'schiebefenster', 'legekaertchen',
@@ -53,7 +53,7 @@ var Labor = (function(){
   // Französisch: geschütztes Leerzeichen vor : ; ! ? » und nach «
   function frTypo(t){ return String(t).replace(/ ([:;!?»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'); }
   function woerter(bereich, d){
-    var i = SPRACHE === 'en' ? 0 : SPRACHE === 'fr' ? 1 : -1;
+    var i = SPRACHE === 'en' ? 0 : SPRACHE === 'fr' ? 1 : SPRACHE === 'it' ? 2 : -1;
     if (i < 0) return;
     var z = WB[bereich] || (WB[bereich] = {});
     Object.keys(d).forEach(function(k){ var v = d[k]; v = v && v[i]; if (typeof v === 'string') z[wbSchluessel(k)] = i === 1 ? frTypo(v) : v; });

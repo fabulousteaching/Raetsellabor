@@ -161,7 +161,7 @@ try {
   if (!preg_match('/^[a-z-]{1,30}$/', $art)) throw new Ungueltig();
   $sprache = (string)($e['sprache'] ?? 'de');
   $inhalt = ['art' => $art, 'titel' => text($e['titel'] ?? '', 100), 'anleitung' => text($e['anleitung'] ?? '', 1500), 'aufgabe' => aufgabe($e['aufgabe'] ?? null)];
-  if (in_array($sprache, ['en', 'fr'], true)) $inhalt['sprache'] = $sprache;
+  if (in_array($sprache, ['en', 'fr', 'it'], true)) $inhalt['sprache'] = $sprache;
 } catch (Ungueltig $x) { antwort(400, ['fehler' => 'aufgabe']); }
 if (strlen((string)json_encode($inhalt)) > 400000) antwort(413, ['fehler' => 'zuGross']);
 

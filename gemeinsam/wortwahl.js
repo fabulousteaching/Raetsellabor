@@ -329,7 +329,7 @@ var tx = Labor.uebersetzer('labor');
       eintraege.forEach(function(x){ vorschlag.gezeigt[norm(x.w)] = true; });
       $('#vorschlaege').hidden = false;
       $('#vorschlagTitel').innerHTML = kopf() + '<span class="quelle">' +
-        (quelle === 'KI' || quelle === 'Claude' ? tx('von ') + (quelle === 'Claude' ? 'Claude' : tx('der KI')) : tx('eingebaute Liste')) + '</span>';
+        (quelle === 'Claude' ? tx('von Claude') : quelle === 'KI' ? tx('von der KI') : tx('eingebaute Liste')) + '</span>';
       $('#vorschlagInfo').innerHTML = tx('Anklicken, um ein Wort zu übernehmen oder wieder zu entfernen.') +
         (quelle === 'KI' ? ' ' + tx('Vorgeschlagen von einer KI ({ki}) – kurz prüfen, ob alles passt.', { ki:esc(vorschlag.kiName || 'KI') }) : '') +
         (quelle === 'Themenliste' && vorschlag.notiz ? '<br><span class="ki-notiz">' + esc(vorschlag.notiz) + '</span>' : '');

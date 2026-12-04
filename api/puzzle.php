@@ -64,7 +64,7 @@ $form = (string)($e['form'] ?? 'klassisch');
 if (in_array($form, ['rund', 'eckig', 'schwalbe', 'spitz', 'welle', 'gerade'], true)) $inhalt['form'] = $form;
 // Sprache der Puzzle-Seite (nur gespeichert, wenn nicht Deutsch – so bleiben bestehende Puzzles gleich)
 $sprache = (string)($e['sprache'] ?? 'de');
-if (in_array($sprache, ['en', 'fr'], true)) $inhalt['sprache'] = $sprache;
+if (in_array($sprache, ['en', 'fr', 'it'], true)) $inhalt['sprache'] = $sprache;
 
 // das Bild: nur ein echtes JPEG in vernünftiger Grösse
 if (!is_string($e['bild'] ?? null) || !preg_match('#^data:image/jpeg;base64,([A-Za-z0-9+/]+={0,2})$#', $e['bild'], $m)) antwort(400, ['fehler' => 'bild']);

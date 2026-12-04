@@ -41,6 +41,7 @@ var Kern = (function(){
   var WOLKEN = ['#E6003C', '#FF0090', '#FF5A14', '#F0004B', '#FF2D7A', '#E60028', '#FF1F1F', '#FF3B8E'];
   var SPRACHE = (typeof Labor !== 'undefined' && Labor.sprache) || 'de';   // Tarnwörter in der Sprache der Seite
   var WOERTER = SPRACHE === 'en' ? ['SECRET', 'PSST', 'DETECTIVE', 'PUZZLE', 'SPY', 'CODE', 'TREASURE', 'CLUE', 'TOPSECRET', 'HINT']
+    : SPRACHE === 'it' ? ['SEGRETO', 'PSST', 'DETECTIVE', 'ENIGMA', 'SPIA', 'CODICE', 'TESORO', 'LENTE', 'TOPSECRET', 'INDIZIO']
     : SPRACHE === 'fr' ? ['SECRET', 'CHUT', 'DÉTECTIVE', 'ÉNIGME', 'ESPION', 'CODE', 'TRÉSOR', 'LOUPE', 'TOPSECRET', 'INDICE']
     : ['GEHEIM', 'PSST', 'DETEKTIV', 'RÄTSEL', 'SPION', 'CODE', 'SCHATZ', 'LUPE', 'TOPSECRET', 'HINWEIS'];
   var FIGUREN = ['herz', 'stern', 'spirale', 'kringel', 'blitz'];

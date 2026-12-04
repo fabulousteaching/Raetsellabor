@@ -210,6 +210,8 @@ var Kern = (function(){
   // Brüche in Worten ↔ Bruch («drei Fünftel» ↔ 3/5); reichen die echten Brüche nicht, kommen unechte dazu
   var ZAHLWORT = SPR === 'en' ? ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen',
       'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty', 'twenty-one', 'twenty-two', 'twenty-three']
+    : SPR === 'it' ? ['', 'un', 'due', 'tre', 'quattro', 'cinque', 'sei', 'sette', 'otto', 'nove', 'dieci', 'undici', 'dodici', 'tredici', 'quattordici',
+      'quindici', 'sedici', 'diciassette', 'diciotto', 'diciannove', 'venti', 'ventuno', 'ventidue', 'ventitré']
     : SPR === 'fr' ? ['', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix', 'onze', 'douze', 'treize', 'quatorze',
       'quinze', 'seize', 'dix-sept', 'dix-huit', 'dix-neuf', 'vingt', 'vingt et un', 'vingt-deux', 'vingt-trois']
     : ['', 'ein', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf', 'dreizehn', 'vierzehn',
@@ -217,6 +219,8 @@ var Kern = (function(){
   // Nenner: [Einzahl, Mehrzahl]
   var NENNER = SPR === 'en' ? { 2:['half', 'halves'], 3:['third', 'thirds'], 4:['quarter', 'quarters'], 5:['fifth', 'fifths'], 6:['sixth', 'sixths'], 7:['seventh', 'sevenths'],
       8:['eighth', 'eighths'], 9:['ninth', 'ninths'], 10:['tenth', 'tenths'], 11:['eleventh', 'elevenths'], 12:['twelfth', 'twelfths'] }
+    : SPR === 'it' ? { 2:['mezzo', 'mezzi'], 3:['terzo', 'terzi'], 4:['quarto', 'quarti'], 5:['quinto', 'quinti'], 6:['sesto', 'sesti'], 7:['settimo', 'settimi'],
+      8:['ottavo', 'ottavi'], 9:['nono', 'noni'], 10:['decimo', 'decimi'], 11:['undicesimo', 'undicesimi'], 12:['dodicesimo', 'dodicesimi'] }
     : SPR === 'fr' ? { 2:['demi', 'demis'], 3:['tiers', 'tiers'], 4:['quart', 'quarts'], 5:['cinquième', 'cinquièmes'], 6:['sixième', 'sixièmes'], 7:['septième', 'septièmes'],
       8:['huitième', 'huitièmes'], 9:['neuvième', 'neuvièmes'], 10:['dixième', 'dixièmes'], 11:['onzième', 'onzièmes'], 12:['douzième', 'douzièmes'] }
     : { 2:['Halb', 'Halbe'], 3:['Drittel', 'Drittel'], 4:['Viertel', 'Viertel'], 5:['Fünftel', 'Fünftel'], 6:['Sechstel', 'Sechstel'], 7:['Siebtel', 'Siebtel'],
@@ -245,6 +249,21 @@ var Kern = (function(){
     gegenteile:'big=small hot=cold light=dark loud=quiet fast=slow old=young long=short thick=thin wet=dry full=empty hard=soft up=down early=late ' +
       'day=night open=closed many=few strong=weak rich=poor clean=dirty sweet=sour left=right front=back inside=outside beginning=end summer=winter ' +
       'laugh=cry come=go give=take buy=sell win=lose friend=enemy ask=answer true=false awake=asleep happy=sad high=low near=far'
+  } : SPR === 'it' ? {
+    reime:'gatto=piatto cane=pane fiore=cuore mela=vela rana=lana luna=duna naso=vaso letto=tetto stella=sella palla=farfalla ' +
+      'torta=porta ponte=fonte barca=arca mano=nano dente=serpente oca=foca scarpa=sciarpa treno=fieno gallo=cavallo nave=chiave ' +
+      'fata=patata riccio=pasticcio orso=morso cappello=castello gelato=prato bottone=leone formica=amica coniglio=figlio tazza=piazza ' +
+      'pino=cuscino mucca=zucca rosa=sposa nido=lido lago=mago fuoco=gioco pera=sera matita=dita sole=viole',
+    mehrzahl:'uovo=uova uomo=uomini dito=dita braccio=braccia ginocchio=ginocchia lenzuolo=lenzuola bue=buoi mano=mani ala=ali ' +
+      'gatto=gatti cane=cani casa=case mela=mele fiore=fiori libro=libri amico=amici medico=medici lago=laghi fungo=funghi bosco=boschi ' +
+      'gioco=giochi tasca=tasche oca=oche camicia=camicie arancia=arance spiaggia=spiagge problema=problemi poeta=poeti albero=alberi ' +
+      'bambino=bambini sedia=sedie porta=porte scuola=scuole stella=stelle ruota=ruote pesce=pesci chiave=chiavi nave=navi notte=notti ' +
+      'fiume=fiumi treno=treni cavallo=cavalli occhio=occhi',
+    gegenteile:'grande=piccolo caldo=freddo chiaro=scuro rumoroso=silenzioso veloce=lento vecchio=giovane lungo=corto grosso=sottile ' +
+      'bagnato=asciutto pieno=vuoto duro=morbido sopra=sotto presto=tardi giorno=notte aperto=chiuso molto=poco forte=debole ricco=povero ' +
+      'pulito=sporco dolce=salato sinistra=destra davanti=dietro dentro=fuori inizio=fine estate=inverno ridere=piangere venire=andare ' +
+      'dare=prendere comprare=vendere vincere=perdere amico=nemico domandare=rispondere vero=falso felice=triste pesante=leggero ' +
+      'lontano=vicino entrare=uscire alto=basso'
   } : SPR === 'fr' ? {
     reime:'chat=rat souris=tapis maison=poisson bateau=gâteau lapin=sapin fleur=cœur bouche=mouche poule=boule chaise=fraise pomme=homme ' +
       'lune=prune roue=joue table=sable tortue=laitue vache=tache ours=course dent=vent nez=clé lait=balai feu=jeu bal=cheval tasse=glace ' +
@@ -294,7 +313,7 @@ var Kern = (function(){
     w.forEach(function(l, i){
       mischen(l, rnd);
       if (f.start.indexOf(i) >= 0) l.push({ t:'START', label:true });
-      else if (f.ende.indexOf(i) >= 0) l.push({ t:SPR === 'en' ? 'END' : SPR === 'fr' ? 'FIN' : 'ENDE', label:true });
+      else if (f.ende.indexOf(i) >= 0) l.push({ t:SPR === 'en' ? 'END' : SPR === 'fr' ? 'FIN' : SPR === 'it' ? 'FINE' : 'ENDE', label:true });
     });
     var rest = p.slice(e), n = Math.min(ablenkerZiel, aus.moeglich);
     for (var i = 0; i < n; i++){
@@ -361,7 +380,7 @@ var Kern = (function(){
 window.KettenKern = Kern;
 
 // Fach «deutsch» = Sprache der Seite (Reime, Mehrzahl, Gegenteile in dieser Sprache); Englisch und Französisch = Wörter mit deutscher Übersetzung
-var SPRACHFACH = { en:'English', fr:'Français' }[Labor.sprache] || 'Deutsch';
+var SPRACHFACH = { en:'English', fr:'Français', it:'Italiano' }[Labor.sprache] || 'Deutsch';
 var FAECHER = [['mathe', tx('Mathe')], ['deutsch', SPRACHFACH], ['englisch', Labor.sprache === 'de' ? tx('Englisch') : tx('Deutsch – Englisch')], ['franzoesisch', Labor.sprache === 'de' ? tx('Französisch') : tx('Deutsch – Französisch')]];
 // «Brüche» ist Bruch ↔ Dezimalzahl (intern 'dezimal'); die frühere Art «Brüche in Worten» gibt es nicht mehr
 var MATHE = [['plusminus', tx('Plus & Minus')], ['einmaleins', tx('Einmaleins')], ['dezimal', tx('Brüche')]];

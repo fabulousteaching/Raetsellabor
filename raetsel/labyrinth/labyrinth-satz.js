@@ -308,7 +308,7 @@ function starte(bereich){
     for (var i = 1; i < linien; i++) l += '<span class="sl-linie voll"></span>';
     blatt.classList.remove('veraltet', 'zeige-loesung', 'geschafft');
     blatt.innerHTML = (o.titelAn ? '<h2>' + esc(titel) + '</h2>' : '') +
-      (o.anleitungAn ? tx('<p class="sl-anleitung">Finde den Weg vom Eingang zum Ausgang (bei den Pfeilen), ohne eine Wand zu überqueren. Die Buchstaben auf dem richtigen Weg ergeben einen Satz – die Wörter stehen ohne Lücke hintereinander. Schreibe ihn auf die Linie') + (linien > 1 ? 'n' : '') + '.</p>' : '') +
+      (o.anleitungAn ? tx('<p class="sl-anleitung">Finde den Weg vom Eingang zum Ausgang (bei den Pfeilen), ohne eine Wand zu überqueren. Die Buchstaben auf dem richtigen Weg ergeben einen Satz – die Wörter stehen ohne Lücke hintereinander. Schreibe ihn auf die Linie') + (linien > 1 && Labor.sprache === 'de' ? 'n' : '') + '.</p>' : '') +
       '<div class="sl-feld"></div><p class="sl-fortschritt nur-bildschirm" id="slFortschritt" aria-live="polite"></p>' +
       tx('<div class="sl-antwort"><span>Lösungssatz:</span><span class="sl-linie"></span>') + l + '</div>';
     var svg = labSvg(false);

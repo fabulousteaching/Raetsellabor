@@ -23,22 +23,22 @@ if (!is_array($p)) http_response_code(404);
 function h(string $s): string { return htmlspecialchars($s, ENT_QUOTES, 'UTF-8'); }
 /* Sprache: wie im Generator beim Speichern gewählt; fehlt das Puzzle, die Sprache des Browsers */
 $sprache = is_array($p) ? (string)($p['sprache'] ?? 'de') : strtolower(substr((string)($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? 'de'), 0, 2));
-if (!in_array($sprache, ['de', 'en', 'fr'], true)) $sprache = 'de';
+if (!in_array($sprache, ['de', 'en', 'fr', 'it'], true)) $sprache = 'de';
 $TEXTE = [
-  'nicht'   => ['Puzzle nicht gefunden', 'Puzzle not found', 'Puzzle introuvable'],
-  'mischen' => ['Neu mischen', 'Shuffle again', 'Mélanger à nouveau'],
-  'voll'    => ['Vollbild', 'Full screen', 'Plein écran'],
-  'laden'   => ['Das Puzzle wird geladen …', 'Loading the jigsaw …', 'Chargement du puzzle …'],
-  'gibtsnicht' => ['Dieses Puzzle gibt es nicht', 'This jigsaw does not exist', 'Ce puzzle n’existe pas'],
-  'pruefen' => ['Prüfe den Link oder scanne den QR-Code nochmals.', 'Check the link or scan the QR code again.', 'Vérifie le lien ou scanne à nouveau le code QR.'],
-  'labor'   => ['Zum Rätsellabor', 'To Rätsellabor', 'Vers Rätsellabor'],
-  'teile'   => ['{a} von {b} Teilen', '{a} of {b} pieces', '{a} pièces sur {b}'],
-  'geschafft' => ['Geschafft!', 'Done!', 'Bravo !'],
-  'minuten' => ['In {z} Minuten.', 'In {z} minutes.', 'En {z} minutes.'],
-  'nochmals' => ['Nochmals', 'Again', 'Encore'],
-  'bild'    => ['Das Bild konnte nicht geladen werden. Lade die Seite neu.', 'The picture could not be loaded. Reload the page.', 'L’image n’a pas pu être chargée. Recharge la page.'],
+  'nicht'   => ['Puzzle nicht gefunden', 'Puzzle not found', 'Puzzle introuvable', 'Puzzle non trovato'],
+  'mischen' => ['Neu mischen', 'Shuffle again', 'Mélanger à nouveau', 'Rimescola'],
+  'voll'    => ['Vollbild', 'Full screen', 'Plein écran', 'Schermo intero'],
+  'laden'   => ['Das Puzzle wird geladen …', 'Loading the jigsaw …', 'Chargement du puzzle …', 'Caricamento del puzzle …'],
+  'gibtsnicht' => ['Dieses Puzzle gibt es nicht', 'This jigsaw does not exist', 'Ce puzzle n’existe pas', 'Questo puzzle non esiste'],
+  'pruefen' => ['Prüfe den Link oder scanne den QR-Code nochmals.', 'Check the link or scan the QR code again.', 'Vérifie le lien ou scanne à nouveau le code QR.', 'Controlla il link o scansiona di nuovo il codice QR.'],
+  'labor'   => ['Zum Rätsellabor', 'To Rätsellabor', 'Vers Rätsellabor', 'Vai al Rätsellabor'],
+  'teile'   => ['{a} von {b} Teilen', '{a} of {b} pieces', '{a} pièces sur {b}', '{a} pezzi su {b}'],
+  'geschafft' => ['Geschafft!', 'Done!', 'Bravo !', 'Ce l’hai fatta!'],
+  'minuten' => ['In {z} Minuten.', 'In {z} minutes.', 'En {z} minutes.', 'In {z} minuti.'],
+  'nochmals' => ['Nochmals', 'Again', 'Encore', 'Ancora'],
+  'bild'    => ['Das Bild konnte nicht geladen werden. Lade die Seite neu.', 'The picture could not be loaded. Reload the page.', 'L’image n’a pas pu être chargée. Recharge la page.', 'Non è stato possibile caricare l’immagine. Ricarica la pagina.'],
 ];
-function t(string $k): string { global $TEXTE, $sprache; return $TEXTE[$k][['de' => 0, 'en' => 1, 'fr' => 2][$sprache]]; }
+function t(string $k): string { global $TEXTE, $sprache; return $TEXTE[$k][['de' => 0, 'en' => 1, 'fr' => 2, 'it' => 3][$sprache]]; }
 ?><!DOCTYPE html>
 <html lang="<?= h($sprache) ?>">
 <head>

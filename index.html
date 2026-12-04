@@ -12,16 +12,16 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 4 100 160"%3E%3Ccircle cx="34" cy="21" r="6" fill="%230075BA"/%3E%3Ccircle cx="44" cy="12" r="6.5" fill="%230075BA"/%3E%3Ccircle cx="57" cy="13" r="6.5" fill="%230075BA"/%3E%3Ccircle cx="66" cy="25" r="6" fill="%230075BA"/%3E%3Ccircle cx="60" cy="39" r="5.5" fill="%230075BA"/%3E%3Ccircle cx="51" cy="51" r="5" fill="%230075BA"/%3E%3Ccircle cx="50" cy="70" r="5" fill="%230075BA"/%3E%3Cpath d="M27.4 132 H42 C44 129 40 124 44.5 121 C47 119.3 53 119.3 55.5 121 C60 124 56 129 58 132 H72.6 L84 152 Q88 160 79 160 H21 Q12 160 16 152 Z" fill="%230075BA"/%3E%3Cpath d="M40 82 V110 L16 152 Q12 160 21 160 H79 Q88 160 84 152 L60 110 V82" fill="none" stroke="%23000" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/%3E%3C/svg%3E">
 <link rel="stylesheet" href="gemeinsam/labor.css">
 <script>
-/* Sprache: ?lang=de|en|fr, sonst die gespeicherte Wahl, sonst die Sprache des Browsers (nur wenn er kein Deutsch kann) */
+/* Sprache: ?lang=de|en|fr|it, sonst die gespeicherte Wahl, sonst die Sprache des Browsers (nur wenn er kein Deutsch kann) */
 (function(){
-  var l = '', q = /[?&](?:lang|sprache)=(de|en|fr)\b/i.exec(location.search), d = document.documentElement;
+  var l = '', q = /[?&](?:lang|sprache)=(de|en|fr|it)\b/i.exec(location.search), d = document.documentElement;
   if (q) l = q[1].toLowerCase();
   else {
     try { l = localStorage.getItem('labor-sprache') || ''; } catch(e){}
-    if (!/^(de|en|fr)$/.test(l)){
+    if (!/^(de|en|fr|it)$/.test(l)){
       l = 'de';
       var n = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
-      if (!n.some(function(x){ return /^de/i.test(x); })) for (var i = 0; i < n.length; i++){ var m = /^(en|fr)/i.exec(n[i]); if (m){ l = m[1].toLowerCase(); break; } }
+      if (!n.some(function(x){ return /^de/i.test(x); })) for (var i = 0; i < n.length; i++){ var m = /^(en|fr|it)/i.exec(n[i]); if (m){ l = m[1].toLowerCase(); break; } }
     }
   }
   d.lang = l;

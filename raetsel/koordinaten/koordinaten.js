@@ -132,15 +132,15 @@ function esc(t){ return Labor.esc(t); }
 var MAXZ = 4, MAXR = 12;
 var PFEIL = { U:'↑', D:'↓', L:'←', R:'→' };
 // Digital lösen: Pfeile lassen sich nicht tippen – Anfangsbuchstabe der Richtung (oben/unten/links/rechts) in der Sprache der Seite
-var RICHTUNG_BUCHSTABE = { de:{ U:'O', D:'U', L:'L', R:'R' }, en:{ U:'U', D:'D', L:'L', R:'R' }, fr:{ U:'H', D:'B', L:'G', R:'D' } };
-var WOERTER = { de:['MAUS', 'HUND', 'ZOO', 'OPA', 'SONNE', 'TIGER'], en:['ZOO', 'DOG', 'SUN', 'FISH', 'TIGER'], fr:['ZOO', 'CHAT', 'LOUP', 'MER', 'TIGRE'] };
+var RICHTUNG_BUCHSTABE = { de:{ U:'O', D:'U', L:'L', R:'R' }, en:{ U:'U', D:'D', L:'L', R:'R' }, fr:{ U:'H', D:'B', L:'G', R:'D' }, it:{ U:'A', D:'B', L:'S', R:'D' } };
+var WOERTER = { de:['MAUS', 'HUND', 'ZOO', 'OPA', 'SONNE', 'TIGER'], en:['ZOO', 'DOG', 'SUN', 'FISH', 'TIGER'], fr:['ZOO', 'CHAT', 'LOUP', 'MER', 'TIGRE'], it:['ZOO', 'CANE', 'LUPO', 'MARE', 'TIGRE'] };
 function zeichenVon(text){
   return Array.from(String(text || '').toUpperCase().replace(/Ä/g, 'AE').replace(/Ö/g, 'OE').replace(/Ü/g, 'UE').replace(/ß/g, 'SS').normalize('NFD').replace(/[̀-ͯ]/g, ''))
     .filter(function(c){ return /[A-Z0-9]/.test(c); });
 }
-/* Punkt als (x|y) – in Englisch (x, y), in Französisch (x ; y); Minus als echtes Minuszeichen */
+/* Punkt als (x|y) – in Englisch (x, y), in Französisch (x ; y), in Italienisch (x; y); Minus als echtes Minuszeichen */
 function zahl(n){ return n < 0 ? '−' + (-n) : String(n); }
-function punkt(p){ var t = Labor.sprache === 'en' ? ', ' : Labor.sprache === 'fr' ? ' ; ' : '|'; return '(' + zahl(p[0]) + t + zahl(p[1]) + ')'; }
+function punkt(p){ var t = Labor.sprache === 'en' ? ', ' : Labor.sprache === 'fr' ? ' ; ' : Labor.sprache === 'it' ? '; ' : '|'; return '(' + zahl(p[0]) + t + zahl(p[1]) + ')'; }
 var BUCHSTABEN = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
 /* Koordinatensystem als SVG: Gitter je Einheit, Achsen mit Pfeil, Zahlen an den Achsen. inhalt(X, Y) zeichnet hinein. */
@@ -179,7 +179,7 @@ function pfeilSpitze(x1, y1, x2, y2, farbe){
 var MM = 703 / 186;
 var KARTEN = { klein:{ w:42, h:36, sp:4 }, mittel:{ w:56, h:48, sp:3 }, gross:{ w:84, h:68, sp:2 } };
 var DUNKEL = '#26415C', HELL = '#DCEBF7';
-var RICHTUNGEN = { de:['N', 'O', 'S', 'W'], en:['N', 'E', 'S', 'W'], fr:['N', 'E', 'S', 'O'] };
+var RICHTUNGEN = { de:['N', 'O', 'S', 'W'], en:['N', 'E', 'S', 'W'], fr:['N', 'E', 'S', 'O'], it:['N', 'E', 'S', 'O'] };
 function kartenText(x, y, fs, text, farbe, gewicht){ return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + fs.toFixed(1) + '" font-weight="' + (gewicht || 700) + '" fill="' + (farbe || '#1C2530') + '" text-anchor="middle" dominant-baseline="central">' + esc(text) + '</text>'; }
 /* Kompass: Ring mit Strichen, Windrose (vier lange, vier kurze Zacken, je halb dunkel, halb hell), N O S W; in der Mitte ein
    Schild mit der Koordinate. Oben links die Marke (Linie und Nummer bzw. Buchstabe). */

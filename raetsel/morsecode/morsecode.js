@@ -186,7 +186,7 @@ function starte(bereich){
     $('#mcBand').innerHTML = html;
   }
   function tabelleHtml(){
-    var l = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'.split('').concat(Labor.sprache === 'fr' ? ['É', 'È', 'À', 'Ç'] : Labor.sprache === 'en' ? [] : ['Ä', 'Ö', 'Ü']).concat(st.opt.ch ? ['CH'] : []);
+    var l = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'.split('').concat(Labor.sprache === 'fr' ? ['É', 'È', 'À', 'Ç'] : Labor.sprache === 'it' ? ['À', 'È', 'É'] : Labor.sprache === 'en' ? [] : ['Ä', 'Ö', 'Ü']).concat(st.opt.ch ? ['CH'] : []);
     // dazu die Satzzeichen, die im Text vorkommen
     R.L.woerter.forEach(function(w){ w.forEach(function(c){ if (l.indexOf(c) < 0) l.push(c); }); });
     return '<div class="mc-tabelle">' + l.map(function(c){ return '<span><b>' + esc(c) + '</b><i>' + zeigeCode(Kern.CODE[c]) + '</i></span>'; }).join('') + '</div>';

@@ -145,7 +145,8 @@ var THEMEN = [   // verbreitete Emojis, gut zu unterscheiden, ohne Varianten-Zei
 // Farben für die Code-Felder: kräftiger Rand, heller Grund (man kann noch gut hineinschreiben)
 var FARBEN = [['#E53935', '#FDE3E2'], ['#1E88E5', '#E1EFFC'], ['#F9A825', '#FFF3CD'], ['#43A047', '#E3F4E4'], ['#8E24AA', '#F3E2F7'], ['#FB8C00', '#FFEBD6'],
   ['#00ACC1', '#DDF5F8'], ['#EC407A', '#FDE4EC'], ['#6D4C41', '#EFE7E3'], ['#546E7A', '#E7EDF0']];
-var WOERTER = { de:['OMA', 'UHU', 'ZOO', 'MAUS', 'HAUS', 'BAUM', 'TIGER', 'SONNE', 'SCHATZ', 'ZAUBER'], en:['ZOO', 'MOM', 'DOG', 'BIRD', 'HOME', 'TIGER', 'MAGIC', 'PIRATE'], fr:['ZOO', 'CHAT', 'LOUP', 'TIGRE', 'POMME', 'PIRATE'] };
+var WOERTER = { de:['OMA', 'UHU', 'ZOO', 'MAUS', 'HAUS', 'BAUM', 'TIGER', 'SONNE', 'SCHATZ', 'ZAUBER'], en:['ZOO', 'MOM', 'DOG', 'BIRD', 'HOME', 'TIGER', 'MAGIC', 'PIRATE'], fr:['ZOO', 'CHAT', 'LOUP', 'TIGRE', 'POMME', 'PIRATE'],
+  it:['ZOO', 'ORO', 'NONNA', 'CASA', 'LUNA', 'MELA', 'SOLE', 'TIGRE', 'MAGIA', 'TESORO'] };
 function zeichenVon(text){ return Array.from(String(text || '').toUpperCase().replace(/ß/g, 'SS')).filter(function(c){ return /[A-Z0-9ÄÖÜ]/.test(c); }); }
 
 var VORLAGE = '<div class="sd">' +

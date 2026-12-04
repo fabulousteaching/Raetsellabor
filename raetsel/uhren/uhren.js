@@ -89,7 +89,7 @@ var Kern = (function(){
     });
   }
   /* Zeit als Text: '12' → 3:05, '24' → 15:05 (nachmittags je Uhr gewürfelt), 'worte' → «fünf nach drei»,
-     'en' → «five past three», 'fr' → «trois heures cinq» */
+     'en' → «five past three», 'fr' → «trois heures cinq», 'it' → «le tre e cinque» */
   var EN = ['twelve', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
   var EN_MIN = { 5:'five', 10:'ten', 15:'quarter', 20:'twenty', 25:'twenty-five' };
   function englisch(h, m){
@@ -108,6 +108,14 @@ var Kern = (function(){
     if (m === 45) return dann + ' moins le quart';
     return m < 30 ? jetzt + ' ' + FR_MIN[m] : dann + ' moins ' + FR_MIN[60 - m];
   }
+  var IT = ['mezzogiorno', 'l’una', 'le due', 'le tre', 'le quattro', 'le cinque', 'le sei', 'le sette', 'le otto', 'le nove', 'le dieci', 'le undici'];
+  var IT_MIN = { 5:'cinque', 10:'dieci', 15:'un quarto', 20:'venti', 25:'venticinque' };
+  function italienisch(h, m){
+    var jetzt = IT[h % 12], dann = IT[(h + 1) % 12];
+    if (!m) return jetzt;
+    if (m === 30) return jetzt + ' e mezza';
+    return m < 30 ? jetzt + ' e ' + IT_MIN[m] : dann + ' meno ' + IT_MIN[60 - m];
+  }
   var ZAHL = ['zwölf', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf'];
   function stundeWort(h){ return ZAHL[((h - 1) % 12 + 12) % 12 + 1]; }
   function text(z, art, nachmittags){
@@ -115,6 +123,7 @@ var Kern = (function(){
     if (art === '24'){ var hh = nachmittags ? (h % 12) + 12 : h; return hh + ':' + mm; }
     if (art === 'en') return englisch(h, m);
     if (art === 'fr') return franzoesisch(h, m);
+    if (art === 'it') return italienisch(h, m);
     if (art !== 'worte') return h + ':' + mm;
     var n = stundeWort(h + 1);
     switch (m){
@@ -151,10 +160,10 @@ var FARBLISTE = [
 ];
 function mischen(l, rnd){ l = l.slice(); for (var i = l.length - 1; i > 0; i--){ var j = Math.floor(rnd() * (i + 1)), x = l[i]; l[i] = l[j]; l[j] = x; } return l; }
 /* «In Worten» ist die Sprache der Seite; die beiden anderen Sprachen folgen */
-var EIGEN = Labor.sprache === 'en' ? 'en' : Labor.sprache === 'fr' ? 'fr' : 'worte';
-var ART_NAME = { worte:tx('Deutsch'), en:tx('Englisch'), fr:tx('Französisch') };
+var EIGEN = Labor.sprache === 'en' ? 'en' : Labor.sprache === 'fr' ? 'fr' : Labor.sprache === 'it' ? 'it' : 'worte';
+var ART_NAME = { worte:tx('Deutsch'), en:tx('Englisch'), fr:tx('Französisch'), it:tx('Italienisch') };
 ART_NAME[EIGEN] = tx('in Worten');
-var ARTEN = [['12', '3:00'], ['24', '15:00'], [EIGEN, ART_NAME[EIGEN]]].concat(['worte', 'en', 'fr'].filter(function(k){ return k !== EIGEN; }).map(function(k){ return [k, ART_NAME[k]]; }));
+var ARTEN = [['12', '3:00'], ['24', '15:00'], [EIGEN, ART_NAME[EIGEN]]].concat(['worte', 'en', 'fr', 'it'].filter(function(k){ return k !== EIGEN; }).map(function(k){ return [k, ART_NAME[k]]; }));
 var LOESUNGSFARBE = '#0075BA';
 function esc(t){ return Labor.esc(t); }
 function f1(x){ return (Math.round(x * 10) / 10).toString(); }
@@ -319,8 +328,14 @@ function starte(bereich){
   }
   // Zeit unter der Uhr (auf die Breite eingepasst)
   function etikett(x, y, breite, txt, gr){
-    var g = Math.min(gr, breite / Math.max(1, txt.length * 0.56));
-    return '<text x="' + f1(x) + '" y="' + f1(y + g * 0.36) + '" font-size="' + f1(g) + '" font-weight="700" text-anchor="middle" fill="' + TINTE + '">' + esc(txt) + '</text>';
+    var zeilen = [txt], g = Math.min(gr, breite / Math.max(1, txt.length * 0.6)), w = txt.split(' ');
+    // lange Zeiten («le sei meno un quarto») lieber auf zwei Zeilen als stark verkleinert
+    if (g < gr * 0.85 && w.length > 1){
+      var best = null;
+      for (var k = 1; k < w.length; k++){ var a = w.slice(0, k).join(' '), b = w.slice(k).join(' '), mx = Math.max(a.length, b.length); if (!best || mx < best.mx) best = { mx:mx, z:[a, b] }; }
+      zeilen = best.z; g = Math.min(gr * 0.92, breite / Math.max(1, best.mx * 0.6));
+    }
+    return zeilen.map(function(z, k){ return '<text x="' + f1(x) + '" y="' + f1(y + g * 0.36 + k * g * 1.12) + '" font-size="' + f1(g) + '" font-weight="700" text-anchor="middle" fill="' + TINTE + '">' + esc(z) + '</text>'; }).join('');
   }
   /* Ziffern (Plan-Teile) als SVG: d = Durchmesser der Uhr, zeile = Abstand der Uhren (waagrecht und senkrecht gleich –
      quadratisches Raster, schräge Striche auf 45°), G = Lücke zwischen Ziffern; loesung: Zeiger und Verbindungen */
@@ -338,7 +353,7 @@ function starte(bereich){
         t += uhr(m[0], m[1], r, farbe, U.dreh);
         oben += zeiger(m[0], m[1], r, farbe, loesung ? U.zeit : null);
         var ty = m[1] + r + Math.max(10, d * 0.1);
-        if (U.zeit && (loesung || !st.opt.ausschneiden)) oben += etikett(m[0], ty, d + gx - 4, Kern.text(U.zeit, st.opt.art, U.nachmittags), Math.max(11, d * 0.12));
+        if (U.zeit && (loesung || !st.opt.ausschneiden)) oben += etikett(m[0], ty, Math.min(d + gx - 4, 2 * Math.min(m[0], B - m[0]) - 4), Kern.text(U.zeit, st.opt.art, U.nachmittags), Math.max(11, d * 0.12));
         else if (st.opt.ausschneiden && !st.opt.farbig) oben += nummer(m[0], ty, Math.max(9, d * 0.09), U.nr);
       });
     });
@@ -415,7 +430,8 @@ function starte(bereich){
     if (aus) return;
     var o = st.opt, fehlt = fehltNoch();
     $('#urArtInfo').textContent = o.art === '24' ? tx('Vormittags und nachmittags gemischt (3:00 oder 15:00 – die Zeiger stehen gleich).') : o.art === 'worte' ? tx('Zum Beispiel «Viertel nach drei», «halb vier», «zehn vor vier».') :
-      o.art === 'en' ? tx('Zum Beispiel «quarter past three», «half past three», «ten to four».') : o.art === 'fr' ? tx('Zum Beispiel «trois heures et quart», «trois heures et demie», «quatre heures moins dix».') : '';
+      o.art === 'en' ? tx('Zum Beispiel «quarter past three», «half past three», «ten to four».') : o.art === 'fr' ? tx('Zum Beispiel «trois heures et quart», «trois heures et demie», «quatre heures moins dix».') :
+      o.art === 'it' ? tx('Zum Beispiel «le tre e un quarto», «le tre e mezza», «le quattro meno dieci».') : '';
     ['#urPdf', '#urHerunterladen', '#urZeigeLoesung', '#urNeu'].forEach(function(s){ $(s).disabled = !!fehlt; });
     // Digital lösen: Mit Weckern zum Ausschneiden stehen die Zeiten nicht auf dem Blatt mit den Uhren – das geht nicht
     $('#urDigital').disabled = !!fehlt || !!o.ausschneiden;

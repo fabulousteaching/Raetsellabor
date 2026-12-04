@@ -66,7 +66,7 @@ foreach ((array)($e['schon'] ?? []) as $w) {
 }
 $schon = array_slice(array_keys($schon), -80);
 // Sprache der Wörter: de (Standard), en, fr
-$sprache = in_array((string)($e['sprache'] ?? 'de'), ['de', 'en', 'fr'], true) ? (string)$e['sprache'] : 'de';
+$sprache = in_array((string)($e['sprache'] ?? 'de'), ['de', 'en', 'fr', 'it'], true) ? (string)$e['sprache'] : 'de';
 $REGELN = [
   'de' => ['nomen' => 'Nomen in der Einzahl, mit grossem Anfangsbuchstaben, ohne Artikel (z. B. «Kamera»)',
            'verb' => 'Verben in der Grundform (Infinitiv), klein geschrieben (z. B. «rennen»)',
@@ -77,6 +77,9 @@ $REGELN = [
   'fr' => ['nomen' => 'noms français au singulier, en minuscules, sans article (p. ex. «caméra»)',
            'verb' => 'verbes français à l’infinitif, en minuscules (p. ex. «courir»)',
            'adjektiv' => 'adjectifs français au masculin singulier, en minuscules (p. ex. «rapide»)'],
+  'it' => ['nomen' => 'nomi italiani al singolare, in minuscolo, senza articolo (p. es. «macchina»)',
+           'verb' => 'verbi italiani all’infinito, in minuscolo (p. es. «correre»)',
+           'adjektiv' => 'aggettivi italiani al maschile singolare, in minuscolo (p. es. «veloce»)'],
 ];
 $ARTEN = [
   'nomen'    => ['schluessel' => 'nomen',     'regel' => $REGELN[$sprache]['nomen']],
@@ -142,6 +145,15 @@ if ($sprache === 'en') {
     ($schon ? '- Pas ces mots (déjà proposés) : ' . implode(', ', $schon) . "\n" : '') .
     'Réponds uniquement en JSON sous cette forme : ' . $form;
   $system = 'Tu aides des enseignants à créer des jeux de mots pour des enfants. Tous les mots doivent être en français. Tu réponds uniquement en JSON.';
+} elseif ($sprache === 'it') {
+  $prompt = 'Tema: «' . $thema . "»\nCerchiamo parole italiane strettamente legate a questo tema:\n" . $liste . "\n" .
+    'Molto importante: bambini e ragazzi dagli 8 ai 14 anni devono conoscere e capire ogni parola. Usa parole semplici e quotidiane del vocabolario di base – ' .
+    "niente termini tecnici, niente parole rare o antiquate. Meglio una parola semplice e conosciuta che una precisa e difficile.\n" .
+    "Regole:\n- Ogni volta una sola parola senza spazi, apostrofi, trattini, cifre o abbreviazioni, da 3 a 12 lettere, di lunghezze diverse.\n" .
+    '- Nessuna parola deve contenere «' . $thema . "» (niente parole composte con il tema stesso).\n- Niente nomi di persone, marche o luoghi.\n" .
+    ($schon ? '- Non queste parole (già proposte): ' . implode(', ', $schon) . "\n" : '') .
+    'Rispondi solo con JSON in questa forma: ' . $form;
+  $system = 'Aiuti insegnanti a creare giochi di parole per bambini. Tutte le parole devono essere in italiano. Rispondi solo con JSON.';
 } else {
 $system = 'Du hilfst Lehrpersonen in der Schweiz, Worträtsel für Kinder zu erstellen. Du antwortest nur mit JSON.';
 $prompt = 'Thema: «' . $thema . "»\n" .

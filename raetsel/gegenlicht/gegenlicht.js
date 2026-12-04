@@ -64,7 +64,9 @@ var BEISPIELE = {
   en:{ text:'Lina and Max are playing in the garden. The dog barks loudly and the cat sleeps on the roof. Suddenly the children find an old map. It shows the way to the treasure. It is buried under the big tree behind the house.',
     marks:['treasure#1', 'is#1', 'under#1', 'the#8', 'tree#1'] },
   fr:{ text:'Lina et Max jouent dans le jardin. Le chien aboie fort et le chat dort sur le toit. Soudain, les enfants trouvent une vieille carte. Elle montre le chemin du trésor. Il est caché sous le grand arbre derrière la maison.',
-    marks:['trésor#1', 'est#1', 'sous#1', 'le#6', 'grand#1', 'arbre#1'] }
+    marks:['trésor#1', 'est#1', 'sous#1', 'le#6', 'grand#1', 'arbre#1'] },
+  it:{ text:'Lina e Max giocano in giardino. Il cane abbaia forte e il gatto dorme sul tetto. All’improvviso i bambini trovano una vecchia mappa. Mostra la strada per il tesoro. È sepolto sotto il grande albero dietro la casa.',
+    marks:['tesoro#1', 'è#1', 'sotto#1', 'il#4', 'grande#1', 'albero#1'] }
 };
 var ZEICHEN = [['zahlen', tx('Zahlen'), '1 2 3', tx('zeigen auch die Reihenfolge')], ['buchstaben', tx('Buchstaben'), 'A B C', tx('der Reihe nach')],
   ['eigene', tx('Eigene Zeichen'), 'S O S', tx('z. B. ein Lösungswort')], ['punkt', tx('Punkt'), '●', tx('einfach und gut sichtbar')],

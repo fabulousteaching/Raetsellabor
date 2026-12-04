@@ -248,15 +248,16 @@ function esc(t){ return Labor.esc(t); }
 function f1(x){ return (Math.round(x * 10) / 10).toString(); }
 var BEISPIELE = { de:['SCHATZ', '4711', 'IM KELLER', 'Der Schlüssel liegt unter der Treppe', 'GUT GEMACHT', 'Der nächste Hinweis ist im Bücherregal', '2580'],
   en:['TREASURE', '4711', 'IN THE ATTIC', 'The key is under the stairs', 'WELL DONE', 'The next clue is on the bookshelf', '2580'],
-  fr:['TRÉSOR', '4711', 'À LA CAVE', 'La clé est sous l’escalier', 'BRAVO', 'Le prochain indice est dans la bibliothèque', '2580'] };
+  fr:['TRÉSOR', '4711', 'À LA CAVE', 'La clé est sous l’escalier', 'BRAVO', 'Le prochain indice est dans la bibliothèque', '2580'],
+  it:['TESORO', '4711', 'IN CANTINA', 'La chiave è sotto la scala', 'BRAVO', 'Il prossimo indizio è nella libreria', '2580'] };
 var MAXZEICHEN = { felder:60, schnitt:80 };
 /* Zeichen der Botschaft: Buchstaben (auch Umlaute und Akzente) und Ziffern, gross; alles andere fällt weg */
 function zeichenVon(text){
-  return Array.from(String(text || '').toUpperCase().replace(/ß/g, 'SS')).filter(function(c){ return /[A-Z0-9ÄÖÜÀÂÇÉÈÊËÎÏÔÙÛŸ]/.test(c); });
+  return Array.from(String(text || '').toUpperCase().replace(/ß/g, 'SS')).filter(function(c){ return /[A-Z0-9ÄÖÜÀÂÇÉÈÊËÌÍÎÏÒÓÔÙÚÛŸ]/.test(c); });
 }
 /* Zerschnittene Schrift: Wörter bleiben getrennt, einige Satzzeichen bleiben */
 function textVon(text){
-  return String(text || '').toUpperCase().replace(/ß/g, 'SS').replace(/[^A-Z0-9ÄÖÜÀÂÇÉÈÊËÎÏÔÙÛŸ.,!?'’\- ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  return String(text || '').toUpperCase().replace(/ß/g, 'SS').replace(/[^A-Z0-9ÄÖÜÀÂÇÉÈÊËÌÍÎÏÒÓÔÙÚÛŸ.,!?'’\- ]+/g, ' ').replace(/\s+/g, ' ').trim();
 }
 /* Inhalt eines Feldes (Koordinaten 0 … g): Zeichen in der Mitte (Art «Felder») oder ein Stück zerschnittene Schrift.
    dreh: 0 oder 180 Grad. Das Feld wird in ein eigenes kleines SVG gesetzt, das alles am Rand abschneidet. */
@@ -556,7 +557,7 @@ function starte(bereich){
     if (!P){ alleZu(); meldung('warnung', tx('<p>Für diese Botschaft finde ich keine passende Faltung. Versuche «Andere Faltung», eine andere Schwierigkeit oder eine kürzere Botschaft.</p>')); return; }
     if (schnitt){
       // Füllbuchstaben: meist Buchstaben der Botschaft, dazu einige andere
-      P.fuellZeichen = Z.filter(function(c){ return /[A-Z0-9ÄÖÜÀÂÇÉÈÊËÎÏÔÙÛŸ]/.test(c); }).concat(Z.filter(function(c){ return /[A-Z0-9ÄÖÜÀÂÇÉÈÊËÎÏÔÙÛŸ]/.test(c); }), 'ABDEGHIKLMNORSTUW'.split(''));
+      P.fuellZeichen = Z.filter(function(c){ return /[A-Z0-9ÄÖÜÀÂÇÉÈÊËÌÍÎÏÒÓÔÙÚÛŸ]/.test(c); }).concat(Z.filter(function(c){ return /[A-Z0-9ÄÖÜÀÂÇÉÈÊËÌÍÎÏÒÓÔÙÚÛŸ]/.test(c); }), 'ABDEGHIKLMNORSTUW'.split(''));
       teile = woerter;
       BL = Kern.belegenSchnitt(P, { seiten:st.opt.seiten, seed:st.seed });
     } else {
@@ -648,7 +649,7 @@ function starte(bereich){
     $('#ftWerkzeug').hidden = false;
     $('#ftDruck').hidden = false;
     $('#ftDruck').innerHTML = tx('<b>Drucken:</b> einseitig in Originalgrösse (100 %). Das Quadrat ist 18 cm gross.');
-    var vorrat = Z.filter(function(c){ return /[A-Z0-9ÄÖÜÀÂÇÉÈÊËÎÏÔÙÛŸ]/.test(c); }).concat(Z, 'ABDEGHIKLMNORSTUW'.split(''));
+    var vorrat = Z.filter(function(c){ return /[A-Z0-9ÄÖÜÀÂÇÉÈÊËÌÍÎÏÒÓÔÙÚÛŸ]/.test(c); }).concat(Z, 'ABDEGHIKLMNORSTUW'.split(''));
     $('#ftNameVorne').textContent = tx('Seite 1 · Faltblatt');
     $('#ftVorne').innerHTML = '<p class="ft-oben">' + tx('▲ oben') + '</p>' + window.Faltfiguren.blattSvg(FIG, 'r', B, { vorrat:vorrat, id:'b', grund:o.grund }) +
       (o.titelAn ? '<h2>' + esc(tx('Falträtsel')) + ' · ' + esc(FIG_NAME[FIGUR]()) + '</h2>' : '') +

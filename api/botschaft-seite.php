@@ -18,15 +18,15 @@ $text = is_array($b) ? (string)($b['text'] ?? '') : '';
 $symbol = is_array($b) ? (string)($b['symbol'] ?? '🎉') : '🔍';
 /* Sprache: wie im Generator beim Speichern gewählt; fehlt die Botschaft, die Sprache des Browsers */
 $sprache = is_array($b) ? (string)($b['sprache'] ?? 'de') : strtolower(substr((string)($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? 'de'), 0, 2));
-if (!in_array($sprache, ['de', 'en', 'fr'], true)) $sprache = 'de';
+if (!in_array($sprache, ['de', 'en', 'fr', 'it'], true)) $sprache = 'de';
 $TEXTE = [
-  'botschaft' => ['Botschaft', 'Message', 'Message'],
-  'nicht'     => ['Botschaft nicht gefunden', 'Message not found', 'Message introuvable'],
-  'gibtsnicht' => ['Diese Botschaft gibt es nicht', 'This message does not exist', 'Ce message n’existe pas'],
-  'pruefen'   => ['Vielleicht wurde der Code nicht ganz richtig ausgemalt? Prüfe die Felder und scanne nochmals.', 'Maybe the code was not coloured in quite right? Check the squares and scan again.', 'Le code n’a peut-être pas été colorié tout à fait correctement ? Vérifie les cases et scanne à nouveau.'],
-  'labor'     => ['Zum Rätsellabor', 'To Rätsellabor', 'Vers Rätsellabor'],
+  'botschaft' => ['Botschaft', 'Message', 'Message', 'Messaggio'],
+  'nicht'     => ['Botschaft nicht gefunden', 'Message not found', 'Message introuvable', 'Messaggio non trovato'],
+  'gibtsnicht' => ['Diese Botschaft gibt es nicht', 'This message does not exist', 'Ce message n’existe pas', 'Questo messaggio non esiste'],
+  'pruefen'   => ['Vielleicht wurde der Code nicht ganz richtig ausgemalt? Prüfe die Felder und scanne nochmals.', 'Maybe the code was not coloured in quite right? Check the squares and scan again.', 'Le code n’a peut-être pas été colorié tout à fait correctement ? Vérifie les cases et scanne à nouveau.', 'Forse il codice non è stato colorato in modo del tutto giusto? Controlla le caselle e scansiona di nuovo.'],
+  'labor'     => ['Zum Rätsellabor', 'To Rätsellabor', 'Vers Rätsellabor', 'Vai al Rätsellabor'],
 ];
-function t(string $k): string { global $TEXTE, $sprache; return $TEXTE[$k][['de' => 0, 'en' => 1, 'fr' => 2][$sprache]]; }
+function t(string $k): string { global $TEXTE, $sprache; return $TEXTE[$k][['de' => 0, 'en' => 1, 'fr' => 2, 'it' => 3][$sprache]]; }
 ?><!DOCTYPE html>
 <html lang="<?= h($sprache) ?>">
 <head>

@@ -36,31 +36,31 @@ var Kern = (function(){
 
   /* Wörter mit Bild – je Thema [Emoji, Deutsch, Englisch, Französisch]; höchstens 11 Buchstaben, ein Wort */
   var THEMEN = {
-    musik:[['🎸', 'Gitarre', 'Guitar', 'Guitare'], ['🎹', 'Klavier', 'Piano', 'Piano'], ['🎺', 'Trompete', 'Trumpet', 'Trompette'], ['🥁', 'Trommel', 'Drum', 'Tambour'],
-      ['🎻', 'Geige', 'Violin', 'Violon'], ['🎷', 'Saxofon', 'Saxophone', 'Saxophone'], ['🪗', 'Akkordeon', 'Accordion', 'Accordéon'], ['🪕', 'Banjo', 'Banjo', 'Banjo'],
-      ['🔔', 'Glocke', 'Bell', 'Cloche'], ['🎤', 'Mikrofon', 'Microphone', 'Micro'], ['📯', 'Horn', 'Horn', 'Cor'], ['🎧', 'Kopfhörer', 'Headphones', 'Casque'],
-      ['📻', 'Radio', 'Radio', 'Radio'], ['🎵', 'Note', 'Note', 'Note']],
-    tiere:[['🐘', 'Elefant', 'Elephant', 'Éléphant'], ['🦒', 'Giraffe', 'Giraffe', 'Girafe'], ['🐒', 'Affe', 'Monkey', 'Singe'], ['🦁', 'Löwe', 'Lion', 'Lion'],
-      ['🐯', 'Tiger', 'Tiger', 'Tigre'], ['🐻', 'Bär', 'Bear', 'Ours'], ['🐰', 'Hase', 'Rabbit', 'Lapin'], ['🐭', 'Maus', 'Mouse', 'Souris'], ['🐱', 'Katze', 'Cat', 'Chat'],
-      ['🐶', 'Hund', 'Dog', 'Chien'], ['🐴', 'Pferd', 'Horse', 'Cheval'], ['🐮', 'Kuh', 'Cow', 'Vache'], ['🐷', 'Schwein', 'Pig', 'Cochon'], ['🐑', 'Schaf', 'Sheep', 'Mouton'],
-      ['🐸', 'Frosch', 'Frog', 'Grenouille'], ['🐢', 'Schildkröte', 'Turtle', 'Tortue'], ['🐧', 'Pinguin', 'Penguin', 'Pingouin'], ['🦊', 'Fuchs', 'Fox', 'Renard'],
-      ['🦉', 'Eule', 'Owl', 'Hibou'], ['🐌', 'Schnecke', 'Snail', 'Escargot'], ['🦔', 'Igel', 'Hedgehog', 'Hérisson'], ['🐝', 'Biene', 'Bee', 'Abeille'],
-      ['🐟', 'Fisch', 'Fish', 'Poisson'], ['🐍', 'Schlange', 'Snake', 'Serpent'], ['🦓', 'Zebra', 'Zebra', 'Zèbre'], ['🐊', 'Krokodil', 'Crocodile', 'Crocodile']],
-    obst:[['🍎', 'Apfel', 'Apple', 'Pomme'], ['🍐', 'Birne', 'Pear', 'Poire'], ['🍌', 'Banane', 'Banana', 'Banane'], ['🍒', 'Kirschen', 'Cherries', 'Cerises'],
-      ['🍇', 'Trauben', 'Grapes', 'Raisin'], ['🍓', 'Erdbeere', 'Strawberry', 'Fraise'], ['🍋', 'Zitrone', 'Lemon', 'Citron'], ['🍊', 'Orange', 'Orange', 'Orange'],
-      ['🍉', 'Melone', 'Watermelon', 'Pastèque'], ['🍍', 'Ananas', 'Pineapple', 'Ananas'], ['🥝', 'Kiwi', 'Kiwi', 'Kiwi'], ['🍑', 'Pfirsich', 'Peach', 'Pêche'],
-      ['🥕', 'Karotte', 'Carrot', 'Carotte'], ['🥒', 'Gurke', 'Cucumber', 'Concombre'], ['🍅', 'Tomate', 'Tomato', 'Tomate'], ['🌽', 'Mais', 'Corn', 'Maïs'],
-      ['🍄', 'Pilz', 'Mushroom', 'Champignon'], ['🧅', 'Zwiebel', 'Onion', 'Oignon'], ['🥦', 'Brokkoli', 'Broccoli', 'Brocoli'], ['🌰', 'Kastanie', 'Chestnut', 'Châtaigne']],
-    fahrzeuge:[['🚗', 'Auto', 'Car', 'Voiture'], ['🚌', 'Bus', 'Bus', 'Bus'], ['🚂', 'Lokomotive', 'Locomotive', 'Locomotive'], ['🚲', 'Velo', 'Bicycle', 'Vélo'],
-      ['✈️', 'Flugzeug', 'Aeroplane', 'Avion'], ['🚀', 'Rakete', 'Rocket', 'Fusée'], ['🚁', 'Helikopter', 'Helicopter', 'Hélicoptère'], ['🚢', 'Schiff', 'Ship', 'Bateau'],
-      ['⛵', 'Segelboot', 'Sailboat', 'Voilier'], ['🚜', 'Traktor', 'Tractor', 'Tracteur'], ['🛴', 'Trottinett', 'Scooter', 'Trottinette'], ['🏍️', 'Motorrad', 'Motorbike', 'Moto'],
-      ['🚕', 'Taxi', 'Taxi', 'Taxi'], ['🚚', 'Lastwagen', 'Lorry', 'Camion'], ['🛶', 'Kanu', 'Canoe', 'Canoë'], ['🚋', 'Tram', 'Tram', 'Tramway']],
-    schule:[['✏️', 'Bleistift', 'Pencil', 'Crayon'], ['📏', 'Lineal', 'Ruler', 'Règle'], ['✂️', 'Schere', 'Scissors', 'Ciseaux'], ['📚', 'Bücher', 'Books', 'Livres'],
-      ['🎒', 'Schulsack', 'Schoolbag', 'Cartable'], ['🖌️', 'Pinsel', 'Brush', 'Pinceau'], ['📒', 'Heft', 'Notebook', 'Cahier'], ['🧽', 'Schwamm', 'Sponge', 'Éponge'],
-      ['💻', 'Laptop', 'Laptop', 'Ordinateur'], ['🌍', 'Globus', 'Globe', 'Globe'], ['📎', 'Büroklammer', 'Paperclip', 'Trombone'], ['🧮', 'Rechenrahmen', 'Abacus', 'Boulier'],
-      ['🗺️', 'Landkarte', 'Map', 'Carte'], ['📌', 'Reissnagel', 'Pin', 'Punaise'], ['🔬', 'Mikroskop', 'Microscope', 'Microscope']]
+    musik:[['🎸', 'Gitarre', 'Guitar', 'Guitare', 'Chitarra'], ['🎹', 'Klavier', 'Piano', 'Piano', 'Pianoforte'], ['🎺', 'Trompete', 'Trumpet', 'Trompette', 'Tromba'], ['🥁', 'Trommel', 'Drum', 'Tambour', 'Tamburo'],
+      ['🎻', 'Geige', 'Violin', 'Violon', 'Violino'], ['🎷', 'Saxofon', 'Saxophone', 'Saxophone', 'Sassofono'], ['🪗', 'Akkordeon', 'Accordion', 'Accordéon', 'Fisarmonica'], ['🪕', 'Banjo', 'Banjo', 'Banjo', 'Banjo'],
+      ['🔔', 'Glocke', 'Bell', 'Cloche', 'Campana'], ['🎤', 'Mikrofon', 'Microphone', 'Micro', 'Microfono'], ['📯', 'Horn', 'Horn', 'Cor', 'Corno'], ['🎧', 'Kopfhörer', 'Headphones', 'Casque', 'Cuffie'],
+      ['📻', 'Radio', 'Radio', 'Radio', 'Radio'], ['🎵', 'Note', 'Note', 'Note', 'Nota']],
+    tiere:[['🐘', 'Elefant', 'Elephant', 'Éléphant', 'Elefante'], ['🦒', 'Giraffe', 'Giraffe', 'Girafe', 'Giraffa'], ['🐒', 'Affe', 'Monkey', 'Singe', 'Scimmia'], ['🦁', 'Löwe', 'Lion', 'Lion', 'Leone'],
+      ['🐯', 'Tiger', 'Tiger', 'Tigre', 'Tigre'], ['🐻', 'Bär', 'Bear', 'Ours', 'Orso'], ['🐰', 'Hase', 'Rabbit', 'Lapin', 'Coniglio'], ['🐭', 'Maus', 'Mouse', 'Souris', 'Topo'], ['🐱', 'Katze', 'Cat', 'Chat', 'Gatto'],
+      ['🐶', 'Hund', 'Dog', 'Chien', 'Cane'], ['🐴', 'Pferd', 'Horse', 'Cheval', 'Cavallo'], ['🐮', 'Kuh', 'Cow', 'Vache', 'Mucca'], ['🐷', 'Schwein', 'Pig', 'Cochon', 'Maiale'], ['🐑', 'Schaf', 'Sheep', 'Mouton', 'Pecora'],
+      ['🐸', 'Frosch', 'Frog', 'Grenouille', 'Rana'], ['🐢', 'Schildkröte', 'Turtle', 'Tortue', 'Tartaruga'], ['🐧', 'Pinguin', 'Penguin', 'Pingouin', 'Pinguino'], ['🦊', 'Fuchs', 'Fox', 'Renard', 'Volpe'],
+      ['🦉', 'Eule', 'Owl', 'Hibou', 'Gufo'], ['🐌', 'Schnecke', 'Snail', 'Escargot', 'Lumaca'], ['🦔', 'Igel', 'Hedgehog', 'Hérisson', 'Riccio'], ['🐝', 'Biene', 'Bee', 'Abeille', 'Ape'],
+      ['🐟', 'Fisch', 'Fish', 'Poisson', 'Pesce'], ['🐍', 'Schlange', 'Snake', 'Serpent', 'Serpente'], ['🦓', 'Zebra', 'Zebra', 'Zèbre', 'Zebra'], ['🐊', 'Krokodil', 'Crocodile', 'Crocodile', 'Coccodrillo']],
+    obst:[['🍎', 'Apfel', 'Apple', 'Pomme', 'Mela'], ['🍐', 'Birne', 'Pear', 'Poire', 'Pera'], ['🍌', 'Banane', 'Banana', 'Banane', 'Banana'], ['🍒', 'Kirschen', 'Cherries', 'Cerises', 'Ciliegie'],
+      ['🍇', 'Trauben', 'Grapes', 'Raisin', 'Uva'], ['🍓', 'Erdbeere', 'Strawberry', 'Fraise', 'Fragola'], ['🍋', 'Zitrone', 'Lemon', 'Citron', 'Limone'], ['🍊', 'Orange', 'Orange', 'Orange', 'Arancia'],
+      ['🍉', 'Melone', 'Watermelon', 'Pastèque', 'Anguria'], ['🍍', 'Ananas', 'Pineapple', 'Ananas', 'Ananas'], ['🥝', 'Kiwi', 'Kiwi', 'Kiwi', 'Kiwi'], ['🍑', 'Pfirsich', 'Peach', 'Pêche', 'Pesca'],
+      ['🥕', 'Karotte', 'Carrot', 'Carotte', 'Carota'], ['🥒', 'Gurke', 'Cucumber', 'Concombre', 'Cetriolo'], ['🍅', 'Tomate', 'Tomato', 'Tomate', 'Pomodoro'], ['🌽', 'Mais', 'Corn', 'Maïs', 'Mais'],
+      ['🍄', 'Pilz', 'Mushroom', 'Champignon', 'Fungo'], ['🧅', 'Zwiebel', 'Onion', 'Oignon', 'Cipolla'], ['🥦', 'Brokkoli', 'Broccoli', 'Brocoli', 'Broccolo'], ['🌰', 'Kastanie', 'Chestnut', 'Châtaigne', 'Castagna']],
+    fahrzeuge:[['🚗', 'Auto', 'Car', 'Voiture', 'Auto'], ['🚌', 'Bus', 'Bus', 'Bus', 'Autobus'], ['🚂', 'Lokomotive', 'Locomotive', 'Locomotive', 'Locomotiva'], ['🚲', 'Velo', 'Bicycle', 'Vélo', 'Bicicletta'],
+      ['✈️', 'Flugzeug', 'Aeroplane', 'Avion', 'Aereo'], ['🚀', 'Rakete', 'Rocket', 'Fusée', 'Razzo'], ['🚁', 'Helikopter', 'Helicopter', 'Hélicoptère', 'Elicottero'], ['🚢', 'Schiff', 'Ship', 'Bateau', 'Nave'],
+      ['⛵', 'Segelboot', 'Sailboat', 'Voilier', 'Veliero'], ['🚜', 'Traktor', 'Tractor', 'Tracteur', 'Trattore'], ['🛴', 'Trottinett', 'Scooter', 'Trottinette', 'Monopattino'], ['🏍️', 'Motorrad', 'Motorbike', 'Moto', 'Moto'],
+      ['🚕', 'Taxi', 'Taxi', 'Taxi', 'Taxi'], ['🚚', 'Lastwagen', 'Lorry', 'Camion', 'Camion'], ['🛶', 'Kanu', 'Canoe', 'Canoë', 'Canoa'], ['🚋', 'Tram', 'Tram', 'Tramway', 'Tram']],
+    schule:[['✏️', 'Bleistift', 'Pencil', 'Crayon', 'Matita'], ['📏', 'Lineal', 'Ruler', 'Règle', 'Righello'], ['✂️', 'Schere', 'Scissors', 'Ciseaux', 'Forbici'], ['📚', 'Bücher', 'Books', 'Livres', 'Libri'],
+      ['🎒', 'Schulsack', 'Schoolbag', 'Cartable', 'Zaino'], ['🖌️', 'Pinsel', 'Brush', 'Pinceau', 'Pennello'], ['📒', 'Heft', 'Notebook', 'Cahier', 'Quaderno'], ['🧽', 'Schwamm', 'Sponge', 'Éponge', 'Spugna'],
+      ['💻', 'Laptop', 'Laptop', 'Ordinateur', 'Computer'], ['🌍', 'Globus', 'Globe', 'Globe', 'Mappamondo'], ['📎', 'Büroklammer', 'Paperclip', 'Trombone', 'Graffetta'], ['🧮', 'Rechenrahmen', 'Abacus', 'Boulier', 'Pallottoliere'],
+      ['🗺️', 'Landkarte', 'Map', 'Carte', 'Cartina'], ['📌', 'Reissnagel', 'Pin', 'Punaise', 'Puntina'], ['🔬', 'Mikroskop', 'Microscope', 'Microscope', 'Microscopio']]
   };
-  function spalte(sp){ return sp === 'en' ? 2 : sp === 'fr' ? 3 : 1; }
+  function spalte(sp){ return sp === 'en' ? 2 : sp === 'fr' ? 3 : sp === 'it' ? 4 : 1; }
   // Wörter eines Themas → [{ w, h (Bild), abc }]
   function pool(thema, sp){
     var L = THEMEN[thema]; if (!L) return [];
@@ -131,14 +131,16 @@ var Kern = (function(){
   var MONATE = {
     de:['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'],
     en:['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
-    fr:['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre']
+    fr:['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'],
+    it:['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre']
   };
   var ABC_WOERTER = {
     de:'Apfel Ball Baum Blume Brot Burg Dach Drache Eis Ente Esel Feder Fisch Garten Haus Hund Igel Insel Jacke Kamel Katze Kerze Lampe Leiter Maus Mond Nest Ofen Pferd Pilz Rabe Rose Sonne Stern Tisch Turm Uhr Vogel Wald Wolke Zelt Zug'.split(' '),
     en:'apple ball bear bird boat book cake candle castle cloud desk dog dragon duck egg feather fish garden goat house island jacket kite lamp ladder lion moon mouse nest owl pencil queen rabbit rose star sun table tiger tower train umbrella wolf zebra'.split(' '),
-    fr:'abeille arbre ballon bateau bougie cadeau canard chat château cheval citron crayon dragon école étoile fleur forêt fraise gâteau girafe hibou île jardin lampe lapin livre lune maison mouton nid oiseau orange pomme poisson renard robot sapin soleil table tigre train vache vélo zèbre'.split(' ')
+    fr:'abeille arbre ballon bateau bougie cadeau canard chat château cheval citron crayon dragon école étoile fleur forêt fraise gâteau girafe hibou île jardin lampe lapin livre lune maison mouton nid oiseau orange pomme poisson renard robot sapin soleil table tigre train vache vélo zèbre'.split(' '),
+    it:'albero anatra ape balena barca candela cane casa castello cavallo drago elefante fiore foglia formica fragola gatto gelato giraffa isola lampada leone libro luna mela nave nido nuvola orso pane pesce pirata quaderno ragno razzo riccio sole stella tavolo tigre torre treno uovo uva volpe zaino zebra'.split(' ')
   };
-  var ORT = { de:'de-CH', en:'en-GB', fr:'fr-CH' };
+  var ORT = { de:'de-CH', en:'en-GB', fr:'fr-CH', it:'it-CH' };
   function tausend(n, sp){ return n.toLocaleString(ORT[sp] || 'de-CH'); }
   function dezimal(x){ return String(Math.round(x * 1000) / 1000); }   // immer mit Punkt
   function zwei(n){ return (n < 10 ? '0' : '') + n; }

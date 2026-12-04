@@ -73,6 +73,9 @@ var Kern = (function(){
   var SAETZE = SPR === 'en' ? ['Bern is the capital city', 'Today we solve a puzzle', 'The lock will open soon', 'All children love puzzles',
       'The sun is shining brightly', 'Flowers bloom in the garden', 'The tiger sleeps at the zoo', 'We are looking for the secret code', 'An apple falls from the tree',
       'The pirate finds a treasure', 'My friend has a little dog', 'School starts at eight', 'The moon is shining bright', 'There is a light in the house']
+    : SPR === 'it' ? ['Lugano si trova sul lago', 'Oggi risolviamo un enigma', 'Il lucchetto si apre presto', 'Tutti i bambini amano gli enigmi',
+      'Il sole splende forte', 'In giardino crescono i fiori', 'La tigre dorme allo zoo', 'Cerchiamo il codice segreto', 'Una mela cade dall’albero',
+      'Il pirata trova un tesoro', 'Il mio amico ha un cane', 'La scuola inizia alle otto', 'La luna brilla nella notte', 'In casa c’è la luce accesa']
     : SPR === 'fr' ? ['Berne est une belle ville', 'Aujourd’hui nous faisons une énigme', 'Le cadenas sera bientôt ouvert', 'Tous les enfants aiment les énigmes',
       'Le soleil brille très fort', 'Les fleurs poussent au jardin', 'Le tigre dort au zoo', 'Nous cherchons le code secret', 'Une pomme tombe de l’arbre',
       'Le pirate trouve un trésor', 'Mon ami a un petit chien', 'L’école commence à huit heures', 'La lune brille dans la nuit', 'Il y a de la lumière dans la maison']
@@ -89,6 +92,13 @@ var Kern = (function(){
     buecher:['We read an exciting book every day', 'It is calm and quiet in the library', 'The book has many colourful pages', 'Reading is fun', 'Thick books stand on the long shelf'],
     herzen:['I love you very much', 'Friends always stick together', 'With love everything is easier', 'My heart dances with joy', 'A smile makes everyone happy'],
     formen:['A circle has no corners', 'A square has four equal sides', 'A triangle has three corners', 'The full moon is round like a ball', 'We draw dots, lines and circles']
+  } : SPR === 'it' ? {
+    fruechte:['Le fragole sono rosse e dolci', 'L’arancia ha tanto succo', 'Il limone giallo è molto aspro', 'Una mela verde è nel cestino', 'Mirtilli e uva sono di colore blu'],
+    gemuese:['I pomodori maturano al sole', 'La carota cresce nella terra', 'Il mais è giallo', 'Il broccolo sembra un alberello', 'La melanzana è di colore viola'],
+    tiere:['La coccinella ha sette puntini', 'La volpe corre nel bosco', 'Il piccolo pulcino pigola nel nido', 'La rana gracida forte nello stagno', 'La balena nuota nel mare profondo'],
+    buecher:['Ogni giorno leggiamo un libro', 'In biblioteca c’è molto silenzio', 'Il libro ha tante pagine colorate', 'Leggere è bello', 'Sullo scaffale ci sono libri grossi'],
+    herzen:['Ti voglio tanto bene', 'Gli amici restano sempre insieme', 'Con amore tutto è più facile', 'Il mio cuore danza dalla gioia', 'Un sorriso rende tutti felici'],
+    formen:['Un cerchio non ha angoli', 'Il quadrato ha quattro lati uguali', 'Il triangolo colorato ha tre angoli', 'La luna piena è rotonda come una palla', 'Disegniamo punti, linee e cerchi']
   } : SPR === 'fr' ? {
     fruechte:['Les fraises sont rouges et sucrées', 'L’orange a beaucoup de jus', 'Le citron est acide', 'Une pomme verte est dans le panier', 'Les myrtilles et les raisins sont bleus'],
     gemuese:['Les tomates mûrissent au soleil', 'La carotte pousse dans la terre', 'Le maïs est jaune', 'Le brocoli ressemble à un arbre', 'L’aubergine est violet foncé'],

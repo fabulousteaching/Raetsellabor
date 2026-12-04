@@ -26,6 +26,7 @@ var Kern = (function(){
   var SPR = typeof Labor !== 'undefined' && Labor.sprache ? Labor.sprache : 'de';
   // Zufallswörter und -sätze in der Sprache der Seite
   var WOERTER = (SPR === 'en' ? 'DOG CAT MOUSE SUN FLOWER APPLE TREE HOUSE STAR CLOUD RAIN BIRD PIRATE DRAGON SCHOOL FRIEND MAGIC PEAR TIGER ISLAND'
+    : SPR === 'it' ? 'CANE GATTO TOPO SOLE FIORE MELA ALBERO CASA STELLA NUVOLA PIOGGIA UCCELLO PIRATA DRAGO SCUOLA AMICO MAGIA PERA TIGRE ISOLA'
     : SPR === 'fr' ? 'CHIEN CHAT SOURIS SOLEIL FLEUR POMME ARBRE MAISON ETOILE NUAGE PLUIE OISEAU PIRATE DRAGON ECOLE AMI MAGIE POIRE TIGRE ILE'
     : 'HUND KATZE MAUS SONNE BLUME APFEL BAUM HAUS STERN WOLKE REGEN VOGEL PIRAT DRACHE SCHULE FREUND ZAUBER BIRNE TIGER INSEL').split(' ');
   // Auf dem Kopf (unten auf der Scheibe) sieht 6 wie 9 aus und M wie W – zufällig gewählt kommt nur eines davon
@@ -41,6 +42,8 @@ var Kern = (function(){
   function wort(text){ return gross(text).replace(/[^0-9A-ZÄÖÜ ]/g, '').replace(/\s+/g, ' ').trim().split(''); }
   var SAETZE = SPR === 'en' ? ['I can solve the puzzle.', 'Today is a lovely day.', 'Reading is fun.', 'We are going to the forest.',
       'The dog is playing in the garden.', 'Tomorrow the sun will shine.', 'You are a puzzle pro!', 'The cat is sleeping on the sofa.']
+    : SPR === 'it' ? ['So risolvere l’enigma.', 'Oggi è una bella giornata.', 'Leggere è divertente.', 'Andiamo nel bosco.',
+      'Il cane gioca in giardino.', 'Domani splenderà il sole.', 'Sei un asso degli enigmi!', 'Il gatto dorme sul divano.']
     : SPR === 'fr' ? ['Je sais résoudre l’énigme.', 'Aujourd’hui, il fait beau.', 'Lire, c’est amusant.', 'Nous allons dans la forêt.',
       'Le chien joue dans le jardin.', 'Demain, le soleil brillera.', 'Tu es un as des énigmes !', 'Le chat dort sur le canapé.']
     : ['Ich kann das Rätsel lösen.', 'Heute ist ein schöner Tag.', 'Lesen macht Spass.', 'Wir gehen in den Wald.',

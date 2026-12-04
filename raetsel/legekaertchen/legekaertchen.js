@@ -122,6 +122,7 @@ var Kern = (function(){
   // Mathe: Vorsilben der Masseinheiten ↔ Zahl (Tausender mit ', Dezimalzahlen immer mit Punkt)
   var SPR = typeof Labor !== 'undefined' && Labor.sprache ? Labor.sprache : 'de';
   var VORSILBEN = SPR === 'en' ? 'KILO=1,000 HECTO=100 DECA=10 DECI=0.1 CENTI=0.01 MILLI=0.001 MEGA=1,000,000 GIGA=1,000,000,000 MICRO=0.000001 NANO=0.000000001'
+    : SPR === 'it' ? 'KILO=1\'000 ETTO=100 DECA=10 DECI=0.1 CENTI=0.01 MILLI=0.001 MEGA=1\'000\'000 GIGA=1\'000\'000\'000 MICRO=0.000001 NANO=0.000000001'
     : SPR === 'fr' ? 'KILO=1\'000 HECTO=100 DÉCA=10 DÉCI=0.1 CENTI=0.01 MILLI=0.001 MÉGA=1\'000\'000 GIGA=1\'000\'000\'000 MICRO=0.000001 NANO=0.000000001'
     : 'KILO=1\'000 HEKTO=100 DEKA=10 DEZI=0.1 ZENTI=0.01 MILLI=0.001 MEGA=1\'000\'000 GIGA=1\'000\'000\'000 MIKRO=0.000001 NANO=0.000000001';
   function vorsilben(){ return VORSILBEN.split(' ').map(function(x){ var t = x.split('='); return { a:t[0], b:t[1] }; }); }
@@ -151,7 +152,7 @@ var TINTE = '#1C1714', RAND = '#8A8079', B = 639;
 var LINIENFARBEN = [['#8A8079', tx('Grau')], ['#1C1714', tx('Schwarz')], ['#E53935', tx('Rot')], ['#1E88E5', tx('Blau')], ['#43A047', tx('Grün')], ['#FB8C00', tx('Orange')], ['#8E24AA', tx('Violett')]];
 var FARBEN = [['#FCE4EC', tx('rosa')], ['#E3F2E6', tx('grün')], ['#E1EEFB', tx('blau')], ['#FFF0D9', tx('orange')], ['#EFE4F8', tx('violett')], ['#DDF4F2', tx('türkis')]];
 // Fach «deutsch» = Sprache der Seite (Reime, Mehrzahl, Gegenteile in dieser Sprache); Englisch und Französisch = Wörter mit deutscher Übersetzung
-var SPRACHFACH = { en:'English', fr:'Français' }[Labor.sprache] || 'Deutsch';
+var SPRACHFACH = { en:'English', fr:'Français', it:'Italiano' }[Labor.sprache] || 'Deutsch';
 var FAECHER = [['deutsch', SPRACHFACH], ['mathe', tx('Mathe')], ['englisch', Labor.sprache === 'de' ? tx('Englisch') : tx('Deutsch – Englisch')], ['franzoesisch', Labor.sprache === 'de' ? tx('Französisch') : tx('Deutsch – Französisch')], ['bilder', tx('Bilder')], ['eigene', tx('Eigene Paare')]];
 // Lustige Worttrennungen gibt es nur auf Deutsch
 var DEUTSCH = (Labor.sprache === 'de' ? [['trennung', tx('Lustige Worttrennungen')]] : []).concat([['reime', tx('Reimwörter')], ['mehrzahl', tx('Einzahl – Mehrzahl')], ['gegenteile', tx('Gegenteile')]]);

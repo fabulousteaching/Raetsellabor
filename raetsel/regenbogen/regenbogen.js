@@ -370,6 +370,7 @@ function starte(bereich){
   $('#rbZiffern').addEventListener('input', function(){ st.ziffern = this.value; speichern(); baldZeichnen(); });
   // «Andere»: abwechselnd eine Zahl (2–4 Ziffern) oder ein kurzes Wort (gross oder klein geschrieben)
   var WOERTER = Labor.sprache === 'en' ? ['Hat', 'Sun', 'MOUSE', 'Fox', 'ZOO', 'Ball', 'Kiwi', 'House', 'Fish', 'LLAMA', 'Pony', 'Ice', 'Tree', 'Hare', 'Cloud', 'OTTER', 'Book', 'Star', 'Rain']
+    : Labor.sprache === 'it' ? ['Gatto', 'Sole', 'TOPO', 'Riccio', 'ZOO', 'Palla', 'Kiwi', 'Casa', 'Pesce', 'LAMA', 'Pony', 'Neve', 'Albero', 'Lepre', 'Nuvola', 'LONTRA', 'Libro', 'Stella', 'Luna']
     : Labor.sprache === 'fr' ? ['Chat', 'Soleil', 'SOURIS', 'Lapin', 'ZOO', 'Balle', 'Kiwi', 'Maison', 'Poisson', 'LAMA', 'Poney', 'Glace', 'Arbre', 'Nuage', 'Livre', 'LOUTRE', 'Pluie', 'Lune', 'Ours']
     : ['Hut', 'Sonne', 'MAUS', 'Igel', 'ZOO', 'Ball', 'Kiwi', 'Haus', 'Fisch', 'LAMA', 'Pony', 'Eis', 'Baum', 'Hase', 'Wolke', 'OTTER', 'Buch', 'Stern', 'Regen'];
   var zahlDran = /[A-Za-z]/.test(st.ziffern);

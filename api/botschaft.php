@@ -59,7 +59,7 @@ $inhalt = ['titel' => $titel, 'text' => $text, 'symbol' => $symbol];
 $json = json_encode($inhalt, JSON_UNESCAPED_UNICODE);
 // Sprache der Seite, die sich beim Scannen öffnet (nur Englisch/Französisch wird gespeichert; zählt nicht für die ID)
 $sprache = (string)($e['sprache'] ?? 'de');
-$extra = in_array($sprache, ['en', 'fr'], true) ? ['sprache' => $sprache] : [];
+$extra = in_array($sprache, ['en', 'fr', 'it'], true) ? ['sprache' => $sprache] : [];
 $hash = sha1($json, true);
 
 // ID aus dem Inhalt; ist sie schon für etwas anderes vergeben, die nächsten Zeichen nehmen

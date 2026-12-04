@@ -133,6 +133,7 @@ var Kern = (function(){
   var SPR = typeof Labor !== 'undefined' && Labor.sprache ? Labor.sprache : 'de';
   // [Einzahl, Mehrzahl]
   var STELLEN = SPR === 'en' ? { '3':['thousand', 'thousands'], '2':['hundred', 'hundreds'], '1':['ten', 'tens'], '0':['one', 'ones'], '-1':['tenth', 'tenths'], '-2':['hundredth', 'hundredths'], '-3':['thousandth', 'thousandths'] }
+    : SPR === 'it' ? { '3':['migliaio', 'migliaia'], '2':['centinaio', 'centinaia'], '1':['decina', 'decine'], '0':['unità', 'unità'], '-1':['decimo', 'decimi'], '-2':['centesimo', 'centesimi'], '-3':['millesimo', 'millesimi'] }
     : SPR === 'fr' ? { '3':['millier', 'milliers'], '2':['centaine', 'centaines'], '1':['dizaine', 'dizaines'], '0':['unité', 'unités'], '-1':['dixième', 'dixièmes'], '-2':['centième', 'centièmes'], '-3':['millième', 'millièmes'] }
     : { '3':['Tausender', 'Tausender'], '2':['Hunderter', 'Hunderter'], '1':['Zehner', 'Zehner'], '0':['Einer', 'Einer'], '-1':['Zehntel', 'Zehntel'], '-2':['Hundertstel', 'Hundertstel'], '-3':['Tausendstel', 'Tausendstel'] };
   function stellenwerte(art, sep){
@@ -155,6 +156,8 @@ var Kern = (function(){
   /* ---------- Brüche in Worten ↔ Brüche ---------- */
   var ZAHLWORT = SPR === 'en' ? ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen',
       'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty', 'twenty-one', 'twenty-two', 'twenty-three']
+    : SPR === 'it' ? ['', 'un', 'due', 'tre', 'quattro', 'cinque', 'sei', 'sette', 'otto', 'nove', 'dieci', 'undici', 'dodici', 'tredici', 'quattordici',
+      'quindici', 'sedici', 'diciassette', 'diciotto', 'diciannove', 'venti', 'ventuno', 'ventidue', 'ventitré']
     : SPR === 'fr' ? ['', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix', 'onze', 'douze', 'treize', 'quatorze',
       'quinze', 'seize', 'dix-sept', 'dix-huit', 'dix-neuf', 'vingt', 'vingt et un', 'vingt-deux', 'vingt-trois']
     : ['', 'ein', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf', 'dreizehn', 'vierzehn',
@@ -162,6 +165,8 @@ var Kern = (function(){
   // Nenner: [Einzahl, Mehrzahl]
   var NENNER = SPR === 'en' ? { 2:['half', 'halves'], 3:['third', 'thirds'], 4:['quarter', 'quarters'], 5:['fifth', 'fifths'], 6:['sixth', 'sixths'], 7:['seventh', 'sevenths'],
       8:['eighth', 'eighths'], 9:['ninth', 'ninths'], 10:['tenth', 'tenths'], 11:['eleventh', 'elevenths'], 12:['twelfth', 'twelfths'] }
+    : SPR === 'it' ? { 2:['mezzo', 'mezzi'], 3:['terzo', 'terzi'], 4:['quarto', 'quarti'], 5:['quinto', 'quinti'], 6:['sesto', 'sesti'], 7:['settimo', 'settimi'],
+      8:['ottavo', 'ottavi'], 9:['nono', 'noni'], 10:['decimo', 'decimi'], 11:['undicesimo', 'undicesimi'], 12:['dodicesimo', 'dodicesimi'] }
     : SPR === 'fr' ? { 2:['demi', 'demis'], 3:['tiers', 'tiers'], 4:['quart', 'quarts'], 5:['cinquième', 'cinquièmes'], 6:['sixième', 'sixièmes'], 7:['septième', 'septièmes'],
       8:['huitième', 'huitièmes'], 9:['neuvième', 'neuvièmes'], 10:['dixième', 'dixièmes'], 11:['onzième', 'onzièmes'], 12:['douzième', 'douzièmes'] }
     : { 2:['Halb', 'Halbe'], 3:['Drittel', 'Drittel'], 4:['Viertel', 'Viertel'], 5:['Fünftel', 'Fünftel'], 6:['Sechstel', 'Sechstel'], 7:['Siebtel', 'Siebtel'],
