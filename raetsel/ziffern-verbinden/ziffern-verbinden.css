@@ -1,0 +1,151 @@
+/* Rätsellabor · Ziffern verbinden – nur aktiv, solange dieser Generator offen ist.
+   Gemeinsame Bausteine (Karten, Knöpfe, Eingabefelder, Meldungen) stehen in gemeinsam/labor.css.
+   Das Blatt ist 703 Pixel breit (= 186 mm im PDF). Kartenseiten: 3 × 6 Karten zu 213 × 158 px (56 × 42 mm), ohne Abstand,
+   über die ganze Breite (639 px) – die Rückseite ist dasselbe Raster mit gespiegelten Spalten. */
+.zv{max-width:1440px;margin:0 auto;padding-block:22px 48px;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+.zv-kopf{display:grid;gap:4px;margin:0 0 20px}
+.zv-kopf h1{font-family:var(--display);font-weight:600;font-size:clamp(1.7rem,3vw,2.2rem);letter-spacing:-.01em;line-height:1.1;margin:0;color:var(--ink)}
+.zv-kopf h1:focus{outline:none}
+.zv-kopf p:last-child{margin:2px 0 0;color:var(--muted);max-width:70ch}
+.zv-layout{display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);gap:24px;align-items:start}
+.zv-eingabe{display:grid;gap:16px;min-width:0}
+.zv-eingabe .karte[hidden],.zv-eingabe [hidden]{display:none}
+@media (min-width:961px){ .zv-eingabe{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--kopf-h) + 16px);max-height:calc(100vh - var(--kopf-h) - 32px);overflow:auto;padding:2px 4px 2px 2px;scrollbar-width:thin} }
+@media (max-width:960px){ .zv-layout{grid-template-columns:minmax(0,1fr);gap:18px} }
+@media (max-width:640px){ .zv{padding-block:18px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))} }
+
+/* ---------- Eingaben ---------- */
+.zv .feld-label{display:block;margin-top:4px}
+.zv .hinweis:empty,.zv-info:empty{display:none}
+.zv-abstand{margin-top:12px}
+.zv-code-eingabe{width:9.5em;box-sizing:border-box;font-size:1.5rem;font-weight:700;letter-spacing:.3em;padding:6px 10px;font-family:var(--font)}
+.zv-eingabe-text{width:100%;box-sizing:border-box}
+.zv-text{display:block;width:100%;box-sizing:border-box;margin-top:6px;background:var(--card);border:1px solid var(--line-2);border-radius:8px;padding:9px 11px;font:inherit;font-size:1rem;line-height:1.45;resize:vertical;min-height:110px;transition:border-color .15s,box-shadow .15s}
+.zv-text:focus,.zv-code-eingabe:focus,.zv-eingabe-text:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,117,186,.28)}
+.zv-zeile{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:8px}
+.zv-info{font-size:.88rem;color:var(--muted);margin:6px 0 0}
+.zv-zeile .zv-info{margin:0}
+.zv-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
+.zv-chips label{position:relative;cursor:pointer}
+.zv-chips input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.zv-chips span{display:inline-block;padding:6px 14px;text-align:center;border:1px solid var(--line-2);border-radius:999px;background:#fff;font-size:.88rem;font-weight:600;color:var(--muted);transition:border-color .15s,background .15s,color .15s}
+.zv-chips label:hover span{border-color:var(--accent-line)}
+.zv-chips input:checked + span{background:var(--accent);border-color:var(--accent);color:var(--alk-akzent)}
+.zv-chips input:focus-visible + span{outline:2px solid var(--accent-2);outline-offset:2px}
+.zv .opt{display:flex;align-items:flex-start;gap:10px;margin:6px 0 0;font-size:.9rem}
+.zv .opt input[type=checkbox]{width:16px;height:16px;margin:3px 0 0;accent-color:var(--accent);flex:none}
+
+/* ---------- Ausgabe ---------- */
+.zv-ausgabe{min-width:0}
+.zv-werkzeug{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+.zv-werkzeug[hidden]{display:none}
+.zv-werkzeug .abstand{flex:1}
+.zv-werkzeug label{display:inline-flex;align-items:center;gap:6px;font-size:.88rem;color:var(--muted)}
+.zv-werkzeug input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent)}
+.zv-druckhinweis{margin:0 0 12px;padding:9px 12px;border-radius:8px;background:var(--accent-soft);color:var(--text);font-size:.88rem;max-width:703px;box-sizing:border-box}
+.zv-druckhinweis[hidden]{display:none}
+.zv-blaetter,.zv-kartenseiten{display:grid;gap:16px}
+.zv-blattrahmen{overflow-x:auto;padding-bottom:4px}
+.zv-blattrahmen[hidden]{display:none}
+.zv-seitenhinweis{margin:0 0 6px;font-size:.85rem;color:var(--muted);max-width:703px}
+.zv-blatt{width:703px;box-sizing:border-box;background:#fff;color:#1C2530;border:1px solid var(--line);border-radius:6px;box-shadow:0 1px 2px rgba(16,24,40,.06),0 12px 32px rgba(16,24,40,.08);padding:26px 32px 30px;font-family:var(--blatt-schrift)}
+.zv-blatt[hidden]{display:none}
+.zv-blatt h2{font-size:1.6rem;font-weight:700;margin:0 0 8px;letter-spacing:-.015em;color:#1C2530}
+.zv-anleitung{margin:0 0 18px;padding-left:22px;color:#374151;line-height:1.45;font-size:.95rem}
+.zv-anleitung li{margin:3px 0;padding-left:2px}
+.zv-anleitung-text{margin:0 0 10px}
+.zv-leer{padding-top:14px;padding-bottom:14px}
+.zv-leer p{margin:0;color:#858D98;font-size:.85rem;text-align:center}
+
+.zv-loesungsblatt{display:none}
+.zv-loesungsblatt.zeigen{display:block}
+.zv-loesung-rahmen:has(.zeigen){order:-1}
+.zv-loesung-rahmen:not(:has(.zeigen)){display:none}
+
+/* ---------- Zeichen zur Farbe ---------- */
+.zv-sym{display:block;flex:none}
+
+/* ---------- Punktekarte ---------- */
+.zv-pks{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;margin:10px 0 24px}
+.zv-pk{position:relative;flex:none}
+.zv-pk-svg{position:absolute;left:0;top:0;display:block}
+.zv-pk-sym{position:absolute;left:50%;transform:translateX(-50%);line-height:0}
+.zv-pk-p{position:absolute;width:var(--g);height:var(--g);margin-left:calc(var(--g) / -2);margin-top:calc(var(--g) / -2);box-sizing:border-box;border:2.5px solid var(--f);border-radius:50%;background:#fff;
+  display:flex;align-items:center;justify-content:center;font-family:var(--blatt-buchstaben);font-weight:700;font-size:var(--fs);line-height:1;color:#1C2530}
+
+/* ---------- Code-Kästchen ---------- */
+.zv-code{display:flex;align-items:center;justify-content:center;gap:18px;margin:4px 0 18px}
+.zv-schloss{line-height:0}
+.zv-code-felder{display:flex;gap:14px}
+.zv-cf{display:flex;flex-direction:column;align-items:center;gap:5px}
+.zv-cf-feld{width:54px;height:64px;border:4px solid var(--f);border-radius:10px;box-sizing:border-box;background:#fff;display:flex;align-items:center;justify-content:center;
+  font-family:var(--blatt-buchstaben);font-weight:700;font-size:36px;line-height:1;color:#1C2530}
+
+/* ---------- Hilfe ---------- */
+.zv-hilfe{border-top:1px solid #E3E7EC;padding-top:8px;margin-top:4px;font-size:.88rem;color:#374151}
+.zv-hilfe-titel{margin:8px 0 4px;font-weight:700}
+.zv-hilfe-woerter,.zv-hilfe-dyn{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0;line-height:1.5}
+.zv-hilfe-woerter span{font-family:var(--blatt-buchstaben);letter-spacing:.05em}
+.zv-hilfe-dyn b{font-size:1.05rem;margin-right:3px}
+.zv-dyn,.zv-key.zv-dyn{font-family:'Times New Roman',Times,Georgia,serif;font-style:italic;font-weight:700;letter-spacing:.02em}
+
+/* ---------- Kartenseiten ---------- */
+.zv-seitenkopf{height:24px;margin:0;line-height:18px;font-size:12px;color:#858D98;overflow:hidden;white-space:nowrap}
+.zv-raster{display:grid;grid-template-columns:repeat(3,213px);width:639px}
+.zv-karte{position:relative;box-sizing:border-box;min-width:0}
+.zv-kartenseite:not(.zv-rueckseite) .zv-karte{border-right:var(--schnitt-breite) dashed var(--schnitt-farbe);border-bottom:var(--schnitt-breite) dashed var(--schnitt-farbe)}
+.zv-kartenseite:not(.zv-rueckseite) .zv-karte.zv-l{border-left:var(--schnitt-breite) dashed var(--schnitt-farbe)}
+.zv-kartenseite:not(.zv-rueckseite) .zv-karte.zv-o{border-top:var(--schnitt-breite) dashed var(--schnitt-farbe)}
+.zv-kr{position:absolute;left:9px;top:9px;right:9px;bottom:9px;box-sizing:border-box;border:4px solid var(--f);border-radius:9px;background:#fff;display:flex;flex-direction:column;padding:4px 7px 6px;overflow:hidden}
+.zv-k-oben{display:flex;justify-content:space-between;align-items:flex-start;min-height:16px;gap:6px}
+.zv-k-mitte{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+.zv-k-unten{display:flex;justify-content:center;align-items:flex-end;min-height:28px}
+.zv-ohne-bild .zv-k-mitte{display:none}
+.zv-ohne-bild .zv-k-unten{flex:1;align-items:center}
+.zv-bild{font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;font-size:50px;line-height:1.05}
+.zv-hinweis-text{font-family:var(--blatt-schrift);font-size:13px;line-height:1.25;text-align:center;color:#1C2530;max-height:50px;overflow:hidden;overflow-wrap:anywhere}
+.zv-ecke{max-width:120px;text-align:right;line-height:1.1;margin-top:-1px}
+.zv-ecke .zv-uhr{display:block;margin-top:-2px}
+.zv-key{display:inline-block;font-family:var(--blatt-schrift);font-weight:700;color:#1C2530;text-align:center;line-height:1.15;overflow-wrap:anywhere}
+.zv-k-key{flex:1;display:flex;align-items:center;justify-content:center;padding:0 6px 14px;text-align:center;min-height:0}
+/* Wort: Lücken (Linien, eine als Kreis) oder sichtbar (der Buchstabe eingekreist) */
+.zv-wort{display:inline-flex;align-items:flex-end;gap:4px}
+.zv-s{display:inline-block;flex:none;width:var(--s);height:22px;box-sizing:border-box;border-bottom:2px solid #1C2530}
+.zv-s.zv-kreis{width:25px;height:25px;border:2.2px solid #1C2530;border-radius:50%}
+.zv-x{font-weight:700;line-height:22px;font-family:var(--blatt-buchstaben)}
+.zv-sichtbar .zv-s{border-bottom:0;height:auto;width:auto;min-width:calc(var(--s) * .7);text-align:center;font-family:var(--blatt-buchstaben);font-weight:700;font-size:clamp(12px,calc(var(--s) * 1.15),22px);line-height:25px;color:#1C2530}
+.zv-sichtbar .zv-s.zv-kreis{width:27px;height:27px;line-height:23px;min-width:0}
+.zv-sichtbar{gap:1px}
+
+/* ---------- Lösungsblatt ---------- */
+.zv-ls-gitter{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px;margin-top:10px}
+.zv-ls{display:flex;gap:10px;align-items:flex-start;break-inside:avoid;min-width:0}
+.zv-ls .zv-pk{flex:none}
+.zv-ls-text{min-width:0;flex:1}
+.zv-ls-kopf{display:flex;align-items:center;gap:6px;margin:0 0 4px;font-weight:700;font-size:.95rem}
+.zv-ls-liste{margin:0;padding-left:20px;font-size:.8rem;line-height:1.55;color:#1C2530}
+.zv-ls-liste li > *{vertical-align:middle}
+.zv-ls-key{display:inline-flex;align-items:center;gap:3px;min-width:48px;margin-right:6px;font-weight:600}
+.zv-ls-key .zv-uhr{display:inline-block}
+.zv-ls-wort{margin-right:6px;letter-spacing:.04em;font-family:var(--blatt-buchstaben)}
+.zv-ls-k{display:inline-block;border:1.6px solid var(--f);border-radius:50%;min-width:1.3em;text-align:center;line-height:1.25}
+.zv-ls-b{color:var(--f)}
+.zv-ls-code{display:flex;align-items:center;gap:14px;margin-top:20px;font-weight:700;font-size:1.1rem}
+.zv-ls-code .zv-code{margin:0;justify-content:flex-start}
+
+/* ---------- Drucken (gilt auch für das PDF) ---------- */
+@media print{
+  @page{size:A4;margin:12mm}
+  html,body{background:#fff!important}
+  .zv-kopf,.zv-eingabe,.zv-werkzeug,#zvMeldung,.nur-bildschirm{display:none!important}
+  .zv{padding:0;max-width:none}
+  .zv-layout{display:block}
+  .zv-blattrahmen{overflow:visible;padding:0}
+  .zv-blatt{box-shadow:none;border:0;border-radius:0;padding:0 32px}
+  .zv-leer{padding:0 32px}
+  .zv-blaetter,.zv-kartenseiten{display:block}
+  .zv-seite{break-before:page}
+  .zv-loesung-rahmen:not(:has(.zeigen)){display:block}
+  .zv-loesungsblatt.zeigen{display:none}
+  body.mit-loesung .zv-loesungsblatt{display:block;break-before:page;margin-top:0}
+}
