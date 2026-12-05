@@ -1,0 +1,97 @@
+/* Rätsellabor · Anlautscheiben – nur aktiv, solange dieser Generator offen ist.
+   Gemeinsame Bausteine (Karten, Knöpfe, Eingabefelder, Meldungen) stehen in gemeinsam/labor.css.
+   Jede Seite ist 703 × 1031 Pixel gross (A4 ohne 12 mm Rand, wie im PDF: 1 mm = 703/186 Pixel). */
+.an{max-width:1440px;margin:0 auto;padding-block:22px 48px;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+.an-kopf{display:grid;gap:4px;margin:0 0 20px}
+.an-kopf h1{font-family:var(--display);font-weight:600;font-size:clamp(1.7rem,3vw,2.2rem);letter-spacing:-.01em;line-height:1.1;margin:0;color:var(--ink)}
+.an-kopf h1:focus{outline:none}
+.an-kopf p:last-child{margin:2px 0 0;color:var(--muted);max-width:70ch}
+.an-layout{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);gap:24px;align-items:start}
+.an-eingabe{display:grid;gap:16px;min-width:0}
+@media (min-width:961px){ .an-eingabe{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--kopf-h) + 16px);max-height:calc(100vh - var(--kopf-h) - 32px);overflow:auto;padding:2px 4px 2px 2px;scrollbar-width:thin} }
+@media (max-width:960px){ .an-layout{grid-template-columns:minmax(0,1fr);gap:18px} }
+@media (max-width:640px){ .an{padding-block:18px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))} }
+
+/* ---------- Eingaben ---------- */
+.an .feld-label{display:block;margin-top:4px}
+.an-wort-eingabe{width:100%;font-size:1.25rem;letter-spacing:.08em;text-transform:uppercase}
+.an-info{margin:8px 0 0;font-size:.88rem;color:var(--muted)}
+.an-info:empty{display:none}
+.an-abstand{margin-top:12px}
+.an .hinweis:empty{display:none}
+.an-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
+.an-chips label{position:relative;cursor:pointer}
+.an-chips input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.an-chips span{display:inline-block;padding:6px 14px;text-align:center;border:1px solid var(--line-2);border-radius:999px;background:#fff;font-size:.88rem;font-weight:600;color:var(--muted);transition:border-color .15s,background .15s,color .15s}
+.an-chips label:hover span{border-color:var(--accent-line)}
+.an-chips input:checked + span{background:var(--accent);border-color:var(--accent);color:var(--alk-akzent)}
+.an-chips input:focus-visible + span{outline:2px solid var(--accent-2);outline-offset:2px}
+.an .opt{display:flex;align-items:flex-start;gap:10px;margin:6px 0 0;font-size:.9rem}
+.an .opt input[type=checkbox]{width:16px;height:16px;margin:3px 0 0;accent-color:var(--accent);flex:none}
+
+/* ---------- Ausgabe ---------- */
+.an-ausgabe{min-width:0}
+.an-werkzeug{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+.an-werkzeug[hidden]{display:none}
+.an-werkzeug .abstand{flex:1}
+.an-werkzeug label{display:inline-flex;align-items:center;gap:6px;font-size:.88rem;color:var(--muted)}
+.an-werkzeug input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent)}
+.an-rahmen{overflow-x:auto;padding-bottom:4px}
+.an-rahmen[hidden]{display:none}
+.an-blatt{width:703px;box-sizing:border-box;background:#fff;color:#1C2530;border:1px solid var(--line);border-radius:6px;box-shadow:0 1px 2px rgba(16,24,40,.06),0 12px 32px rgba(16,24,40,.08);padding:26px 32px 30px}
+.an-seite{height:1031px;overflow:hidden}
+.an-blatt h2{font-size:1.6rem;font-weight:700;margin:0 0 6px;letter-spacing:-.015em;color:#1C2530}
+.an-anleitung{margin:0 0 12px;padding-left:1.3em;color:#4B5563;line-height:1.45;font-size:.95rem}
+.an-anleitung li{margin:1px 0}
+.an-anleitung-text{margin:0 0 10px;color:#4B5563}
+.an-seiten,.an-blaetter{display:grid;gap:16px}
+.an-seitenkopf{margin:0;height:28px;font-size:.85rem;color:#858D98}
+.an-kopfteil{padding-bottom:2px}
+.an-kopfteil > :last-child{margin-bottom:0}
+
+/* Lösungswort: Kästchen, darüber kleine Kreise (gross → klein wie die Scheiben) */
+.an-antwort{display:flex;align-items:flex-end;flex-wrap:wrap;gap:12px;margin:6px 0 0}
+.an-antwort-text{font-weight:700;font-size:1.02rem;padding-bottom:8px}
+.an-kaesten{display:flex;gap:5px;flex-wrap:wrap}
+.an-kasten{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:68px}
+.an-mini{display:block;border:1.4px solid #1C2530;border-radius:50%;box-sizing:border-box}
+.an-feldk{display:flex;align-items:center;justify-content:center;width:38px;height:42px;border:2px solid #1C2530;border-radius:4px;box-sizing:border-box;
+  font-family:var(--blatt-buchstaben);font-weight:700;font-size:1.45rem;color:#C0392B}
+
+/* Scheiben: Umriss und Speichen als SVG, Kreise als HTML darüber */
+.an-flaeche{position:relative;width:100%}
+.an-scheibe{position:absolute}
+.an-scheibe.an-frei-stehend{position:relative}
+.an-umriss{position:absolute;left:0;top:0;display:block;overflow:visible}
+.an-feld{position:absolute;box-sizing:border-box;border:1.3px solid #1C2530;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;line-height:1;overflow:hidden}
+.an-bst{font-family:var(--blatt-buchstaben);font-weight:700;color:#1C2530;line-height:1}
+.an-emoji{font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;font-weight:400;line-height:1}
+.an-rot{color:#C0392B}
+
+/* Lösungsblatt */
+.an-loesungsblatt{display:none}
+.an-loesungsblatt.zeigen{display:block}
+.an-loesung-rahmen:has(.zeigen){order:-1}
+.an-loesung-rahmen:not(:has(.zeigen)){display:none}
+.an-loesung-wort{margin:2px 0 14px;font-size:1.1rem}
+.an-loesung-wort b{letter-spacing:.12em;color:#C0392B;font-size:1.3rem}
+.an-loesung-reihe{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px 18px}
+.an-loesung-scheibe{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.an-loesung-scheibe figcaption{font-size:.82rem;color:#4B5563;text-align:center;max-width:180px}
+.an-loesung-scheibe figcaption .an-emoji{font-size:1rem}
+
+/* ---------- Drucken (gilt auch für das PDF) ---------- */
+@media print{
+  @page{size:A4;margin:12mm}
+  html,body{background:#fff!important}
+  .an-kopf,.an-eingabe,.an-werkzeug,#anMeldung,.nur-bildschirm{display:none!important}
+  .an{padding:0;max-width:none}
+  .an-layout{display:block}
+  .an-rahmen{overflow:visible;padding:0}
+  .an-blatt{box-shadow:none;border:0;border-radius:0}
+  .an-blaetter,.an-seiten{display:block}
+  .an-rahmen + .an-rahmen .an-seite{break-before:page}
+  .an-loesung-rahmen:not(:has(.zeigen)){display:block}
+  .an-loesungsblatt.zeigen{display:none}
+  body.mit-loesung .an-loesungsblatt{display:block;break-before:page}
+}

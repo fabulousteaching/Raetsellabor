@@ -1,0 +1,51 @@
+/* Rätsellabor – Wörterbuch für «anlautscheiben»: deutscher Text → [Englisch, Französisch, Italienisch] */
+Labor.woerter('anlautscheiben', {
+  // Titel und Beschreibung (Startseite, Menü)
+  'Anlautscheiben': ['Initial Letter Discs', 'Disques des initiales', 'Dischi delle iniziali'],
+  'Bilder und Anfangsbuchstaben – die fehlenden ergeben der Grösse nach das Wort': ['Pictures and initial letters – the missing ones, in order of size, spell the word', 'Images et initiales – celles qui manquent, rangées par taille, forment le mot', 'Immagini e iniziali – quelle mancanti, in ordine di grandezza, formano la parola'],
+  'Für jeden Buchstaben des Lösungsworts eine runde Scheibe mit Bildern und Buchstaben: Zu jedem Bild gehört sein Anfangsbuchstabe, nur einer fehlt. Wer die fehlenden Buchstaben einträgt und die Scheiben der Grösse nach legt, liest das Lösungswort. Bildwörter auf Deutsch, Englisch, Französisch oder Italienisch, mit Lösungsblatt.': ['One round disc with pictures and letters for each letter of the solution word: every picture has its initial letter, only one is missing. Fill in the missing letters, put the discs in order of size and read the solution word. Picture words in German, English, French or Italian, with solution sheet.', 'Pour chaque lettre du mot mystère, un disque avec des images et des lettres : chaque image a son initiale, une seule manque. En complétant les lettres manquantes et en rangeant les disques par taille, on lit le mot mystère. Noms des images en allemand, anglais, français ou italien, avec corrigé.', 'Per ogni lettera della parola misteriosa un disco con immagini e lettere: ogni immagine ha la sua iniziale, ne manca solo una. Chi completa le lettere mancanti e mette i dischi in ordine di grandezza legge la parola misteriosa. Nomi delle immagini in tedesco, inglese, francese o italiano, con foglio delle soluzioni.'],
+  'Lösungswort mit 2 bis 12 Buchstaben': ['Solution word with 2 to 12 letters', 'Mot mystère de 2 à 12 lettres', 'Parola misteriosa da 2 a 12 lettere'],
+  'Bildwörter in vier Sprachen': ['Picture words in four languages', 'Noms des images en quatre langues', 'Nomi delle immagini in quattro lingue'],
+
+  // Oberfläche
+  'Zu jedem Bild gehört sein Anfangsbuchstabe – nur einer fehlt. Der Grösse nach gelegt, ergeben die fehlenden Buchstaben das Lösungswort.': ['Every picture has its initial letter – only one is missing. Laid out in order of size, the missing letters spell the solution word.', 'Chaque image a son initiale – une seule manque. Rangées par taille, les lettres manquantes forment le mot mystère.', 'Ogni immagine ha la sua iniziale – ne manca solo una. In ordine di grandezza, le lettere mancanti formano la parola misteriosa.'],
+  'Lösungswort': ['Solution word', 'Mot mystère', 'Parola misteriosa'],
+  'Jeder Buchstabe bekommt eine eigene Scheibe (2 bis 12 Buchstaben).': ['Each letter gets its own disc (2 to 12 letters).', 'Chaque lettre a son propre disque (2 à 12 lettres).', 'Ogni lettera ha il suo disco (da 2 a 12 lettere).'],
+  'Bilder': ['Pictures', 'Images', 'Immagini'],
+  'Die Kinder benennen die Bilder. Der Anfangsbuchstabe des Namens zählt.': ['The children name the pictures. The first letter of the name counts.', 'Les enfants nomment les images. C’est l’initiale du nom qui compte.', 'I bambini danno un nome alle immagini. Conta l’iniziale del nome.'],
+  'Sprache der Bildwörter': ['Language of the picture words', 'Langue des noms d’images', 'Lingua dei nomi delle immagini'],
+  'Wo steht der Buchstabe zum Bild?': ['Where is the letter for each picture?', 'Où est la lettre de chaque image ?', 'Dov’è la lettera di ogni immagine?'],
+  'Gegenüber (leichter)': ['Opposite (easier)', 'En face (plus facile)', 'Di fronte (più facile)'],
+  'Irgendwo auf der Scheibe (schwieriger)': ['Anywhere on the disc (harder)', 'N’importe où sur le disque (plus difficile)', 'Ovunque sul disco (più difficile)'],
+  'Bild und Buchstabe liegen sich auf derselben Linie gegenüber.': ['Picture and letter face each other on the same line.', 'L’image et la lettre se font face sur la même ligne.', 'Immagine e lettera si trovano una di fronte all’altra sulla stessa linea.'],
+  'Die Bilder stehen nicht beim Buchstaben – die Kinder ordnen sie selbst zu.': ['The pictures are not next to their letters – the children match them up themselves.', 'Les images ne sont pas à côté de leur lettre – les enfants les associent eux-mêmes.', 'Le immagini non sono vicino alla loro lettera – i bambini le abbinano da soli.'],
+  'Arbeitsblatt': ['Worksheet', 'Fiche', 'Scheda'],
+  'Kästchen für das Lösungswort': ['Boxes for the solution word', 'Cases pour le mot mystère', 'Caselle per la parola misteriosa'],
+  'Andere Bilder, Buchstaben und Plätze': ['Other pictures, letters and places', 'Autres images, lettres et places', 'Altre immagini, lettere e posizioni'],
+  '1 Buchstabe': ['1 letter', '1 lettre', '1 lettera'],
+  '{n} Buchstaben → {n} Scheiben': ['{n} letters → {n} discs', '{n} lettres → {n} disques', '{n} lettere → {n} dischi'],
+  '{a} bis {b} cm': ['{a} to {b} cm', '{a} à {b} cm', 'da {a} a {b} cm'],
+  'weggelassen: {l}': ['left out: {l}', 'ignoré : {l}', 'tralasciato: {l}'],
+  'Gib links ein Lösungswort ein.': ['Enter a solution word on the left.', 'Saisis un mot mystère à gauche.', 'Inserisci a sinistra una parola misteriosa.'],
+  'Das Lösungswort braucht mindestens 2 Buchstaben.': ['The solution word needs at least 2 letters.', 'Le mot mystère doit avoir au moins 2 lettres.', 'La parola misteriosa deve avere almeno 2 lettere.'],
+  'Das Lösungswort hat {n} Buchstaben – höchstens 12 gehen (jeder Buchstabe ist eine Scheibe).': ['The solution word has {n} letters – 12 at most are possible (each letter is one disc).', 'Le mot mystère a {n} lettres – 12 au maximum (chaque lettre est un disque).', 'La parola misteriosa ha {n} lettere – al massimo 12 (ogni lettera è un disco).'],
+  'Wähle links, in welcher Sprache die Bilder benannt werden.': ['Choose on the left in which language the pictures are named.', 'Choisis à gauche dans quelle langue les images sont nommées.', 'Scegli a sinistra in quale lingua vengono nominate le immagini.'],
+  'Wähle links, wo der Buchstabe zum Bild steht.': ['Choose on the left where the letter for each picture is.', 'Choisis à gauche où se trouve la lettre de chaque image.', 'Scegli a sinistra dove si trova la lettera di ogni immagine.'],
+  'Für {l} gibt es auf {s} kein Bild mit diesem Anfangsbuchstaben. Ändere das Lösungswort (z. B. UE statt Ü, KS statt X) oder wähle eine andere Sprache.': ['There is no picture in {s} starting with {l}. Change the solution word (e.g. KS instead of X) or choose another language.', 'Il n’y a pas d’image en {s} qui commence par {l}. Modifie le mot mystère (p. ex. KS au lieu de X) ou choisis une autre langue.', 'Non c’è nessuna immagine in {s} che inizi con {l}. Cambia la parola misteriosa (p. es. KS invece di X) o scegli un’altra lingua.'],
+  'Deutsch': ['German', 'allemand', 'tedesco'],
+  'Englisch': ['English', 'anglais', 'inglese'],
+  'Französisch': ['French', 'français', 'francese'],
+  'Italienisch': ['Italian', 'italien', 'italiano'],
+
+  // Arbeitsblatt
+  'Schneide die Scheiben aus.': ['Cut out the discs.', 'Découpe les disques.', 'Ritaglia i dischi.'],
+  'Zu jedem Bild gehört der Buchstabe gegenüber: der Anfangsbuchstabe seines Namens.': ['Each picture belongs to the letter opposite it: the first letter of its name.', 'À chaque image correspond la lettre d’en face : l’initiale de son nom.', 'A ogni immagine corrisponde la lettera di fronte: l’iniziale del suo nome.'],
+  'Zu jedem Bild gehört ein Buchstabe auf derselben Scheibe: der Anfangsbuchstabe seines Namens.': ['Each picture belongs to a letter on the same disc: the first letter of its name.', 'À chaque image correspond une lettre sur le même disque : l’initiale de son nom.', 'A ogni immagine corrisponde una lettera sullo stesso disco: l’iniziale del suo nome.'],
+  'Benenne die Bilder auf {s}.': ['Name the pictures in {s}.', 'Nomme les images en {s}.', 'Nomina le immagini in {s}.'],
+  'Ein Kreis ist leer. Schreibe den Anfangsbuchstaben des Bildes gegenüber hinein.': ['One circle is empty. Write the first letter of the picture opposite it inside.', 'Un cercle est vide. Écris-y l’initiale de l’image d’en face.', 'Un cerchio è vuoto. Scrivici l’iniziale dell’immagine di fronte.'],
+  'Ein Bild hat keinen Buchstaben. Schreibe seinen Anfangsbuchstaben in den leeren Kreis.': ['One picture has no letter. Write its first letter in the empty circle.', 'Une image n’a pas de lettre. Écris son initiale dans le cercle vide.', 'Un’immagine non ha la sua lettera. Scrivi la sua iniziale nel cerchio vuoto.'],
+  'Lege die Scheiben der Grösse nach nebeneinander, von der grössten zur kleinsten. Die Buchstaben in den leeren Kreisen ergeben das Lösungswort.': ['Lay the discs side by side in order of size, from the largest to the smallest. The letters in the empty circles spell the solution word.', 'Place les disques côte à côte par ordre de taille, du plus grand au plus petit. Les lettres des cercles vides forment le mot mystère.', 'Metti i dischi uno accanto all’altro in ordine di grandezza, dal più grande al più piccolo. Le lettere nei cerchi vuoti formano la parola misteriosa.'],
+  'Lösungswort:': ['Solution word:', 'Mot mystère :', 'Parola misteriosa:'],
+  'Anlautscheiben – Seite {i} von {n}': ['Initial Letter Discs – page {i} of {n}', 'Disques des initiales – page {i} sur {n}', 'Dischi delle iniziali – pagina {i} di {n}'],
+  'Anlautscheiben – Lösung': ['Initial Letter Discs – solution', 'Disques des initiales – corrigé', 'Dischi delle iniziali – soluzione']
+});

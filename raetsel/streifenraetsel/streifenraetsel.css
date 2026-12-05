@@ -1,0 +1,90 @@
+/* Rätsellabor · Streifenrätsel – nur aktiv, solange dieser Generator offen ist.
+   Gemeinsame Bausteine (Karten, Knöpfe, Eingabefelder, Meldungen) stehen in gemeinsam/labor.css.
+   Das Blatt ist 703 Pixel breit (= 186 mm im PDF); Raster und Streifen haben dieselbe Zellengrösse (höchstens 16 mm). */
+.st{max-width:1440px;margin:0 auto;padding-block:22px 48px;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+.st-kopf{display:grid;gap:4px;margin:0 0 20px}
+.st-kopf h1{font-family:var(--display);font-weight:600;font-size:clamp(1.7rem,3vw,2.2rem);letter-spacing:-.01em;line-height:1.1;margin:0;color:var(--ink)}
+.st-kopf h1:focus{outline:none}
+.st-kopf p:last-child{margin:2px 0 0;color:var(--muted);max-width:70ch}
+.st-layout{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);gap:24px;align-items:start}
+.st-eingabe{display:grid;gap:16px;min-width:0}
+@media (min-width:961px){ .st-eingabe{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--kopf-h) + 16px);max-height:calc(100vh - var(--kopf-h) - 32px);overflow:auto;padding:2px 4px 2px 2px;scrollbar-width:thin} }
+@media (max-width:960px){ .st-layout{grid-template-columns:minmax(0,1fr);gap:18px} }
+@media (max-width:640px){ .st{padding-block:18px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))} }
+
+/* ---------- Eingaben ---------- */
+.st .feld-label{display:block;margin-top:4px}
+.st-text{width:100%;box-sizing:border-box;font-size:1.05rem;resize:vertical;min-height:70px}
+.st-info{margin:8px 0 0;font-size:.88rem;color:var(--muted)}
+.st-info:empty{display:none}
+.st .opt{display:flex;align-items:flex-start;gap:10px;margin:6px 0 0;font-size:.9rem}
+.st .opt input[type=checkbox]{width:16px;height:16px;margin:3px 0 0;accent-color:var(--accent);flex:none}
+
+/* ---------- Ausgabe ---------- */
+.st-ausgabe{min-width:0}
+.st-werkzeug{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+.st-werkzeug[hidden]{display:none}
+.st-werkzeug .abstand{flex:1}
+.st-werkzeug label{display:inline-flex;align-items:center;gap:6px;font-size:.88rem;color:var(--muted)}
+.st-werkzeug input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent)}
+.st-blaetter{display:grid;gap:16px}
+.st-rahmen{overflow-x:auto;padding-bottom:4px}
+.st-rahmen[hidden]{display:none}
+.st-blatt{width:703px;box-sizing:border-box;background:#fff;color:#1C2530;border:1px solid var(--line);border-radius:6px;box-shadow:0 1px 2px rgba(16,24,40,.06),0 12px 32px rgba(16,24,40,.08);padding:26px 32px 30px}
+.st-blatt h2{font-size:1.6rem;font-weight:700;margin:0 0 6px;letter-spacing:-.015em;color:#1C2530}
+.st-anleitung{margin:0 0 12px;padding-left:1.3em;color:#4B5563;line-height:1.45;font-size:.95rem}
+.st-anleitung li{margin:1px 0}
+.st-anleitung-text{margin:0 0 10px;color:#4B5563}
+.st-seitenkopf{margin:0 0 12px;font-size:.85rem;color:#858D98}
+
+/* Reihenfolge */
+.st-reihe{margin:4px 0 16px}
+.st-reihe-titel{margin:0 0 4px;font-weight:700}
+.st-reihe-felder{display:flex;flex-wrap:wrap}
+.st-rf{position:relative;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px;box-sizing:border-box;border:1.5px solid #1C2530;margin-left:-1.5px;background:#fff}
+.st-rf:first-child{margin-left:0;border-radius:6px 0 0 6px}
+.st-rf:last-child{border-radius:0 6px 6px 0}
+.st-rf small{position:absolute;left:3px;top:1px;font-size:.68rem;font-weight:700;color:#4B5563;line-height:1}
+
+/* Raster und Streifen: Linien als SVG, Zeichen als HTML darüber */
+.st-brett{display:flex;justify-content:center;margin:6px 0 10px}
+.st-raster,.st-block{position:relative;flex:none}
+.st-linien{position:absolute;left:0;top:0;display:block;overflow:visible}
+.st-zellen{position:absolute;left:1px;top:1px}
+.st-zelle{position:absolute;display:flex;align-items:center;justify-content:center;line-height:1}
+.st-rand{background:#F4F6F8}
+.st-neu{background:#FFF1B8}
+.st-bst{font-family:var(--blatt-buchstaben);font-weight:700;color:#1C2530;line-height:1}
+.st-fueller{font-family:'Segoe UI Symbol','DejaVu Sans',var(--blatt-buchstaben);font-weight:400;color:#4B5563}
+.st-emoji{font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;font-weight:400;line-height:1}
+.st-antwort{display:flex;align-items:flex-end;gap:10px;margin:18px 0 0;font-weight:700}
+.st-antwort span:first-child{min-width:5.5em}
+.st-linie{flex:1;border-bottom:1.6px solid #1C2530;height:1.6em}
+.st-bloecke{display:flex;flex-direction:column;align-items:center;gap:22px}
+
+/* Lösungsblatt */
+.st-loesungsblatt{display:none}
+.st-loesungsblatt.zeigen{display:block}
+.st-loesung-rahmen:has(.zeigen){order:-1}
+.st-loesung-rahmen:not(:has(.zeigen)){display:none}
+.st-loesung-text{margin:2px 0 10px;font-size:1.1rem;font-weight:700;letter-spacing:.04em;color:#C0392B}
+.st-zwischen-titel{margin:14px 0 8px;font-size:.88rem;color:#4B5563}
+.st-schritte{display:grid;gap:12px 14px;justify-content:start}
+.st-schritt{margin:0;display:flex;flex-direction:column;align-items:center;gap:3px}
+.st-schritt figcaption{font-size:.8rem;color:#4B5563;display:flex;align-items:center;gap:4px}
+
+/* ---------- Drucken (gilt auch für das PDF) ---------- */
+@media print{
+  @page{size:A4;margin:12mm}
+  html,body{background:#fff!important}
+  .st-kopf,.st-eingabe,.st-werkzeug,#stMeldung,.nur-bildschirm{display:none!important}
+  .st{padding:0;max-width:none}
+  .st-layout{display:block}
+  .st-rahmen{overflow:visible;padding:0}
+  .st-blatt{box-shadow:none;border:0;border-radius:0;padding:0 32px}
+  .st-blaetter{display:block}
+  .st-seite{break-before:page}
+  .st-loesung-rahmen:not(:has(.zeigen)){display:block}
+  .st-loesungsblatt.zeigen{display:none}
+  body.mit-loesung .st-loesungsblatt{display:block;break-before:page}
+}
