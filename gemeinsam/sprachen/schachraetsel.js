@@ -65,5 +65,5 @@ Labor.woerter('schachraetsel', {
   'Das Zeichen': ['The character', 'Le signe', 'Il carattere'],
   'Schachzüge – Seite {i} von {n}': ['Chess Moves – page {i} of {n}', 'Coups d’échecs – page {i} sur {n}', 'Mosse di scacchi – pagina {i} di {n}'],
   'Schachzüge – Lösung': ['Chess Moves – Solution', 'Coups d’échecs – Solution', 'Mosse di scacchi – Soluzione'],
-  'Zeichen': ['Character', 'Signe', 'Caratteri']
+  'Zeichen': ['Character', 'Signe', 'Carattere']
 });

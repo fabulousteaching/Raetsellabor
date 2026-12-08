@@ -567,10 +567,10 @@ function starte(bereich){
     zust = Kern.falten(P.C, P.R, P.ops);
     var lesbar = schnitt ? P.anteil > 0.35 : P.strafe > 3;
     // Nur vorschlagen, was noch geht: bei «Profi» keine schwierigere Faltung, bei «beide Seiten» nicht nochmals beide Seiten
-    var schwerer = st.opt.stufe !== 'profi', beide = schnitt && st.opt.seiten !== 'beide';
-    var rat = schwerer && beide ? 'Mit einer schwierigeren Faltung, beiden Seiten oder «Andere Faltung» wird es besser.' :
+    var schwerer = st.opt.stufe !== 'profi', auchHinten = schnitt && !beide;
+    var rat = schwerer && auchHinten ? 'Mit einer schwierigeren Faltung, beiden Seiten oder «Andere Faltung» wird es besser.' :
       schwerer ? 'Mit einer schwierigeren Faltung oder «Andere Faltung» wird es besser.' :
-      beide ? 'Mit beiden Seiten oder «Andere Faltung» wird es besser.' : 'Mit «Andere Faltung» wird es besser.';
+      auchHinten ? 'Mit beiden Seiten oder «Andere Faltung» wird es besser.' : 'Mit «Andere Faltung» wird es besser.';
     meldung(lesbar ? 'warnung' : '', lesbar ? '<p>' + (schnitt ? tx('Bei dieser Länge und Schwierigkeit passen auf dem flachen Blatt noch einige Stücke zusammen.') :
       tx('Bei dieser Länge und Schwierigkeit stehen einige Teile der Botschaft auch auf dem flachen Blatt nebeneinander.')) + ' ' + tx(rat) + '</p>' : '');
     $('#ftWerkzeug').hidden = false;

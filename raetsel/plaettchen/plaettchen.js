@@ -151,7 +151,7 @@ var VORLAGE = '<div class="pt">' +
     tx('<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">2</span><div><h2>Aufgaben</h2><p>Auf den Plättchen die Aufgabe, im Raster die Antwort.</p></div></div>') +
       tx('<div class="pt-chips" role="radiogroup" aria-label="Fach">') + chips('ptFach', FAECHER) + '</div>' +
       '<div class="pt-stufe pt-teil" data-fach="deutsch"><p class="feld-label">' + tx('{fach}: Art der Paare', { fach:SPRACHFACH }) + '</p>' +
-        tx('<div class="pt-chips" role="radiogroup" aria-label="Deutsch">') + chips('ptDeutsch', DEUTSCH) + '</div></div>' +
+        '<div class="pt-chips" role="radiogroup" aria-label="' + esc(tx('{fach}: Art der Paare', { fach:SPRACHFACH })) + '">' + chips('ptDeutsch', DEUTSCH) + '</div></div>' +
       tx('<div class="pt-stufe pt-teil" data-fach="mathe"><p class="feld-label">Mathe: Thema</p>') +
         tx('<div class="pt-chips" role="radiogroup" aria-label="Mathe">') + chips('ptMathe', MATHE) + '</div>' +
         '<div class="pt-stufe pt-unter" data-mathe="plusminus">' +
