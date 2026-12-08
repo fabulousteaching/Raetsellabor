@@ -30,7 +30,7 @@
 .st-wahl input:checked + span{background:var(--accent);border-color:var(--accent);color:var(--alk-akzent)}
 .st-wahl input:focus-visible + span{outline:2px solid var(--accent-2);outline-offset:2px}
 .st-weg-bild{flex:none;display:block}
-.st-wahl-emoji{font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;font-weight:400;letter-spacing:1px}
+.st-wahl-emoji{font-family:sans-serif;font-weight:400;letter-spacing:1px}
 
 /* ---------- Ausgabe ---------- */
 .st-ausgabe{min-width:0}
@@ -72,7 +72,7 @@
 .st-neu{background:#FFF1B8}
 .st-bst{font-family:var(--blatt-buchstaben);font-weight:700;color:#1C2530;line-height:1}
 .st-fueller{font-family:'Segoe UI Symbol','DejaVu Sans',var(--blatt-buchstaben);font-weight:400;color:#4B5563}
-.st-emoji{font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;font-weight:400;line-height:1}
+.st-emoji{font-family:sans-serif;font-weight:400;line-height:1}
 .st-antwort{display:flex;align-items:flex-end;gap:10px;margin:18px 0 0;font-weight:700}
 .st-antwort span:first-child{min-width:5.5em}
 .st-linie{flex:1;border-bottom:1.6px solid #1C2530;height:1.6em}

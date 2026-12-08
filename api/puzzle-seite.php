@@ -97,6 +97,7 @@ function t(string $k): string { global $TEXTE, $sprache; return $TEXTE[$k][['de'
     <div class="geschafft" id="geschafft" hidden></div>
   </div>
 </div>
+<script src="<?= h($basis . 'gemeinsam/emoji.js?v=' . (is_file(__DIR__ . '/../gemeinsam/emoji.js') ? filemtime(__DIR__ . '/../gemeinsam/emoji.js') : 0)) ?>"></script>
 <script src="<?= h($basis . 'raetsel/puzzle/puzzle-spiel.js?v=' . (is_file($spiel) ? filemtime($spiel) : 0)) ?>"></script>
 <script>
 (function(){

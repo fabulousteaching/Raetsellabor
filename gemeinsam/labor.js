@@ -610,6 +610,10 @@ var Labor = (function(){
   function dateiname(t){ return String(t || '').trim().replace(/[äöüÄÖÜß]/g, function(c){ return UMLAUT[c]; }).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .replace(/[^A-Za-z0-9 _-]+/g, '').replace(/\s+/g, '-').slice(0, 40); }
 
+  // Emojis als eigene Bilder (Noto Emoji): gemeinsam/emoji.js ersetzt sie auf der Seite; in Kopien für PDF und Bild hier
+  function emojiErsetzen(w){ if (window.Emoji) window.Emoji.ersetzen(w); }
+  function emojiSvgEinbetten(w){ return window.Emoji ? window.Emoji.einbetten(w) : Promise.resolve(); }
+
   /* ---------- Arbeitsblätter als PDF herunterladen (für alle Generatoren) ----------
      Jedes übergebene Blatt (z. B. Arbeitsblatt und Lösungsblatt) wird zu einer A4-Seite. html2canvas zeichnet das Blatt
      in einer Kopie der Seite, in der die Druckregeln (@media print) der Generatoren gelten – so sieht das PDF aus wie
@@ -703,6 +707,7 @@ var Labor = (function(){
         basisWarten = doc.fonts.load("20px '" + BASIS_DATEI + "'").catch(function(){});
       } else if (doc.fonts && doc.fonts.load) basisWarten = doc.fonts.load("20px '" + BASIS + "'").catch(function(){});   // vom Computer oder Server
     }
+    emojiErsetzen(blatt);   // falls der Beobachter noch nicht dazu kam
     doc.body.classList.add('mit-loesung');
     [blatt].concat([].slice.call(blatt.querySelectorAll('.zeige-loesung, .geschafft, .veraltet'))).forEach(function(e){ e.classList.remove('zeige-loesung', 'geschafft', 'veraltet'); });
     blatt.removeAttribute('hidden');
@@ -722,6 +727,7 @@ var Labor = (function(){
       });
     });
     if (basisWarten) arbeit.push(basisWarten);
+    arbeit.push(emojiSvgEinbetten(blatt));
     return Promise.all(arbeit);
   }
   function pdfHerunterladen(blaetter, dateiname){

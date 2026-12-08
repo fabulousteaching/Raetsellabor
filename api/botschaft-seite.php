@@ -76,5 +76,6 @@ function t(string $k): string { global $TEXTE, $sprache; return $TEXTE[$k][['de'
   <footer><a href="../../"><?= h(t('labor')) ?></a></footer>
 </main>
 <?php endif; ?>
+<script src="../../gemeinsam/emoji.js"></script>
 </body>
 </html>

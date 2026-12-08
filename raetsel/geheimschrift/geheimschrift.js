@@ -203,7 +203,7 @@ var Kern = (function(){
   };
   /* Anlaut-Emojis: jeder Buchstabe ein Emoji, dessen Wort mit diesem Buchstaben anfängt – in der Sprache der Seite.
      Je Buchstabe mehrere Emojis (gut erkennbar, möglichst eindeutig benannt; ohne Wörter, die gleich klingen wie ein anderer
-     Buchstabe, z. B. kein «Schlange» für S). «*» = neues Emoji (ab 2021), nur wenn das Gerät es zeigen kann (o.anlautDa).
+     Buchstabe, z. B. kein «Schlange» für S). «*» = neues Emoji (ab 2021), nur mit o.anlautDa (heute immer: die Emojis sind eigene Bilder).
      Für X gibt es (fast) kein Emoji: X bleibt dann stehen. */
   var ANLAUT_ROH = {
     de:{ A:'🐒 Affe|🍎 Apfel|🍍 Ananas|⚓ Anker|🦅 Adler|🐜 Ameise|🥑 Avocado|🚑 Ambulanz', B:'🍌 Banane|🐝 Biene|🐻 Bär|🌳 Baum|📖 Buch|🎈 Ballon|🥦 Brokkoli|🍞 Brot|🍐 Birne|🛁 Badewanne', C:'🤡 Clown|💻 Computer|🤠 Cowboy|💿 CD|🧁 Cupcake',
@@ -836,21 +836,11 @@ function halbSvg(c, art, klasse, anteil){
   return '<svg class="' + (klasse || 'gs-halb') + '" viewBox="0 ' + y0.toFixed(1) + ' ' + (w + 8).toFixed(1) + ' ' + (y1 - y0).toFixed(1) + '" style="--hh:' + hoehe.toFixed(3) + '" aria-hidden="true">' +
     '<text x="' + ((w + 8) / 2).toFixed(1) + '" y="' + B + '" text-anchor="middle" font-size="100" font-weight="700" fill="' + TINTE + '" style="font-family:var(--blatt-buchstaben)">' + esc(c) + '</text></svg>';
 }
-/* Anlaut-Emojis: Kann dieses Gerät ein neues Emoji zeigen? Farbig gezeichnet = ja (fehlt es, erscheint ein graues Kästchen).
-   Das PDF zeichnet mit denselben Schriften wie der Bildschirm – was hier fehlt, fehlt auch dort. */
+/* Anlaut-Emojis: Die Emojis sind eigene Bilder (gemeinsam/emoji/, siehe Labor.emoji…) – darum kann jedes Gerät auch die
+   neuen zeigen, im Blatt wie im PDF. (Früher hing das von der Emoji-Schrift des Geräts ab.) */
 function anlautNeueDa(){
-  var da = {}, neue = [];
-  Object.keys(Kern.ANLAUT).forEach(function(sp){ Object.keys(Kern.ANLAUT[sp]).forEach(function(c){ Kern.ANLAUT[sp][c].forEach(function(x){ if (x[2] && neue.indexOf(x[0]) < 0) neue.push(x[0]); }); }); });
-  try {
-    var cv = document.createElement('canvas'); cv.width = cv.height = 40;
-    var g = cv.getContext('2d', { willReadFrequently:true });
-    neue.forEach(function(e){
-      g.clearRect(0, 0, 40, 40); g.font = '30px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.textBaseline = 'top'; g.fillStyle = '#000'; g.fillText(e, 2, 2);
-      var d = g.getImageData(0, 0, 40, 40).data, bunt = 0;
-      for (var i = 0; i < d.length; i += 4) if (d[i + 3] > 60 && Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]) > 40) bunt++;
-      da[e] = bunt > 20;
-    });
-  } catch(x){}
+  var da = {};
+  Object.keys(Kern.ANLAUT).forEach(function(sp){ Object.keys(Kern.ANLAUT[sp]).forEach(function(c){ Kern.ANLAUT[sp][c].forEach(function(x){ if (x[2]) da[x[0]] = true; }); }); });
   return da;
 }
 /* Koordinaten mit Buchstaben, Emojis oder Farbpunkten: zwei Zeichen nebeneinander, zuerst waagrecht, dann senkrecht */
@@ -1299,7 +1289,7 @@ function starte(bereich){
   else if (!GRUPPEN[st.opt.wahl]) st.opt.wahl = '';
   Object.keys(GRUPPEN).forEach(function(g){ if (gruppeVon(st.opt[GRUPPEN[g].opt]) !== g) st.opt[GRUPPEN[g].opt] = ''; });
   st.opt.erpSeed = erpNeuerZufall(); erpVorschau = erpNeuerZufall();   // Erpresserschrift: jedes Mal anders
-  st.opt.anlautDa = anlautNeueDa();   // Anlaut-Emojis: welche neuen Emojis dieses Gerät zeigen kann
+  st.opt.anlautDa = anlautNeueDa();   // Anlaut-Emojis: auch die neuen (eigene Bilder)
   var timer = 0;
   function speichernJetzt(){ clearTimeout(timer); timer = 0;
     try { sessionStorage.setItem(TAB, JSON.stringify({ text:st.text, titel:st.titel })); } catch(x){}

@@ -68,4 +68,5 @@ jobs:
             **/.git*
             **/.git*/**
             .github/**
+            werkzeuge/**
             README.md

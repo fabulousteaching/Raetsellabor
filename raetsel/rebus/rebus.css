@@ -71,7 +71,7 @@ details.optionen[open] summary{margin-bottom:12px}
 .rb-teil{display:grid;justify-items:center;align-content:start;gap:4px}
 /* Alle Kärtchen gleich gross (--z: längste Regel in Zeichen, --n: meiste Regeln unter einem Bild – gesetzt in blattHtml) */
 .rb-karte{display:flex;flex-direction:column;align-items:center;gap:10px;width:max(7.4em, calc(var(--z, 4) * .64em + 3.8em));padding:14px 12px 12px;border:2px solid var(--line-2);border-radius:18px;background:#fff}
-.rb-bild{font-size:3.4rem;line-height:1.05;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
+.rb-bild{font-size:3.4rem;line-height:1.05;font-family:sans-serif}
 .rb-regeln{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:max(0px, calc(var(--n, 0) * (1.05rem * 1.35 + 10px) + (var(--n, 0) - 1) * 6px))}
 .rb-regel{display:inline-block;padding:3px 12px;border-radius:999px;border:1px solid var(--accent-line);background:var(--accent-soft);color:var(--accent-2);
   font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-weight:700;font-size:1.05rem;line-height:1.35;white-space:nowrap}

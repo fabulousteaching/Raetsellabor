@@ -13,7 +13,7 @@
 @media (max-width:640px){ .cs{padding-block:18px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))} }
 
 /* Emojis: die Emoji-Schrift des Geräts (auch im PDF) */
-.cs-emoji,.cs-sym,.cs-stelle-emoji,.cs-themen i,.cs-jubel{font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;font-style:normal}
+.cs-emoji,.cs-sym,.cs-stelle-emoji,.cs-themen i,.cs-jubel{font-family:sans-serif;font-style:normal}
 
 /* ---------- Eingaben ---------- */
 .cs .feld-label{display:block;margin-top:4px}

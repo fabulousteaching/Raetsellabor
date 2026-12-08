@@ -78,7 +78,7 @@ svg.lb-svg .lb-loesung{fill:none;stroke:var(--accent);stroke-linecap:round;strok
 #lbBlatt.zeige-loesung svg.lb-svg .lb-loesung{opacity:.45}
 svg.lb-svg .lb-weg{fill:none;stroke:#2F7DC0;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
 .geschafft svg.lb-svg .lb-weg{stroke:var(--ok)}
-svg.lb-svg .lb-figur{font-size:11px;text-anchor:middle;dominant-baseline:central;font-family:system-ui,'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
+svg.lb-svg .lb-figur{font-size:11px;text-anchor:middle;dominant-baseline:central;font-family:system-ui,sans-serif}
 
 @media print{
   @page{size:A4;margin:12mm}

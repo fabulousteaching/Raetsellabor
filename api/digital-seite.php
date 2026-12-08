@@ -179,6 +179,7 @@ $J = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPE
     <button type="button" class="haupt" id="weiter"><?= h(t('weiter')) ?></button>
   </div>
 </div>
+<script src="<?= h($basis . 'gemeinsam/emoji.js?v=' . (is_file(__DIR__ . '/../gemeinsam/emoji.js') ? filemtime(__DIR__ . '/../gemeinsam/emoji.js') : 0)) ?>"></script>
 <script src="<?= h($basis . 'gemeinsam/digital-spiel.js?v=' . (is_file($spiel) ? filemtime($spiel) : 0)) ?>"></script>
 <script>
 DigitalSpiel.starte(document.getElementById('wurzel'), <?= json_encode($daten, $J) ?>, <?= json_encode(array_map(function($k){ return t($k); }, array_combine(array_keys($TEXTE), array_keys($TEXTE))), $J) ?>);

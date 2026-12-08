@@ -1,0 +1,4 @@
+Emoji-Bilder: Noto Emoji (https://github.com/googlefonts/noto-emoji, Ordner 2D/svg), Copyright 2013 Google LLC,
+lizenziert unter der Apache-Lizenz, Version 2.0 (siehe LIZENZ-noto-emoji.txt und https://www.apache.org/licenses/LICENSE-2.0).
+Änderungen für das Rätsellabor: Dateinamen ohne «emoji_u»; mit SVGO verkleinert (Metadaten, Kommentare und unnötige
+Angaben entfernt) und mit fester Grösse 128 × 128. Die Grafiken selbst sind unverändert.

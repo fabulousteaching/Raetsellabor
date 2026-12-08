@@ -110,7 +110,7 @@
 .zv-k-unten{display:flex;justify-content:center;align-items:flex-end;min-height:28px}
 .zv-ohne-bild .zv-k-mitte{display:none}
 .zv-ohne-bild .zv-k-unten{flex:1;align-items:center}
-.zv-bild{font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;font-size:50px;line-height:1.05}
+.zv-bild{font-family:sans-serif;font-size:50px;line-height:1.05}
 .zv-hinweis-text{font-family:var(--blatt-schrift);font-size:13px;line-height:1.25;text-align:center;color:#1C2530;max-height:50px;overflow:hidden;overflow-wrap:anywhere}
 .zv-ecke{max-width:120px;text-align:right;line-height:1.1;margin-top:-1px}
 .zv-ecke .zv-uhr{display:block;margin-top:-2px}
