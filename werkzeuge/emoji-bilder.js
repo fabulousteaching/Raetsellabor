@@ -13,6 +13,11 @@
    2) Prüfen (nach neuen Emojis in den Generatoren):
         node werkzeuge/emoji-bilder.js pruefen
       → listet Emojis aus dem Quelltext, für die es kein Bild gibt (die zeigt der Browser sonst mit der Geräteschrift).
+   3) Paket für die Vorschau (Claude-Artefakt, höchstens 512 Dateien – zu wenig für einzelne Bilder):
+        node werkzeuge/emoji-bilder.js paket
+      → gemeinsam/emoji/paket.js mit allen Emojis aus dem Quelltext in einer Datei (nicht im Repo, nicht auf der Website).
+        Mit der Vorschau hochladen statt der einzelnen Bilder, dazu LIZENZ-noto-emoji.txt und HINWEIS.txt.
+        gemeinsam/emoji.js holt es, sobald ein Bild fehlt.
 
    Dateinamen und Erkennung müssen zu gemeinsam/emoji.js passen. */
 'use strict';
@@ -38,6 +43,16 @@ function pruefen(){
   console.log(alle.size + ' verschiedene Emojis im Quelltext, ' + fs.readdirSync(ZIEL).filter(f => f.endsWith('.svg')).length + ' Bilder in gemeinsam/emoji/');
   console.log(fehlt.length ? 'OHNE BILD:\n  ' + fehlt.join('\n  ') : 'Für jedes Emoji gibt es ein Bild.');
   return fehlt.length;
+}
+
+function paket(){
+  const alle = [...quellen(WURZEL, new Map()).keys()].map(name).sort(), inhalt = {};
+  for (const n of new Set(alle)){ const f = path.join(ZIEL, n + '.svg'); if (fs.existsSync(f)) inhalt[n] = fs.readFileSync(f, 'utf8').trim(); }
+  const ziel = path.join(ZIEL, 'paket.js');
+  fs.writeFileSync(ziel, '/* Rätsellabor – Emoji-Bilder in einer Datei, nur für die Vorschau (erzeugt mit node werkzeuge/emoji-bilder.js paket).\n' +
+    '   Noto Emoji von Google, Apache-Lizenz 2.0 – siehe LIZENZ-noto-emoji.txt und HINWEIS.txt. */\n' +
+    'Emoji.paket(' + JSON.stringify(inhalt) + ');\n');
+  console.log(Object.keys(inhalt).length + ' Bilder → ' + path.relative(WURZEL, ziel) + ' (' + (fs.statSync(ziel).size / 1e6).toFixed(1) + ' MB)');
 }
 
 function holen(ordner){
@@ -69,4 +84,5 @@ function holen(ordner){
 const [befehl, arg] = process.argv.slice(2);
 if (befehl === 'holen' && arg) holen(arg);
 else if (befehl === 'pruefen') process.exitCode = pruefen() ? 1 : 0;
-else console.log('node werkzeuge/emoji-bilder.js holen <noto-emoji/2D/svg>  |  node werkzeuge/emoji-bilder.js pruefen');
+else if (befehl === 'paket') paket();
+else console.log('node werkzeuge/emoji-bilder.js holen <noto-emoji/2D/svg>  |  … pruefen  |  … paket');

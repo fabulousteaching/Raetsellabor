@@ -10,6 +10,8 @@
    Nicht ersetzt werden Eingabefelder, Auswahllisten, Text in Zeichenflächen und alles in einem Element mit der Klasse
    «emoji-text». Gibt es zu einem Emoji kein Bild, bleibt das Zeichen stehen. Als Text gemeinte Zeichen wie ▶ ☺ ↔ ✂
    bekommen ein U+FE0E, damit kein Gerät sie als farbiges Emoji seiner eigenen Schrift zeigt.
+   Fehlt ein Bild, wird einmal gemeinsam/emoji/paket.js versucht: Das gibt es nur in der Vorschau (Artefakt, höchstens 512
+   Dateien) – alle Emojis aus dem Quelltext in einer Datei (node werkzeuge/emoji-bilder.js paket); auf der Website fehlt es.
 
    Emoji.ersetzen(wurzel)   alle Emojis unter wurzel ersetzen (macht der Beobachter von selbst)
    Emoji.einbetten(wurzel)  in Kopien (PDF, Bild): Emoji-Bilder in SVG-Grafiken als data:-Adresse (eine Grafik, die als
@@ -33,21 +35,51 @@ var Emoji = (function(){
   var STIL = 'img.emo{display:inline-block;width:1.184em;height:1.184em;margin:0 .033em;padding:0;border:0;vertical-align:-.252em;' +
     'background:none;box-shadow:none;-webkit-user-drag:none;user-select:none}';
 
+  // Dateiname wie bei Noto ohne «emoji_u»: Codepunkte (mind. 4 Stellen) mit _, ohne FE0F – 1f436, 1f468_200d_1f680
+  function name(e){
+    return Array.from(e).map(function(c){ return c.codePointAt(0); }).filter(function(c){ return c !== 0xFE0F; })
+      .map(function(c){ var h = c.toString(16); return h.length < 4 ? ('000' + h).slice(-4) : h; }).join('_');
+  }
+  // Paket (nur Vorschau): Name → SVG; daraus data:-Adressen
+  var paket = null, paketDaten = {}, paketStand = 0 /* 0 nicht versucht, 1 lädt, 2 da, 3 gibt es nicht */, warten = [];
   function datei(e){
-    return ORDNER + Array.from(e).map(function(c){ return c.codePointAt(0); }).filter(function(c){ return c !== 0xFE0F; })
-      .map(function(c){ var h = c.toString(16); return h.length < 4 ? ('000' + h).slice(-4) : h; }).join('_') + '.svg';
+    var n = name(e);
+    if (paket && paket[n]) return paketDaten[n] || (paketDaten[n] = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(paket[n]))));
+    return ORDNER + n + '.svg';
   }
   function istFlagge(e){ var c = e.codePointAt(0); return c >= 0x1F1E6 && c <= 0x1F1FF; }
-  function treffer(t){ if (!RE) return null; RE.lastIndex = 0; var l = [], m; while ((m = RE.exec(t))) if (!istFlagge(m[0]) && !fehlend[datei(m[0])]) l.push(m); return l.length ? l : null; }
+  function treffer(t){ if (!RE) return null; RE.lastIndex = 0; var l = [], m; while ((m = RE.exec(t))) if (!istFlagge(m[0]) && !fehlend[name(m[0])]) l.push(m); return l.length ? l : null; }
   function hatTextZeichen(t){ if (!TEXT_RE) return false; TEXT_RE.lastIndex = 0; return TEXT_RE.test(t); }
   function textForm(n){ if (hatTextZeichen(n.nodeValue)){ TEXT_RE.lastIndex = 0; n.nodeValue = n.nodeValue.replace(TEXT_RE, '$&︎'); } }
-  // Fehlt ein Bild: wieder das Zeichen zeigen (in einem Element, das nicht mehr ersetzt wird) und es nicht nochmals versuchen
+  // Fehlt ein Bild: erst das Paket versuchen; gibt es dort keins, wieder das Zeichen zeigen (in einem Element, das nicht
+  // mehr ersetzt wird) und es nicht nochmals versuchen. In Grafiken bleibt die Stelle dann leer.
   var fehlend = {};
   function fehlt(e){
-    var b = e.target; if (!b || b.tagName !== 'IMG' || !b.classList.contains('emo') || !b.parentNode) return;
-    fehlend[b.getAttribute('src')] = true;
-    var t = b.ownerDocument.createElement('span'); t.className = 'emoji-text'; t.textContent = b.alt;
+    var b = e.target; if (!b || !b.classList || !b.classList.contains('emo') || (b.tagName !== 'IMG' && b.namespaceURI !== SVG_NS)) return;
+    if (paketStand < 2){ warten.push(b); paketHolen(); } else ausPaket(b);
+  }
+  function ausPaket(b){
+    var svg = b.namespaceURI === SVG_NS, attr = svg ? 'href' : 'src', e = svg ? b.getAttribute('data-emoji') : b.alt;
+    if (!e) return;
+    var d = datei(e);
+    if (/^data:/.test(d) && d !== b.getAttribute(attr)){ b.setAttribute(attr, d); return; }
+    fehlend[name(e)] = true;
+    if (svg || !b.parentNode) return;
+    var t = b.ownerDocument.createElement('span'); t.className = 'emoji-text'; t.textContent = e;
     b.parentNode.replaceChild(t, b);
+  }
+  function paketHolen(){
+    if (paketStand) return;
+    paketStand = 1;
+    var s = document.createElement('script'); s.src = ORDNER + 'paket.js';
+    s.onload = s.onerror = function(){ if (paketStand === 1) paketDa(null); };
+    document.head.appendChild(s);
+  }
+  // paket.js ruft Emoji.paket({ name: '<svg …>', … }) auf
+  function paketDa(p){
+    paket = p; paketStand = p ? 2 : 3;
+    var l = warten; warten = [];
+    l.forEach(ausPaket);
   }
 
   var NICHT = /^(INPUT|TEXTAREA|SELECT|OPTION|SCRIPT|STYLE|NOSCRIPT|TITLE|CANVAS|IFRAME|TEMPLATE)$/;
@@ -147,5 +179,5 @@ var Emoji = (function(){
   }
   if (document.body) beobachten(); else document.addEventListener('DOMContentLoaded', beobachten);
 
-  return { ersetzen:ersetzen, einbetten:einbetten, html:html, datei:datei, ordner:ORDNER };
+  return { ersetzen:ersetzen, einbetten:einbetten, html:html, datei:datei, ordner:ORDNER, paket:paketDa };
 })();
