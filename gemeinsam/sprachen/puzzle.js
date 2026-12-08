@@ -40,6 +40,7 @@ Labor.woerter('puzzle', {
   'Nochmals': ['Again', 'Encore', 'Ancora'],
   'QR-Codes zum Puzzle gibt es auf der Website des Rätsellabors (das Puzzle wird dort gespeichert).': ['QR codes for the jigsaw are available on the Rätsellabor website (the jigsaw is stored there).', 'Les codes QR vers le puzzle sont disponibles sur le site de Rätsellabor (le puzzle y est enregistré).', 'I codici QR per il puzzle sono disponibili sul sito del Rätsellabor (il puzzle viene salvato lì).'],
   'Bild oder Schwierigkeit geändert – erstelle den QR-Code neu, damit er zu diesem Puzzle führt.': ['Picture or difficulty changed – create the QR code again so that it leads to this jigsaw.', 'Image ou difficulté modifiée – recréez le code QR pour qu’il mène à ce puzzle.', 'Immagine o difficoltà modificata – crea di nuovo il codice QR, così porterà a questo puzzle.'],
+  'Bild oder Schwierigkeit geändert – erstelle zuerst den QR-Code neu.': ['Picture or difficulty changed – create the QR code again first.', 'Image ou difficulté modifiée – recréez d’abord le code QR.', 'Immagine o difficoltà modificata – crea prima di nuovo il codice QR.'],
   'Wähle zuerst ein Bild aus.': ['Choose a picture first.', 'Choisissez d’abord une image.', 'Scegli prima un’immagine.'],
   'Das Puzzle wird gespeichert …': ['Saving the jigsaw …', 'Enregistrement du puzzle …', 'Salvataggio del puzzle …'],
   'Gerade wurden sehr viele Puzzles gespeichert. Versuch es in einer Stunde nochmals.': ['A lot of jigsaws have just been saved. Try again in an hour.', 'Beaucoup de puzzles viennent d’être enregistrés. Réessayez dans une heure.', 'Sono appena stati salvati moltissimi puzzle. Riprova tra un’ora.'],
@@ -55,5 +56,8 @@ Labor.woerter('puzzle', {
   'Schwalbenschwanz': ['Dovetail', 'Queue d’aronde', 'A coda di rondine'],
   'Spitz': ['Pointed', 'Pointu', 'Appuntita'],
   'Welle': ['Wave', 'Vague', 'Onda'],
-  'Ohne Nasen': ['No tabs', 'Sans tenons', 'Senza linguette']
+  'Ohne Nasen': ['No tabs', 'Sans tenons', 'Senza linguette'],
+  'Wähle zuerst, wie lange das Puzzle gespeichert bleiben soll.': ['First choose how long the jigsaw should stay saved.', 'Choisissez d’abord combien de temps le puzzle doit rester enregistré.', 'Scegli prima per quanto tempo deve restare salvato il puzzle.'],
+  'Aufbewahrung geändert – erstelle den QR-Code neu, damit sie gilt.': ['Storage time changed – create the QR code again so that it applies.', 'Durée d’enregistrement modifiée – recréez le code QR pour qu’elle s’applique.', 'Durata di salvataggio modificata – crea di nuovo il codice QR perché valga.'],
+  'Das Bild ist zu klein. Wähle ein grösseres Bild.': ['The picture is too small. Choose a larger picture.', 'L’image est trop petite. Choisissez une image plus grande.', 'L’immagine è troppo piccola. Scegli un’immagine più grande.']
 });

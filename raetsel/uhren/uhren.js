@@ -422,7 +422,7 @@ function starte(bereich){
   }
   function fehltNoch(){
     if (!st.code) return tx('eine Zahl (Ziffern antippen)');
-    if (!st.opt.art) return tx('die Zeitangabe (3:00, 15:00, in Worten, Englisch oder Französisch)');
+    if (!st.opt.art) return tx('die Zeitangabe ({a})', { a:ARTEN.map(function(x){ return x[1]; }).join(', ') });   // alle Arten, in der Reihenfolge der Knöpfe
     return '';
   }
   var PLAN = null, digitalTitel = $('#urDigital').title;

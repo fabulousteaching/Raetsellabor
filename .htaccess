@@ -16,3 +16,21 @@
   ExpiresByType application/javascript "access plus 0 seconds"
   ExpiresByType text/javascript "access plus 0 seconds"
 </IfModule>
+
+# Grundschutz: keine Ordnerlisten (z. B. /D/ oder /gemeinsam/), keine Dateien mit Punkt am Anfang (etwa die
+# Statusdatei .ftp-deploy-sync-state.json vom Hochladen, die alle Dateinamen auflistet; .well-known bleibt erreichbar,
+# weil dort Ordner und nicht Dateien mit Punkt beginnen), dazu Sicherheits-Header für alle Antworten.
+Options -Indexes
+<FilesMatch "^\.">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>

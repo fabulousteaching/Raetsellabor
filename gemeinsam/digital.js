@@ -4,7 +4,8 @@
    gemeinsam/digital-spiel.js). Dort lösen die Kinder das Rätsel am Tablet oder Handy.
 
    Digital.knopfHtml(id)                 → Knopf für die Werkzeugleiste
-   Digital.knopf(knopf, auftrag, fehler) → Klick: auftrag() liefert
+   Digital.knopf(knopf, auftrag, fehler) → Klick: Fenster mit der Frage, wie lange das Rätsel gespeichert bleibt (7 Tage,
+     30 Tage, 1 Jahr, dauerhaft; ohne Vorauswahl), dann speichern und Link mit QR-Code zeigen. auftrag() liefert
      { blatt, art (Generator), titel, anleitung, weg:[Selektoren nicht ins Bild], messen:function(kopie, rechteck) → Teile
        der Aufgabe (felder, ausmalen, markieren, weg …), antworten:[{ frage, loesung, art:'text'|'zahl' }], stift (Zeichnen),
        rotfolie, erfolg (Text nach dem Lösen), werkzeug (womit die Seite startet: 'stift', 'tippen', 'markieren', 'malen', 'weg') }
@@ -51,7 +52,7 @@ var Digital = (function(){
     return fenster;
   }
   function kopf(){ return '<h2 id="dgTitel">' + esc(tx('Digital lösen')) + '</h2>'; }
-  function ergebnis(id, art){
+  function ergebnis(id, art, ablauf, dauer){
     var f = zeigen(kopf() +
       '<p>' + esc(tx('Mit diesem QR-Code oder Link öffnen die Kinder das Rätsel am Tablet oder Handy und lösen es dort – mit «Geschafft!» am Schluss.')) + '</p>' +
       '<div class="dg-qr">' + qrSvg(url(id), 220) + '</div>' +
@@ -59,7 +60,7 @@ var Digital = (function(){
       '<div class="dg-knoepfe"><button type="button" class="btn klein" data-kopieren>' + esc(tx('Link kopieren')) + '</button>' +
         '<button type="button" class="btn klein" data-png>' + esc(tx('QR als Bild')) + '</button>' +
         '<a class="btn klein primary" href="' + esc(url(id)) + '" target="_blank" rel="noopener">' + esc(tx('Öffnen')) + '</a></div>' +
-      '<p class="hinweis">' + esc(tx('Änderst du das Rätsel, erstelle den Link neu – dieser führt immer zu genau diesem Rätsel.')) + '</p>');
+      '<p class="hinweis">' + esc(Labor.ablaufText(ablauf, dauer)) + ' ' + esc(tx('Änderst du das Rätsel, erstelle den Link neu – dieser führt immer zu genau diesem Rätsel.')) + '</p>');
     f.querySelector('[data-kopieren]').addEventListener('click', function(){
       var k = this, t = location.protocol + '//' + linkText(id);
       (navigator.clipboard && window.isSecureContext ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ k.textContent = tx('✓ Kopiert'); setTimeout(function(){ k.textContent = tx('Link kopieren'); }, 1500); },
@@ -110,23 +111,43 @@ var Digital = (function(){
     [0.9, 0.8, 0.7].some(function(q){ jpg = cv.toDataURL('image/jpeg', q); return jpg.length < 3600000; });
     return jpg;
   }
+  /* Zuerst fragen, wie lange gespeichert wird; los(dauer) speichert */
+  function fragen(los){
+    var f = zeigen(kopf() +
+      '<p>' + esc(tx('Das Rätsel wird auf dem Server gespeichert. Mit dem Link und QR-Code öffnen es die Kinder am Tablet oder Handy.')) + '</p>' +
+      Labor.dauerHtml('dgDauer', 'raetsel') +
+      '<p class="dg-meldung" aria-live="polite"></p>' +
+      '<div class="dg-knoepfe"><button type="button" class="btn primary" data-los>' + esc(tx('Link und QR-Code erstellen')) + '</button></div>');
+    Labor.dauerBinden(f, 'dgDauer', function(){ f.querySelector('.dg-meldung').textContent = ''; });
+    var k = f.querySelector('[data-los]');
+    k.addEventListener('click', function(){
+      if (k.disabled) return;
+      var d = Labor.dauerWert(f, 'dgDauer');
+      if (d === null){ f.querySelector('.dg-meldung').textContent = tx('Wähle zuerst, wie lange das Rätsel gespeichert bleiben soll.'); return; }
+      k.disabled = true; k.innerHTML = '<span class="lade" aria-hidden="true"></span>' + esc(tx('Wird gespeichert …'));
+      los(d);
+    });
+  }
   function knopf(el, auftrag, fehler){
     if (!el) return;
     serverBereit().then(function(ok){ if (!ok) el.hidden = true; });
     el.addEventListener('click', function(){
       if (el.disabled) return;
       var a = auftrag(); if (!a || !a.blatt) return;
+      fragen(function(dauer){ speichern(a, dauer); });
+    });
+    function speichern(a, dauer){
       var text = el.innerHTML; el.disabled = true; el.textContent = tx('Wird gespeichert …');
       function fertig(){ el.disabled = false; el.innerHTML = text; }
       Labor.blattErfassen(a.blatt, { weg:a.weg, messen:a.messen }).then(function(e){
         var aufgabe = Object.assign({}, e.daten || {});
         ['antworten', 'erfolg', 'stift', 'rotfolie', 'werkzeug'].forEach(function(k){ if (a[k] !== undefined) aufgabe[k] = a[k]; });
         var z = zurechtmachen(e.cv, aufgabe);
-        var daten = { art:a.art, sprache:Labor.sprache, titel:a.titel || '', anleitung:a.anleitung || '', aufgabe:z.aufgabe, bild:bildDaten(z.cv) };
+        var daten = { art:a.art, sprache:Labor.sprache, titel:a.titel || '', anleitung:a.anleitung || '', aufgabe:z.aufgabe, bild:bildDaten(z.cv), dauer:dauer };
         return fetch(SERVER, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(daten) }).then(function(r){
-          return r.json().catch(function(){ return {}; }).then(function(j){ if (!r.ok || !j.id) throw { code:j.fehler || 'server' }; return j.id; });
+          return r.json().catch(function(){ return {}; }).then(function(j){ if (!r.ok || !j.id) throw { code:j.fehler || 'server' }; return j; });
         });
-      }).then(function(id){ fertig(); ergebnis(id, a.art); }, function(e){
+      }).then(function(j){ fertig(); ergebnis(j.id, a.art, j.ablauf, dauer); }, function(e){
         fertig();
         var c = e && e.code;
         if (!c && window.console) console.error(e);   // Antwort des Servers (c) ist kein Programmfehler
@@ -134,9 +155,9 @@ var Digital = (function(){
           : c === 'zuGross' ? tx('Das Rätsel ist zu gross zum Speichern.')
           : c ? tx('Das Rätsel konnte nicht gespeichert werden.') + ' (' + c + ')'
           : tx('Das Rätsel konnte nicht gespeichert werden. Prüfe die Internetverbindung und versuch es nochmals.');
-        if (fehler) fehler(t); else zeigen(kopf() + '<p>' + esc(t) + '</p>');
+        if (fenster && fenster.open) zeigen(kopf() + '<p>' + esc(t) + '</p>'); else if (fehler) fehler(t); else zeigen(kopf() + '<p>' + esc(t) + '</p>');
       });
-    });
+    }
   }
   return { knopfHtml:knopfHtml, knopf:knopf, url:url, qrSvg:qrSvg };
 })();

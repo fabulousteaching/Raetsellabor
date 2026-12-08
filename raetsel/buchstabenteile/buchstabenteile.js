@@ -10,9 +10,11 @@ var tx = Labor.uebersetzer('buchstabenteile');
 var Kern = (function(){
   function zufall(seed){ var a = seed >>> 0; return function(){ a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   /* Satz → Zeichen (Abstände zu einem Leerzeichen zusammengefasst); gross: alles in Grossbuchstaben (ß wird SS) */
+  // Zeichen so, wie man sie sieht: Emoji-Folgen wie ❤️, 👍🏽 oder 👨‍👩‍👧 bleiben ein Zeichen
+  function graphemeVon(t){ try { if (typeof Intl !== 'undefined' && Intl.Segmenter) return Array.from(new Intl.Segmenter().segment(t), function(s){ return s.segment; }); } catch(e){} return String(t).match(/\p{RI}\p{RI}|\P{M}\p{M}*(?:[\u{1F3FB}-\u{1F3FF}]|\u200D\P{M}\p{M}*)*/gu) || []; }
   function zeichen(text, gross){
     var t = String(text || '').normalize('NFC').replace(/\s+/g, ' ').trim();
-    return Array.from(gross ? t.toLocaleUpperCase('de-CH') : t);
+    return graphemeVon(gross ? t.toLocaleUpperCase('de-CH') : t);
   }
   /* In Teile zu je k Zeichen schneiden; das letzte Teil wird mit null aufgefüllt (leere Kästchen, kein Abstand) */
   function teile(z, k){

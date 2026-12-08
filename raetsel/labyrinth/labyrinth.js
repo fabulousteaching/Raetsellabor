@@ -317,10 +317,10 @@ function starteFigur(bereich){
   var $ = function(s){ return bereich.querySelector(s); }, esc = Labor.esc, aus = false, NS = 'http://www.w3.org/2000/svg';
   var TAB = 'labyrinth-eingaben', OPT = 'labyrinth-einstellungen';
   var STANDARD = { form:'rechteck', stufe:'mittel', paar:'pfeile', linie:'1.4', farbe:'#1C1714', toenen:true, mitLoesung:true, titelAn:true, anleitungAn:true };
-  var st = { titel:'', seed:1, start:'', ziel:'', opt:Object.assign({}, STANDARD) };
+  var st = { titel:'', seed:Math.floor(Math.random() * 1e9) + 1, start:'', ziel:'', opt:Object.assign({}, STANDARD) };
   try { var o = JSON.parse(localStorage.getItem(OPT)); if (o) Object.assign(st.opt, o); } catch(x){}
   if (!FORMEN[st.opt.form]) st.opt.form = 'rechteck';   // die frühere Wortform gibt es nicht mehr
-  try { var e = JSON.parse(sessionStorage.getItem(TAB)); if (e){ st.titel = String(e.titel || ''); st.seed = +e.seed || 1; st.start = String(e.start || ''); st.ziel = String(e.ziel || ''); } } catch(x){}
+  try { var e = JSON.parse(sessionStorage.getItem(TAB)); if (e){ st.titel = String(e.titel || ''); st.seed = +e.seed || st.seed; st.start = String(e.start || ''); st.ziel = String(e.ziel || ''); } } catch(x){}
   var timer = 0;
   function speichernJetzt(){ clearTimeout(timer); timer = 0;
     try { sessionStorage.setItem(TAB, JSON.stringify({ titel:st.titel, seed:st.seed, start:st.start, ziel:st.ziel })); } catch(x){}
@@ -486,8 +486,8 @@ function starteFigur(bereich){
     pfad.setAttribute('d', weg.length > 1 ? linie(weg) : '');
     var z = aktuell.lab.ziel, fertig = weg[weg.length - 1][0] === z[0] && weg[weg.length - 1][1] === z[1], p = $('#lbFortschritt');
     $('#lbBlatt').classList.toggle('geschafft', fertig);
-    if (p){ p.className = 'lb-fortschritt nur-bildschirm' + (fertig ? tx(' fertig') : '');
-      p.textContent = fertig ? tx('🎉 Geschafft! ') + (aktuell.paar[3] ? aktuell.paar[1] + tx(' hat ') + aktuell.paar[2] + tx(' gefunden.') : tx('Du hast das Ziel gefunden.')) : weg.length > 1 ? tx('Weiter so! Zurückziehen löscht den Weg wieder.') : tx('Starte bei ') + aktuell.paar[1] + tx(' und ziehe durch die Gänge.'); }
+    if (p){ p.className = 'lb-fortschritt nur-bildschirm' + (fertig ? ' fertig' : '');
+      p.textContent = fertig ? tx('🎉 Geschafft! ') + (aktuell.paar[3] ? tx('{a} hat {b} gefunden.', { a:aktuell.paar[1], b:aktuell.paar[2] }) : tx('Du hast das Ziel gefunden.')) : weg.length > 1 ? tx('Weiter so! Zurückziehen löscht den Weg wieder.') : tx('Starte bei ') + aktuell.paar[1] + tx(' und ziehe durch die Gänge.'); }
   }
 
   /* ---------- Werkzeuge ---------- */
@@ -507,7 +507,7 @@ function starteFigur(bereich){
     var auftrag = p[3] ? tx('Hilf ') + p[3] + ' ' + p[1] + ' ' + p[4] + ' ' + p[2] + '!' : tx('Finde den Weg vom Start ') + p[1] + tx(' zum Ziel ') + p[2] + '!';
     return { blatt:$('#lbBlatt'), art:'labyrinth', titel:st.titel.trim() || tx('Finde den Weg!'), weg:['.lb-weg', '.lb-loesung', '.nur-bildschirm'],
       anleitung:st.opt.anleitungAn ? '' : auftrag + ' ' + tx('Zeichne den Weg durch das Labyrinth, ohne eine Wand zu überqueren.'),
-      erfolg:p[3] ? (p[1] + tx(' hat ') + p[2] + tx(' gefunden.')).replace(/\s+\.$/, '.') : tx('Du hast das Ziel gefunden.'),
+      erfolg:p[3] ? tx('{a} hat {b} gefunden.', { a:p[1], b:p[2] }) : tx('Du hast das Ziel gefunden.'),
       messen:function(kopie, rechteck){ return { weg:digitalWeg(kopie.querySelector('svg.lb-svg'), rechteck, lab) }; } };
   }, function(t){ meldung('fehler', '<p>' + Labor.esc(t) + '</p>'); });
   var speicherOrt = null;

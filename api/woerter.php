@@ -9,14 +9,14 @@
                               → { woerter:[{ wort, art }, …], anbieter }  oder  { fehler } mit passendem HTTP-Status
    Wichtig im Auftrag an die KI: Wörter, die Kinder von 8 bis 14 Jahren kennen und verstehen.
 
-   Schutz: nur Anfragen von dieser Website; höchstens PRO_STUNDE Anfragen pro Stunde und Netz (eine Schule teilt sich
-   oft eine Adresse) und PRO_TAG insgesamt; gleiche Fragen kommen aus dem Zwischenspeicher und zählen nicht.
+   Schutz: nur Anfragen von dieser Website; Anzahl begrenzt pro Stunde und Netz (eine Schule teilt sich oft eine
+   Adresse), pro Tag und Netz und pro Tag insgesamt (GRENZEN, siehe schutz.php); gleiche Fragen kommen aus dem
+   Zwischenspeicher und zählen nicht.
    Gespeichert werden nur Zähler (die IP-Adresse nur verschlüsselt im Dateinamen) und Wortlisten, im Ordner daten/. */
 declare(strict_types=1);
 ini_set('display_errors', '0');   // PHP-Hinweise nie auf der Seite zeigen (stehen weiter im Fehlerprotokoll des Servers)
 
-const PRO_STUNDE = 60;
-const PRO_TAG = 1000;
+const GRENZEN = ['stunde' => 60, 'netzTag' => 300, 'tag' => 800, 'hart' => 1000, 'wenige' => 15];   // siehe schutz.php: höchstens «hart» Anfragen pro Tag an die KI
 const SPEICHER_TAGE = 30;
 
 header('Content-Type: application/json; charset=utf-8');
@@ -28,6 +28,7 @@ function antwort(int $status, array $daten): void {
   echo json_encode($daten, JSON_UNESCAPED_UNICODE);
   exit;
 }
+require __DIR__ . '/schutz.php';
 function kuerzen(string $s, int $n): string { return preg_match('/^.{0,' . $n . '}/us', $s, $m) ? $m[0] : ''; }
 function laenge(string $s): int { return (int)preg_match_all('/./us', $s); }
 
@@ -47,12 +48,7 @@ if ($methode !== 'POST') antwort(405, ['fehler' => 'methode']);
 if ($schluessel === '') antwort(503, ['fehler' => 'nichtEingerichtet']);
 
 /* ---------- Nur Anfragen von dieser Website ---------- */
-$host = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
-$herkunft = (string)($_SERVER['HTTP_ORIGIN'] ?? ($_SERVER['HTTP_REFERER'] ?? ''));
-$hh = parse_url($herkunft, PHP_URL_HOST);
-$hp = parse_url($herkunft, PHP_URL_PORT);
-$herkunftHost = strtolower((string)$hh) . ($hp ? ':' . $hp : '');
-if ($host === '' || $herkunftHost !== $host) antwort(403, ['fehler' => 'herkunft']);
+herkunftPruefen();
 
 /* ---------- Eingabe ---------- */
 $e = json_decode((string)file_get_contents('php://input', false, null, 0, 20000), true);
@@ -108,20 +104,7 @@ if (!$schon && is_file($speicher) && time() - (int)filemtime($speicher) < SPEICH
 }
 
 /* ---------- Anzahl begrenzen ---------- */
-function zaehlen(string $datei, int $grenze): bool {
-  $f = @fopen($datei, 'c+');
-  if (!$f) return true;   // ohne Ablage nicht blockieren
-  flock($f, LOCK_EX);
-  $n = (int)stream_get_contents($f);
-  $ok = $n < $grenze;
-  if ($ok) { ftruncate($f, 0); rewind($f); fwrite($f, (string)($n + 1)); fflush($f); }
-  flock($f, LOCK_UN);
-  fclose($f);
-  return $ok;
-}
-$ip = (string)($_SERVER['REMOTE_ADDR'] ?? '');
-if (!zaehlen($ordner . '/netz-' . sha1(hash('sha256', $schluessel) . '|' . $ip . '|' . date('YmdH')) . '.txt', PRO_STUNDE)
-    || !zaehlen($ordner . '/tag-' . date('Ymd') . '.txt', PRO_TAG)) antwort(429, ['fehler' => 'zuViele']);
+if (!grenzen('woerter', GRENZEN)) antwort(429, ['fehler' => 'zuViele']);
 
 /* ---------- KI fragen ---------- */
 $je = (int)round(30 / count($arten));

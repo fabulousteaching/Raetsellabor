@@ -51,8 +51,18 @@ Labor.woerter('faltraetsel', {
   'Wähle, wie schwierig die Faltanleitung sein soll.': ['Choose how difficult the folding instructions should be.', 'Choisis la difficulté des instructions de pliage.', 'Scegli quanto devono essere difficili le istruzioni di piegatura.'],
   'Für diese Botschaft finde ich keine passende Faltung. Versuche «Andere Faltung», eine andere Schwierigkeit oder eine kürzere Botschaft.':
     ['I can’t find a suitable folding for this message. Try “Different folding”, another level or a shorter message.', 'Je ne trouve pas de pliage adapté à ce message. Essaie « Autre pliage », un autre niveau ou un message plus court.', 'Per questo messaggio non trovo una piegatura adatta. Prova «Altra piegatura», un’altra difficoltà o un messaggio più corto.'],
-  'Bei dieser Länge und Schwierigkeit stehen einige Teile der Botschaft auch auf dem flachen Blatt nebeneinander. Mit einer schwierigeren Faltung oder «Andere Faltung» wird es besser.':
-    ['With this length and level, some parts of the message are also next to each other on the flat sheet. A harder folding or “Different folding” makes it better.', 'Avec cette longueur et ce niveau, certaines parties du message se trouvent aussi côte à côte sur la feuille à plat. Un pliage plus difficile ou « Autre pliage » améliore cela.', 'Con questa lunghezza e difficoltà, alcune parti del messaggio stanno vicine anche sul foglio aperto. Con una piegatura più difficile o «Altra piegatura» va meglio.'],
+  'Bei dieser Länge und Schwierigkeit stehen einige Teile der Botschaft auch auf dem flachen Blatt nebeneinander.':
+    ['With this length and level, some parts of the message are also next to each other on the flat sheet.', 'Avec cette longueur et ce niveau, certaines parties du message se trouvent aussi côte à côte sur la feuille à plat.', 'Con questa lunghezza e difficoltà, alcune parti del messaggio stanno vicine anche sul foglio aperto.'],
+  'Bei dieser Länge und Schwierigkeit passen auf dem flachen Blatt noch einige Stücke zusammen.':
+    ['With this length and level, some pieces still fit together on the flat sheet.', 'Avec cette longueur et ce niveau, certains morceaux s’assemblent encore sur la feuille à plat.', 'Con questa lunghezza e difficoltà, alcuni pezzi combaciano già sul foglio aperto.'],
+  'Mit einer schwierigeren Faltung, beiden Seiten oder «Andere Faltung» wird es besser.':
+    ['A harder folding, both sides or “Different folding” makes it better.', 'Un pliage plus difficile, les deux faces ou « Autre pliage » améliorent cela.', 'Con una piegatura più difficile, entrambe le facciate o «Altra piegatura» va meglio.'],
+  'Mit einer schwierigeren Faltung oder «Andere Faltung» wird es besser.':
+    ['A harder folding or “Different folding” makes it better.', 'Un pliage plus difficile ou « Autre pliage » améliore cela.', 'Con una piegatura più difficile o «Altra piegatura» va meglio.'],
+  'Mit beiden Seiten oder «Andere Faltung» wird es besser.':
+    ['Both sides or “Different folding” makes it better.', 'Les deux faces ou « Autre pliage » améliorent cela.', 'Con entrambe le facciate o «Altra piegatura» va meglio.'],
+  'Mit «Andere Faltung» wird es besser.':
+    ['“Different folding” makes it better.', '« Autre pliage » améliore cela.', 'Con «Altra piegatura» va meglio.'],
   'Drucken:': ['Printing:', 'Impression :', 'Stampa:'],
   'Seite 1 und 2 beidseitig in Originalgrösse (100 %), an der langen Kante wenden – dann liegen Vorder- und Rückseite genau übereinander.':
     ['pages 1 and 2 double-sided at actual size (100 %), flip on long edge – then front and back line up exactly.', 'pages 1 et 2 recto verso en taille réelle (100 %), retourner sur le bord long – le recto et le verso se superposent alors exactement.', 'pagine 1 e 2 fronte-retro in dimensioni reali (100 %), capovolgi sul lato lungo – così fronte e retro combaciano esattamente.'],
@@ -109,8 +119,6 @@ Labor.woerter('faltraetsel', {
   'In Feldern bis 60 Buchstaben oder Ziffern, zerschnitten bis 80 Zeichen.': ['In squares up to 60 letters or digits, cut apart up to 80 characters.', 'Dans les cases jusqu’à 60 lettres ou chiffres, découpé jusqu’à 80 signes.', 'Nelle caselle fino a 60 lettere o cifre, spezzettato fino a 80 caratteri.'],
   'Höchstens {m} Zeichen – es werden die ersten {m} verwendet.': ['At most {m} characters – the first {m} are used.', '{m} signes au maximum – les {m} premiers sont utilisés.', 'Al massimo {m} caratteri – vengono usati i primi {m}.'],
   'Wähle, wie die Botschaft auf dem Blatt steht: in Feldern oder zerschnitten.': ['Choose how the message appears on the sheet: in squares or cut apart.', 'Choisis comment le message figure sur la feuille : dans les cases ou découpé.', 'Scegli come appare il messaggio sul foglio: nelle caselle o spezzettato.'],
-  'Bei dieser Länge und Schwierigkeit passen auf dem flachen Blatt noch einige Stücke zusammen. Mit einer schwierigeren Faltung, beiden Seiten oder «Andere Faltung» wird es besser.':
-    ['With this length and level, some pieces still fit together on the flat sheet. A harder folding, both sides or “Different folding” makes it better.', 'Avec cette longueur et ce niveau, certains morceaux s’assemblent encore sur la feuille à plat. Un pliage plus difficile, les deux faces ou « Autre pliage » améliorent cela.', 'Con questa lunghezza e difficoltà, alcuni pezzi combaciano già sul foglio aperto. Con una piegatura più difficile, entrambe le facciate o «Altra piegatura» va meglio.'],
   'Fertig! Jetzt setzen sich die Stücke zusammen – lies die Botschaft.': ['Done! Now the pieces fit together – read the message.', 'Terminé ! Les morceaux s’assemblent – lis le message.', 'Fatto! Ora i pezzi si uniscono – leggi il messaggio.'],
   // Faltformen: Himmel und Hölle, Stern, Segelboot
   'Faltform': ['Folding shape', 'Forme à plier', 'Forma da piegare'],

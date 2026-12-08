@@ -390,7 +390,7 @@ function starte(bereich){
   function druckVorbereiten(){ document.body.classList.toggle('mit-loesung', !!st.opt.mitLoesung); }
   window.addEventListener('beforeprint', druckVorbereiten);
   function fehler(t){ meldung('fehler', '<p>' + esc(t) + '</p>'); }
-  Labor.pdfKnopf($('#ufPdf'), function(){ return P && { blaetter:[$('#ufBlatt'), !$('#ufBlatt2').parentNode.hidden && $('#ufBlatt2'), st.opt.mitLoesung && $('#ufLoesung')], name:Labor.pdfName('Ueberlappende-Folien', '') }; }, fehler);
+  Labor.pdfKnopf($('#ufPdf'), function(){ return P && { blaetter:[$('#ufBlatt'), !$('#ufBlatt2').parentNode.hidden && $('#ufBlatt2'), st.opt.mitLoesung && $('#ufLoesung')], name:Labor.pdfName('Folienpaare', '') }; }, fehler);
   var speicherOrt = null;
   if (Labor.imArtefakt()){
     $('#ufPdf').hidden = true;
@@ -398,7 +398,7 @@ function starte(bereich){
   }
   $('#ufHerunterladen').addEventListener('click', function(){
     if (!speicherOrt || !P) return;
-    var name = Labor.pdfName('Ueberlappende-Folien', '').replace(/\.pdf$/, '.html');
+    var name = Labor.pdfName('Folienpaare', '').replace(/\.pdf$/, '.html');
     var inhalt = [$('#ufBlatt'), !$('#ufBlatt2').parentNode.hidden && $('#ufBlatt2'), st.opt.mitLoesung && $('#ufLoesung')].filter(Boolean).map(function(b, i){ var k = b.cloneNode(true); k.removeAttribute('id'); k.removeAttribute('aria-hidden'); if (i) k.classList.add('neue-seite'); return k.outerHTML; }).join('');
     speicherOrt.save({ filename:name, data:Labor.blattDatei(tx('Folienpaare'), inhalt, '.uf-loesungsblatt{display:block}') }).catch(function(e){
       if (e && e.code === 'declined') return;

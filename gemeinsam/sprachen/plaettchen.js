@@ -65,5 +65,7 @@ Labor.woerter('plaettchen', {
   'Deutsch – Englisch': ['German – English', 'Allemand – anglais', 'Tedesco – inglese'],
   'Deutsch – Französisch': ['German – French', 'Allemand – français', 'Tedesco – francese'],
   '{fach}: Art der Paare': ['{fach}: type of pairs', '{fach} : type de paires', '{fach}: tipo di coppie'],
-  'bei {fach} die Art der Paare': ['for {fach}, the type of pairs', 'pour {fach}, le type de paires', 'il tipo di coppie per {fach}']
+  'bei {fach} die Art der Paare': ['for {fach}, the type of pairs', 'pour {fach}, le type de paires', 'il tipo di coppie per {fach}'],
+  'zu wenige verschiedene Antworten': ['too few different answers', 'trop peu de réponses différentes', 'troppe poche risposte diverse'],
+  'keine Antworten für die Ablenk-Felder übrig': ['no answers left for the distractor fields', 'plus de réponses pour les cases pièges', 'nessuna risposta rimasta per le caselle trappola']
 });

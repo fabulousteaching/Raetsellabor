@@ -795,7 +795,7 @@ function starte(bereich){
   function fehler(t){ meldung('fehler', '<p>' + esc(t) + '</p>'); }
   // vor dem PDF «Lösung zeigen» ausschalten, damit das Arbeitsblatt ohne Lösung ins PDF kommt
   function ohneLoesung(){ var k = $('#ktZeigeLoesung'); if (k.getAttribute('aria-pressed') === 'true'){ k.setAttribute('aria-pressed', 'false'); zeichnen(); } }
-  Labor.pdfKnopf($('#ktPdf'), function(){ ohneLoesung(); return raetsel && !raetsel.fehlen && { blaetter:[$('#ktBlatt'), st.opt.mitLoesung && $('#ktLoesung')], name:Labor.pdfName('Kettenraetsel', st.titel) }; }, fehler);
+  Labor.pdfKnopf($('#ktPdf'), function(){ ohneLoesung(); return raetsel && !raetsel.fehlen && { blaetter:[$('#ktBlatt'), st.opt.mitLoesung && $('#ktLoesung')], name:Labor.pdfName('Verbinderaetsel', st.titel) }; }, fehler);
   /* Digital lösen: Die Kreise verbinden die Kinder mit dem Stift; den Buchstaben bzw. die Zahl tippen sie ins Feld auf der
      Linie unter dem Rätsel («Buchstabe: ___»). Das Feld steht auf der Linie, mindestens so hoch wie die Zeile. */
   Digital.knopf($('#ktDigital'), function(){
@@ -819,7 +819,7 @@ function starte(bereich){
   $('#ktHerunterladen').addEventListener('click', function(){
     if (!speicherOrt || !raetsel || raetsel.fehlen) return;
     ohneLoesung();
-    var name = Labor.pdfName('Kettenraetsel', st.titel).replace(/\.pdf$/, '.html');
+    var name = Labor.pdfName('Verbinderaetsel', st.titel).replace(/\.pdf$/, '.html');
     var inhalt = [$('#ktBlatt'), st.opt.mitLoesung && $('#ktLoesung')].filter(Boolean).map(function(b, i){ var k = b.cloneNode(true); k.removeAttribute('id'); k.removeAttribute('aria-hidden'); if (i) k.classList.add('neue-seite'); return k.outerHTML; }).join('');
     speicherOrt.save({ filename:name, data:Labor.blattDatei(name.replace(/\.html$/, '').replace(/-/g, ' '), inhalt, '.kt-loesungsblatt{display:block}') }).catch(function(e){
       if (e && e.code === 'declined') return;

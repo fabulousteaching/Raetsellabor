@@ -88,5 +88,6 @@ Labor.woerter('code-schloss', {
   '{n} weitere {c}': ['{n} more {c}', '{n} {c} de plus', 'altre {n} {c}'],
   'es fehlen {l}': ['missing: {l}', 'il manque {l}', 'mancano {l}'],
   'es fehlt {l}': ['missing: {l}', 'il manque {l}', 'manca {l}'],
-  'enthält das Codewort': ['contains the code word', 'contient le mot de code', 'contiene la parola del codice']
+  'enthält das Codewort': ['contains the code word', 'contient le mot de code', 'contiene la parola del codice'],
+  'Der Satz enthält das Codewort «{z}» – im Feld wäre der Code schon zu lesen. Ändere den Satz oder den Code.': ['The sentence contains the code word «{z}» – the code could already be read in the grid. Change the sentence or the code.', 'La phrase contient le mot de code «{z}» – le code se lirait déjà dans la grille. Modifiez la phrase ou le code.', 'La frase contiene la parola in codice «{z}» – il codice si leggerebbe già nella griglia. Cambia la frase o il codice.'],
 });

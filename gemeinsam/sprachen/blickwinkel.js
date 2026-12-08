@@ -25,6 +25,7 @@ Labor.woerter('blickwinkel', {
   'Wähle zuerst oben eine Form.': ['First choose a shape above.', 'Choisissez d’abord une forme ci-dessus.', 'Scegli prima una forma qui sopra.'],
   '+ weitere Nachricht': ['+ another message', '+ autre message', '+ altro messaggio'],
   'Nachricht': ['Message', 'Message', 'Messaggio'],
+  'Nachricht {i} entfernen': ['Remove message {i}', 'Supprimer le message {i}', 'Rimuovi il messaggio {i}'],
   'Farben': ['Colours', 'Couleurs', 'Colori'],
   'Strichdicke': ['Line thickness', 'Épaisseur des traits', 'Spessore delle linee'],
   'fein': ['fine', 'fin', 'sottile'],
@@ -71,12 +72,12 @@ Labor.woerter('blickwinkel', {
   'Aus jeder Richtung steht etwas anderes.': ['Each direction shows something different.', 'Chaque direction montre autre chose.', 'Da ogni direzione si legge qualcosa di diverso.'],
   'Schreibe auf, was du liest.': ['Write down what you read.', 'Écris ce que tu lis.', 'Scrivi quello che leggi.'],
   'Blickwinkel – Lösung': ['Viewing Angle – Solution', 'Angle de vue – Solution', 'Punto di vista – Soluzione'],
-  'von oben': ['from above', 'vu d’en haut', 'dall’alto'],
-  'von unten': ['from below', 'vu d’en bas', 'dal basso'],
-  'von unten rechts': ['from bottom right', 'vu d’en bas à droite', 'dal basso a destra'],
+  'von oben': ['from the top', 'vu d’en haut', 'dall’alto'],
+  'von unten': ['from the bottom', 'vu d’en bas', 'dal basso'],
+  'von unten rechts': ['from the bottom right', 'vu d’en bas à droite', 'dal basso a destra'],
   'von rechts': ['from the right', 'vu de droite', 'da destra'],
-  'von oben rechts': ['from top right', 'vu d’en haut à droite', 'dall’alto a destra'],
-  'von oben links': ['from top left', 'vu d’en haut à gauche', 'dall’alto a sinistra'],
+  'von oben rechts': ['from the top right', 'vu d’en haut à droite', 'dall’alto a destra'],
+  'von oben links': ['from the top left', 'vu d’en haut à gauche', 'dall’alto a sinistra'],
   'von links': ['from the left', 'vu de gauche', 'da sinistra'],
-  'von unten links': ['from bottom left', 'vu d’en bas à gauche', 'dal basso a sinistra']
+  'von unten links': ['from the bottom left', 'vu d’en bas à gauche', 'dal basso a sinistra']
 });

@@ -4,8 +4,9 @@
    …/D/<ID>/ (api/digital-seite.php mit gemeinsam/digital-spiel.js).
 
    GET  digital.php?status=1   → { bereit }
-   POST digital.php            ← { art, sprache, titel, anleitung, aufgabe, bild:'data:image/png;base64,…' (oder jpeg) }
-                               → { id }
+   POST digital.php            ← { art, sprache, titel, anleitung, aufgabe, bild:'data:image/png;base64,…' (oder jpeg),
+                                   dauer: 7 | 30 | 365 Tage oder 0 = dauerhaft (wählt die Lehrperson) }
+                               → { id, ablauf (Unix-Zeit oder null = dauerhaft) }
 
    aufgabe (alle Teile freiwillig; Masse in Bildpunkten des Bilds):
      stift:bool (frei zeichnen), rotfolie:bool (rote Folie zum Ein- und Ausschalten), erfolg:'Text nach dem Lösen'
@@ -16,16 +17,16 @@
      weg:{ x, y, w, h, zeilen, spalten, offen:'hex je Feld (1 oben, 2 rechts, 4 unten, 8 links)', start:[z, s], ziel:[z, s] }
 
    Gespeichert in daten/digital/<ID>.json, das Bild als D/<ID>/bild.png (oder .jpg), mit GD neu gespeichert. Gleicher
-   Inhalt ergibt die gleiche ID. Schutz: nur Anfragen von dieser Website, nur echte Bilder, nur bekannte Angaben in
-   vernünftiger Grösse, höchstens PRO_STUNDE neue Rätsel pro Stunde und Netz und PRO_TAG insgesamt. */
+   Inhalt ergibt die gleiche ID (nochmals gespeichert gilt die längere Aufbewahrung). Nach Ablauf zeigt die Seite «nicht
+   mehr vorhanden», und das Aufräumen in schutz.php löscht Daten, Seite und Bild. Schutz: nur Anfragen von dieser Website,
+   nur echte Bilder, nur bekannte Angaben in vernünftiger Grösse, Anzahl begrenzt (GRENZEN, siehe schutz.php). */
 declare(strict_types=1);
 ini_set('display_errors', '0');   // PHP-Hinweise nie auf der Seite zeigen (stehen weiter im Fehlerprotokoll des Servers)
 
 const MAX_EINGABE = 6000000;   // Bytes der ganzen Anfrage
 const MAX_BILD = 4200000;      // Bytes des Bildes
 const MAX_SEITE = 3200;        // Pixel
-const PRO_STUNDE = 40;
-const PRO_TAG = 400;
+const GRENZEN = ['stunde' => 40, 'netzTag' => 150, 'tag' => 400, 'hart' => 800, 'wenige' => 10];
 const ZEICHEN = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // ohne 0/O und 1/I, damit IDs gut lesbar sind
 
 header('Content-Type: application/json; charset=utf-8');
@@ -33,26 +34,17 @@ header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 
 function antwort(int $status, array $daten): void { http_response_code($status); echo json_encode($daten, JSON_UNESCAPED_UNICODE); exit; }
+require __DIR__ . '/schutz.php';
 
 $ablage = __DIR__ . '/daten/digital';
 $seiten = dirname(__DIR__) . '/D';
-function ordner(string $o): bool {
-  if (!is_dir($o) && !@mkdir($o, 0755, true)) return false;
-  $schutz = __DIR__ . '/daten/.htaccess';   // Ablage von aussen sperren (wie in woerter.php)
-  if (is_dir(__DIR__ . '/daten') && !is_file($schutz))
-    @file_put_contents($schutz, "<IfModule mod_authz_core.c>\n  Require all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\n  Order allow,deny\n  Deny from all\n</IfModule>\n");
-  return is_writable($o);
-}
 
 $methode = (string)($_SERVER['REQUEST_METHOD'] ?? '');
 if ($methode === 'GET') antwort(200, ['bereit' => ordner($ablage) && ordner($seiten)]);
 if ($methode !== 'POST') antwort(405, ['fehler' => 'methode']);
 
-// nur von dieser Website
-$host = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
-$herkunft = (string)($_SERVER['HTTP_ORIGIN'] ?? ($_SERVER['HTTP_REFERER'] ?? ''));
-$hh = parse_url($herkunft, PHP_URL_HOST); $hp = parse_url($herkunft, PHP_URL_PORT);
-if ($host === '' || strtolower((string)$hh) . ($hp ? ':' . $hp : '') !== $host) antwort(403, ['fehler' => 'herkunft']);
+herkunftPruefen();
+aufraeumen();
 
 if ((int)($_SERVER['CONTENT_LENGTH'] ?? 0) > MAX_EINGABE) antwort(413, ['fehler' => 'zuGross']);
 $roh = (string)file_get_contents('php://input', false, null, 0, MAX_EINGABE + 1);
@@ -163,6 +155,7 @@ try {
   $inhalt = ['art' => $art, 'titel' => text($e['titel'] ?? '', 100), 'anleitung' => text($e['anleitung'] ?? '', 1500), 'aufgabe' => aufgabe($e['aufgabe'] ?? null)];
   if (in_array($sprache, ['en', 'fr', 'it'], true)) $inhalt['sprache'] = $sprache;
 } catch (Ungueltig $x) { antwort(400, ['fehler' => 'aufgabe']); }
+try { $ablauf = ablaufVon($e['dauer'] ?? null); } catch (DauerUngueltig $x) { antwort(400, ['fehler' => 'dauer']); }
 if (strlen((string)json_encode($inhalt)) > 400000) antwort(413, ['fehler' => 'zuGross']);
 
 // das Bild: nur ein echtes PNG oder JPEG in vernünftiger Grösse
@@ -187,22 +180,20 @@ for ($k = 0; $k <= 15; $k++) {
   $datei = $ablage . '/' . $id . '.json';
   if (is_file($datei)) {
     $alt = json_decode((string)file_get_contents($datei), true);
-    if (is_array($alt)) { unset($alt['erstellt']); }
-    if (is_array($alt) && json_encode($alt) === json_encode($inhalt)) {
-      if (seite($seiten, $id) && (is_file($seiten . '/' . $id . '/bild.' . $endung) || bildSpeichern($seiten, $id, $roh, $endung))) antwort(200, ['id' => $id]);
+    $vergleich = $alt;
+    if (is_array($vergleich)) unset($vergleich['erstellt'], $vergleich['ablauf']);
+    if (is_array($vergleich) && json_encode($vergleich) === json_encode($inhalt)) {
+      $neu = ablaufMischen($alt['ablauf'] ?? null, $ablauf);   // gleiches Rätsel nochmals: die längere Aufbewahrung gilt
+      if ($neu !== ($alt['ablauf'] ?? null) && !ablageSchreiben($datei, $alt, $neu, false)) antwort(500, ['fehler' => 'speichern']);
+      if (seite($seiten, $id) && (is_file($seiten . '/' . $id . '/bild.' . $endung) || bildSpeichern($seiten, $id, $roh, $endung))) antwort(200, ['id' => $id, 'ablauf' => $neu]);
       antwort(500, ['fehler' => 'speichern']);
     }
     continue;
   }
-  $zaehler = __DIR__ . '/daten';
-  if (!zaehlen($zaehler . '/digital-netz-' . sha1(__FILE__ . '|' . ($_SERVER['REMOTE_ADDR'] ?? '') . '|' . date('YmdH')) . '.txt', PRO_STUNDE)
-      || !zaehlen($zaehler . '/digital-tag-' . date('Ymd') . '.txt', PRO_TAG)) antwort(429, ['fehler' => 'zuViele']);
-  $f = @fopen($datei, 'x');
-  if (!$f) continue;
-  fwrite($f, (string)json_encode($inhalt + ['erstellt' => date('c')], JSON_UNESCAPED_UNICODE));
-  fclose($f);
+  if (!grenzen('digital', GRENZEN)) antwort(429, ['fehler' => 'zuViele']);
+  if (!ablageSchreiben($datei, $inhalt + ['erstellt' => date('c')], $ablauf, true)) continue;
   if (!seite($seiten, $id) || !bildSpeichern($seiten, $id, $roh, $endung)) { @unlink($datei); antwort(500, ['fehler' => 'speichern']); }
-  antwort(200, ['id' => $id]);
+  antwort(200, ['id' => $id, 'ablauf' => $ablauf]);
 }
 antwort(500, ['fehler' => 'speichern']);
 
@@ -225,14 +216,4 @@ function bildSpeichern(string $seiten, string $id, string $roh, string $endung):
     if ($ok && $neu !== '') $roh = $neu;
   }
   return @file_put_contents($seiten . '/' . $id . '/bild.' . $endung, $roh, LOCK_EX) !== false;
-}
-function zaehlen(string $datei, int $grenze): bool {
-  $f = @fopen($datei, 'c+');
-  if (!$f) return true;
-  flock($f, LOCK_EX);
-  $n = (int)stream_get_contents($f);
-  $ok = $n < $grenze;
-  if ($ok) { ftruncate($f, 0); rewind($f); fwrite($f, (string)($n + 1)); fflush($f); }
-  flock($f, LOCK_UN); fclose($f);
-  return $ok;
 }

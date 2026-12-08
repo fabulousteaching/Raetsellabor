@@ -213,5 +213,23 @@ Labor.woerter('labor', {
   'Lösungszahl': ['Solution number', 'Nombre solution', 'Numero soluzione'],
   'Lösungscode': ['Solution code', 'Code solution', 'Codice soluzione'],
   'Noch keine Wörter – übernimm Vorschläge oder füge eigene hinzu.': ['No words yet – take suggestions or add your own.', 'Pas encore de mots – reprenez des propositions ou ajoutez les vôtres.', 'Ancora nessuna parola – prendi i suggerimenti o aggiungine di tue.'],
-  'Loslassen: Liste übernehmen': ['Drop to use the list', 'Relâchez pour reprendre la liste', 'Rilascia per usare l’elenco']
+  'Loslassen: Liste übernehmen': ['Drop to use the list', 'Relâchez pour reprendre la liste', 'Rilascia per usare l’elenco'],
+  // Fehlermeldungen beim PDF und Bild
+  'Die PDF-Bausteine konnten nicht geladen werden': ['The PDF components could not be loaded', 'Les composants PDF n’ont pas pu être chargés', 'Non è stato possibile caricare i componenti PDF'],
+  'Bild leer': ['Image is empty', 'Image vide', 'Immagine vuota'],
+  'Dieser Browser kann keine Bilder kopieren': ['This browser cannot copy images', 'Ce navigateur ne peut pas copier d’images', 'Questo browser non può copiare immagini'],
+  'Wie lange soll das Rätsel gespeichert bleiben?': ['How long should the puzzle stay saved?', 'Combien de temps l’énigme doit-elle rester enregistrée ?', 'Per quanto tempo deve restare salvato l’enigma?'],
+  'Wie lange soll das Puzzle gespeichert bleiben?': ['How long should the jigsaw stay saved?', 'Combien de temps le puzzle doit-il rester enregistré ?', 'Per quanto tempo deve restare salvato il puzzle?'],
+  'Wie lange soll die Botschaft gespeichert bleiben?': ['How long should the message stay saved?', 'Combien de temps le message doit-il rester enregistré ?', 'Per quanto tempo deve restare salvato il messaggio?'],
+  '7 Tage': ['7 days', '7 jours', '7 giorni'],
+  '30 Tage': ['30 days', '30 jours', '30 giorni'],
+  '1 Jahr': ['1 year', '1 an', '1 anno'],
+  'Dauerhaft': ['Permanently', 'Sans limite', 'Senza limite'],
+  'Nach Ablauf wird alles auf dem Server gelöscht, und der Link zeigt «nicht mehr vorhanden».': ['When the time is up, everything is deleted from the server and the link shows “no longer available”.', 'À l’échéance, tout est supprimé du serveur et le lien affiche « plus disponible ».', 'Alla scadenza tutto viene cancellato dal server e il link mostra «non più disponibile».'],
+  'Schon früher dauerhaft gespeichert – das gilt weiterhin.': ['Already saved permanently earlier – that still applies.', 'Déjà enregistré sans limite de durée – cela reste valable.', 'Già salvato senza limite di tempo in precedenza – resta valido.'],
+  'Dauerhaft gespeichert.': ['Saved permanently.', 'Enregistré sans limite de durée.', 'Salvato senza limite di tempo.'],
+  'Gespeichert bis {d}. Danach wird es gelöscht.': ['Saved until {d}. After that it will be deleted.', 'Enregistré jusqu’au {d}. Ensuite, il sera supprimé.', 'Salvato fino al {d}. Poi verrà cancellato.'],
+  'Das Rätsel wird auf dem Server gespeichert. Mit dem Link und QR-Code öffnen es die Kinder am Tablet oder Handy.': ['The puzzle is saved on the server. With the link and QR code, the children open it on a tablet or phone.', 'L’énigme est enregistrée sur le serveur. Avec le lien et le code QR, les enfants l’ouvrent sur une tablette ou un téléphone.', 'L’enigma viene salvato sul server. Con il link e il codice QR i bambini lo aprono sul tablet o sul cellulare.'],
+  'Link und QR-Code erstellen': ['Create link and QR code', 'Créer le lien et le code QR', 'Crea link e codice QR'],
+  'Wähle zuerst, wie lange das Rätsel gespeichert bleiben soll.': ['First choose how long the puzzle should stay saved.', 'Choisissez d’abord combien de temps l’énigme doit rester enregistrée.', 'Scegli prima per quanto tempo deve restare salvato l’enigma.']
 });

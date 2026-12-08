@@ -24,7 +24,7 @@
 .fb-chips input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
 .fb-chips span{display:inline-block;padding:6px 14px;text-align:center;border:1px solid var(--line-2);border-radius:999px;background:#fff;font-size:.88rem;font-weight:600;color:var(--muted);transition:border-color .15s,background .15s,color .15s}
 .fb-chips label:hover span{border-color:var(--accent-line)}
-.fb-chips input:checked + span{background:var(--accent);border-color:var(--accent);color:var(--alk-akzent)}
+.fb-chips input:checked + span{background:var(--accent);border-color:var(--accent);color:var(--auf-akzent)}
 .fb-chips input:focus-visible + span{outline:2px solid var(--accent-2);outline-offset:2px}
 .fb .hinweis:empty{display:none}
 .fb .opt{display:flex;align-items:flex-start;gap:10px;margin:6px 0 0;font-size:.9rem}

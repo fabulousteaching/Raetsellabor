@@ -16,6 +16,7 @@ Labor.woerter('nonogramm', {
   'Höchstens': ['At most', 'Au plus', 'Al massimo'],
   'Zeichen – der Rest fällt weg.': ['characters – the rest is left out.', 'caractères – le reste est omis.', 'caratteri – il resto viene tralasciato.'],
   'Zeichen': ['characters', 'caractères', 'caratteri'],
+  '1 Zeichen': ['1 character', '1 caractère', '1 carattere'],
   ', zwei Zeilen': [', two rows', ', deux lignes', ', due righe'],
   'sehen sich in der Blockschrift ähnlich.': ['look similar in the block letters.', 'se ressemblent en lettres capitales.', 'si somigliano in stampatello.'],
   'Gib links Ziffern oder Buchstaben ein.': ['Enter digits or letters on the left.', 'Saisissez des chiffres ou des lettres à gauche.', 'Inserisci cifre o lettere a sinistra.'],

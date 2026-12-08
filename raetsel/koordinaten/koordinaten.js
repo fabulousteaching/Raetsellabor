@@ -67,16 +67,34 @@ var Kern = (function(){
     else { b.x0 = Math.min(b.x0, -1); b.y0 = Math.min(b.y0, -1); b.x1 = Math.max(b.x1, 1); b.y1 = Math.max(b.y1, 1); }
     return b;
   }
+  /* Verschiebung für alle vier Quadranten: wenn möglich auf beiden Seiten beider Achsen (mit etwas Zufall um die Mitte), und
+     keine Strecke liegt genau auf einer Achse – sie verschwände darin (eine 8 sähe aus wie ein O).
+     → { dx, dy, achse (Strecken auf einer Achse), einseitig (Achsen, bei denen alles auf einer Seite liegt) } */
+  function verschieben(linien, rnd){
+    var pts = [].concat.apply([], linien), xs = pts.map(function(p){ return p[0]; }), ys = pts.map(function(p){ return p[1]; });
+    var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+    // alle d mit lo + d ≤ −1 und hi + d ≥ 1 (beide Seiten); dazu ganz auf einer Seite neben der Achse – nur wenn nötig
+    function moeglich(lo, hi){ var l = []; for (var d = 1 - hi; d <= -lo - 1; d++) l.push({ d:d, s:0 }); return l.concat([{ d:-lo + 1, s:1 }, { d:-hi - 1, s:1 }]); }
+    function aufAchse(dx, dy){
+      var n = 0;
+      linien.forEach(function(l){ for (var i = 0; i + 1 < l.length; i++){ var a = l[i], b = l[i + 1];
+        if (a[1] + dy === 0 && b[1] + dy === 0) n++; if (a[0] + dx === 0 && b[0] + dx === 0) n++; } });
+      return n;
+    }
+    var best = null;
+    moeglich(x0, x1).forEach(function(X){ moeglich(y0, y1).forEach(function(Y){
+      var dx = X.d, dy = Y.d, w = aufAchse(dx, dy) * 100 + (X.s + Y.s) * 30 + Math.abs(dx + (x0 + x1) / 2) * 0.4 + Math.abs(dy + (y0 + y1) / 2) * 0.4 + rnd();
+      if (!best || w < best.w) best = { w:w, dx:dx, dy:dy, achse:aufAchse(dx, dy), einseitig:X.s + Y.s };
+    }); });
+    return best;
+  }
   /* Zeichen zeichnen: o { quad:1|4, gemischt, seed } → { gruppen:[{ zeichen, linien:[[ [x, y] … ] …] }], alle:[{ zeichen, linie }] (gemischte Liste), rahmen } */
   function zeichenPlan(zeichen, o){
-    var rnd = zufall(o.seed), dx, dy, xs = [];
-    zeichen.forEach(function(c, k){ (Z[c] || []).forEach(function(l){ l.forEach(function(q){ xs.push(q[0] + k * SCHRITT); }); }); });
-    var minx = Math.min.apply(null, xs), maxx = Math.max.apply(null, xs);
-    if (o.quad === 4){
-      // um den Ursprung herum (mit etwas Zufall), aber immer auf beiden Seiten beider Achsen
-      dx = -Math.round((minx + maxx) / 2) + ganz(rnd, -1, 1); if (minx + dx >= 0 || maxx + dx <= 0) dx = -Math.round((minx + maxx) / 2);
-      dy = -3 + ganz(rnd, -1, 1);
-    } else { dx = -minx + ganz(rnd, 1, 2); dy = ganz(rnd, 1, 2); }
+    var rnd = zufall(o.seed), dx, dy, xs = [], roh = [];
+    zeichen.forEach(function(c, k){ (Z[c] || []).forEach(function(l){ roh.push(l.map(function(q){ xs.push(q[0] + k * SCHRITT); return [q[0] + k * SCHRITT, q[1]]; })); }); });
+    var minx = Math.min.apply(null, xs);
+    if (o.quad === 4){ var v = verschieben(roh, rnd); dx = v.dx; dy = v.dy; }
+    else { dx = -minx + ganz(rnd, 1, 2); dy = ganz(rnd, 1, 2); }
     var gruppen = zeichen.map(function(c, k){
       var linien = (Z[c] || []).map(function(l){ return l.map(function(q){ return [q[0] + k * SCHRITT + dx, q[1] + dy]; }); });
       if (o.gemischt) linien = mischen(linien.map(function(l){ return rnd() < 0.5 ? l.slice().reverse() : l; }), rnd);
@@ -114,17 +132,19 @@ var Kern = (function(){
       code.forEach(function(r){ var l = ganz(rnd, 1, 3), q = p[p.length - 1]; p.push([q[0] + R[r][0] * l, q[1] + R[r][1] * l]); });
       var xs = p.map(function(q){ return q[0]; }), ys = p.map(function(q){ return q[1]; }), w = Math.max.apply(null, xs) - Math.min.apply(null, xs), h = Math.max.apply(null, ys) - Math.min.apply(null, ys);
       var s = strafe(p) + Math.max(0, w - 14) + Math.max(0, h - 10) + rnd() * 0.3;
+      // 4 Quadranten: ein Weg, der sich auf beide Seiten beider Achsen legen lässt, ohne dass eine Strecke auf einer Achse liegt
+      if (o.quad === 4){ var v = verschieben([p], rnd); s += v.achse * 10 + v.einseitig * 3; }
       if (!best || s < best.s) best = { s:s, p:p, w:w, h:h };
     }
     var minx = Math.min.apply(null, best.p.map(function(q){ return q[0]; })), miny = Math.min.apply(null, best.p.map(function(q){ return q[1]; })), dx, dy;
-    if (o.quad === 4){ dx = -minx - Math.round(best.w / 2) + ganz(rnd, -1, 1); dy = -miny - Math.round(best.h / 2) + ganz(rnd, -1, 1); }
+    if (o.quad === 4){ var v = verschieben([best.p], rnd); dx = v.dx; dy = v.dy; }
     else { dx = -minx + ganz(rnd, 1, 2); dy = -miny + ganz(rnd, 1, 2); }
     var punkte = best.p.map(function(q){ return [q[0] + dx, q[1] + dy]; });
     return { punkte:punkte, rahmen:rahmen(punkte, o.quad) };
   }
   /* Richtung einer Strecke (für die Prüfung) */
   function richtung(a, b){ return b[0] > a[0] ? 'R' : b[0] < a[0] ? 'L' : b[1] > a[1] ? 'U' : 'D'; }
-  return { zufall:zufall, Z:Z, SCHRITT:SCHRITT, zeichenPlan:zeichenPlan, richtungPlan:richtungPlan, richtung:richtung, strafe:strafe };
+  return { zufall:zufall, Z:Z, SCHRITT:SCHRITT, zeichenPlan:zeichenPlan, richtungPlan:richtungPlan, richtung:richtung, strafe:strafe, verschieben:verschieben };
 })();
 /* KERN-ENDE */
 

@@ -242,5 +242,7 @@ Labor.woerter('qr-code', {
   'Die Botschaft im QR-Code:': ['The message in the QR code:', 'Le message du code QR :', 'Il messaggio nel codice QR:'],
   'Der QR-Code öffnet diesen Link:': ['The QR code opens this link:', 'Le code QR ouvre ce lien :', 'Il codice QR apre questo link:'],
   'Der QR-Code verrät:': ['The QR code reveals:', 'Le code QR révèle :', 'Il codice QR svela:'],
-  'Eingaben geändert – «QR-Code erstellen» klicken, um das Blatt zu aktualisieren.': ['Input changed – click «Create QR code» to update the sheet.', 'Saisie modifiée – clique sur « Créer le code QR » pour mettre la fiche à jour.', 'Dati modificati – clicca «Crea il codice QR» per aggiornare la scheda.']
+  'Eingaben geändert – «QR-Code erstellen» klicken, um das Blatt zu aktualisieren.': ['Input changed – click «Create QR code» to update the sheet.', 'Saisie modifiée – clique sur « Créer le code QR » pour mettre la fiche à jour.', 'Dati modificati – clicca «Crea il codice QR» per aggiornare la scheda.'],
+  'Wie lange speichern?': ['How long to save?', 'Combien de temps enregistrer ?', 'Per quanto tempo salvare?'],
+  'Wähle unter der Botschaft, wie lange sie gespeichert bleiben soll.': ['Below the message, choose how long it should stay saved.', 'Sous le message, choisissez combien de temps il doit rester enregistré.', 'Sotto il messaggio, scegli per quanto tempo deve restare salvato.']
 });

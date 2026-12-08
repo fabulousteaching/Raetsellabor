@@ -11,11 +11,13 @@ var Kern = (function(){
   function zufall(seed){ var a = seed >>> 0; return function(){ a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   /* Text → Wörter, jedes eine Liste von Zellen { z:Zeichen, b:(ist ein Buchstabe – nur Buchstaben fallen) }.
      o.gross: alles in Grossbuchstaben (ß wird SS) · o.satzzeichen: Satzzeichen bekommen ein eigenes Feld, sonst weg */
+  // Zeichen so, wie man sie sieht: Emoji-Folgen wie ❤️, 👍🏽 oder 👨‍👩‍👧 bleiben ein Zeichen
+  function graphemeVon(t){ try { if (typeof Intl !== 'undefined' && Intl.Segmenter) return Array.from(new Intl.Segmenter().segment(t), function(s){ return s.segment; }); } catch(e){} return String(t).match(/\p{RI}\p{RI}|\P{M}\p{M}*(?:[\u{1F3FB}-\u{1F3FF}]|\u200D\P{M}\p{M}*)*/gu) || []; }
   function woerter(text, o){
     var t = String(text || '').normalize('NFC');
     if (o.gross) t = t.toLocaleUpperCase('de-CH');
     return t.split(/\s+/).map(function(w){
-      return Array.from(w).filter(function(c){ return o.satzzeichen || /[\p{L}\p{N}]/u.test(c); })
+      return graphemeVon(w).filter(function(c){ return o.satzzeichen || /[\p{L}\p{N}]/u.test(c); })
         .map(function(c){ return { z:c, b:/\p{L}/u.test(c) }; });
     }).filter(function(w){ return w.length; });
   }
@@ -278,7 +280,7 @@ function starte(bereich){
   function druckVorbereiten(){ document.body.classList.toggle('mit-loesung', !!st.opt.mitLoesung); }
   window.addEventListener('beforeprint', druckVorbereiten);
   function fehler(t){ meldung('fehler', '<p>' + esc(t) + '</p>'); }
-  function dateiname(){ var w = st.satz.trim().split(/\s+/).slice(0, 3).join(' '); return Labor.pdfName('Fallende-Buchstaben', w); }
+  function dateiname(){ return Labor.pdfName('Gefallene-Buchstaben', ''); }   // ohne Satz: der ist die Lösung
   Labor.pdfKnopf($('#fbPdf'), function(){ return F && { blaetter:blaetter(), name:dateiname() }; }, fehler);
   /* Digital lösen: jedes leere Feld im Raster (dort fehlt ein gefallener Buchstabe) wird ein Eingabefeld. Das Raster ist
      ein SVG im Massstab 1:1 (viewBox mit 2 px Rand): Feldgrösse = (Breite − 4) / Spalten. «ß» als Lösung «SS» (gilt dort

@@ -24,7 +24,7 @@
 .bt-chips input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
 .bt-chips span{display:inline-block;padding:6px 14px;text-align:center;border:1px solid var(--line-2);border-radius:999px;background:#fff;font-size:.88rem;font-weight:600;color:var(--muted);transition:border-color .15s,background .15s,color .15s}
 .bt-chips label:hover span{border-color:var(--accent-line)}
-.bt-chips input:checked + span{background:var(--accent);border-color:var(--accent);color:var(--alk-akzent)}
+.bt-chips input:checked + span{background:var(--accent);border-color:var(--accent);color:var(--auf-akzent)}
 .bt-chips input:focus-visible + span{outline:2px solid var(--accent-2);outline-offset:2px}
 .bt .hinweis:empty{display:none}
 .bt .opt{display:flex;align-items:flex-start;gap:10px;margin:6px 0 0;font-size:.9rem}

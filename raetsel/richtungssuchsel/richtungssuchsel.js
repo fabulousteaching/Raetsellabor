@@ -342,9 +342,10 @@ function starte(bereich){
     var code = '<b class="rs-codetext">' + st.code.map(function(c){ return Kern.PFEIL[c]; }).join(' ') + '</b>';
     meldung(r.doppelt ? 'warnung' : 'erfolg', '<p><b>' + tx('Fertig!') + '</b> ' +
       (r.gerade ? tx(r.R === 1 ? 'Feld mit {s} × {z} Buchstaben. Die Schlange besteht aus 1 Satz.' : 'Feld mit {s} × {z} Buchstaben. Die Schlange besteht aus {r} Sätzen.', { s:r.spalten, z:r.zeilen, r:r.R })
-        : tx(r.woerter.length === 1 ? 'Feld mit {s} × {z} Buchstaben. Die Schlange enthält den Satz {r}-mal und hat 1 gerades Stück.' : 'Feld mit {s} × {z} Buchstaben. Die Schlange enthält den Satz {r}-mal und hat {g} gerade Stücke.', { s:r.spalten, z:r.zeilen, r:r.R, g:r.woerter.length })) +
+        : tx('Feld mit {s} × {z} Buchstaben.', { s:r.spalten, z:r.zeilen }) + ' ' + tx(r.R === 1 ? 'Die Schlange enthält den Satz einmal' : 'Die Schlange enthält den Satz {r}-mal', { r:r.R }) +
+          tx(r.woerter.length === 1 ? ' und hat 1 gerades Stück.' : ' und hat {g} gerade Stücke.', { g:r.woerter.length })) +
       ' ' + tx('Code: {c}. Die geraden Stücke lassen sich direkt im Feld markieren.', { c:code }) + '</p>' +
-      (r.doppelt ? '<p>' + tx('Achtung: Der Satz steht noch {n}-mal zufällig im Feld. «Neu mischen» hilft.', { n:r.doppelt }) + '</p>' : ''));
+      (r.doppelt ? '<p>' + tx(r.doppelt === 1 ? 'Achtung: Der Satz steht noch einmal zufällig im Feld. «Neu mischen» hilft.' : 'Achtung: Der Satz steht noch {n}-mal zufällig im Feld. «Neu mischen» hilft.', { n:r.doppelt }) + '</p>' : ''));
   }
 
   /* ---------- Anzeige ---------- */

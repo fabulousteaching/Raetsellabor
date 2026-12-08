@@ -570,6 +570,8 @@ function starte(bereich){
         }).join(', ') + '. ' + (Kern.satzVorschlag(z, o.n, Kern.zufall(1), null, o.thema) ? tx('Ändere den Satz oder den Code – oder nimm einen «Vorschlag».') : tx('Ändere den Satz oder den Code.')) + '</p>';
       else if (pr.L > pr.maxL) problem = '<p>' + tx('Der Satz hat {n} Buchstaben – im Feld {g} × {g} haben höchstens {m} Platz, weil es noch {e} Felder für die Emojis braucht.', { n:pr.L, g:o.n, m:pr.maxL, e:z.length }) + ' ' +
         (passt ? tx('Wähle das Feld {p} × {p} oder kürze den Satz.', { p:passt }) : tx('Kürze den Satz.')) + '</p>';
+      // Steht das Codewort im Satz, ist es im Feld schon zu lesen (wie bei den Vorschlägen ausgeschlossen)
+      else if (satzZ.join('').indexOf(z.join('')) >= 0) problem = '<p>' + tx('Der Satz enthält das Codewort «{z}» – im Feld wäre der Code schon zu lesen. Ändere den Satz oder den Code.', { z:esc(z.join('')) }) + '</p>';
       if (problem){ R = null; $('#csInhalt').hidden = true; ['#csZeigeLoesung', '#csNeu', '#csPdf', '#csDigital', '#csHerunterladen'].forEach(function(s){ $(s).disabled = true; }); meldung(satzZ.length ? 'warnung' : 'info', problem); return; }
     }
     R = Kern.planen({ code:z, thema:o.thema, n:o.n, kaestchen:o.kaestchen, satz:satzZ, seed:st.seed });

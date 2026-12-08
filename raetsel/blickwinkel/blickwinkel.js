@@ -291,7 +291,7 @@ function starte(bereich){
     $('#bwNachrichten').innerHTML = st.nachrichten.map(function(n, i){
       return '<div class="bw-nachricht" data-i="' + i + '">' +
         '<div class="bw-nachricht-kopf"><label class="feld-label" for="bwText' + i + tx('">Nachricht ') + (i + 1) + '</label>' +
-          (st.nachrichten.length > 1 ? '<button type="button" class="bw-weg" data-weg="' + i + tx('" aria-label="Nachricht ') + (i + 1) + ' entfernen">×</button>' : '') + '</div>' +
+          (st.nachrichten.length > 1 ? '<button type="button" class="bw-weg" data-weg="' + i + '" aria-label="' + esc(tx('Nachricht {i} entfernen', { i:i + 1 })) + '">×</button>' : '') + '</div>' +
         '<input type="text" class="bw-text" id="bwText' + i + '" data-i="' + i + '" maxlength="40" autocomplete="off" spellcheck="false" value="' + esc(n.text) + '">' +
         '<div class="bw-stufe"' + (n.text.trim() ? '' : ' hidden') + tx('><p class="feld-label">Von wo schaut man?</p>') +
           '<div class="bw-kompass" role="radiogroup" aria-label="' + esc(tx('Blickrichtung für Nachricht {i}', { i:i + 1 })) + '"><svg viewBox="0 0 150 150" aria-hidden="true">' + mini + '</svg>' +

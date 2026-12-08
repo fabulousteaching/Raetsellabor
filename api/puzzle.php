@@ -4,13 +4,16 @@
    …/P/<ID>/
 
    GET  puzzle.php?status=1   → { bereit }
-   POST puzzle.php            ← { teile, vorlage, form (Form der Teile, z. B. 'rund'), bild: 'data:image/jpeg;base64,…' }
-                              → { id }
+   POST puzzle.php            ← { teile, vorlage, form (Form der Teile, z. B. 'rund'), bild: 'data:image/jpeg;base64,…',
+                                  dauer: 7 | 30 | 365 Tage oder 0 = dauerhaft (wählt die Lehrperson) }
+                              → { id, ablauf (Unix-Zeit oder null = dauerhaft) }
 
    Gespeichert in daten/puzzles/<ID>.json, das Bild als P/<ID>/bild.jpg; die Seite P/<ID>/index.php zeigt das
-   Puzzle mit puzzle-seite.php. Gleicher Inhalt ergibt die gleiche ID (nichts wird doppelt gespeichert). Schutz: nur
-   Anfragen von dieser Website, nur echte JPEG-Bilder (mit GD neu gespeichert, damit nichts anderes mitkommt), höchstens
-   PRO_STUNDE neue Puzzles pro Stunde und Netz und PRO_TAG insgesamt. */
+   Puzzle mit puzzle-seite.php. Gleicher Inhalt ergibt die gleiche ID (nichts wird doppelt gespeichert; nochmals
+   gespeichert gilt die längere Aufbewahrung). Neue IDs haben 8 Zeichen, damit sich die Fotos nicht durchprobieren lassen
+   (frühere Puzzles mit 4 Zeichen bleiben gültig). Nach Ablauf zeigt die Seite «nicht mehr vorhanden», und das Aufräumen
+   in schutz.php löscht Daten, Seite und Bild. Schutz: nur Anfragen von dieser Website, nur echte JPEG-Bilder (mit GD neu
+   gespeichert, damit nichts anderes mitkommt), Anzahl begrenzt (GRENZEN, siehe schutz.php). */
 declare(strict_types=1);
 ini_set('display_errors', '0');   // PHP-Hinweise nie auf der Seite zeigen (stehen weiter im Fehlerprotokoll des Servers)
 
@@ -18,8 +21,8 @@ const TEILE = [12, 24, 48, 96, 150];
 const MAX_EINGABE = 4000000;   // Bytes der ganzen Anfrage (Bild als Base64)
 const MAX_BILD = 2800000;      // Bytes des JPEG-Bildes
 const MAX_SEITE = 2400;        // Pixel (der Generator verkleinert auf 1600)
-const PRO_STUNDE = 20;
-const PRO_TAG = 200;
+const GRENZEN = ['stunde' => 20, 'netzTag' => 60, 'tag' => 200, 'hart' => 400, 'wenige' => 6];
+const ID_LAENGE = 8;
 const ZEICHEN = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // ohne 0/O und 1/I, damit IDs gut lesbar sind
 
 header('Content-Type: application/json; charset=utf-8');
@@ -27,26 +30,17 @@ header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 
 function antwort(int $status, array $daten): void { http_response_code($status); echo json_encode($daten, JSON_UNESCAPED_UNICODE); exit; }
+require __DIR__ . '/schutz.php';
 
 $ablage = __DIR__ . '/daten/puzzles';
 $seiten = dirname(__DIR__) . '/P';
-function ordner(string $o): bool {
-  if (!is_dir($o) && !@mkdir($o, 0755, true)) return false;
-  $schutz = __DIR__ . '/daten/.htaccess';   // Ablage von aussen sperren (wie in woerter.php)
-  if (is_dir(__DIR__ . '/daten') && !is_file($schutz))
-    @file_put_contents($schutz, "<IfModule mod_authz_core.c>\n  Require all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\n  Order allow,deny\n  Deny from all\n</IfModule>\n");
-  return is_writable($o);
-}
 
 $methode = (string)($_SERVER['REQUEST_METHOD'] ?? '');
 if ($methode === 'GET') antwort(200, ['bereit' => ordner($ablage) && ordner($seiten)]);
 if ($methode !== 'POST') antwort(405, ['fehler' => 'methode']);
 
-// nur von dieser Website
-$host = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
-$herkunft = (string)($_SERVER['HTTP_ORIGIN'] ?? ($_SERVER['HTTP_REFERER'] ?? ''));
-$hh = parse_url($herkunft, PHP_URL_HOST); $hp = parse_url($herkunft, PHP_URL_PORT);
-if ($host === '' || strtolower((string)$hh) . ($hp ? ':' . $hp : '') !== $host) antwort(403, ['fehler' => 'herkunft']);
+herkunftPruefen();
+aufraeumen();
 
 if ((int)($_SERVER['CONTENT_LENGTH'] ?? 0) > MAX_EINGABE) antwort(413, ['fehler' => 'zuGross']);
 $roh = (string)file_get_contents('php://input', false, null, 0, MAX_EINGABE + 1);
@@ -65,6 +59,7 @@ if (in_array($form, ['rund', 'eckig', 'schwalbe', 'spitz', 'welle', 'gerade'], t
 // Sprache der Puzzle-Seite (nur gespeichert, wenn nicht Deutsch – so bleiben bestehende Puzzles gleich)
 $sprache = (string)($e['sprache'] ?? 'de');
 if (in_array($sprache, ['en', 'fr', 'it'], true)) $inhalt['sprache'] = $sprache;
+try { $ablauf = ablaufVon($e['dauer'] ?? null); } catch (DauerUngueltig $x) { antwort(400, ['fehler' => 'dauer']); }
 
 // das Bild: nur ein echtes JPEG in vernünftiger Grösse
 if (!is_string($e['bild'] ?? null) || !preg_match('#^data:image/jpeg;base64,([A-Za-z0-9+/]+={0,2})$#', $e['bild'], $m)) antwort(400, ['fehler' => 'bild']);
@@ -82,29 +77,26 @@ if (!ordner($ablage) || !ordner($seiten)) antwort(500, ['fehler' => 'speichern']
 $hash = sha1((string)json_encode($inhalt), true);
 
 // ID aus dem Inhalt; ist sie schon für etwas anderes vergeben, die nächsten Zeichen nehmen
-for ($k = 0; $k <= 16; $k++) {
+for ($k = 0; $k + ID_LAENGE <= strlen($hash); $k++) {
   $id = '';
-  for ($i = 0; $i < 4; $i++) $id .= ZEICHEN[ord($hash[$k + $i]) % 32];
+  for ($i = 0; $i < ID_LAENGE; $i++) $id .= ZEICHEN[ord($hash[$k + $i]) % 32];
   $datei = $ablage . '/' . $id . '.json';
   if (is_file($datei)) {
     $alt = json_decode((string)file_get_contents($datei), true);
     if (is_array($alt) && gleich($alt, $inhalt)) {
+      $neu = ablaufMischen($alt['ablauf'] ?? null, $ablauf);   // gleiches Puzzle nochmals: die längere Aufbewahrung gilt
+      if ($neu !== ($alt['ablauf'] ?? null) && !ablageSchreiben($datei, $alt, $neu, false)) antwort(500, ['fehler' => 'speichern']);
       if (seite($seiten, $id) && (is_file($seiten . '/' . $id . '/bild.jpg') || bildSpeichern($seiten, $id, $jpg)))
-        antwort(200, ['id' => $id]);
+        antwort(200, ['id' => $id, 'ablauf' => $neu]);
       antwort(500, ['fehler' => 'speichern']);
     }
     continue;
   }
   // neues Puzzle: Anzahl begrenzen
-  $zaehler = __DIR__ . '/daten';
-  if (!zaehlen($zaehler . '/puzzle-netz-' . sha1(__FILE__ . '|' . ($_SERVER['REMOTE_ADDR'] ?? '') . '|' . date('YmdH')) . '.txt', PRO_STUNDE)
-      || !zaehlen($zaehler . '/puzzle-tag-' . date('Ymd') . '.txt', PRO_TAG)) antwort(429, ['fehler' => 'zuViele']);
-  $f = @fopen($datei, 'x');
-  if (!$f) continue;
-  fwrite($f, (string)json_encode($inhalt + ['erstellt' => date('c')], JSON_UNESCAPED_UNICODE));
-  fclose($f);
+  if (!grenzen('puzzle', GRENZEN)) antwort(429, ['fehler' => 'zuViele']);
+  if (!ablageSchreiben($datei, $inhalt + ['erstellt' => date('c')], $ablauf, true)) continue;
   if (!seite($seiten, $id) || !bildSpeichern($seiten, $id, $jpg)) { @unlink($datei); antwort(500, ['fehler' => 'speichern']); }
-  antwort(200, ['id' => $id]);
+  antwort(200, ['id' => $id, 'ablauf' => $ablauf]);
 }
 antwort(500, ['fehler' => 'speichern']);
 
@@ -129,14 +121,4 @@ function bildSpeichern(string $seiten, string $id, string $jpg): bool {
     if ($ok && $neu !== '') $jpg = $neu;
   }
   return @file_put_contents($seiten . '/' . $id . '/bild.jpg', $jpg, LOCK_EX) !== false;
-}
-function zaehlen(string $datei, int $grenze): bool {
-  $f = @fopen($datei, 'c+');
-  if (!$f) return true;
-  flock($f, LOCK_EX);
-  $n = (int)stream_get_contents($f);
-  $ok = $n < $grenze;
-  if ($ok) { ftruncate($f, 0); rewind($f); fwrite($f, (string)($n + 1)); fflush($f); }
-  flock($f, LOCK_UN); fclose($f);
-  return $ok;
 }

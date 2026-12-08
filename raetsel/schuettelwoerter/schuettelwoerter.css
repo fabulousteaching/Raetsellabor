@@ -24,7 +24,7 @@
 .sw-chips input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
 .sw-chips span{display:inline-block;padding:6px 14px;text-align:center;border:1px solid var(--line-2);border-radius:999px;background:#fff;font-size:.88rem;font-weight:600;color:var(--muted);transition:border-color .15s,background .15s,color .15s}
 .sw-chips label:hover span{border-color:var(--accent-line)}
-.sw-chips input:checked + span{background:var(--accent);border-color:var(--accent);color:var(--alk-akzent)}
+.sw-chips input:checked + span{background:var(--accent);border-color:var(--accent);color:var(--auf-akzent)}
 .sw-chips input:focus-visible + span{outline:2px solid var(--accent-2);outline-offset:2px}
 .sw .hinweis:empty{display:none}
 .sw .opt{display:flex;align-items:flex-start;gap:10px;margin:6px 0 0;font-size:.9rem}
@@ -82,14 +82,16 @@
 .sw-stapel .sw-pfeil{display:none}
 .sw-stapel .sw-felder{grid-column:2}
 /* ohne Kästchen: Schreiblinie füllt den Rest der Zeile */
-.sw-zwei .sw-zeile,.sw-eins .sw-zeile{grid-template-columns:2em max-content minmax(60px,1fr)}
+.sw-zwei .sw-zeile,.sw-eins .sw-zeile{grid-template-columns:2em fit-content(70%) minmax(60px,1fr)}
+/* Lösungsblatt: Nummer | Schüttelwort | Pfeil | Lösung (auch zweispaltig) */
+.sw-liste.sw-loesungen .sw-zeile{grid-template-columns:2em fit-content(55%) 26px minmax(0,1fr)}
 .sw-schuettel,.sw-felder{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 0}
-.sw-teil{display:inline-flex;gap:3px}
+.sw-teil{display:inline-flex;flex-wrap:wrap;gap:3px}   /* sehr lange Wörter umbrechen statt über den Rand laufen */
 .sw-luecke{display:inline-block;min-width:14px;text-align:center;font-weight:700}
 .sw-karte{display:inline-grid;place-items:center;min-width:22px;height:28px;padding:0 3px;border:1.5px solid #858D98;border-radius:5px;background:#F3F8FC;font-weight:700;font-size:1.05rem;box-shadow:0 1px 0 #D0D7DE}
 .sw-bst{display:inline-block;min-width:14px;text-align:center;font-weight:700;font-size:1.15rem;letter-spacing:.04em}
 .sw-pfeil{color:#858D98;font-weight:700}
 .sw-kaestchen{display:inline-block;width:30px;height:36px;border:1.5px solid #1C2530;border-radius:4px;background:#fff}
 .sw-linie{display:block;height:1.4em;margin-left:12px;border-bottom:1.5px solid #1C2530}
-.sw-loesung{font-size:1.1rem;white-space:nowrap}
+.sw-loesung{font-size:1.1rem;overflow-wrap:anywhere}
 .sw-loesungen .sw-karte{min-width:18px;height:24px;font-size:.92rem}

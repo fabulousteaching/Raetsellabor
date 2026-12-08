@@ -395,7 +395,7 @@ function starte(bereich){
   function druckVorbereiten(){ document.body.classList.toggle('mit-loesung', !!st.opt.mitLoesung); }
   window.addEventListener('beforeprint', druckVorbereiten);
   function fehler(t){ meldung('fehler', '<p>' + esc(t) + '</p>'); }
-  function dateiname(){ return Labor.pdfName('Streifenraetsel', Kern.zeichen(st.text).z.slice(0, 16).join('')); }
+  function dateiname(){ return Labor.pdfName('Streifenraetsel', ''); }   // ohne Text: der ist die Lösung
   Labor.pdfKnopf($('#stPdf'), function(){ return R && { blaetter:blaetter(), name:dateiname() }; }, fehler);
   var speicherOrt = null;
   if (Labor.imArtefakt()){

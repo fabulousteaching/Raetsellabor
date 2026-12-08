@@ -398,7 +398,7 @@ function starte(bereich){
     if (fehlt) return aus2('<p>' + tx('Wähle links {x}.', { x:fehlt }) + '</p>');
     var rnd = Kern.zufall(st.seed), vert = Kern.verteilen(pool(rnd, n + m), n, m, rnd);
     if (vert.fehler){
-      $('#ptPaarInfo').innerHTML = '<p class="warnung">' + tx('Zu wenige Paare: {f}.', { f:esc(vert.fehler) }) + ' ' + (KOEPFE[o.fach] ? tx('Ergänze die Liste – es braucht {n} oder mehr Paare.', { n:n + 3 }) : tx('Wähle mehr aus (z. B. einen grösseren Zahlenraum oder mehr Reihen).')) + '</p>';
+      $('#ptPaarInfo').innerHTML = '<p class="warnung">' + tx('Zu wenige Paare: {f}.', { f:esc(tx(vert.fehler)) }) + ' ' + (KOEPFE[o.fach] ? tx('Ergänze die Liste – es braucht {n} oder mehr Paare.', { n:n + 3 }) : tx('Wähle mehr aus (z. B. einen grösseren Zahlenraum oder mehr Reihen).')) + '</p>';
       return aus2(tx('<p>Es hat noch zu wenige Aufgaben.</p>'));
     }
     if (vert.vielfalt < Math.min(m, 4)) $('#ptPaarInfo').innerHTML = '<p class="warnung">' + tx('Nur {n} verschiedene Ablenk-Antworten – sie kommen mehrmals vor. Mehr Paare oder ein grösserer Zahlenraum geben mehr Abwechslung.', { n:vert.vielfalt }) + '</p>';
@@ -433,7 +433,7 @@ function starte(bereich){
   function druckVorbereiten(){ document.body.classList.toggle('mit-loesung', !!st.opt.mitLoesung); }
   window.addEventListener('beforeprint', druckVorbereiten);
   function fehler(t){ meldung('fehler', '<p>' + esc(t) + '</p>'); }
-  Labor.pdfKnopf($('#ptPdf'), function(){ return R && { blaetter:blaetter(), name:Labor.pdfName('Plaettchenraetsel', '') }; }, fehler);
+  Labor.pdfKnopf($('#ptPdf'), function(){ return R && { blaetter:blaetter(), name:Labor.pdfName('Mosaik', '') }; }, fehler);
   var speicherOrt = null;
   if (Labor.imArtefakt()){
     $('#ptPdf').hidden = true;
@@ -441,7 +441,7 @@ function starte(bereich){
   }
   $('#ptHerunterladen').addEventListener('click', function(){
     if (!speicherOrt || !R) return;
-    var name = Labor.pdfName('Plaettchenraetsel', '').replace(/\.pdf$/, '.html');
+    var name = Labor.pdfName('Mosaik', '').replace(/\.pdf$/, '.html');
     var inhalt = blaetter().map(function(b, i){ var k = b.cloneNode(true); k.removeAttribute('id'); k.removeAttribute('aria-hidden'); k.classList.remove('zeigen'); if (i) k.classList.add('neue-seite'); return k.outerHTML; }).join('');
     speicherOrt.save({ filename:name, data:Labor.blattDatei(tx('Mosaik'), inhalt, '.pt-loesungsblatt{display:block}') }).catch(function(e){
       if (e && e.code === 'declined') return;

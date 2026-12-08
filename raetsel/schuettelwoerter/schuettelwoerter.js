@@ -98,7 +98,7 @@ function starte(bereich){
   function speichern(){ clearTimeout(timer); timer = setTimeout(speichernJetzt, 200); }
   function meldung(art, html){ $('#swMeldung').innerHTML = html ? '<div class="meldung ' + art + '">' + html + '</div>' : ''; }
   // Vergleichsform (doppelte Wörter erkennen): Grossbuchstaben, nur Buchstaben, Leerzeichen und Bindestriche
-  function norm(t){ return String(t || '').normalize('NFC').toLocaleUpperCase('de-CH').replace(/[^\p{L}\s-]/gu, '').replace(/\s+/g, ' ').trim(); }
+  function norm(t){ return String(t || '').normalize('NFC').toLocaleUpperCase('de-CH').replace(/[^\p{L}\p{N}\s-]/gu, '').replace(/\s+/g, ' ').trim(); }
 
   var warte = 0;
   var ww = Wortwahl.verbinde(bereich, {
@@ -127,7 +127,7 @@ function starte(bereich){
   function woerter(){
     var gesehen = {}, gut = [], weg = [];
     st.woerter.forEach(function(t){
-      var roh = String(t).normalize('NFC').replace(/[^\p{L}\s-]/gu, '').replace(/\s+/g, ' ').trim(), n = norm(t);
+      var roh = String(t).normalize('NFC').replace(/[^\p{L}\p{N}\s-]/gu, '').replace(/\s+/g, ' ').trim(), n = norm(t);   // Ziffern bleiben («3D-Drucker»)
       if (!roh || gesehen[n] || roh.replace(/[\s-]/g, '').length < 2){ if (String(t).trim()) weg.push(String(t).trim()); return; }
       gesehen[n] = true; gut.push(roh);
     });
@@ -148,13 +148,14 @@ function starte(bereich){
     meldung(''); $('#swLoesung').parentNode.hidden = false;
     var rnd = Kern.zufall(st.seed), nicht = [];
     R = W.gut.map(function(w){
-      var loes = o.schreib === 'gross' ? w.toLocaleUpperCase('de-CH') : w;
+      var loes = o.schreib === 'gross' ? w.toLocaleUpperCase('de-CH') : w, anders = false;
       var teile = Kern.teile(loes).map(function(p){
         if (!p.wort) return p;
         var b = Array.from(schreib(p.t)), s = Kern.schuetteln(b, rnd, o.erster);
-        if (!s.ok) nicht.push(w);
+        if (s.ok) anders = true;
         return { wort:true, t:p.t, b:s.b };
       });
+      if (!anders) nicht.push(w);   // nur melden, wenn das ganze Wort gleich bleibt («E-Mail»: «Mail» wird geschüttelt)
       return { loesung:loes, teile:teile };
     });
     if (nicht.length) z.push(tx('Lässt sich nicht schütteln (alle Buchstaben gleich oder zu kurz): ') + nicht.map(esc).join(', '));
@@ -189,6 +190,8 @@ function starte(bereich){
     $('#swSeiten').innerHTML = html;
     // Lösung: zwei Spalten, wenn die Zeilen schmal genug sind (Lösungskärtchen 21 px, Lösungswort etwa 12 px je Buchstabe)
     var maxL = Math.max.apply(null, R.map(function(e){ return 34 + breite(e, o.karten ? 21 : 15) + 26 + e.loesung.length * 12; }));
+    // Lösungsblatt: im PDF auf mehrere Seiten verteilt (nie mitten durch eine Zeile), statt stark verkleinert
+    $('#swLoesung').setAttribute('data-umbruch', '.sw-zeile');
     $('#swLoesung').innerHTML = (o.titelAn ? '<h2>' + esc(titel ? tx('Schüttelwörter: ') + titel + tx(' – Lösung') : tx('Schüttelwörter – Lösung')) + '</h2>' : tx('<p class="sw-anleitung"><b>Lösung</b></p>')) +
       '<ol class="sw-liste sw-loesungen' + (maxL <= 300 ? ' sw-zwei' : '') + '">' + R.map(function(e, i){ return zeile(e, true, i + 1); }).join('') + '</ol>';
   }

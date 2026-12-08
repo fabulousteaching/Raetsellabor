@@ -24,6 +24,7 @@ Labor.woerter('kreuzwort', {
   'Als Bild': ['As image', 'En image', 'Come immagine'],
   'Bilder bearbeiten': ['Edit pictures', 'Modifier les images', 'Modifica le immagini'],
   'Klicke auf ein Bild auf dem Blatt: Dann kannst du es verschieben, an einer Ecke grösser oder kleiner ziehen und am runden Griff drehen.': ['Click a picture on the sheet: then you can move it, drag a corner to make it bigger or smaller, and rotate it with the round handle.', 'Cliquez sur une image de la fiche : vous pouvez alors la déplacer, tirer un coin pour l’agrandir ou la réduire, et la faire pivoter avec la poignée ronde.', 'Clicca su un’immagine della scheda: puoi spostarla, tirare un angolo per ingrandirla o rimpicciolirla e ruotarla con la maniglia rotonda.'],
+  'Bild {i} entfernen': ['Remove picture {i}', 'Retirer l’image {i}', 'Rimuovi l’immagine {i}'],
   'Bild': ['Picture', 'Image', 'Immagine'],
   'Grösse': ['Size', 'Taille', 'Dimensione'],
   'Drehen': ['Rotate', 'Pivoter', 'Ruota'],

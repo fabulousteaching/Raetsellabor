@@ -4,18 +4,20 @@
    gespeichert, und der QR-Code enthält nur einen kurzen Link auf ihre eigene Seite: …/B/<ID>/
 
    GET  botschaft.php?status=1      → { bereit }
-   POST botschaft.php                ← { titel, text, symbol }   → { id }
+   POST botschaft.php                ← { titel, text, symbol, sprache, dauer: 7 | 30 | 365 Tage oder 0 = dauerhaft }
+                                     → { id, ablauf (Unix-Zeit oder null = dauerhaft) }
 
    Gespeichert in daten/botschaften/<ID>.json; die Seite B/<ID>/index.php zeigt sie mit botschaft-seite.php an.
-   Gleicher Inhalt ergibt die gleiche ID (nichts wird doppelt gespeichert). Schutz: nur Anfragen von dieser Website,
-   höchstens PRO_STUNDE neue Botschaften pro Stunde und Netz und PRO_TAG insgesamt. */
+   Gleicher Inhalt (und gleiche Sprache) ergibt die gleiche ID (nichts wird doppelt gespeichert; nochmals gespeichert gilt
+   die längere Aufbewahrung). Die ID bleibt bei 4 Zeichen: Der Link steckt im QR-Code, den die Kinder ausmalen, und jedes
+   Zeichen mehr kann das Raster vergrössern. Nach Ablauf zeigt die Seite «nicht mehr vorhanden», und das Aufräumen in
+   schutz.php löscht die Botschaft. Schutz: nur Anfragen von dieser Website, Anzahl begrenzt (GRENZEN, siehe schutz.php). */
 declare(strict_types=1);
 ini_set('display_errors', '0');   // PHP-Hinweise nie auf der Seite zeigen (stehen weiter im Fehlerprotokoll des Servers)
 
 const MAX_TEXT = 1500;
 const MAX_TITEL = 80;
-const PRO_STUNDE = 30;
-const PRO_TAG = 300;
+const GRENZEN = ['stunde' => 30, 'netzTag' => 100, 'tag' => 300, 'hart' => 600, 'wenige' => 8];
 const SYMBOLE = ['🎉', '⭐', '🏆', '💡', '🔑', '🗺️', '🎁', '❤️'];
 const ZEICHEN = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // ohne 0/O und 1/I, damit IDs gut lesbar sind
 
@@ -24,27 +26,18 @@ header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 
 function antwort(int $status, array $daten): void { http_response_code($status); echo json_encode($daten, JSON_UNESCAPED_UNICODE); exit; }
+require __DIR__ . '/schutz.php';
 function kuerzen(string $s, int $n): string { return preg_match('/^.{0,' . $n . '}/us', $s, $m) ? $m[0] : ''; }
 
 $ablage = __DIR__ . '/daten/botschaften';
 $seiten = dirname(__DIR__) . '/B';
-function ordner(string $o): bool {
-  if (!is_dir($o) && !@mkdir($o, 0755, true)) return false;
-  $schutz = __DIR__ . '/daten/.htaccess';   // Ablage von aussen sperren (wie in woerter.php)
-  if (is_dir(__DIR__ . '/daten') && !is_file($schutz))
-    @file_put_contents($schutz, "<IfModule mod_authz_core.c>\n  Require all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\n  Order allow,deny\n  Deny from all\n</IfModule>\n");
-  return is_writable($o);
-}
 
 $methode = (string)($_SERVER['REQUEST_METHOD'] ?? '');
 if ($methode === 'GET') antwort(200, ['bereit' => ordner($ablage) && ordner($seiten)]);
 if ($methode !== 'POST') antwort(405, ['fehler' => 'methode']);
 
-// nur von dieser Website
-$host = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
-$herkunft = (string)($_SERVER['HTTP_ORIGIN'] ?? ($_SERVER['HTTP_REFERER'] ?? ''));
-$hh = parse_url($herkunft, PHP_URL_HOST); $hp = parse_url($herkunft, PHP_URL_PORT);
-if ($host === '' || strtolower((string)$hh) . ($hp ? ':' . $hp : '') !== $host) antwort(403, ['fehler' => 'herkunft']);
+herkunftPruefen();
+aufraeumen();
 
 $e = json_decode((string)file_get_contents('php://input', false, null, 0, 20000), true);
 if (!is_array($e)) antwort(400, ['fehler' => 'eingabe']);
@@ -53,14 +46,15 @@ $text = str_replace(["\r\n", "\r"], "\n", (string)($e['text'] ?? ''));
 $text = trim(kuerzen((string)preg_replace('/[\x00-\x09\x0B-\x1F\x7F]+/u', ' ', $text), MAX_TEXT));
 $symbol = in_array((string)($e['symbol'] ?? ''), SYMBOLE, true) ? (string)$e['symbol'] : SYMBOLE[0];
 if ($text === '') antwort(400, ['fehler' => 'leer']);
+try { $ablauf = ablaufVon($e['dauer'] ?? null); } catch (DauerUngueltig $x) { antwort(400, ['fehler' => 'dauer']); }
 if (!ordner($ablage) || !ordner($seiten)) antwort(500, ['fehler' => 'speichern']);
 
 $inhalt = ['titel' => $titel, 'text' => $text, 'symbol' => $symbol];
-$json = json_encode($inhalt, JSON_UNESCAPED_UNICODE);
-// Sprache der Seite, die sich beim Scannen öffnet (nur Englisch/Französisch wird gespeichert; zählt nicht für die ID)
+// Sprache der Seite, die sich beim Scannen öffnet (Deutsch wird nicht gespeichert – so bleiben die IDs deutscher
+// Botschaften gleich; andere Sprachen zählen für die ID, damit eine Botschaft nicht in einer fremden Sprache aufgeht)
 $sprache = (string)($e['sprache'] ?? 'de');
-$extra = in_array($sprache, ['en', 'fr', 'it'], true) ? ['sprache' => $sprache] : [];
-$hash = sha1($json, true);
+if (in_array($sprache, ['en', 'fr', 'it'], true)) $inhalt['sprache'] = $sprache;
+$hash = sha1((string)json_encode($inhalt, JSON_UNESCAPED_UNICODE), true);
 
 // ID aus dem Inhalt; ist sie schon für etwas anderes vergeben, die nächsten Zeichen nehmen
 for ($k = 0; $k <= 16; $k++) {
@@ -69,22 +63,20 @@ for ($k = 0; $k <= 16; $k++) {
   $datei = $ablage . '/' . $id . '.json';
   if (is_file($datei)) {
     $alt = json_decode((string)file_get_contents($datei), true);
-    if (is_array($alt) && ($alt['titel'] ?? null) === $titel && ($alt['text'] ?? null) === $text && ($alt['symbol'] ?? null) === $symbol) {
-      seite($seiten, $id);
-      antwort(200, ['id' => $id]);
+    if (is_array($alt) && ($alt['titel'] ?? null) === $titel && ($alt['text'] ?? null) === $text && ($alt['symbol'] ?? null) === $symbol
+        && ($alt['sprache'] ?? 'de') === ($inhalt['sprache'] ?? 'de')) {
+      $neu = ablaufMischen($alt['ablauf'] ?? null, $ablauf);   // gleiche Botschaft nochmals: die längere Aufbewahrung gilt
+      if ($neu !== ($alt['ablauf'] ?? null) && !ablageSchreiben($datei, $alt, $neu, false)) antwort(500, ['fehler' => 'speichern']);
+      if (!seite($seiten, $id)) antwort(500, ['fehler' => 'speichern']);
+      antwort(200, ['id' => $id, 'ablauf' => $neu]);
     }
     continue;
   }
   // neue Botschaft: Anzahl begrenzen
-  $zaehler = __DIR__ . '/daten';
-  if (!zaehlen($zaehler . '/botschaft-netz-' . sha1(__FILE__ . '|' . ($_SERVER['REMOTE_ADDR'] ?? '') . '|' . date('YmdH')) . '.txt', PRO_STUNDE)
-      || !zaehlen($zaehler . '/botschaft-tag-' . date('Ymd') . '.txt', PRO_TAG)) antwort(429, ['fehler' => 'zuViele']);
-  $f = @fopen($datei, 'x');
-  if (!$f) continue;
-  fwrite($f, (string)json_encode($inhalt + $extra + ['erstellt' => date('c')], JSON_UNESCAPED_UNICODE));
-  fclose($f);
-  if (!seite($seiten, $id)) antwort(500, ['fehler' => 'speichern']);
-  antwort(200, ['id' => $id]);
+  if (!grenzen('botschaft', GRENZEN)) antwort(429, ['fehler' => 'zuViele']);
+  if (!ablageSchreiben($datei, $inhalt + ['erstellt' => date('c')], $ablauf, true)) continue;
+  if (!seite($seiten, $id)) { @unlink($datei); antwort(500, ['fehler' => 'speichern']); }
+  antwort(200, ['id' => $id, 'ablauf' => $ablauf]);
 }
 antwort(500, ['fehler' => 'speichern']);
 
@@ -94,14 +86,4 @@ function seite(string $seiten, string $id): bool {
   if (is_file($o . '/index.php')) return true;
   if (!is_dir($o) && !@mkdir($o, 0755)) return false;
   return @file_put_contents($o . '/index.php', "<?php\n\$botschaftId = '" . $id . "';\nrequire __DIR__ . '/../../api/botschaft-seite.php';\n") !== false;
-}
-function zaehlen(string $datei, int $grenze): bool {
-  $f = @fopen($datei, 'c+');
-  if (!$f) return true;
-  flock($f, LOCK_EX);
-  $n = (int)stream_get_contents($f);
-  $ok = $n < $grenze;
-  if ($ok) { ftruncate($f, 0); rewind($f); fwrite($f, (string)($n + 1)); fflush($f); }
-  flock($f, LOCK_UN); fclose($f);
-  return $ok;
 }

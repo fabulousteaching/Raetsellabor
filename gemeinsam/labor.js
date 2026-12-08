@@ -103,7 +103,7 @@ var Labor = (function(){
   function spracheWechseln(l){
     if (l === SPRACHE) return;
     try { localStorage.setItem(SPRACH_SPEICHER, l); sessionStorage.setItem(SPRACH_WECHSEL, '1'); } catch(e){}
-    var q = location.search.replace(/([?&])(lang|sprache)=[a-z]{2}&?/g, '$1').replace(/[?&]$/, '');
+    var q = location.search.replace(/([?&])(lang|sprache)=[a-z]{2}&?/gi, '$1').replace(/[?&]$/, '');
     // Gleiche Adresse (z. B. …/#suchsel): replace() spränge nur zur Marke, ohne neu zu laden – dann ausdrücklich neu laden
     if (q === location.search) location.reload();
     else location.replace(location.pathname + q + location.hash);
@@ -135,7 +135,10 @@ var Labor = (function(){
   /* ---------- Menü ---------- */
   var knopf, menue;
   function baueMenue(){
-    var html = '<div class="menue-gruppe menue-sprache"><p class="menue-titel">' + txL('Sprache') + txL(' · Language · Langue</p>') + sprachwahlHtml('gross') + '</div>' +
+    // Titel in allen vier Sprachen, die gewählte zuerst (so findet man die Sprachwahl in jeder Sprache)
+    var namen = { de:'Sprache', en:'Language', fr:'Langue', it:'Lingua' }, titel = [SPRACHE].concat(['de', 'en', 'fr', 'it'].filter(function(l){ return l !== SPRACHE; }))
+      .map(function(l){ return '<span lang="' + l + '">' + namen[l] + '</span>'; }).join(' · ');
+    var html = '<div class="menue-gruppe menue-sprache"><p class="menue-titel" translate="no">' + titel + '</p>' + sprachwahlHtml('gross') + '</div>' +
       '<div class="menue-gruppe"><p class="menue-titel">' + txL('Übersicht') + '</p><ul class="menue-liste">' +
       '<li><a class="menue-link" href="#start" data-ziel=""><span class="sym" aria-hidden="true">' + HAUS + '</span>' +
       '<span><b>' + txL('Startseite') + '</b><small>' + txL('Was das Rätsellabor kann') + '</small></span></a></li></ul></div>' +
@@ -274,21 +277,24 @@ var Labor = (function(){
     b.dispatchEvent(ev); window.scrollTo(0, 0);
   }
 
-  // Neu laden = frisch anfangen: gespeicherte Eingaben und Einstellungen aller Generatoren löschen
+  /* Neu laden = frisch anfangen: gespeicherte Eingaben und Einstellungen aller Generatoren löschen. Es bleiben: die Sprache,
+     die Schrift der Blätter (samt selbst gewählter Basisschrift-Datei) und der Lösungsstand bei «Digital lösen»
+     (digital-<ID>: Die Seiten zum Lösen liegen auf derselben Website, z. B. auf einem geteilten Schulgerät). */
+  function bleibt(k){ return k === SPRACH_SPEICHER || k === SCHRIFT_SPEICHER || k === BASIS_SPEICHER || /^digital-/.test(k); }
   function frischStarten(){
-    var wechsel = false, l = null;
+    var wechsel = false;
     try { wechsel = sessionStorage.getItem(SPRACH_WECHSEL) === '1'; sessionStorage.removeItem(SPRACH_WECHSEL); } catch(e){}
-    if (wechsel) return;   // Neu geladen wegen Sprachwechsel: Eingaben behalten
-    try { l = localStorage.getItem(SPRACH_SPEICHER); } catch(e){}
+    if (wechsel) return;   // Neu geladen wegen Sprachwechsel oder neuer Version: Eingaben behalten
     try { sessionStorage.clear(); } catch(e){}
-    try { localStorage.clear(); if (l) localStorage.setItem(SPRACH_SPEICHER, l); } catch(e){}
+    try { for (var i = localStorage.length - 1; i >= 0; i--){ var k = localStorage.key(i); if (k !== null && !bleibt(k)) localStorage.removeItem(k); } } catch(e){}
   }
 
   /* ---------- Neue Version auf dem Server? ----------
      Das Labor wechselt zwischen den Generatoren, ohne die Seite neu zu laden. Ist sie schon länger offen und gibt es
      inzwischen eine neue Version, liefe sonst das alte Skript (mit neuen Stilen). Beim Hochladen schreibt der Workflow
      die Versionsnummer in version.txt; das Labor fragt sie ab, wenn man zur Seite zurückkehrt und alle 10 Minuten.
-     Ist sie neu, lädt der nächste Wechsel zu einem Generator die Seite neu, und ein Hinweis bietet «Neu laden» an. */
+     Ist sie neu, bietet ein Hinweis «Neu laden» an – nie von selbst, damit keine Eingaben verloren gehen. Beim Neuladen
+     über den Hinweis bleiben die Eingaben erhalten (wie beim Sprachwechsel). */
   var neueVersion = false;
   function versionPruefen(){
     if (!VERSION || neueVersion || !window.fetch || document.hidden) return;
@@ -299,11 +305,11 @@ var Labor = (function(){
       var h = document.createElement('div');
       h.className = 'labor-neu'; h.setAttribute('role', 'status');
       h.innerHTML = '<span>' + txL('Es gibt eine neue Version des Rätsellabors.') + '</span><button type="button" class="btn klein primary">' + txL('Neu laden') + '</button>';
-      h.querySelector('button').addEventListener('click', function(){ location.reload(); });
+      h.querySelector('button').addEventListener('click', function(){ try { sessionStorage.setItem(SPRACH_WECHSEL, '1'); } catch(e){} location.reload(); });
       document.body.appendChild(h);
     }).catch(function(){});
   }
-  function wechsel(){ if (neueVersion) location.reload(); else route(); }
+  function wechsel(){ route(); }
 
   function start(){
     frischStarten();
@@ -485,6 +491,7 @@ var Labor = (function(){
   function schriftNeuZeichnen(){
     [].forEach.call(document.querySelectorAll('.schrift-feld'), schriftAnzeigen);
     if (schriftNachher && schriftBereich && schriftBereich.isConnected) { try { schriftNachher(); } catch(e){} }
+    if (window.Emoji && window.Emoji.ausrichten) window.Emoji.ausrichten(document);   // Emoji-Bilder neben Grafiktexten
   }
   function schriftWaehlen(s){
     return schriftLaden(s).then(function(){
@@ -625,7 +632,7 @@ var Labor = (function(){
       var s = document.createElement('script');
       s.src = src + (VERSION ? '?v=' + VERSION : '');
       s.onload = function(){ ok(); };
-      s.onerror = function(){ delete skripte[src]; fehler(new Error('Die PDF-Bausteine konnten nicht geladen werden')); };
+      s.onerror = function(){ delete skripte[src]; fehler(new Error(txL('Die PDF-Bausteine konnten nicht geladen werden'))); };
       document.head.appendChild(s);
     });
     return skripte[src];
@@ -651,9 +658,17 @@ var Labor = (function(){
       });
       return bloecke;
     }).catch(function(){ delete cssAbrufe[href]; return []; }); return cssAbrufe[href]; }
+    // Variable Schriften (z. B. Inter 400–700) liefern für jede Stärke einen Block mit derselben Datei: einmal einbetten,
+    // mit dem ganzen Bereich der Stärken – sonst gäbe es in Grafiken nur die erste Stärke, und Text wäre schmaler gesetzt
     var alle = Promise.all(links.map(function(l){ return bloeckeAus(l.href); })).then(function(listen){
-      var gesehen = {};
-      return [].concat.apply([], listen).filter(function(b){ if (gesehen[b.url]) return false; gesehen[b.url] = true; return true; });
+      var nachUrl = {}, liste = [];
+      [].concat.apply([], listen).forEach(function(b){
+        var w = /font-weight:\s*(\d+)(?:\s+(\d+))?/.exec(b.css), von = w ? +w[1] : 400, bis = w ? +(w[2] || w[1]) : 400, da = nachUrl[b.url];
+        if (!da){ da = nachUrl[b.url] = { familie:b.familie, css:b.css, url:b.url, von:von, bis:bis }; liste.push(da); return; }
+        da.von = Math.min(da.von, von); da.bis = Math.max(da.bis, bis);
+      });
+      liste.forEach(function(b){ if (b.bis > b.von) b.css = b.css.replace(/font-weight:\s*[^;]+;/, 'font-weight: ' + b.von + ' ' + b.bis + ';'); });
+      return liste;
     });
     alle.alsDaten = alsDaten;
     return alle;
@@ -728,7 +743,8 @@ var Labor = (function(){
     });
     if (basisWarten) arbeit.push(basisWarten);
     arbeit.push(emojiSvgEinbetten(blatt));
-    return Promise.all(arbeit);
+    // Emoji-Bilder neben Grafiktexten an die Stellen in der Kopie setzen (Druckregeln, sichtbar gewordene Lösungen)
+    return Promise.all(arbeit).then(function(){ if (window.Emoji && window.Emoji.ausrichten){ window.Emoji.ausrichten(blatt); return emojiSvgEinbetten(blatt); } });
   }
   function pdfHerunterladen(blaetter, dateiname){
     blaetter = blaetter.filter(Boolean);
@@ -838,7 +854,7 @@ var Labor = (function(){
         } });
     }).then(function(cv){ if (fehlerMessen) throw fehlerMessen; return { cv:cv, daten:daten, scale:scale }; });
   }
-  function alsPng(cv){ return new Promise(function(ok, fehler){ cv.toBlob(function(b){ if (b) ok(b); else fehler(new Error('Bild leer')); }, 'image/png'); }); }
+  function alsPng(cv){ return new Promise(function(ok, fehler){ cv.toBlob(function(b){ if (b) ok(b); else fehler(new Error(txL('Bild leer'))); }, 'image/png'); }); }
   // Ein Blatt als Bild (PNG) herunterladen
   function bildHerunterladen(blatt, dateiname){
     if (!blatt) return Promise.resolve();
@@ -851,7 +867,7 @@ var Labor = (function(){
      Das Bild wird als «Versprechen» übergeben, damit auch Safari den Klick noch als Auslöser gelten lässt. */
   function bildKopieren(blatt, o){
     if (!blatt) return Promise.resolve();
-    if (!navigator.clipboard || !navigator.clipboard.write || !window.ClipboardItem) return Promise.reject(new Error('Dieser Browser kann keine Bilder kopieren'));
+    if (!navigator.clipboard || !navigator.clipboard.write || !window.ClipboardItem) return Promise.reject(new Error(txL('Dieser Browser kann keine Bilder kopieren')));
     o = Object.assign({ scale:2, rand:14 }, o || {});
     var bild = blattLeinwand(blatt, o).then(alsPng);
     return navigator.clipboard.write([new ClipboardItem({ 'image/png':bild })]).catch(function(){
@@ -872,11 +888,43 @@ var Labor = (function(){
       }).then(function(){ knopf.disabled = false; knopf.textContent = text; });
     });
   }
+  /* ---------- Aufbewahrung auf dem Server («Digital lösen», Online-Puzzle, Botschaft) ----------
+     Die Lehrperson wählt jedes Mal, wie lange gespeichert wird: 7 Tage, 30 Tage, 1 Jahr oder dauerhaft – ohne Vorauswahl.
+     Ihre Wahl gilt danach für die weiteren Dialoge, bis die Seite neu geladen wird (nur im Arbeitsspeicher).
+       dauerHtml(name, was)        Auswahl; was: 'raetsel' | 'puzzle' | 'botschaft' (für die Frage)
+       dauerBinden(bereich, name, nachher)   gemerkte Wahl setzen, Änderungen merken und nachher() aufrufen
+       dauerWert(bereich, name)    7, 30, 365, 0 (dauerhaft) oder null (noch nichts gewählt)
+       ablaufText(ablauf, gewaehlt) «Gespeichert bis 15.12.2026 …» bzw. «Dauerhaft gespeichert.» (ablauf: Unix-Zeit oder null;
+                                   war derselbe Inhalt schon früher dauerhaft gespeichert, sagt der Text das) */
+  var DAUERN = [[7, '7 Tage'], [30, '30 Tage'], [365, '1 Jahr'], [0, 'Dauerhaft']], dauerZuletzt = null;
+  var DAUER_FRAGE = { raetsel:'Wie lange soll das Rätsel gespeichert bleiben?', puzzle:'Wie lange soll das Puzzle gespeichert bleiben?', botschaft:'Wie lange soll die Botschaft gespeichert bleiben?' };
+  function dauerHtml(name, was){
+    return '<fieldset class="dauer-wahl"><legend class="feld-label">' + esc(txL(DAUER_FRAGE[was] || DAUER_FRAGE.raetsel)) + '</legend><div class="dauer-knoepfe">' +
+      DAUERN.map(function(d){ return '<label><input type="radio" name="' + esc(name) + '" value="' + d[0] + '"><span>' + esc(txL(d[1])) + '</span></label>'; }).join('') +
+      '</div><p class="hinweis">' + esc(txL('Nach Ablauf wird alles auf dem Server gelöscht, und der Link zeigt «nicht mehr vorhanden».')) + '</p></fieldset>';
+  }
+  function dauerFelder(bereich, name){ return [].filter.call(bereich.querySelectorAll('input[type=radio]'), function(r){ return r.name === name; }); }
+  function dauerBinden(bereich, name, nachher){
+    dauerFelder(bereich, name).forEach(function(r){
+      r.checked = dauerZuletzt !== null && +r.value === dauerZuletzt;
+      r.addEventListener('change', function(){ if (!r.checked) return; dauerZuletzt = +r.value; if (nachher) nachher(dauerZuletzt); });
+    });
+  }
+  function dauerWert(bereich, name){
+    var r = dauerFelder(bereich, name).filter(function(x){ return x.checked; })[0];
+    return r ? +r.value : null;
+  }
+  function ablaufText(ablauf, gewaehlt){
+    if (ablauf === null || ablauf === undefined) return gewaehlt ? txL('Schon früher dauerhaft gespeichert – das gilt weiterhin.') : txL('Dauerhaft gespeichert.');
+    var ort = { de:'de-CH', en:'en-GB', fr:'fr-CH', it:'it-CH' }[SPRACHE] || 'de-CH', d = new Date(ablauf * 1000);
+    var t; try { t = d.toLocaleDateString(ort, { day:'numeric', month:'numeric', year:'numeric' }); } catch(e){ t = d.toISOString().slice(0, 10); }
+    return txL('Gespeichert bis {d}. Danach wird es gelöscht.', { d:t });
+  }
   // Dateiname für ein PDF: «Labyrinth» + Titel → Labyrinth-Titel.pdf
   function pdfName(art, titel){ var t = dateiname(titel); return art + (t ? '-' + t : '') + '.pdf'; }
 
   return { registriere:registriere, start:start, imArtefakt:imArtefakt, claude:claude, sammleCss:sammleCss, blattDatei:blattDatei, dateiname:dateiname, esc:esc,
-    blattSchalterHtml:blattSchalterHtml, blattSchalter:blattSchalter, pdfHerunterladen:pdfHerunterladen, pdfKnopf:pdfKnopf, pdfName:pdfName,
+    blattSchalterHtml:blattSchalterHtml, blattSchalter:blattSchalter, dauerHtml:dauerHtml, dauerBinden:dauerBinden, dauerWert:dauerWert, ablaufText:ablaufText, pdfHerunterladen:pdfHerunterladen, pdfKnopf:pdfKnopf, pdfName:pdfName,
     bildHerunterladen:bildHerunterladen, bildKnopf:bildKnopf, bildKopieren:bildKopieren, blattSchrift:blattSchrift, blattErfassen:blattErfassen,
     schnitt:schnitt, PX_MM:PX_MM, SCHNITT:SCHNITT, pfadUnter:pfadUnter, sprache:SPRACHE, version:VERSION, woerter:woerter, uebersetzer:uebersetzer, uebersetzeDom:uebersetzeDom, _fehlt:FEHLT, _liste:liste };
 })();

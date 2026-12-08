@@ -390,7 +390,7 @@ var VORLAGE = '<div class="ft">' +
   tx('<div class="ft-layout"><section class="ft-eingabe" aria-label="Eingaben">') +
     tx('<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">1</span><div><h2>Botschaft</h2><p>Ein Wort, eine Zahl oder ein kurzer Satz.</p></div></div>') +
       tx('<label class="feld-label" for="ftText">Botschaft</label>') +
-      '<div class="ft-zeile"><input type="text" id="ftText" maxlength="40" autocomplete="off" spellcheck="false">' +
+      '<div class="ft-zeile"><input type="text" id="ftText" maxlength="120" autocomplete="off" spellcheck="false">' +
         tx('<button type="button" class="btn klein" id="ftBeispiel" title="Ein Beispiel einsetzen">Beispiel</button></div>') +
       '<p class="hinweis" id="ftTextHinweis"></p>' +
       '<div id="ftInfo" aria-live="polite"></div>' +
@@ -566,8 +566,13 @@ function starte(bereich){
     }
     zust = Kern.falten(P.C, P.R, P.ops);
     var lesbar = schnitt ? P.anteil > 0.35 : P.strafe > 3;
-    meldung(lesbar ? 'warnung' : '', lesbar ? (schnitt ? tx('<p>Bei dieser Länge und Schwierigkeit passen auf dem flachen Blatt noch einige Stücke zusammen. Mit einer schwierigeren Faltung, beiden Seiten oder «Andere Faltung» wird es besser.</p>') :
-      tx('<p>Bei dieser Länge und Schwierigkeit stehen einige Teile der Botschaft auch auf dem flachen Blatt nebeneinander. Mit einer schwierigeren Faltung oder «Andere Faltung» wird es besser.</p>')) : '');
+    // Nur vorschlagen, was noch geht: bei «Profi» keine schwierigere Faltung, bei «beide Seiten» nicht nochmals beide Seiten
+    var schwerer = st.opt.stufe !== 'profi', beide = schnitt && st.opt.seiten !== 'beide';
+    var rat = schwerer && beide ? 'Mit einer schwierigeren Faltung, beiden Seiten oder «Andere Faltung» wird es besser.' :
+      schwerer ? 'Mit einer schwierigeren Faltung oder «Andere Faltung» wird es besser.' :
+      beide ? 'Mit beiden Seiten oder «Andere Faltung» wird es besser.' : 'Mit «Andere Faltung» wird es besser.';
+    meldung(lesbar ? 'warnung' : '', lesbar ? '<p>' + (schnitt ? tx('Bei dieser Länge und Schwierigkeit passen auf dem flachen Blatt noch einige Stücke zusammen.') :
+      tx('Bei dieser Länge und Schwierigkeit stehen einige Teile der Botschaft auch auf dem flachen Blatt nebeneinander.')) + ' ' + tx(rat) + '</p>' : '');
     $('#ftWerkzeug').hidden = false;
     var o = st.opt, mm = Math.round(Kern.feldMm(P.C, P.R));
     $('#ftDruck').hidden = false;
@@ -701,7 +706,7 @@ function starte(bereich){
   function druckVorbereiten(){ document.body.classList.toggle('mit-loesung', !!st.opt.mitLoesung); }
   window.addEventListener('beforeprint', druckVorbereiten);
   function fehler(t){ meldung('fehler', '<p>' + esc(t) + '</p>'); }
-  Labor.pdfKnopf($('#ftPdf'), function(){ return P && { blaetter:blaetter(), name:Labor.pdfName('Faltraetsel', Z.join('').slice(0, 24)) }; }, fehler);
+  Labor.pdfKnopf($('#ftPdf'), function(){ return P && { blaetter:blaetter(), name:Labor.pdfName('Faltraetsel', '') }; }, fehler);
   var speicherOrt = null;
   if (Labor.imArtefakt()){
     $('#ftPdf').hidden = true;
@@ -709,7 +714,7 @@ function starte(bereich){
   }
   $('#ftHerunterladen').addEventListener('click', function(){
     if (!speicherOrt || !P) return;
-    var name = Labor.pdfName('Faltraetsel', Z.join('').slice(0, 24)).replace(/\.pdf$/, '.html');
+    var name = Labor.pdfName('Faltraetsel', '').replace(/\.pdf$/, '.html');
     var inhalt = blaetter().filter(Boolean).map(function(b, i){ var k = b.cloneNode(true); k.removeAttribute('id'); k.removeAttribute('aria-hidden'); k.removeAttribute('hidden'); if (i) k.classList.add('neue-seite'); return k.outerHTML; }).join('');
     speicherOrt.save({ filename:name, data:Labor.blattDatei(tx('Falträtsel'), inhalt, '.ft-loesungsblatt{display:block}') }).catch(function(e){
       if (e && e.code === 'declined') return;

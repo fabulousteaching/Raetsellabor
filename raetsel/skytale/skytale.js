@@ -376,7 +376,7 @@ function starte(bereich){
   function druckVorbereiten(){ document.body.classList.toggle('mit-loesung', !!st.opt.mitLoesung); }
   window.addEventListener('beforeprint', druckVorbereiten);
   function fehler(t){ meldung('fehler', '<p>' + esc(t) + '</p>'); }
-  function dateiname(){ return Labor.pdfName('Skytale', st.text.trim().split(/\s+/).slice(0, 3).join(' ')); }
+  function dateiname(){ return Labor.pdfName('Skytale', ''); }   // ohne Text: der ist die Lösung
   Labor.pdfKnopf($('#skPdf'), function(){ return R && { blaetter:blaetter(), name:dateiname() }; }, fehler);
   var speicherOrt = null;
   if (Labor.imArtefakt()){

@@ -257,7 +257,7 @@ function regenbogenSvg(farben, breite){
       '<rect x="' + f1(x - 38.6 * s) + '" y="' + f1(y + 5.4 * s) + '" width="' + f1(81.2 * s) + '" height="' + f1(14.2 * s) + '" rx="' + f1(7 * s) + '"/></g>';
   }
   var s = Math.max(0.8, Math.min(1.3, n * band / 70));
-  return '<svg class="rb-bogen" width="' + breite + '" height="' + f1(h) + '" viewBox="0 0 ' + breite + ' ' + f1(h) + tx('" role="img" aria-label="Regenbogen mit ') + n + ' Farben">' + t +
+  return '<svg class="rb-bogen" width="' + breite + '" height="' + f1(h) + '" viewBox="0 0 ' + breite + ' ' + f1(h) + '" role="img" aria-label="' + tx('Regenbogen mit {n} Farben', { n:n }) + '">' + t +
     wolke(cx - R + n * band / 2, cy, s) + wolke(cx + R - n * band / 2, cy, s) + '</svg>';
 }
 /* Gruppen: jedes Zeichen in einem Feld; oben klein die Formen, die dazugehören (weiss mit Rand), darunter Punkte und

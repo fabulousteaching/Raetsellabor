@@ -20,14 +20,17 @@ var Kern = (function(){
     '.':'.-.-.-', ',':'--..--', '?':'..--..', '!':'-.-.--', '-':'-....-', '/':'-..-.', ':':'---...', "'":'.----.', '(':'-.--.', ')':'-.--.-',
     '=':'-...-', '+':'.-.-.', '@':'.--.-.', '"':'.-..-.'
   };
+  // Zeichen so, wie man sie sieht: Emoji-Folgen wie ❤️, 👍🏽 oder 👨‍👩‍👧 bleiben ein Zeichen
+  function graphemeVon(t){ try { if (typeof Intl !== 'undefined' && Intl.Segmenter) return Array.from(new Intl.Segmenter().segment(t), function(s){ return s.segment; }); } catch(e){} return String(t).match(/\p{RI}\p{RI}|\P{M}\p{M}*(?:[\u{1F3FB}-\u{1F3FF}]|\u200D\P{M}\p{M}*)*/gu) || []; }
   /* Text → Wörter aus Zeichen (Grossbuchstaben; ß → SS; CH bleibt ein Zeichen, wenn gewünscht) → { woerter:[[…]], weg } */
   function lesen(text, mitCH){
     var t = String(text || '').normalize('NFC').toLocaleUpperCase('de-CH').replace(/ẞ|ß/g, 'SS').replace(/[«»“”„]/g, '"').replace(/[‘’‚]/g, "'"), weg = [];
     var woerter = t.split(/\s+/).filter(Boolean).map(function(w){
       var z = [], i = 0;
+      w = graphemeVon(w);   // ganze Zeichen (auch Emojis), damit die Meldung «fehlt» sie richtig zeigt
       while (i < w.length){
-        if (mitCH && w.substr(i, 2) === 'CH'){ z.push('CH'); i += 2; continue; }
-        var c = w.charAt(i);
+        if (mitCH && w[i] === 'C' && w[i + 1] === 'H'){ z.push('CH'); i += 2; continue; }
+        var c = w[i];
         if (CODE[c]) z.push(c); else if (weg.indexOf(c) < 0) weg.push(c);
         i++;
       }
@@ -53,11 +56,17 @@ var Kern = (function(){
   }
   /* Ton als Abtastwerte (Float32): einheit in Sekunden, frequenz in Hz, rate Abtastrate; vorne und hinten Stille,
      mehrmals mit Pause dazwischen. Weiche Flanken (5 ms), damit es nicht knackst. → { werte, einsaetze (Startzeit jeder Wiederholung) } */
+  // nur die Zeiten (ohne Abtastwerte): Startzeit jeder Wiederholung und Gesamtdauer in Sekunden
+  function zeiten(ab, einheit, wiederholen, pause){
+    var vorne = 0.6, hinten = 0.6, eine = ab.laenge * einheit, einsaetze = [];
+    for (var w = 0; w < wiederholen; w++) einsaetze.push(vorne + w * (eine + pause));
+    return { einsaetze:einsaetze, dauer:vorne + wiederholen * eine + (wiederholen - 1) * pause + hinten };
+  }
   function ton(ab, einheit, frequenz, rate, wiederholen, pause){
-    var vorne = 0.6, hinten = 0.6, eine = ab.laenge * einheit, gesamt = vorne + wiederholen * eine + (wiederholen - 1) * pause + hinten;
-    var n = Math.ceil(gesamt * rate), werte = new Float32Array(n), flanke = Math.round(0.005 * rate), einsaetze = [];
+    var z = zeiten(ab, einheit, wiederholen, pause), gesamt = z.dauer, einsaetze = z.einsaetze;
+    var n = Math.ceil(gesamt * rate), werte = new Float32Array(n), flanke = Math.round(0.005 * rate);
     for (var w = 0; w < wiederholen; w++){
-      var start = vorne + w * (eine + pause); einsaetze.push(start);
+      var start = einsaetze[w];
       ab.toene.forEach(function(tn){
         var a = Math.round((start + tn.an * einheit) * rate), l = Math.round(tn.dauer * einheit * rate);
         for (var i = 0; i < l && a + i < n; i++){
@@ -69,7 +78,7 @@ var Kern = (function(){
     return { werte:werte, einsaetze:einsaetze, dauer:gesamt };
   }
   function int16(werte){ var a = new Int16Array(werte.length); for (var i = 0; i < werte.length; i++) a[i] = Math.max(-32767, Math.min(32767, Math.round(werte[i] * 32767))); return a; }
-  return { CODE:CODE, lesen:lesen, ablauf:ablauf, ton:ton, int16:int16 };
+  return { CODE:CODE, lesen:lesen, ablauf:ablauf, zeiten:zeiten, ton:ton, int16:int16 };
 })();
 /* KERN-ENDE */
 
@@ -176,8 +185,10 @@ function starte(bereich){
     var L = Kern.lesen(st.text, st.opt.ch);
     if (!L.woerter.length) return { L:L };
     var ab = Kern.ablauf(L.woerter, st.opt.pausen ? 2 : 1), einheit = 1.2 / st.opt.tempo;
-    return { L:L, ab:ab, einheit:einheit, ton:Kern.ton(ab, einheit, st.opt.hoehe, RATE, st.opt.wdh, 2.5) };
+    // Der Ton selbst (bei 300 Zeichen und langsamem Tempo Hunderte MB) erst beim Abspielen oder fürs MP3 berechnen
+    return { L:L, ab:ab, einheit:einheit, zeit:Kern.zeiten(ab, einheit, st.opt.wdh, 2.5), ton:null };
   }
+  function tonVon(r){ if (!r.ton) r.ton = Kern.ton(r.ab, r.einheit, st.opt.hoehe, RATE, st.opt.wdh, 2.5); return r.ton; }
   function band(){
     var html = '', k = 0;
     R.L.woerter.forEach(function(w){
@@ -205,7 +216,7 @@ function starte(bereich){
     $('#mcDigital').title = st.opt.codeZeigen ? dgTitel : tx('Link und QR-Code: Die Kinder tippen die Buchstaben am Tablet oder Handy ein. Die Töne spielst du in der Klasse ab – auf der Spielseite gibt es keinen Ton.');
     if (leer){ R = null; $('#mcSpieler').hidden = true; $('#mcBlatt').parentNode.hidden = true; $('#mcLoesung').parentNode.hidden = true; meldung('info', tx('<p>Schreibe links einen Text.</p>')); return; }
     R = r; meldung(''); $('#mcSpieler').hidden = false; $('#mcBlatt').parentNode.hidden = false; $('#mcLoesung').parentNode.hidden = false;
-    var s = Math.round(r.ton.dauer); $('#mcDauer').textContent = tx('Dauer: ') + (s >= 60 ? Math.floor(s / 60) + tx(' min ') + (s % 60) + ' s' : s + ' s');
+    var s = Math.round(r.zeit.dauer); $('#mcDauer').textContent = tx('Dauer: ') + (s >= 60 ? Math.floor(s / 60) + tx(' min ') + (s % 60) + ' s' : s + ' s');
     band();
     var o = st.opt;
     var anleitung = o.codeZeigen ? tx('Übersetze den Morsecode: · ist kurz, − ist lang. Schreibe jedes Zeichen in ein Kästchen.') :
@@ -218,6 +229,8 @@ function starte(bereich){
     var loes = r.L.woerter.map(function(w){
       return '<span class="mc-blattwort">' + w.map(function(c){ return '<span class="mc-feld"><i>' + zeigeCode(Kern.CODE[c]) + '</i><span class="mc-kaestchen">' + esc(c) + '</span></span>'; }).join('') + '</span>';
     }).join('');
+    // Lange Texte: im PDF auf mehrere Seiten verteilen (Schnitt über einem Wort oder der Tabelle), nicht verkleinern
+    ['#mcBlatt', '#mcLoesung'].forEach(function(s){ $(s).setAttribute('data-umbruch', '.mc-blattwort, .mc-tabtitel, .mc-loesung-text'); });
     $('#mcLoesung').innerHTML = (o.titelAn ? tx('<h2>Morsecode – Lösung</h2>') : tx('<p class="mc-anleitung"><b>Lösung</b></p>')) + '<div class="mc-woerter">' + loes + '</div>' +
       '<p class="mc-loesung-text">' + esc(r.L.woerter.map(function(w){ return w.join(''); }).join(' ')) + '</p>';
   }
@@ -232,7 +245,7 @@ function starte(bereich){
   function markieren(){
     if (!quelle || !R) return;
     var t = ctx.currentTime - start, ab = R.ab, k = -1;
-    R.ton.einsaetze.forEach(function(s0){ var u = (t - s0) / R.einheit; ab.zeichen.forEach(function(z, i){ if (u >= z.an - 0.5 && u < z.ende + 1.5) k = i; }); });
+    R.zeit.einsaetze.forEach(function(s0){ var u = (t - s0) / R.einheit; ab.zeichen.forEach(function(z, i){ if (u >= z.an - 0.5 && u < z.ende + 1.5) k = i; }); });
     [].forEach.call(bereich.querySelectorAll('.mc-zeichen'), function(e){ e.classList.toggle('an', +e.getAttribute('data-k') === k); });
     rahmen = requestAnimationFrame(markieren);
   }
@@ -243,8 +256,8 @@ function starte(bereich){
     if (!AC){ meldung('warnung', tx('<p>Dieser Browser kann keine Töne abspielen.</p>')); return; }
     if (!ctx) ctx = new AC();
     if (ctx.resume) ctx.resume();
-    var puffer = ctx.createBuffer(1, R.ton.werte.length, RATE);
-    puffer.copyToChannel ? puffer.copyToChannel(R.ton.werte, 0) : puffer.getChannelData(0).set(R.ton.werte);
+    var werte = tonVon(R).werte, puffer = ctx.createBuffer(1, werte.length, RATE);
+    puffer.copyToChannel ? puffer.copyToChannel(werte, 0) : puffer.getChannelData(0).set(werte);
     quelle = ctx.createBufferSource(); quelle.buffer = puffer; quelle.connect(ctx.destination);
     quelle.onended = function(){ if (quelle && quelle.buffer === puffer) stopp(); };
     start = ctx.currentTime + 0.05; quelle.start(start);
@@ -265,12 +278,13 @@ function starte(bereich){
     return lame;
   }
   function mp3(){
-    var enc = new window.lamejs.Mp3Encoder(1, RATE, 64), pcm = Kern.int16(R.ton.werte), teile = [], BLOCK = 1152;
+    var enc = new window.lamejs.Mp3Encoder(1, RATE, 64), pcm = Kern.int16(tonVon(R).werte), teile = [], BLOCK = 1152;
     for (var i = 0; i < pcm.length; i += BLOCK){ var b = enc.encodeBuffer(pcm.subarray(i, i + BLOCK)); if (b.length) teile.push(new Uint8Array(b)); }
     var f = enc.flush(); if (f.length) teile.push(new Uint8Array(f));
     return new Blob(teile, { type:'audio/mpeg' });
   }
-  function dateiName(){ var w = R.L.woerter.map(function(x){ return x.join(''); }).join('-').replace(/[^A-Z0-9ÄÖÜ-]/gi, '').slice(0, 30); return 'Morsecode-' + (w || 'Nachricht') + '.mp3'; }
+  // Dateiname nur aus ASCII (mit Umlauten speichert z. B. Chrome die Datei als «download»)
+  function dateiName(){ var w = R.L.woerter.map(function(x){ return x.join(''); }).join('-').replace(/Ä/g, 'AE').replace(/Ö/g, 'OE').replace(/Ü/g, 'UE').replace(/[^A-Z0-9-]/gi, '').slice(0, 30); return 'Morsecode-' + (w || 'Nachricht') + '.mp3'; }
   var speicherOrt = null;
   $('#mcMp3').addEventListener('click', function(){
     if (!R) return;

@@ -19,11 +19,12 @@ var Kern = (function(){
     return n;
   }
   var LUECKE = 1;   // Spalten zwischen zwei Zeichen (und am Anfang und Ende)
-  // Was zeigt das Fenster bei Spalte x? → Maske (1 = weiss, gehört zum Zeichen)
-  function fenster(spalten, x){ var m = []; for (var r = 0; r < H; r++) for (var c = 0; c < B; c++) m.push(spalten[x + c][r] ? 0 : 1); return m; }
+  // Was zeigt das Fenster bei Spalte x? → Maske (1 = weiss, gehört zum Zeichen). Neben dem Streifen ist das Papier weiss.
+  function fenster(spalten, x){ var m = []; for (var r = 0; r < H; r++) for (var c = 0; c < B; c++){ var sp = spalten[x + c]; m.push(sp && sp[r] ? 0 : 1); } return m; }
   /* Ein Streifen für die Zeichen zs: Spalten [[5 × schwarz?]], ziele (Spalte, an der das Fenster das Zeichen zeigt).
      ablenkung: schwarze Felder in den Lücken (je 40 %). Danach wird repariert, bis das Fenster nur an den Zielen ein Zeichen
-     zeigt: Bei einer falschen Stelle wird ein Feld einer Lücke in diesem Fenster umgeschaltet. */
+     zeigt – auch dort, wo es halb über den Rand des Streifens ragt: Bei einer falschen Stelle wird ein Feld einer Lücke in
+     diesem Fenster umgeschaltet. */
   function streifen(zs, rnd, ablenkung){
     var spalten = [], ziele = [], luecken = [], i, r;
     function luecke(){ for (var k = 0; k < LUECKE; k++){ luecken.push(spalten.length); var s = []; for (r = 0; r < H; r++) s.push(ablenkung && rnd() < 0.4 ? 1 : 0); spalten.push(s); } }
@@ -35,9 +36,9 @@ var Kern = (function(){
       luecke();
     });
     for (var runde = 0; runde < 2000; runde++){
-      var falsch = -1;
-      for (var x = 0; x + B <= spalten.length; x++) if (ziele.indexOf(x) < 0 && PS.zeichenVon(fenster(spalten, x))){ falsch = x; break; }
-      if (falsch < 0) return { spalten:spalten, ziele:ziele, zeichen:zs.slice() };
+      var falsch = null;
+      for (var x = 1 - B; x < spalten.length; x++) if (ziele.indexOf(x) < 0 && PS.zeichenVon(fenster(spalten, x))){ falsch = x; break; }
+      if (falsch === null) return { spalten:spalten, ziele:ziele, zeichen:zs.slice() };
       var drin = luecken.filter(function(l){ return l >= falsch && l < falsch + B; });
       if (!drin.length) return null;
       var l = drin[Math.floor(rnd() * drin.length)], zr = Math.floor(rnd() * H);
@@ -306,7 +307,7 @@ function starte(bereich){
     var kopfH = 110, anzahl = Math.max(1, Math.min(8, Math.floor((930 - kopfH) / (M.balkenH + 7 * MM))));
     $('#sfFolie').innerHTML = tx('<h2>Fensterfolie</h2><p class="sf-anleitung">Auf eine Folie drucken, in Originalgrösse (100 %). Die Balken ausschneiden – einer pro Kind oder Gruppe. Das Fenster bleibt durchsichtig.</p>') + balkenSvg(M, anzahl);
     $('#sfLoesung').innerHTML = (o.titelAn ? tx('<h2>Schiebefenster – Lösung</h2>') : tx('<p class="sf-anleitung"><b>Lösung</b></p>')) +
-      tx('<p class="sf-anleitung">Hier steht das Fenster richtig (orange Rahmen).</p>') +
+      tx('<p class="sf-anleitung">Hier steht das Fenster richtig (blaue Rahmen).</p>') +
       '<div class="sf-streifen-liste">' + P.streifen.map(function(s, i){ return streifenSvg(s, M, i + 1, mehrere, true).svg; }).join('') + '</div>' +
       tx('<p class="sf-code-loesung">Code: <b>') + esc(Z.join('')) + '</b></p>';
     spielAufbauen();

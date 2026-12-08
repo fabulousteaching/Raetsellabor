@@ -231,7 +231,8 @@ function starte(bereich){
 
   // Text lesen: Grossbuchstaben (Ä → AE …), Ziffern, Leerzeichen als Lücke (mehrere zusammen = eine)
   function lesen(text){
-    var t = String(text || '').normalize('NFC').toLocaleUpperCase('de-CH').replace(/Ä/g, 'AE').replace(/Ö/g, 'OE').replace(/Ü/g, 'UE').replace(/ẞ|ß/g, 'SS');
+    var t = String(text || '').normalize('NFC').toLocaleUpperCase('de-CH').replace(/Ä/g, 'AE').replace(/Ö/g, 'OE').replace(/Ü/g, 'UE').replace(/ẞ|ß/g, 'SS')
+      .replace(/Œ/g, 'OE').replace(/Æ/g, 'AE').normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC');   // É → E, Ç → C, À → A …
     var z = [], weg = [];
     Array.from(t).forEach(function(c){
       if (PS.ZEICHEN[c]) z.push(c);
@@ -287,7 +288,7 @@ function starte(bereich){
     if (L.weg.length) h += '<p class="warnung">' + esc(L.weg.join(' ')) + tx(' gibt es in der Blockschrift nicht – nur Buchstaben A–Z und Ziffern.</p>');
     if (L.zuViele) h += tx('<p class="warnung">Höchstens ') + MAX + tx(' Zeichen – der Rest fällt weg.</p>');
     var ohne = L.zeichen.filter(function(c){ return c !== ' '; });
-    if (ohne.length) h += '<p class="ng-info">' + ohne.length + tx(' Zeichen') + (ohne.length > Kern.MAX_ZEILE ? tx(', zwei Zeilen') : '') + '.</p>';
+    if (ohne.length) h += '<p class="ng-info">' + (ohne.length === 1 ? tx('1 Zeichen') : ohne.length + tx(' Zeichen')) + (ohne.length > Kern.MAX_ZEILE ? tx(', zwei Zeilen') : '') + '.</p>';
     var gleich = PS.AEHNLICH.filter(function(p){ return ohne.indexOf(p[0]) >= 0 && ohne.indexOf(p[1]) >= 0; });
     if (gleich.length) h += '<p class="ng-info">' + gleich.map(function(p){ return p[0] + tx(' und ') + p[1]; }).join(', ') + tx(' sehen sich in der Blockschrift ähnlich.</p>');
     $('#ngZaehler').innerHTML = h;

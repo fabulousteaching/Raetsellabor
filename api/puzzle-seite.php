@@ -3,12 +3,18 @@
    Das Spiel selbst ist dasselbe wie im Generator: raetsel/puzzle/puzzle-spiel.js */
 declare(strict_types=1);
 ini_set('display_errors', '0');   // PHP-Hinweise nie auf der Seite zeigen (stehen weiter im Fehlerprotokoll des Servers)
+require __DIR__ . '/schutz.php';
 $id = isset($puzzleId) ? (string)$puzzleId : '';
-$p = null;
-if (preg_match('/^[A-Z0-9]{4}$/', $id)) {
+$p = null; $weg = false;
+if (preg_match('/^[A-Z0-9]{4}(?:[A-Z0-9]{4})?$/', $id)) {   // früher 4, neu 8 Zeichen
   $f = __DIR__ . '/daten/puzzles/' . $id . '.json';
   if (is_file($f)) $p = json_decode((string)file_get_contents($f), true);
+  if (abgelaufen($p)) {   // Aufbewahrung vorbei: «nicht mehr vorhanden», Daten und Foto löschen
+    if (!isset($p['abgelaufen'])) ablageAblaufen($f, dirname(__DIR__) . '/P/' . $id);
+    $weg = (string)($p['sprache'] ?? 'de'); $p = null;
+  }
 }
+aufraeumen();
 // Pfad der Website (meist «/»): aus /P/<ID>/index.php zwei Ordner nach oben
 $basis = rtrim(str_replace('\\', '/', dirname((string)($_SERVER['SCRIPT_NAME'] ?? '/P/X/index.php'), 3)), '/') . '/';
 $spiel = __DIR__ . '/../raetsel/puzzle/puzzle-spiel.js';
@@ -19,10 +25,10 @@ else $p = null;
 header('Content-Type: text/html; charset=utf-8');
 header('X-Robots-Tag: noindex, nofollow');
 header('X-Content-Type-Options: nosniff');
-if (!is_array($p)) http_response_code(404);
+if (!is_array($p)) http_response_code($weg !== false ? 410 : 404);
 function h(string $s): string { return htmlspecialchars($s, ENT_QUOTES, 'UTF-8'); }
 /* Sprache: wie im Generator beim Speichern gewählt; fehlt das Puzzle, die Sprache des Browsers */
-$sprache = is_array($p) ? (string)($p['sprache'] ?? 'de') : strtolower(substr((string)($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? 'de'), 0, 2));
+$sprache = is_array($p) ? (string)($p['sprache'] ?? 'de') : ($weg !== false ? $weg : strtolower(substr((string)($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? 'de'), 0, 2)));
 if (!in_array($sprache, ['de', 'en', 'fr', 'it'], true)) $sprache = 'de';
 $TEXTE = [
   'nicht'   => ['Puzzle nicht gefunden', 'Puzzle not found', 'Puzzle introuvable', 'Puzzle non trovato'],
@@ -30,6 +36,8 @@ $TEXTE = [
   'voll'    => ['Vollbild', 'Full screen', 'Plein écran', 'Schermo intero'],
   'laden'   => ['Das Puzzle wird geladen …', 'Loading the jigsaw …', 'Chargement du puzzle …', 'Caricamento del puzzle …'],
   'gibtsnicht' => ['Dieses Puzzle gibt es nicht', 'This jigsaw does not exist', 'Ce puzzle n’existe pas', 'Questo puzzle non esiste'],
+  'weg'     => ['Dieses Puzzle ist nicht mehr vorhanden', 'This jigsaw is no longer available', 'Ce puzzle n’est plus disponible', 'Questo puzzle non è più disponibile'],
+  'wegText' => ['Es war nur für eine bestimmte Zeit gespeichert.', 'It was only saved for a limited time.', 'Il n’était enregistré que pour une durée limitée.', 'Era salvato solo per un periodo limitato.'],
   'pruefen' => ['Prüfe den Link oder scanne den QR-Code nochmals.', 'Check the link or scan the QR code again.', 'Vérifie le lien ou scanne à nouveau le code QR.', 'Controlla il link o scansiona di nuovo il codice QR.'],
   'labor'   => ['Zum Rätsellabor', 'To Rätsellabor', 'Vers Rätsellabor', 'Vai al Rätsellabor'],
   'teile'   => ['{a} von {b} Teilen', '{a} of {b} pieces', '{a} pièces sur {b}', '{a} pezzi su {b}'],
@@ -46,7 +54,7 @@ function t(string $k): string { global $TEXTE, $sprache; return $TEXTE[$k][['de'
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#F4F7F9">
-<title><?= is_array($p) ? 'Puzzle' : h(t('nicht')) ?></title>
+<title><?= is_array($p) ? 'Puzzle' : h(t($weg !== false ? 'weg' : 'nicht')) ?></title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;600&display=swap">
 <style>
@@ -139,11 +147,12 @@ function t(string $k): string { global $TEXTE, $sprache; return $TEXTE[$k][['de'
 </script>
 <?php else: ?>
 <div class="fehlt"><main>
-  <p class="symbol" aria-hidden="true">🧩</p>
-  <h1><?= h(t('gibtsnicht')) ?></h1>
-  <p><?= h(t('pruefen')) ?></p>
+  <p class="symbol" aria-hidden="true"><?= $weg !== false ? '⌛' : '🧩' ?></p>
+  <h1><?= h(t($weg !== false ? 'weg' : 'gibtsnicht')) ?></h1>
+  <p><?= h(t($weg !== false ? 'wegText' : 'pruefen')) ?></p>
   <p><a href="<?= h($basis) ?>"><?= h(t('labor')) ?></a></p>
 </main></div>
+<script src="<?= h($basis . 'gemeinsam/emoji.js?v=' . (is_file(__DIR__ . '/../gemeinsam/emoji.js') ? filemtime(__DIR__ . '/../gemeinsam/emoji.js') : 0)) ?>"></script>
 <?php endif; ?>
 </body>
 </html>

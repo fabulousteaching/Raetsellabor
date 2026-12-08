@@ -2,7 +2,7 @@
    Schachfiguren ziehen über ein Brett (A–H, 1–8). Wer jeden Zug als Linie von Feldmitte zu Feldmitte einzeichnet, sieht
    am Schluss eine Ziffer oder einen Buchstaben. Jedes Zeichen ist eine Strichfigur auf einem Raster von 5 × 7 Feldern
    aus geraden und schrägen (45°) Linien – genau den Wegen, die Turm, Läufer, Dame, König und Bauer gehen können.
-   Code mit 1–4 Zeichen (je ein Brett), Züge «von – nach» oder «Richtung und Felder». Lösungsblatt, PDF. */
+   Code mit 1–8 Zeichen (je ein Brett), Züge «von – nach» oder «Richtung und Felder». Lösungsblatt, PDF. */
 (function(){
 'use strict';
 var tx = Labor.uebersetzer('schachraetsel');
@@ -133,7 +133,7 @@ Labor.registriere({
   titel:'Schachzüge',
   frueher:'Schachrätsel',
   kurz:'Figuren ziehen übers Brett – die Linien ergeben ein Zeichen',
-  beschreibung:'Turm, Läufer, Dame, König und Bauer ziehen über das Schachbrett. Wer jeden Zug als Linie einzeichnet, sieht am Schluss eine Ziffer oder einen Buchstaben. Für einen Code mit bis zu 4 Zeichen. Mit Lösungsblatt.',
+  beschreibung:'Turm, Läufer, Dame, König und Bauer ziehen über das Schachbrett. Wer jeden Zug als Linie einzeichnet, sieht am Schluss eine Ziffer oder einen Buchstaben. Für einen Code mit bis zu 8 Zeichen. Mit Lösungsblatt.',
   merkmale:['Echte Schachzüge', 'Ziffern und Buchstaben', 'Mit Lösungsblatt'],
   symbol:SYMBOL,
   css:'raetsel/schachraetsel/schachraetsel.css',
@@ -276,7 +276,7 @@ function starte(bereich){
   function druckVorbereiten(){ document.body.classList.toggle('mit-loesung', !!st.opt.mitLoesung); }
   window.addEventListener('beforeprint', druckVorbereiten);
   function fehler(t){ meldung('fehler', '<p>' + esc(t) + '</p>'); }
-  function dateiname(){ return Labor.pdfName('Schachraetsel', ''); }
+  function dateiname(){ return Labor.pdfName('Schachzuege', ''); }
   Labor.pdfKnopf($('#srPdf'), function(){ return R && { blaetter:blaetter(), name:dateiname() }; }, fehler);
   /* Digital lösen: Züge mit dem Stift einzeichnen, die Zeichen auf die Linien tippen («Das Zeichen: ___», bei mehreren
      Brettern auch «Code: ___»). Sind die Bretter auf mehrere A4-Seiten verteilt, kommen sie für das Bild alle auf die

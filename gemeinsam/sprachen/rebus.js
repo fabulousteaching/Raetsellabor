@@ -24,6 +24,7 @@ Labor.woerter('rebus', {
   '«{t}» ist schon in der Liste': ['«{t}» is already in the list', '« {t} » est déjà dans la liste', '«{t}» è già nella lista'],
   'Höchstens {n} Rätsel pro Blatt': ['At most {n} puzzles per sheet', 'Au plus {n} rébus par fiche', 'Al massimo {n} rebus per scheda'],
   'Anderes Bild': ['Other picture', 'Autre image', 'Altra immagine'],
+  '{t} entfernen': ['Remove {t}', 'Retirer {t}', 'Rimuovi {t}'],
   'Anderes Bild statt': ['Other picture instead of', 'Autre image au lieu de', 'Altra immagine al posto di'],
   'Bilderrätsel': ['Picture puzzles', 'Rébus', 'Rebus'],
   'Lösung –': ['Solution –', 'Solution –', 'Soluzione –'],

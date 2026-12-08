@@ -387,7 +387,7 @@ function starte(bereich){
     });
   }
   function bilderZeigen(){
-    $('#kwBilder').innerHTML = bilder.map(function(b, i){ return '<span class="kw-bild-klein"><img src="' + b.src + tx('" alt="Bild ') + (i + 1) + '"><span class="kw-nr" aria-hidden="true">' + (i + 1) + '</span><button type="button" class="kw-weg" data-i="' + i + tx('" aria-label="Bild ') + (i + 1) + ' entfernen">×</button></span>'; }).join('');
+    $('#kwBilder').innerHTML = bilder.map(function(b, i){ return '<span class="kw-bild-klein"><img src="' + b.src + tx('" alt="Bild ') + (i + 1) + '"><span class="kw-nr" aria-hidden="true">' + (i + 1) + '</span><button type="button" class="kw-weg" data-i="' + i + '" aria-label="' + esc(tx('Bild {i} entfernen', { i:i + 1 })) + '" title="' + tx('Entfernen') + '">×</button></span>'; }).join('');
     [].forEach.call($('#kwBilder').querySelectorAll('.kw-weg'), function(k){ k.addEventListener('click', function(){ entfernen(+k.dataset.i); }); });
     knopfAuto();
   }
@@ -612,12 +612,13 @@ function starte(bereich){
     ['#kwNeu', '#kwZeigeLoesung', '#kwPdf', '#kwBild', '#kwDigital', '#kwHerunterladen'].forEach(function(s){ $(s).disabled = false; });
     var maxF = Math.max(16, Math.min(40, Math.floor((SEITE_B - 76) / R.breite), Math.floor(600 / R.hoehe)));
     var wahl = null;
-    for (var f = maxF; f >= 16; f -= 2){
+    // in Zweierschritten kleiner, zuletzt immer 16 (auch bei ungerader Startgrösse)
+    for (var f = maxF; ; f = Math.max(16, f - 2)){
       seite.innerHTML = seitenHtml(R, f, bilder.length > 0, false);
       var mess = messen(seite, R, f);
       if (mess.hoehe > SEITE_H - 26 && f > 16) continue;   // unten ebenfalls Rand lassen
       var lage = verteilen(Kern.freieFlaeche(SEITE_B, SEITE_H, mess.belegt, 18, 4), bilder), alle = lage.length === bilder.length;
-      wahl = { f:f, lage:lage, alle:alle, zuHoch:mess.hoehe > SEITE_H, belegt:mess.belegt };
+      wahl = { f:f, lage:lage, alle:alle, zuHoch:mess.hoehe > SEITE_H, hoehe:mess.hoehe, belegt:mess.belegt };
       if (alle || f <= 16) break;
     }
     /* Bilder setzen. Die Grösse des Gitters hängt nicht davon ab, ob Bilder von Hand verschoben sind (sonst würde es beim
@@ -645,7 +646,10 @@ function starte(bereich){
     seite.innerHTML = seitenHtml(R, wahl.f, bilder.length > 0, false) + bilder.map(function(b, i){ return bildHtml(b, i, lagen[i], true); }).join('');
     $('#kwLoesung').innerHTML = seitenHtml(R, wahl.f, bilder.length > 0, true) + bilder.map(function(b, i){ return bildHtml(b, i, lagen[i], false); }).join('');
     seite.classList.toggle('zeige-loesung', $('#kwZeigeLoesung').getAttribute('aria-pressed') === 'true');
-    letzte = { R:R, belegt:wahl.belegt, zuHoch:wahl.zuHoch };
+    // Zu hoch für A4: Das Blatt wird länger (nichts wird abgeschnitten), im PDF dann auf eine Seite verkleinert
+    var hoehe = wahl.zuHoch ? Math.ceil(wahl.hoehe + 26) : SEITE_H;
+    [seite, $('#kwLoesung')].forEach(function(el){ el.style.height = hoehe > SEITE_H ? hoehe + 'px' : ''; });
+    letzte = { R:R, belegt:wahl.belegt, zuHoch:wahl.zuHoch, hoehe:hoehe };
     meldungen(); leisteZeigen(); knopfAuto();
     massstab();
   }
@@ -653,7 +657,7 @@ function starte(bereich){
   function massstab(){
     var r = $('#kwRahmen'), breit = r.parentNode.clientWidth || SEITE_B, s = Math.min(1, breit / (SEITE_B + 2));
     r.style.setProperty('--massstab', s.toFixed(4));
-    r.style.height = (SEITE_H * s + 2).toFixed(0) + 'px';
+    r.style.height = (((letzte && letzte.hoehe) || SEITE_H) * s + 2).toFixed(0) + 'px';
     $('#kwBlatt').style.marginLeft = Math.max(0, (breit - SEITE_B * s) / 2 - 1).toFixed(1) + 'px';   // Blatt mittig in der Spalte
   }
   var beobachter = window.ResizeObserver ? new ResizeObserver(function(){ massstab(); }) : null;

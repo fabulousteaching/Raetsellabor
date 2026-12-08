@@ -466,7 +466,7 @@ function starte(bereich){
     return [
       bild ? tx('Schneide die Kärtchen aus. Lege sie so aneinander, dass sich immer die zwei Hälften eines Bilds genau gegenüberliegen – gerade Kante an gerade Kante.')
         : tx('Schneide die Kärtchen aus. Lege sie so aneinander, dass sich immer zwei passende Begriffe genau gegenüberliegen – gerade Kante an gerade Kante.'),
-      st.opt.ablenker === 'keine' ? '' : bild ? tx('Manche Bildhälften haben keinen Partner: Sie liegen aussen.') : tx('Manche Begriffe haben keinen Partner: Sie liegen aussen.'),
+      !st.opt.ablenker || st.opt.ablenker === 'keine' ? '' : bild ? tx('Manche Bildhälften haben keinen Partner: Sie liegen aussen.') : tx('Manche Begriffe haben keinen Partner: Sie liegen aussen.'),   // nichts gewählt = ohne Ablenker
       mehrere && st.opt.farbig ? tx('Kärtchen mit gleicher Farbe gehören zusammen.') : '',
       !mehrere ? tx('Es entsteht eine Figur: Welche Ziffer oder welcher Buchstabe ist es?')
         : st.opt.farbig ? tx('Es entstehen {n} Figuren – lies sie in der Reihenfolge der Farben unten.', { n:Z.length }) : tx('Es entstehen {n} Figuren. Welche Reihenfolge ergibt die Lösung?', { n:Z.length })

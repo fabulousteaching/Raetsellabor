@@ -36,8 +36,10 @@ var Kern = (function(){
   function buchstabe(i){ var s = ''; i++; while (i > 0){ var r = (i - 1) % 26; s = String.fromCharCode(65 + r) + s; i = Math.floor((i - 1) / 26); } return s; }
   /* Zeichen für die markierten Wörter in Lesereihenfolge. eigene: Text, ein Zeichen pro Wort (Leerzeichen zählen nicht);
      fehlt eines, kommt «?» */
+  // Zeichen so, wie man sie sieht: Emoji-Folgen wie ❤️, 👍🏽 oder 👨‍👩‍👧 bleiben ein Zeichen
+  function graphemeVon(t){ try { if (typeof Intl !== 'undefined' && Intl.Segmenter) return Array.from(new Intl.Segmenter().segment(t), function(s){ return s.segment; }); } catch(e){} return String(t).match(/\p{RI}\p{RI}|\P{M}\p{M}*(?:[\u{1F3FB}-\u{1F3FF}]|\u200D\P{M}\p{M}*)*/gu) || []; }
   function zeichenListe(art, n, eigene){
-    var e = Array.from(String(eigene || '').replace(/\s+/g, '')), l = [];
+    var e = graphemeVon(String(eigene || '').replace(/\s+/g, '')), l = [];
     for (var i = 0; i < n; i++) l.push(art === 'zahlen' ? String(i + 1) : art === 'buchstaben' ? buchstabe(i) : art === 'eigene' ? (e[i] || '?') : art === 'punkt' ? '●' : art === 'stern' ? '★' : '');
     return l;
   }
@@ -54,7 +56,7 @@ var Kern = (function(){
     }
     return l;
   }
-  return { zerlege:zerlege, woerter:woerter, buchstabe:buchstabe, zeichenListe:zeichenListe, buntFarben:buntFarben, FARBEN:FARBEN, BUNT:BUNT };
+  return { zerlege:zerlege, woerter:woerter, buchstabe:buchstabe, zeichenListe:zeichenListe, graphemeVon:graphemeVon, buntFarben:buntFarben, FARBEN:FARBEN, BUNT:BUNT };
 })();
 /* KERN-ENDE */
 
@@ -290,7 +292,7 @@ function starte(bereich){
     $('#glMarkInfo').textContent = !n ? tx('Noch kein Wort markiert.') : n === 1 ? tx('1 Wort markiert') : tx('{n} Wörter markiert', { n:n });
     $('#glKeine').hidden = !n;
     if (o.zeichen === 'eigene'){
-      var e = Array.from(o.eigene.replace(/\s+/g, '')).length;
+      var e = Kern.graphemeVon(o.eigene.replace(/\s+/g, '')).length;
       $('#glEigeneInfo').textContent = tx('Ein Zeichen pro markiertem Wort, in der Reihenfolge im Text (Leerzeichen zählen nicht).') + ' ' +
         (e < n ? tx('Es fehlen noch {k} Zeichen – dort steht sonst «?».', { k:n - e }) : e > n ? tx('{k} Zeichen zu viel – sie werden nicht gebraucht.', { k:e - n }) : tx('Passt: {n} Zeichen für {n} Wörter.', { n:n }));
     }

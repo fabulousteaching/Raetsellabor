@@ -2,10 +2,10 @@
 Labor.woerter('schachraetsel', {
   'Schachzüge': ['Chess Moves', 'Coups d’échecs', 'Mosse di scacchi'],
   'Figuren ziehen übers Brett – die Linien ergeben ein Zeichen': ['Pieces move across the board – the lines form a character', 'Les pièces se déplacent sur l’échiquier – les lignes forment un signe', 'I pezzi si muovono sulla scacchiera – le linee formano un carattere'],
-  'Turm, Läufer, Dame, König und Bauer ziehen über das Schachbrett. Wer jeden Zug als Linie einzeichnet, sieht am Schluss eine Ziffer oder einen Buchstaben. Für einen Code mit bis zu 4 Zeichen. Mit Lösungsblatt.':
-    ['Rook, bishop, queen, king and pawn move across the chessboard. Draw each move as a line and a digit or a letter appears at the end. For a code with up to 4 characters. With solution sheet.',
-     'La tour, le fou, la dame, le roi et le pion se déplacent sur l’échiquier. En traçant chaque coup comme une ligne, on voit apparaître un chiffre ou une lettre. Pour un code de 4 signes au plus. Avec corrigé.',
-     'Torre, alfiere, regina, re e pedone si muovono sulla scacchiera. Chi traccia ogni mossa come una linea, alla fine vede una cifra o una lettera. Per un codice fino a 4 caratteri. Con foglio delle soluzioni.'],
+  'Turm, Läufer, Dame, König und Bauer ziehen über das Schachbrett. Wer jeden Zug als Linie einzeichnet, sieht am Schluss eine Ziffer oder einen Buchstaben. Für einen Code mit bis zu 8 Zeichen. Mit Lösungsblatt.':
+    ['Rook, bishop, queen, king and pawn move across the chessboard. Draw each move as a line and a digit or a letter appears at the end. For a code with up to 8 characters. With solution sheet.',
+     'La tour, le fou, la dame, le roi et le pion se déplacent sur l’échiquier. En traçant chaque coup comme une ligne, on voit apparaître un chiffre ou une lettre. Pour un code de 8 signes au plus. Avec corrigé.',
+     'Torre, alfiere, regina, re e pedone si muovono sulla scacchiera. Chi traccia ogni mossa come una linea, alla fine vede una cifra o una lettera. Per un codice fino a 8 caratteri. Con foglio delle soluzioni.'],
   'Echte Schachzüge': ['Real chess moves', 'De vrais coups d’échecs', 'Vere mosse di scacchi'],
   'Ziffern und Buchstaben': ['Digits and letters', 'Chiffres et lettres', 'Cifre e lettere'],
   'Schachfiguren ziehen über das Brett. Wer jeden Zug als Linie einzeichnet, sieht am Schluss eine Ziffer oder einen Buchstaben.': ['Chess pieces move across the board. Draw each move as a line and a digit or a letter appears at the end.', 'Des pièces d’échecs se déplacent sur l’échiquier. En traçant chaque coup comme une ligne, on voit apparaître à la fin un chiffre ou une lettre.', 'I pezzi degli scacchi si muovono sulla scacchiera. Chi traccia ogni mossa come una linea, alla fine vede una cifra o una lettera.'],

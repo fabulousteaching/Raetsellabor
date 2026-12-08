@@ -2,27 +2,35 @@
 /* Rätsellabor – Anzeige einer Botschaft (wird von B/<ID>/index.php geladen) */
 declare(strict_types=1);
 ini_set('display_errors', '0');   // PHP-Hinweise nie auf der Seite zeigen (stehen weiter im Fehlerprotokoll des Servers)
+require __DIR__ . '/schutz.php';
 $id = isset($botschaftId) ? (string)$botschaftId : '';
-$b = null;
+$b = null; $weg = false;
 if (preg_match('/^[A-Z0-9]{4}$/', $id)) {
   $f = __DIR__ . '/daten/botschaften/' . $id . '.json';
   if (is_file($f)) $b = json_decode((string)file_get_contents($f), true);
+  if (abgelaufen($b)) {   // Aufbewahrung vorbei: «nicht mehr vorhanden», Text löschen
+    if (!isset($b['abgelaufen'])) ablageAblaufen($f, dirname(__DIR__) . '/B/' . $id);
+    $weg = (string)($b['sprache'] ?? 'de'); $b = null;
+  }
 }
+aufraeumen();
 header('Content-Type: text/html; charset=utf-8');
 header('X-Robots-Tag: noindex, nofollow');
 header('X-Content-Type-Options: nosniff');
-if (!is_array($b)) http_response_code(404);
+if (!is_array($b)) http_response_code($weg !== false ? 410 : 404);
 function h(string $s): string { return htmlspecialchars($s, ENT_QUOTES, 'UTF-8'); }
 $titel = is_array($b) ? (string)($b['titel'] ?? '') : '';
 $text = is_array($b) ? (string)($b['text'] ?? '') : '';
-$symbol = is_array($b) ? (string)($b['symbol'] ?? '🎉') : '🔍';
+$symbol = is_array($b) ? (string)($b['symbol'] ?? '🎉') : ($weg !== false ? '⌛' : '🔍');
 /* Sprache: wie im Generator beim Speichern gewählt; fehlt die Botschaft, die Sprache des Browsers */
-$sprache = is_array($b) ? (string)($b['sprache'] ?? 'de') : strtolower(substr((string)($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? 'de'), 0, 2));
+$sprache = is_array($b) ? (string)($b['sprache'] ?? 'de') : ($weg !== false ? $weg : strtolower(substr((string)($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? 'de'), 0, 2)));
 if (!in_array($sprache, ['de', 'en', 'fr', 'it'], true)) $sprache = 'de';
 $TEXTE = [
   'botschaft' => ['Botschaft', 'Message', 'Message', 'Messaggio'],
   'nicht'     => ['Botschaft nicht gefunden', 'Message not found', 'Message introuvable', 'Messaggio non trovato'],
   'gibtsnicht' => ['Diese Botschaft gibt es nicht', 'This message does not exist', 'Ce message n’existe pas', 'Questo messaggio non esiste'],
+  'weg'       => ['Diese Botschaft ist nicht mehr vorhanden', 'This message is no longer available', 'Ce message n’est plus disponible', 'Questo messaggio non è più disponibile'],
+  'wegText'   => ['Sie war nur für eine bestimmte Zeit gespeichert.', 'It was only saved for a limited time.', 'Il n’était enregistré que pour une durée limitée.', 'Era salvato solo per un periodo limitato.'],
   'pruefen'   => ['Vielleicht wurde der Code nicht ganz richtig ausgemalt? Prüfe die Felder und scanne nochmals.', 'Maybe the code was not coloured in quite right? Check the squares and scan again.', 'Le code n’a peut-être pas été colorié tout à fait correctement ? Vérifie les cases et scanne à nouveau.', 'Forse il codice non è stato colorato in modo del tutto giusto? Controlla le caselle e scansiona di nuovo.'],
   'labor'     => ['Zum Rätsellabor', 'To Rätsellabor', 'Vers Rätsellabor', 'Vai al Rätsellabor'],
 ];
@@ -33,7 +41,7 @@ function t(string $k): string { global $TEXTE, $sprache; return $TEXTE[$k][['de'
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title><?= h($titel !== '' ? $titel : (is_array($b) ? t('botschaft') : t('nicht'))) ?></title>
+<title><?= h($titel !== '' ? $titel : (is_array($b) ? t('botschaft') : t($weg !== false ? 'weg' : 'nicht'))) ?></title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;600&display=swap">
 <style>
@@ -70,9 +78,9 @@ function t(string $k): string { global $TEXTE, $sprache; return $TEXTE[$k][['de'
 </main>
 <?php else: ?>
 <main>
-  <p class="symbol" aria-hidden="true">🔍</p>
-  <h1><?= h(t('gibtsnicht')) ?></h1>
-  <p class="text kurz"><?= h(t('pruefen')) ?></p>
+  <p class="symbol" aria-hidden="true"><?= h($symbol) ?></p>
+  <h1><?= h(t($weg !== false ? 'weg' : 'gibtsnicht')) ?></h1>
+  <p class="text kurz"><?= h(t($weg !== false ? 'wegText' : 'pruefen')) ?></p>
   <footer><a href="../../"><?= h(t('labor')) ?></a></footer>
 </main>
 <?php endif; ?>

@@ -47,7 +47,7 @@ Labor.woerter('schiebefenster', {
   'Fensterfolie': ['Window film', 'Fenêtre (transparent)', 'Finestra (lucido)'],
   'Auf eine Folie drucken, in Originalgrösse (100 %). Die Balken ausschneiden – einer pro Kind oder Gruppe. Das Fenster bleibt durchsichtig.': ['Print on transparency film at actual size (100 %). Cut out the bars – one per child or group. The window stays see-through.', 'Imprimer sur transparent en taille réelle (100 %). Découper les barres – une par enfant ou par groupe. La fenêtre reste transparente.', 'Stampa su un lucido, in dimensioni reali (100 %). Ritaglia le barre – una per bambino o per gruppo. La finestra resta trasparente.'],
   'Schiebefenster – Lösung': ['Sliding Window – Solution', 'Fenêtre coulissante – Solution', 'Finestra scorrevole – Soluzione'],
-  'Hier steht das Fenster richtig (orange Rahmen).': ['This is where the window is in the right place (orange frame).', 'Ici, la fenêtre est bien placée (cadre orange).', 'Qui la finestra è nella posizione giusta (cornice arancione).'],
+  'Hier steht das Fenster richtig (blaue Rahmen).': ['This is where the window is in the right place (blue frames).', 'Ici, la fenêtre est bien placée (cadres bleus).', 'Qui la finestra è nella posizione giusta (cornici blu).'],
   'Fenster verschieben': ['Move the window', 'Déplacer la fenêtre', 'Sposta la finestra'],
   'Fenster verschieben, Streifen {i}': ['Move the window, strip {i}', 'Déplacer la fenêtre, bande {i}', 'Sposta la finestra, striscia {i}'],
   'Geschafft! 🎉': ['Done! 🎉', 'Bravo ! 🎉', 'Ce l’hai fatta! 🎉'],

@@ -181,8 +181,10 @@ var Kern = (function(){
   ABC.split('').forEach(function(c){ FINGER[c] = c.toLowerCase(); });
   FINGER['Ä'] = 'ae'; FINGER['Ö'] = 'oe'; FINGER['Ü'] = 'ue'; FINGER.CH = 'ch'; FINGER.SCH = 'sch';
   // Wort in Zeichen teilen; beim Fingeralphabet sind SCH und CH je ein Zeichen
+  // Zeichen so, wie man sie sieht: Emoji-Folgen wie ❤️, 👍🏽 oder 👨‍👩‍👧 bleiben ein Zeichen
+  function graphemeVon(t){ try { if (typeof Intl !== 'undefined' && Intl.Segmenter) return Array.from(new Intl.Segmenter().segment(t), function(s){ return s.segment; }); } catch(e){} return String(t).match(/\p{RI}\p{RI}|\P{M}\p{M}*(?:[\u{1F3FB}-\u{1F3FF}]|\u200D\P{M}\p{M}*)*/gu) || []; }
   function teilen(w, art){
-    if (art !== 'finger') return Array.from(w);
+    if (art !== 'finger') return graphemeVon(w);
     var aus = [], z = Array.from(w);
     for (var i = 0; i < z.length;){
       var drei = z.slice(i, i + 3).join(''), zwei = z.slice(i, i + 2).join('');
@@ -345,7 +347,7 @@ var Kern = (function(){
   function spiegelZerlegen(text, o){
     var sp = o.spiegelArt || 'horizontal';
     return String(text || '').normalize('NFC').replace(/\r\n?/g, '\n').split('\n').map(function(z){
-      return z.split(/\s+/).filter(Boolean).map(function(w){ return Array.from(w).map(function(c){ return { b:c, code:{ spiegel:c, sp:sp } }; }); });
+      return z.split(/\s+/).filter(Boolean).map(function(w){ return graphemeVon(w).map(function(c){ return { b:c, code:{ spiegel:c, sp:sp } }; }); });
     });
   }
   /* Spiegelschrift als Text zum Kopieren (aus «Text spiegeln»): ähnlich aussehende Unicode-Zeichen – nicht jeder Buchstabe
@@ -370,11 +372,11 @@ var Kern = (function(){
   }
   function spiegelText(text, sp){
     var t = String(text || '').normalize('NFC').replace(/\r\n?/g, '\n').replace(/ß/g, 'ss').replace(/ẞ/g, 'SS'), z = t.split('\n');
-    if (sp === 'vertikal') return z.reverse().map(function(l){ return Array.from(l).map(function(c){ return spZeichen(c, VERTIKAL, true); }).join(''); }).join('\n');
-    if (sp === 'kopf') return Array.from(t).reverse().map(function(c){ return c === '\n' ? c : spZeichen(c, KOPF, true); }).join('');
-    if (sp === 'rueckwaerts') return z.map(function(l){ return Array.from(l).reverse().join(''); }).join('\n');
-    if (sp === 'woerter') return t.replace(/[\p{L}\p{M}\p{N}]+/gu, function(w){ return Array.from(w).reverse().join(''); });
-    return z.map(function(l){ return Array.from(l).reverse().map(function(c){ return spZeichen(c, SPIEGEL, false); }).join(''); }).join('\n');
+    if (sp === 'vertikal') return z.reverse().map(function(l){ return graphemeVon(l).map(function(c){ return spZeichen(c, VERTIKAL, true); }).join(''); }).join('\n');
+    if (sp === 'kopf') return graphemeVon(t).reverse().map(function(c){ return c === '\n' ? c : spZeichen(c, KOPF, true); }).join('');
+    if (sp === 'rueckwaerts') return z.map(function(l){ return graphemeVon(l).reverse().join(''); }).join('\n');
+    if (sp === 'woerter') return t.replace(/[\p{L}\p{M}\p{N}]+/gu, function(w){ return graphemeVon(w).reverse().join(''); });
+    return z.map(function(l){ return graphemeVon(l).reverse().map(function(c){ return spZeichen(c, SPIEGEL, false); }).join(''); }).join('\n');
   }
   // Text → Zeilen → Wörter → Zellen { b: Buchstabe (Lösung), code } (code null: Zeichen bleibt stehen)
   function zerlege(text, art, o){
@@ -1494,7 +1496,8 @@ function starte(bereich){
     $('.gs-teil-titel').textContent = erp ? tx('Nachricht') : tx('Geheimtext');
     $('#gsTextHinweis').textContent = o.art === 'spiegel' ? tx('Gross- und Kleinbuchstaben, Umlaute, Ziffern und Satzzeichen bleiben, wie sie sind.') :
       o.art === 'roemisch' ? tx('Umlaute werden als AE, OE, UE geschrieben, ß als SS. Ziffern 1–9 werden auch römisch, die Null bleibt; Satzzeichen bleiben stehen.') :
-      o.art === 'halb' ? tx('Alles in Grossbuchstaben; Umlaute werden als AE, OE, UE geschrieben, ß als SS. Ziffern werden auch halbiert, Satzzeichen bleiben stehen.') : o.art === 'noten' ? tx('Nur Wörter aus den Buchstaben {t} – den Namen der Töne. Andere Wörter werden weggelassen; Satzzeichen bleiben stehen.', { t:tonnamen }) : o.art === 'erpresser' ? tx('Buchstaben (auch Ä, Ö, Ü und ß), Ziffern, ! und ? werden ausgeschnitten; andere Satzzeichen bleiben stehen.') : o.art === 'finger' ? tx('Ä, Ö, Ü, CH und SCH haben eigene Handzeichen; ß wird als SS geschrieben. Ziffern und Satzzeichen bleiben stehen.') : o.art === 'segmente' ? tx('Umlaute werden als AE, OE, UE geschrieben, ß als SS. Ziffern haben eigene Zeichen; Satzzeichen bleiben stehen.') : Kern.UMLAUTE[o.art] ? tx('Ä, Ö, Ü und ß haben in dieser Schrift eigene Zeichen') + (o.art === 'morse' ? tx('; Ziffern und einige Satzzeichen auch.') : tx('; Ziffern bekommen das Zahlzeichen.')) :
+      o.art === 'halb' ? tx('Alles in Grossbuchstaben; Umlaute werden als AE, OE, UE geschrieben, ß als SS. Ziffern werden auch halbiert, Satzzeichen bleiben stehen.') : o.art === 'noten' ? tx('Nur Wörter aus den Buchstaben {t} – den Namen der Töne. Andere Wörter werden weggelassen; Satzzeichen bleiben stehen.', { t:tonnamen }) : o.art === 'erpresser' ? tx('Buchstaben (auch Ä, Ö, Ü und ß), Ziffern, ! und ? werden ausgeschnitten; andere Satzzeichen bleiben stehen.') : o.art === 'finger' ? tx('Ä, Ö, Ü, CH und SCH haben eigene Handzeichen; ß wird als SS geschrieben. Ziffern und Satzzeichen bleiben stehen.') : o.art === 'segmente' || o.art === 'kreise' ? tx('Umlaute werden als AE, OE, UE geschrieben, ß als SS. Ziffern haben eigene Zeichen; Satzzeichen bleiben stehen.') :
+      o.art === 'buecher' ? tx('Umlaute werden als AE, OE, UE geschrieben, ß als SS.') + tx(' Für . , ! und - gibt es eigene Zeichen; Ziffern und andere Satzzeichen bleiben stehen.') : Kern.UMLAUTE[o.art] ? tx('Ä, Ö, Ü und ß haben in dieser Schrift eigene Zeichen') + (o.art === 'morse' ? tx('; Ziffern und einige Satzzeichen auch.') : tx('; Ziffern bekommen das Zahlzeichen.')) :
       tx('Umlaute werden als AE, OE, UE geschrieben, ß als SS.') + (o.art === 'polybios' ? tx(' J wird wie I geschrieben.') : '') + tx(' Ziffern und Satzzeichen bleiben stehen.') +
       (o.art === 'anlaut' ? ' ' + tx('Buchstaben ohne passendes Emoji (wie X) bleiben auch stehen.') : '');
     if (!o.art || themaFehlt){

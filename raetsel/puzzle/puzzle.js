@@ -27,6 +27,7 @@ var VORLAGE = '<div class="pz">' +
         FORMEN_NAMEN.map(function(f){ return '<label title="' + f[1] + '"><input type="radio" name="pzForm" value="' + f[0] + '"><span><svg viewBox="-36 -36 172 172" aria-hidden="true"><path d="' + PuzzleSpiel.vorschauPfad(f[0], 100) + '"/></svg><small>' + f[1] + '</small></span></label>'; }).join('') + '</div>' +
     '</div>' +
     tx('<div class="karte" id="pzQrKarte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">3</span><div><h2>QR-Code zum Puzzle</h2><p>Code mit dem Tablet oder Smartphone scannen und lospuzzeln.</p></div></div>') +
+      Labor.dauerHtml('pzDauer', 'puzzle') +
       tx('<button type="button" class="btn primary" id="pzQr">QR-Code erstellen</button>') +
       '<p class="hinweis" id="pzQrInfo" aria-live="polite"></p>' +
       '<div class="pz-qr" id="pzQrErgebnis" hidden>' +
@@ -157,34 +158,39 @@ function starte(bereich){
   }
   serverBereit().then(function(ok){
     if (ok || aus) return;
-    $('#pzQr').hidden = true;
+    $('#pzQr').hidden = true; $('#pzQrKarte .dauer-wahl').hidden = true;
     $('#pzQrInfo').textContent = tx('QR-Codes zum Puzzle gibt es auf der Website des Rätsellabors (das Puzzle wird dort gespeichert).');
   });
-  function schluessel(){ return JSON.stringify([bildNr, st.opt.teile, st.opt.vorlage, st.opt.form]); }
+  function schluessel(){ return JSON.stringify([bildNr, st.opt.teile, st.opt.vorlage, st.opt.form, Labor.dauerWert(bereich, 'pzDauer')]); }
+  Labor.dauerBinden(bereich, 'pzDauer', function(){ if (qr) qrVeraltet(); else $('#pzQrInfo').textContent = ''; });
   function qrVeraltet(){
     if (!qr) return;
     var alt = qr.schluessel !== schluessel();
     $('#pzQrErgebnis').classList.toggle('veraltet', alt);
-    $('#pzQrInfo').textContent = alt ? tx('Bild oder Schwierigkeit geändert – erstelle den QR-Code neu, damit er zu diesem Puzzle führt.') : '';
+    var nurDauer = alt && JSON.stringify(JSON.parse(qr.schluessel).slice(0, 4)) === JSON.stringify(JSON.parse(schluessel()).slice(0, 4));
+    $('#pzQrInfo').textContent = !alt ? Labor.ablaufText(qr.ablauf, qr.dauer) : nurDauer ? tx('Aufbewahrung geändert – erstelle den QR-Code neu, damit sie gilt.')
+      : tx('Bild oder Schwierigkeit geändert – erstelle den QR-Code neu, damit er zu diesem Puzzle führt.');
   }
   function puzzleUrl(id){ return location.origin.toUpperCase() + location.pathname.replace(/[^\/]*$/, '') + 'P/' + id; }   // Grossbuchstaben: kleiner QR-Code
   $('#pzQr').addEventListener('click', function(){
     var knopf = this;
     if (!bild){ meldung('fehler', tx('<p>Wähle zuerst ein Bild aus.</p>')); return; }
-    var daten = { teile:st.opt.teile, vorlage:!!st.opt.vorlage, form:st.opt.form, sprache:Labor.sprache };
+    var dauer = Labor.dauerWert(bereich, 'pzDauer');
+    if (dauer === null){ $('#pzQrInfo').textContent = tx('Wähle zuerst, wie lange das Puzzle gespeichert bleiben soll.'); return; }
+    var daten = { teile:st.opt.teile, vorlage:!!st.opt.vorlage, form:st.opt.form, sprache:Labor.sprache, dauer:dauer };
     [0.85, 0.72, 0.6, 0.45].some(function(q){ daten.bild = bild.toDataURL('image/jpeg', q); return daten.bild.length < 2600000; });   // höchstens etwa 2 MB
     var key = schluessel();
     knopf.disabled = true; $('#pzQrInfo').innerHTML = tx('<span class="lade" aria-hidden="true"></span>Das Puzzle wird gespeichert …');
     fetch(SERVER, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(daten) }).then(function(r){
-      return r.json().catch(function(){ return {}; }).then(function(j){ if (!r.ok || !j.id) throw { code:j.fehler || 'server' }; return j.id; });
-    }).then(function(id){
+      return r.json().catch(function(){ return {}; }).then(function(j){ if (!r.ok || !j.id) throw { code:j.fehler || 'server' }; return j; });
+    }).then(function(j){
       if (aus) return;
-      qr = { schluessel:key, id:id, url:puzzleUrl(id) };
-      qrZeigen(); $('#pzQrInfo').textContent = '';
+      qr = { schluessel:key, id:j.id, url:puzzleUrl(j.id), teile:daten.teile, ablauf:j.ablauf, dauer:dauer };
+      qrZeigen(); $('#pzQrInfo').textContent = Labor.ablaufText(j.ablauf, dauer);
     }, function(e){
       var c = e && e.code;
       $('#pzQrInfo').textContent = c === 'zuViele' ? tx('Gerade wurden sehr viele Puzzles gespeichert. Versuch es in einer Stunde nochmals.')
-        : c === 'zuGross' ? tx('Das Bild ist zu gross. Wähle ein kleineres Bild.') : tx('Das Puzzle konnte nicht gespeichert werden. Prüfe die Internetverbindung und versuch es nochmals.');
+        : c === 'zuGross' ? tx('Das Bild ist zu gross. Wähle ein kleineres Bild.') : c === 'bild' ? tx('Das Bild ist zu klein. Wähle ein grösseres Bild.') : tx('Das Puzzle konnte nicht gespeichert werden. Prüfe die Internetverbindung und versuch es nochmals.');
     }).then(function(){ knopf.disabled = false; });
   });
   function qrSvg(text, gross){
@@ -207,7 +213,7 @@ function starte(bereich){
     if (!qr) return;
     var o = st.opt;
     $('#pzBlatt').innerHTML = (o.titelAn ? tx('<h2>Puzzle</h2>') : '') +
-      (o.anleitungAn ? '<p class="pz-anleitung">' + tx('Scanne den QR-Code mit dem Tablet oder Handy. Ziehe die Teile aufs Brett – am richtigen Platz rasten sie ein. ({n} Teile)', { n:o.teile }) + '</p>' : '') +
+      (o.anleitungAn ? '<p class="pz-anleitung">' + tx('Scanne den QR-Code mit dem Tablet oder Handy. Ziehe die Teile aufs Brett – am richtigen Platz rasten sie ein. ({n} Teile)', { n:qr.teile }) + '</p>' : '') +
       '<div class="pz-blatt-inhalt"><div class="pz-blatt-qr">' + qrSvg(qr.url, 340) + '</div><p class="pz-blatt-link">' + esc(linkText()) + '</p></div>';   // ohne Bild: die Kinder sollen es erst beim Puzzeln sehen
   }
   Labor.blattSchalter(bereich, st.opt, function(){ speichern(); blattZeichnen(); });
@@ -226,7 +232,9 @@ function starte(bereich){
     };
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   });
-  Labor.pdfKnopf($('#pzPdf'), function(){ return qr && { blaetter:[$('#pzBlatt')], name:'Puzzle-' + qr.id + '.pdf' }; }, function(t){ meldung('fehler', '<p>' + esc(t) + '</p>'); });
+  Labor.pdfKnopf($('#pzPdf'), function(){
+    if (qr && qr.schluessel !== schluessel()){ meldung('fehler', tx('<p>Bild oder Schwierigkeit geändert – erstelle zuerst den QR-Code neu.</p>')); return null; }
+    return qr && { blaetter:[$('#pzBlatt')], name:'Puzzle-' + qr.id + '.pdf' }; }, function(t){ meldung('fehler', '<p>' + esc(t) + '</p>'); });
 
   neuesSpiel();
   bereich.puzzleSpiel = function(){ return spiel; };   // für Tests

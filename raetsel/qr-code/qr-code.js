@@ -308,7 +308,8 @@ var VORLAGE = '<div class="qr">' +
           tx('<label class="feld-label" for="qrBText">Botschaft</label>') +
           '<textarea id="qrBText" rows="5" maxlength="1500"></textarea>' +
           tx('<div class="qr-symbole" role="radiogroup" aria-label="Symbol auf der Botschaftsseite">') +
-            SYMBOLE.map(function(x){ return '<label><input type="radio" name="qrSymbol" value="' + x + '"><span>' + x + '</span></label>'; }).join('') + '</div></div>' +
+            SYMBOLE.map(function(x){ return '<label><input type="radio" name="qrSymbol" value="' + x + '"><span>' + x + '</span></label>'; }).join('') + '</div>' +
+          Labor.dauerHtml('qrDauer', 'botschaft') + '</div>' +
         '<p class="hinweis" id="qrTextInfo" aria-live="polite"></p></div>' +
       tx('<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">2</span><div><h2>Raster</h2><p>Kleine Raster sind schnell ausgemalt, grosse verzeihen mehr Fehler beim Ausmalen. Sind schon viele Felder schwarz, bleibt weniger zum Ausmalen.</p></div></div>') +
         tx('<div class="opt-raster"><label for="qrRaster">Grösse</label><select id="qrRaster"></select>') +
@@ -466,12 +467,12 @@ function starte(bereich){
   }
   // Adresse in Grossbuchstaben: passt in den sparsamen Alphanumerik-Modus (kleineres Raster); Schema und Host sind gross/klein egal
   function botschaftUrl(id){ return location.origin.toUpperCase() + location.pathname.replace(/[^\/]*$/, '') + 'B/' + id; }
-  function botschaftSpeichern(){
-    var daten = { titel:st.bTitel.trim(), text:st.bText.trim(), symbol:st.opt.symbol, sprache:Labor.sprache }, key = JSON.stringify(daten);
+  function botschaftSpeichern(dauer){
+    var daten = { titel:st.bTitel.trim(), text:st.bText.trim(), symbol:st.opt.symbol, sprache:Labor.sprache, dauer:dauer }, key = JSON.stringify(daten);
     if (bIds[key]) return Promise.resolve(bIds[key]);
     return fetch(BSERVER, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:key }).then(function(r){
       return r.json().catch(function(){ return {}; }).then(function(j){
-        if (r.ok && j && j.id){ bIds[key] = j.id; return j.id; }
+        if (r.ok && j && j.id){ bIds[key] = j; return j; }
         var e = new Error('botschaft'); e.code = (j && j.fehler) || (r.status === 429 ? 'zuViele' : 'speichern'); throw e;
       });
     }, function(){ var e = new Error('netz'); e.code = 'netz'; throw e; });
@@ -581,6 +582,7 @@ function starte(bereich){
   textFeld.addEventListener('input', function(){ st.text = textFeld.value; speichern(); textInfo(); veraltet(); });
   $('#qrTitel').addEventListener('input', function(){ st.titel = this.value; speichern(); if (aktuell) zeichnen(); });
   function veraltet(){ var b = bereich.querySelector('.qr-blatt'); if (b && st.opt.modus === 'malen' && aktuell) b.classList.add('veraltet'); }
+  Labor.dauerBinden(bereich, 'qrDauer', function(){ if (aktuell && aktuell.ziel === 'botschaft') veraltet(); });
 
   [].forEach.call(bereich.querySelectorAll('input[name="qrArt"]'), function(r){
     r.checked = r.value === st.opt.art;
@@ -678,8 +680,10 @@ function starte(bereich){
     var token = ++bLauf;
     if (st.opt.ziel === 'botschaft'){
       if (!st.bText.trim()){ nichts(tx('<h3>Noch keine Botschaft</h3><p>Schreib zuerst die Botschaft, die sich beim Scannen öffnen soll.</p>')); return; }
+      var dauer = Labor.dauerWert(bereich, 'qrDauer');
+      if (dauer === null){ nichts(tx('<h3>Wie lange speichern?</h3><p>Wähle unter der Botschaft, wie lange sie gespeichert bleiben soll.</p>')); return; }
       meldung('info', tx('<p><span class="lade" aria-hidden="true"></span>Die Botschaft wird gespeichert …</p>'));
-      botschaftSpeichern().then(function(id){ if (token === bLauf && !aus) bauen(botschaftUrl(id), 'botschaft', id); }, function(e){
+      botschaftSpeichern(dauer).then(function(j){ if (token === bLauf && !aus) bauen(botschaftUrl(j.id), 'botschaft', j.id, j.ablauf, dauer); }, function(e){
         if (token !== bLauf || aus) return;
         var c = e && e.code;
         nichts(tx('<h3>Die Botschaft konnte nicht gespeichert werden</h3><p>') + (c === 'zuViele' ? tx('Gerade wurden sehr viele Botschaften erstellt. Versuch es in einer Stunde nochmals.')
@@ -689,7 +693,7 @@ function starte(bereich){
     }
     bauen(malInhalt(), st.opt.ziel);
   }
-  function bauen(t, ziel, id){
+  function bauen(t, ziel, id, ablauf, dauer){
     var link = ziel === 'link';
     if (!t){ nichts(link ? tx('<h3>Noch kein Link</h3><p>Gib zuerst den Ziellink ein, z. B. www.fabulousteaching.ch.</p>') : tx('<h3>Noch keine Botschaft</h3><p>Gib zuerst einen Text ein.</p>')); return; }
     if (link && !linkGueltig(t)){ nichts(tx('<h3>Kein gültiger Link</h3>') + '<p>' + tx('«{l}» sieht nicht wie ein Link aus. Gib eine Adresse wie www.beispiel.ch oder https://www.beispiel.ch/seite ein.', { l:esc(st.link.trim()) }) + '</p>'); return; }
@@ -707,7 +711,7 @@ function starte(bereich){
           (link ? tx('Nimm einen kürzeren Link') : tx('Kürze den Text')) + (st.opt.art !== 'punkte' ? ',</li><li>' + tx('oder wähle «Kreise» – damit sind bis 41 × 41 Felder möglich') : '') + '.</li></ul>');
       return;
     }
-    aktuell = { r:r, text:t, o:o, ziel:ziel, oeffnet:ziel !== 'text', id:id, botschaft:ziel === 'botschaft' ? { titel:st.bTitel.trim(), text:st.bText.trim() } : null }; gemalt = {};
+    aktuell = { r:r, text:t, o:o, ziel:ziel, oeffnet:ziel !== 'text', id:id, ablauf:ablauf, dauer:dauer, botschaft:ziel === 'botschaft' ? { titel:st.bTitel.trim(), text:st.bText.trim() } : null }; gemalt = {};
     $('#qrZeigeLoesung').setAttribute('aria-pressed', 'false');
     zeichnen();
     erfolgsMeldung();
@@ -716,7 +720,7 @@ function starte(bereich){
     var r = aktuell.r;
     meldung('erfolg', '<p><b>' + tx('Fertig!') + '</b> ' + tx('Raster mit {n} × {n} Feldern, davon {a} zum Ausmalen.', { n:r.n, a:'<b>' + r.anzahl + '</b>' }) + ' ' +
       (Kern.verzeiht(r.n, r.stufe) ? tx('Der Code verzeiht etwa {v} falsch ausgemalte oder vergessene Felder.', { v:Kern.verzeiht(r.n, r.stufe) }) + ' ' : '') +
-      tx('Du kannst ihn auch hier am Bildschirm ausmalen.') + '</p>');
+      tx('Du kannst ihn auch hier am Bildschirm ausmalen.') + (aktuell.ziel === 'botschaft' ? ' ' + esc(Labor.ablaufText(aktuell.ablauf, aktuell.dauer)) : '') + '</p>');
   }
 
   /* ---------- Blatt zeichnen ---------- */

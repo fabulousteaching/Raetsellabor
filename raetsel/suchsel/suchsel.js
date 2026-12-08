@@ -289,12 +289,13 @@ function starte(bereich){
   }
   function speichern(){ clearTimeout(timer); timer = setTimeout(speichernJetzt, 200); }
 
-  function norm(t){
+  // ziffern: auch Ziffern behalten (versteckte Nachricht, z. B. «Der Code ist 4711»)
+  function norm(t, ziffern){
     var s = String(t || '').normalize('NFC').toLocaleUpperCase('de-CH');
     // Deutsch: Umlaute ersetzen; Englisch/Französisch: Akzente weglassen (É → E, Ç → C, Œ → OE)
     if (st.opt.umlaute) s = Labor.sprache === 'de' ? s.replace(/Ä/g, 'AE').replace(/Ö/g, 'OE').replace(/Ü/g, 'UE')
       : s.replace(/Œ/g, 'OE').replace(/Æ/g, 'AE').normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC');
-    return s.replace(/[^\p{L}]/gu, '');
+    return s.replace(ziffern ? /[^\p{L}\p{N}]/gu : /[^\p{L}]/gu, '');
   }
   function auswerten(){
     var gesehen = {}, gut = [], weg = [], teil = [];
@@ -307,9 +308,9 @@ function starte(bereich){
     return { woerter:gut, weg:weg, teil:teil, buchstaben:gut.reduce(function(s, w){ return s + w.b.length; }, 0) };
   }
 
-  // Versteckte Nachricht: Buchstaben (wie die Wörter: gross, ohne Satzzeichen) und die Länge jedes Wortes (für die Kästchen)
+  // Versteckte Nachricht: Buchstaben und Ziffern (wie die Wörter: gross, ohne Satzzeichen) und die Länge jedes Wortes (für die Kästchen)
   function nachricht(){
-    var woerter = st.opt.nachrichtAn ? st.nachricht.split(/\s+/).map(norm).filter(Boolean) : [];
+    var woerter = st.opt.nachrichtAn ? st.nachricht.split(/\s+/).map(function(w){ return norm(w, true); }).filter(Boolean) : [];
     return { b:Array.from(woerter.join('')), laengen:woerter.map(function(w){ return Array.from(w).length; }) };
   }
   function nachrichtInfo(){
@@ -458,7 +459,7 @@ function starte(bereich){
   function fortschritt(){
     var f = aktuell.feld, n = Object.keys(spiel.gefunden).length, p = $('#sbFortschritt');
     if (!p) return;
-    p.className = 'sb-fortschritt nur-bildschirm' + (n === f.woerter.length ? tx(' fertig') : '');
+    p.className = 'sb-fortschritt nur-bildschirm' + (n === f.woerter.length ? ' fertig' : '');
     p.textContent = n === f.woerter.length ? tx('🎉 Geschafft! Alle {n} Wörter gefunden.', { n:n }) + (aktuell.nachricht ? ' ' + tx('Lies jetzt die übrigen Buchstaben – sie ergeben die Nachricht.') : '') : tx('{n} von {m} Wörtern gefunden.', { n:n, m:f.woerter.length });
   }
 

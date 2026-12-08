@@ -115,6 +115,9 @@
 /* Rückseite: alles unsichtbar ausser den Zeichen, das Ganze gespiegelt; ohne «spiegeln» die Zeichen selbst zurückgespiegelt */
 .gl-hinten .gl-innen{transform:scaleX(-1)}
 .gl-hinten .gl-innen,.gl-hinten .gl-innen *{color:transparent!important;border-color:transparent!important;background:none!important;box-shadow:none!important;text-decoration-color:transparent!important}
+/* Emojis im Text sind Bilder: auf der Rückseite ebenfalls unsichtbar (Platz bleibt); Emojis als Zeichen bleiben sichtbar */
+.gl-hinten .gl-innen img.emo{visibility:hidden}
+.gl-hinten .gl-innen .gl-z img.emo{visibility:visible}
 .gl-hinten .gl-innen .gl-z,.gl-hinten .gl-innen .gl-z *{color:#000!important}
 .gl-hinten .gl-innen .gl-z-kreis{border-color:#000!important}
 .gl-hinten.ungespiegelt .gl-z-in{transform:scaleX(-1)}

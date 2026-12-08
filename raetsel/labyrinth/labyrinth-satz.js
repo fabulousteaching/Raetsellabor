@@ -228,9 +228,9 @@ function starte(bereich){
   var $ = function(s){ return bereich.querySelector(s); }, esc = Labor.esc, aus = false, NS = 'http://www.w3.org/2000/svg';
   var TAB = 'satz-labyrinth-eingaben', OPT = 'satz-labyrinth-einstellungen';
   var STANDARD = { stufe:'mittel', schrift:'wie', linie:'0.9', mitLoesung:true, titelAn:true, anleitungAn:true };
-  var st = { satz:'', titel:'', seed:1, opt:Object.assign({}, STANDARD) };
+  var st = { satz:'', titel:'', seed:Math.floor(Math.random() * 1e9) + 1, opt:Object.assign({}, STANDARD) };
   try { var o = JSON.parse(localStorage.getItem(OPT)); if (o) Object.assign(st.opt, o); } catch(x){}
-  try { var e = JSON.parse(sessionStorage.getItem(TAB)); if (e){ st.satz = String(e.satz || ''); st.titel = String(e.titel || ''); st.seed = +e.seed || 1; } } catch(x){}
+  try { var e = JSON.parse(sessionStorage.getItem(TAB)); if (e){ st.satz = String(e.satz || ''); st.titel = String(e.titel || ''); st.seed = +e.seed || st.seed; } } catch(x){}
   var timer = 0;
   function speichernJetzt(){ clearTimeout(timer); timer = 0;
     try { sessionStorage.setItem(TAB, JSON.stringify({ satz:st.satz, titel:st.titel, seed:st.seed })); } catch(x){}
@@ -308,7 +308,7 @@ function starte(bereich){
     for (var i = 1; i < linien; i++) l += '<span class="sl-linie voll"></span>';
     blatt.classList.remove('veraltet', 'zeige-loesung', 'geschafft');
     blatt.innerHTML = (o.titelAn ? '<h2>' + esc(titel) + '</h2>' : '') +
-      (o.anleitungAn ? tx('<p class="sl-anleitung">Finde den Weg vom Eingang zum Ausgang (bei den Pfeilen), ohne eine Wand zu überqueren. Die Buchstaben auf dem richtigen Weg ergeben einen Satz – die Wörter stehen ohne Lücke hintereinander. Schreibe ihn auf die Linie') + (linien > 1 && Labor.sprache === 'de' ? 'n' : '') + '.</p>' : '') +
+      (o.anleitungAn ? '<p class="sl-anleitung">' + tx('Finde den Weg vom Eingang zum Ausgang (bei den Pfeilen), ohne eine Wand zu überqueren. Die Buchstaben auf dem richtigen Weg ergeben einen Satz – die Wörter stehen ohne Lücke hintereinander.') + ' ' + tx(linien > 1 ? 'Schreibe ihn auf die Linien.' : 'Schreibe ihn auf die Linie.') + '</p>' : '') +
       '<div class="sl-feld"></div><p class="sl-fortschritt nur-bildschirm" id="slFortschritt" aria-live="polite"></p>' +
       tx('<div class="sl-antwort"><span>Lösungssatz:</span><span class="sl-linie"></span>') + l + '</div>';
     var svg = labSvg(false);
@@ -354,7 +354,7 @@ function starte(bereich){
     $('#slBlatt').classList.toggle('geschafft', fertig);
     var gelesen = weg.map(function(q){ return lab.feld[q[0]][q[1]]; }).join(''), p = $('#slFortschritt');
     if (!p) return;
-    p.className = 'sl-fortschritt nur-bildschirm' + (fertig ? tx(' fertig') : '');
+    p.className = 'sl-fortschritt nur-bildschirm' + (fertig ? ' fertig' : '');
     p.textContent = fertig ? tx('🎉 Geschafft! Der Satz lautet: «{s}»', { s:lab.satz })
       : weg.length > 1 ? tx('Gelesen: «{g}» – zurückziehen löscht den Weg wieder.', { g:gelesen }) : tx('Starte beim Pfeil links und ziehe durch die Gänge.');
   }
@@ -374,7 +374,7 @@ function starte(bereich){
     if (!aktuell) return null;
     var lab = aktuell.lab;
     return { blatt:$('#slBlatt'), art:'labyrinth', titel:st.titel.trim() || tx('Finde den Lösungssatz!'), weg:['.sl-weg', '.sl-loesung', '.nur-bildschirm'],
-      anleitung:st.opt.anleitungAn ? '' : tx('Finde den Weg vom Eingang zum Ausgang (bei den Pfeilen), ohne eine Wand zu überqueren. Die Buchstaben auf dem richtigen Weg ergeben einen Satz – die Wörter stehen ohne Lücke hintereinander. Schreibe ihn auf die Linie') + '.',
+      anleitung:st.opt.anleitungAn ? '' : tx('Finde den Weg vom Eingang zum Ausgang (bei den Pfeilen), ohne eine Wand zu überqueren. Die Buchstaben auf dem richtigen Weg ergeben einen Satz – die Wörter stehen ohne Lücke hintereinander.') + ' ' + tx('Schreibe ihn auf die Linie.'),
       antworten:[{ frage:tx('Lösungssatz'), loesung:lab.satz, art:'text' }], erfolg:tx('Lösungssatz:') + ' ' + lab.satz,
       messen:function(kopie, rechteck){ return { weg:digitalWeg(kopie.querySelector('svg.sl-svg'), rechteck, lab) }; } };
   }, function(t){ meldung('fehler', '<p>' + Labor.esc(t) + '</p>'); });

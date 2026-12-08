@@ -27,7 +27,7 @@
 .st-wahl label > span{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border:1px solid var(--line-2);border-radius:999px;background:#fff;font-size:.88rem;font-weight:600;color:var(--muted);transition:border-color .15s,background .15s,color .15s}
 .st-wahl.spalte label > span{display:flex;gap:10px;padding:6px 12px 6px 7px;border-radius:10px}
 .st-wahl label:hover > span{border-color:var(--accent-line)}
-.st-wahl input:checked + span{background:var(--accent);border-color:var(--accent);color:var(--alk-akzent)}
+.st-wahl input:checked + span{background:var(--accent);border-color:var(--accent);color:var(--auf-akzent)}
 .st-wahl input:focus-visible + span{outline:2px solid var(--accent-2);outline-offset:2px}
 .st-weg-bild{flex:none;display:block}
 .st-wahl-emoji{font-family:sans-serif;font-weight:400;letter-spacing:1px}

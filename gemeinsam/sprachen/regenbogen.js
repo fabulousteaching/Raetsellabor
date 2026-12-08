@@ -7,6 +7,7 @@ Labor.woerter('regenbogen', {
   '3 bis 10 Farben': ['3 to 10 colours', '3 à 10 couleurs', 'Da 3 a 10 colori'],
   // Generator
   'Regenbogen mit': ['Rainbow with', 'Arc-en-ciel à', 'Arcobaleno con'],
+  'Regenbogen mit {n} Farben': ['Rainbow with {n} colours', 'Arc-en-ciel à {n} couleurs', 'Arcobaleno con {n} colori'],
   'Formen zum Verbinden': ['Shapes to connect', 'Formes à relier', 'Forme da collegare'],
   'Verbinde in jeder Gruppe die Formen in der Reihenfolge der Regenbogenfarben – dann erscheinen Zahlen oder Buchstaben.': ['In each group, connect the shapes in the order of the rainbow colours – then numbers or letters appear.', 'Dans chaque groupe, relie les formes dans l’ordre des couleurs de l’arc-en-ciel – des nombres ou des lettres apparaissent.', 'In ogni gruppo collega le forme nell’ordine dei colori dell’arcobaleno – così compaiono numeri o lettere.'],
   'Welche Zahl oder welches Wort soll erscheinen?': ['Which number or word should appear?', 'Quel nombre ou quel mot doit apparaître ?', 'Quale numero o quale parola deve comparire?'],

@@ -65,9 +65,9 @@ var LISTE = bilderListe(SPRACHE);
 function sprache(sp){ if (sp && sp !== SPRACHE && /^(de|en|fr|it)$/.test(sp)){ SPRACHE = sp; LISTE = bilderListe(sp); } return SPRACHE; }
 
 function norm(t){
-  t = String(t || '').normalize('NFC').toLocaleUpperCase('de-CH');
-  // Englisch/Französisch/Italienisch: Akzente weg (É → E, Ç → C, È → E), Œ → OE
-  return SPRACHE === 'de' ? t : t.replace(/Œ/g, 'OE').replace(/Æ/g, 'AE').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  t = String(t || '').normalize('NFC').toLocaleUpperCase('de-CH').replace(/Œ/g, 'OE').replace(/Æ/g, 'AE');
+  // Akzente weg (É → E, Ç → C, È → E – auch auf Deutsch: «Café» → CAFE); auf Deutsch bleiben Ä, Ö, Ü
+  return t.replace(/[^\u0000-\u007F]/g, function(c){ return SPRACHE === 'de' && /[ÄÖÜ]/.test(c) ? c : c.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); });
 }
 /* Text → Wörter aus Grossbuchstaben (ß wird SS, Umlaute bleiben) */
 function woerter(t){ return norm(t).split(/[^A-ZÄÖÜ]+/).filter(Boolean); }
@@ -405,7 +405,7 @@ function starte(bereich){
     st.eintraege.forEach(function(t, i){
       var li = document.createElement('li');
       li.innerHTML = '<span class="rb-liste-nr" aria-hidden="true">' + (i + 1) + '</span><span class="rb-liste-text"></span>' +
-        '<button type="button" class="weg" aria-label="' + esc(t) + tx(' entfernen" title="Entfernen">×</button>');
+        '<button type="button" class="weg" aria-label="' + esc(tx('{t} entfernen', { t:t })) + '" title="' + tx('Entfernen') + '">×</button>';
       li.querySelector('.rb-liste-text').textContent = t;
       li.querySelector('.weg').addEventListener('click', function(){
         st.eintraege.splice(i, 1); $('#rbInfo').textContent = ''; speichern(); zeichneListe(); zeige();
@@ -482,9 +482,11 @@ function starte(bereich){
     var blatt = $('#rbBlatt'), loes = $('#rbLoesung');
     if (!st.eintraege.length){
       // Leerer Zustand: ein Beispiel zeigt, wie ein Rebus aussieht
-      var bsp = [{ r:Kern.rebus({ de:'Ich arbeite gerne', en:'Cats like milk', fr:'Le chat aime le lait', it:'Mi piace la pizza' }[st.opt.sprache] || tx('Ich arbeite gerne'), { stufe:'mittel', rnd:festerZufall(11) }) }];
+      // Beispielsatz in der Sprache der Rätsel (kann von der Sprache der Seite abweichen); die Lösung zeigt genau diesen Satz
+      var bspSatz = { de:'Ich arbeite gerne', en:'Cats like milk', fr:'Le chat aime le lait', it:'Mi piace la pizza' }[st.opt.sprache] || tx('Ich arbeite gerne');
+      var bsp = [{ r:Kern.rebus(bspSatz, { stufe:'mittel', rnd:festerZufall(11) }) }];
       blatt.innerHTML = tx('<p class="rb-beispiel-marke">Beispiel</p>') + blattHtml(bsp, false, true) +
-        tx('<p class="rb-beispiel-text">Lösung: <b>ICH ARBEITE GERNE</b> – ') + bsp[0].r.map(function(w){ return w.teile.map(erklaere).map(esc).join(' + '); }).join(' · ') +
+        tx('<p class="rb-beispiel-text">Lösung: <b>') + esc(bspSatz.toLocaleUpperCase('de-CH')) + '</b> – ' + bsp[0].r.map(function(w){ return w.teile.map(erklaere).map(esc).join(' + '); }).join(' · ') +
         tx('. Gib links ein Wort oder einen Satz ein, um dein eigenes Rätsel zu erstellen.</p>');
       blatt.classList.add('rb-beispiel'); blatt.classList.remove('zeige-loesung');
       loes.innerHTML = ''; $('#rbWerkzeug').hidden = true; meldung('', '');

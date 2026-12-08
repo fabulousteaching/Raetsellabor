@@ -394,7 +394,7 @@ function starte(bereich){
   function druckVorbereiten(){ document.body.classList.toggle('mit-loesung', !!st.opt.mitLoesung); }
   window.addEventListener('beforeprint', druckVorbereiten);
   function fehlerMeldung(t){ meldung('fehler', '<p>' + esc(t) + '</p>'); }
-  Labor.pdfKnopf($('#sdPdf'), function(){ return E && { blaetter:[$('#sdBlatt'), st.opt.mitLoesung && $('#sdLoesung')], name:Labor.pdfName('Sudoku', Z.join('')) }; }, fehlerMeldung);
+  Labor.pdfKnopf($('#sdPdf'), function(){ return E && { blaetter:[$('#sdBlatt'), st.opt.mitLoesung && $('#sdLoesung')], name:Labor.pdfName('Sudoku', '') }; }, fehlerMeldung);
   /* Digital lösen: jedes leere Feld im Gitter wird ein Eingabefeld (Zahl – beim Emoji-Sudoku das Zeichen aus der Legende,
      wie es die Anleitung auf dem Blatt erlaubt), dazu die Kästchen für den Code, wenn sie auf dem Blatt stehen */
   Digital.knopf($('#sdDigital'), function(){
@@ -418,7 +418,7 @@ function starte(bereich){
   }
   $('#sdHerunterladen').addEventListener('click', function(){
     if (!speicherOrt || !E) return;
-    var name = Labor.pdfName('Sudoku', Z.join('')).replace(/\.pdf$/, '.html');
+    var name = Labor.pdfName('Sudoku', '').replace(/\.pdf$/, '.html');
     var inhalt = [$('#sdBlatt'), st.opt.mitLoesung && $('#sdLoesung')].filter(Boolean).map(function(b, i){ var k = b.cloneNode(true); k.removeAttribute('id'); k.removeAttribute('aria-hidden'); if (i) k.classList.add('neue-seite'); return k.outerHTML; }).join('');
     speicherOrt.save({ filename:name, data:Labor.blattDatei(tx('Sudoku'), inhalt, '.sd-loesungsblatt{display:block}') }).catch(function(e){
       if (e && e.code === 'declined') return;

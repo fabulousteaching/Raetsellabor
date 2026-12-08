@@ -8,13 +8,12 @@
                                  hin = aus dem Deutschen in die Fremdsprache, zurueck = aus der Fremdsprache ins Deutsche
                               → { uebersetzungen:{ 'Hund':'dog', … }, anbieter }  oder  { fehler } mit passendem HTTP-Status
 
-   Schutz wie bei woerter.php: nur Anfragen von dieser Website; höchstens PRO_STUNDE Anfragen pro Stunde und Netz und
-   PRO_TAG insgesamt; schon übersetzte Wörter kommen aus dem Zwischenspeicher (Ordner daten/) und zählen nicht. */
+   Schutz wie bei woerter.php: nur Anfragen von dieser Website; Anzahl begrenzt (GRENZEN, siehe schutz.php); schon
+   übersetzte Wörter kommen aus dem Zwischenspeicher (Ordner daten/) und zählen nicht. */
 declare(strict_types=1);
 ini_set('display_errors', '0');
 
-const PRO_STUNDE = 120;
-const PRO_TAG = 2000;
+const GRENZEN = ['stunde' => 120, 'netzTag' => 600, 'tag' => 1600, 'hart' => 2000, 'wenige' => 30];   // siehe schutz.php: höchstens «hart» Anfragen pro Tag an die KI
 const SPEICHER_TAGE = 30;
 const HOECHSTENS = 40;   // Wörter pro Anfrage
 
@@ -27,6 +26,7 @@ function antwort(int $status, array $daten): void {
   echo json_encode($daten, JSON_UNESCAPED_UNICODE);
   exit;
 }
+require __DIR__ . '/schutz.php';
 function klein(string $s): string { return mb_strtolower(trim($s), 'UTF-8'); }
 
 /* ---------- Einstellungen ---------- */
@@ -45,11 +45,7 @@ if ($methode !== 'POST') antwort(405, ['fehler' => 'methode']);
 if ($schluessel === '') antwort(503, ['fehler' => 'nichtEingerichtet']);
 
 /* ---------- Nur Anfragen von dieser Website ---------- */
-$host = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
-$herkunft = (string)($_SERVER['HTTP_ORIGIN'] ?? ($_SERVER['HTTP_REFERER'] ?? ''));
-$hh = parse_url($herkunft, PHP_URL_HOST);
-$hp = parse_url($herkunft, PHP_URL_PORT);
-if ($host === '' || strtolower((string)$hh) . ($hp ? ':' . $hp : '') !== $host) antwort(403, ['fehler' => 'herkunft']);
+herkunftPruefen();
 
 /* ---------- Eingabe ---------- */
 $e = json_decode((string)file_get_contents('php://input', false, null, 0, 20000), true);
@@ -84,20 +80,7 @@ foreach ($woerter as $w) {
 }
 if (!$offen) antwort(200, ['uebersetzungen' => $fertig, 'anbieter' => $ki['name'], 'gespeichert' => true]);
 
-function zaehlen(string $datei, int $grenze): bool {
-  $f = @fopen($datei, 'c+');
-  if (!$f) return true;
-  flock($f, LOCK_EX);
-  $n = (int)stream_get_contents($f);
-  $ok = $n < $grenze;
-  if ($ok) { ftruncate($f, 0); rewind($f); fwrite($f, (string)($n + 1)); fflush($f); }
-  flock($f, LOCK_UN);
-  fclose($f);
-  return $ok;
-}
-$ip = (string)($_SERVER['REMOTE_ADDR'] ?? '');
-if (!zaehlen($ordner . '/netz-ue-' . sha1(hash('sha256', $schluessel) . '|' . $ip . '|' . date('YmdH')) . '.txt', PRO_STUNDE)
-    || !zaehlen($ordner . '/tag-ue-' . date('Ymd') . '.txt', PRO_TAG)) antwort(429, ['fehler' => 'zuViele']);
+if (!grenzen('uebersetzen', GRENZEN)) antwort(429, ['fehler' => 'zuViele']);
 
 /* ---------- KI fragen ---------- */
 $fremd = $SPRACHEN[$sprache];
