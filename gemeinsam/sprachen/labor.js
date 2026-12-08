@@ -17,20 +17,24 @@ Labor.woerter('labor', {
   'Rätsellabor – zur Startseite': ['Rätsellabor – home page', 'Rätsellabor – page d’accueil', 'Rätsellabor – pagina iniziale'],
   'Menü': ['Menu', 'Menu', 'Menu'],
   'Rätselgeneratoren für Schule und Freizeit': ['Puzzle generators for school and leisure', 'Générateurs d’énigmes pour l’école et les loisirs', 'Generatori di enigmi per la scuola e il tempo libero'],
-  'Im Rätsellabor schafft es jede und jeder, Magisches zu wirken! Erstelle in Sekundenschnelle verschiedenste Rätsel, die du als Einstieg mit der Klasse, Teil eines kompletten Escape-Spiels, oder in der Familie und unter Freunden einsetzt.':
-    ['In Rätsellabor, anyone can work magic! Create all kinds of puzzles in seconds – as a warm-up with your class, as part of a complete escape game, or for family and friends.',
-     'Au Rätsellabor, tout le monde peut faire de la magie ! Créez en quelques secondes toutes sortes d’énigmes : pour lancer une leçon avec votre classe, dans le cadre d’un escape game complet, en famille ou entre amis.',
-     'Nel Rätsellabor chiunque può fare magie! Crea in pochi secondi enigmi di ogni tipo: per iniziare una lezione con la classe, come parte di un escape game completo, in famiglia o tra amici.'],
-  'Du definierst das Thema, den Lösungscode und den Schwierigkeitsgrad – und dann schaue und staune.':
-    ['You choose the topic, the solution code and the level of difficulty – then watch and be amazed.',
-     'Vous choisissez le thème, le code solution et le niveau de difficulté – il ne reste plus qu’à regarder et à s’émerveiller.',
-     'Tu scegli il tema, il codice della soluzione e il livello di difficoltà – poi non ti resta che guardare e stupirti.'],
-  'Dein erstelltes Rätsel lässt sich einfach im Nachhinein anpassen und die Lösungen lädst du bequem zusammen mit dem Rätsel als PDF herunter.':
-    ['You can easily adjust your puzzle afterwards, and you download the solutions together with the puzzle as one PDF.',
-     'Votre énigme se modifie facilement après coup, et vous téléchargez les solutions avec l’énigme dans un seul PDF.',
-     'Puoi modificare facilmente il tuo enigma anche in seguito e scaricare comodamente le soluzioni insieme all’enigma in un unico PDF.'],
+  'Erstelle in Sekundenschnelle individuelle Rätsel für Unterricht, Escape-Spiele und gemeinsame Knobelabenteuer.':
+    ['Create custom puzzles in seconds – for lessons, escape games and puzzle adventures together.',
+     'Créez en quelques secondes des énigmes sur mesure pour la classe, les escape games et des aventures à résoudre ensemble.',
+     'Crea in pochi secondi enigmi personalizzati per la lezione, gli escape game e avventure di ingegno da vivere insieme.'],
+  'Du bestimmst Thema, Lösungscode und Schwierigkeitsgrad – das Rätsellabor zaubert daraus dein persönliches Rätsel!':
+    ['You choose the topic, solution code and difficulty – Rätsellabor conjures up your very own puzzle!',
+     'Vous choisissez le thème, le code solution et la difficulté – le Rätsellabor en fait, comme par magie, votre énigme personnelle !',
+     'Tu scegli tema, codice della soluzione e difficoltà – il Rätsellabor ne ricava per magia il tuo enigma personale!'],
+  'Unkompliziert, intuitiv und bis vor dem Download einfach anzupassen.':
+    ['Simple, intuitive and easy to adjust right up to the download.',
+     'Simple, intuitif et facile à adapter jusqu’au téléchargement.',
+     'Semplice, intuitivo e facile da modificare fino al download.'],
+  'Generiere für jedes Rätsel einen Link, um es digital lösen zu lassen oder lade es samt der Lösung als PDF herunter.':
+    ['Generate a link for each puzzle so it can be solved digitally, or download it together with the solution as a PDF.',
+     'Générez pour chaque énigme un lien pour la faire résoudre en ligne, ou téléchargez-la avec la solution en PDF.',
+     'Genera per ogni enigma un link per farlo risolvere in digitale, oppure scaricalo insieme alla soluzione in PDF.'],
   'Rätsel im Labor': ['Puzzles in the lab', 'Les énigmes du labo', 'Gli enigmi del laboratorio'],
-  'Unser Labor wird immer mal wieder durch Neues ergänzt. Du kannst auf neue Inspiration gespannt sein.': ['New things are added to our lab every now and then. Look forward to fresh inspiration.', 'Notre labo s’enrichit régulièrement de nouveautés. Attendez-vous à de nouvelles idées.', 'Il nostro laboratorio si arricchisce di tanto in tanto di novità. Preparati a nuove ispirazioni.'],
+  'Unser Labor wird immer mal wieder durch neue Ideen ergänzt. Sei gespannt!': ['New ideas are added to our lab every now and then. Stay tuned!', 'Notre labo s’enrichit régulièrement de nouvelles idées. Restez à l’affût !', 'Il nostro laboratorio si arricchisce di tanto in tanto di nuove idee. Resta sintonizzato!'],
   'Generator suchen': ['Search generators', 'Rechercher un générateur', 'Cerca un generatore'],
   'Suche leeren': ['Clear search', 'Effacer la recherche', 'Cancella la ricerca'],
   'Kein Generator gefunden. Versuch es mit einem anderen Wort.': ['No generator found. Try another word.', 'Aucun générateur trouvé. Essayez un autre mot.', 'Nessun generatore trovato. Prova con un’altra parola.'],
@@ -165,7 +169,12 @@ Labor.woerter('labor', {
   'Wähle links {x}.': ['On the left, choose {x}.', 'Choisissez à gauche {x}.', 'Scegli a sinistra {x}.'],
   'Seite {i} von {n}': ['page {i} of {n}', 'page {i} sur {n}', 'pagina {i} di {n}'],
   // Buchstabenschloss (gemeinsam/schloss.js)
-  'Räder des Buchstabenschlosses': ['Wheels of the letter lock', 'Roues du cadenas à lettres', 'Rotelle del lucchetto a lettere'],
+  'Räder des Buchstabenschlosses von myEscapeBox': ['Letter lock wheels by myEscapeBox', 'Roues du cadenas à lettres de myEscapeBox', 'Rotelle del lucchetto a lettere di myEscapeBox'],
+  'Räder des Buchstabenschlosses von myEscapeBox ein- oder ausblenden': ['Show or hide the letter lock wheels by myEscapeBox', 'Afficher ou masquer les roues du cadenas à lettres de myEscapeBox', 'Mostra o nascondi le rotelle del lucchetto a lettere di myEscapeBox'],
+  'Buchstabenschloss': ['Letter lock', 'Cadenas à lettres', 'Lucchetto a lettere'],
+  'Schliessen': ['Close', 'Fermer', 'Chiudi'],
+  'Wort prüfen': ['Check a word', 'Vérifier un mot', 'Verifica una parola'],
+  'Wörter, die sich einstellen lassen': ['Words that can be set', 'Mots qu’on peut régler', 'Parole che si possono impostare'],
   'Buchstaben auf den 5 Rädern (Spalten)': ['Letters on the 5 wheels (columns)', 'Lettres sur les 5 roues (colonnes)', 'Lettere sulle 5 rotelle (colonne)'],
   'Ein Buchstabe pro Rad, in dieser Reihenfolge. Wörter mit 4 Buchstaben: Rad 5 auf «–».': ['One letter per wheel, in this order. Words with 4 letters: wheel 5 on «–».', 'Une lettre par roue, dans cet ordre. Mots de 4 lettres : roue 5 sur « – ».', 'Una lettera per rotella, in quest’ordine. Parole di 4 lettere: rotella 5 su «–».'],
   'Am Buchstabenschloss nicht einstellbar:': ['Cannot be set on the letter lock:', 'Impossible à régler sur le cadenas à lettres :', 'Non impostabile sul lucchetto a lettere:'],
@@ -203,4 +212,6 @@ Labor.woerter('labor', {
   'Lösungssatz': ['Solution sentence', 'Phrase solution', 'Frase misteriosa'],
   'Lösungszahl': ['Solution number', 'Nombre solution', 'Numero soluzione'],
   'Lösungscode': ['Solution code', 'Code solution', 'Codice soluzione'],
+  'Noch keine Wörter – übernimm Vorschläge oder füge eigene hinzu.': ['No words yet – take suggestions or add your own.', 'Pas encore de mots – reprenez des propositions ou ajoutez les vôtres.', 'Ancora nessuna parola – prendi i suggerimenti o aggiungine di tue.'],
+  'Loslassen: Liste übernehmen': ['Drop to use the list', 'Relâchez pour reprendre la liste', 'Rilascia per usare l’elenco']
 });

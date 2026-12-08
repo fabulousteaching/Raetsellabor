@@ -18,6 +18,14 @@
 .zv .feld-label{display:block;margin-top:4px}
 .zv .hinweis:empty,.zv-info:empty{display:none}
 .zv-abstand{margin-top:12px}
+.zv-farbwahl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.zv-farbwahl:empty{display:none}
+.zv-farbe{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 9px;border:1px solid var(--line-2);border-radius:10px;background:#fff;cursor:pointer}
+.zv-farbe b{font-size:.95rem;min-width:.7em;text-align:center}
+.zv-farbe input{width:34px;height:26px;padding:0;border:0;background:none;cursor:pointer}
+.zv-farbe .zv-sym{flex:none}
+#zvFarbInfo:empty{display:none}
+#zvFarbInfo.warnung-text{color:var(--warn)}
 .zv-code-eingabe{width:9.5em;box-sizing:border-box;font-size:1.5rem;font-weight:700;letter-spacing:.3em;padding:6px 10px;font-family:var(--font)}
 .zv-eingabe-text{width:100%;box-sizing:border-box}
 .zv-text{display:block;width:100%;box-sizing:border-box;margin-top:6px;background:var(--card);border:1px solid var(--line-2);border-radius:8px;padding:9px 11px;font:inherit;font-size:1rem;line-height:1.45;resize:vertical;min-height:110px;transition:border-color .15s,box-shadow .15s}

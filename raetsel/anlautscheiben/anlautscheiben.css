@@ -95,3 +95,10 @@
   .an-loesungsblatt.zeigen{display:none}
   body.mit-loesung .an-loesungsblatt{display:block;break-before:page}
 }
+/* Bild antippen → anderes Bild mit demselben Anfangsbuchstaben (nur am Bildschirm) */
+.an-tipp{margin:-4px 0 12px;font-size:.84rem;color:var(--muted)}
+.an-tipp[hidden]{display:none}
+.an-tauschbar{cursor:pointer;transition:box-shadow .15s}
+.an-tauschbar:focus{outline:none}
+.an-tauschbar:hover,.an-tauschbar:focus-visible{box-shadow:0 0 0 3px var(--accent-soft),0 0 0 4px var(--accent)}
+@media print{ .an-tipp{display:none!important} .an-tauschbar{box-shadow:none!important} }

@@ -192,8 +192,8 @@ var Kern = (function(){
 var TINTE = '#1C1714', B = 639;
 var D = 150 * 703 / 186;   // Durchmesser der Form: 15 cm
 var FORMEN = [['kreis', tx('Kreis')], ['quadrat', tx('Quadrat')], ['raute', tx('Raute')], ['fuenfeck', tx('Fünfeck')], ['sechseck', tx('Sechseck')], ['achteck', tx('Achteck')]];
-var FARBMODI = [['sw', 'schwarz-weiss'], ['nachricht', tx('jede Nachricht eine Farbe')], ['wort', tx('jedes Wort eine Farbe')]];
-var DICKEN = [['fein', 'fein'], ['mittel', 'mittel'], ['dick', 'dick']], DICKE = { fein:2.4, mittel:3.6, dick:5.2 };
+var FARBMODI = [['sw', tx('schwarz-weiss')], ['nachricht', tx('jede Nachricht eine Farbe')], ['wort', tx('jedes Wort eine Farbe')]];
+var DICKEN = [['fein', tx('fein')], ['mittel', tx('mittel')], ['dick', tx('dick')]], DICKE = { fein:2.4, mittel:3.6, dick:5.2 };
 var FARBEN = ['#E53935', '#1E88E5', '#43A047', '#FB8C00', '#8E24AA', '#00897B', '#D81B60', '#6D4C41'];
 function esc(t){ return Labor.esc(t); }
 function f1(x){ return (Math.round(x * 10) / 10).toString(); }

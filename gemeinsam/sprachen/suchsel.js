@@ -89,5 +89,6 @@ Labor.woerter('suchsel', {
   // Digital lösen
   'Wörter:': ['Words:', 'Mots :', 'Parole:'],
   'Versteckte Nachricht:': ['Hidden message:', 'Message caché :', 'Messaggio nascosto:'],
-  'Für «Digital lösen» sind es zu viele Wörter (höchstens 120).': ['There are too many words for «Solve digitally» (at most 120).', 'Il y a trop de mots pour « Résoudre en ligne » (au plus 120).', 'Per «Risolvi online» ci sono troppe parole (al massimo 120).']
+  'Für «Digital lösen» sind es zu viele Wörter (höchstens 120).': ['There are too many words for «Solve digitally» (at most 120).', 'Il y a trop de mots pour « Résoudre en ligne » (au plus 120).', 'Per «Risolvi online» ci sono troppe parole (al massimo 120).'],
+  'Eingaben geändert – «Suchsel erstellen» klicken, um das Feld zu aktualisieren.': ['Input changed – click «Create word search» to update the grid.', 'Saisie modifiée – clique sur « Créer les mots mêlés » pour mettre la grille à jour.', 'Dati modificati – clicca «Crea il crucipuzzle» per aggiornare la griglia.']
 });

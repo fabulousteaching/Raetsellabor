@@ -172,7 +172,7 @@ var Kern = (function(){
         }
         gegenueber.forEach(function(g, j){ bildOrt[g.li] = best.p[j]; });
       } else gegenueber.forEach(function(g){ bildOrt[g.li] = g.pos; });
-      bs.forEach(function(_, li){ var b = BILDER[bilder[li]]; felder[bildOrt[li]] = { art:'bild', t:b.e, w:b.w[s] }; });
+      bs.forEach(function(_, li){ var b = BILDER[bilder[li]]; felder[bildOrt[li]] = { art:'bild', t:b.e, w:b.w[s], nr:bilder[li], loes:li === 0 }; });
       return { b:c, d:D[nr], drehung:Math.round(rnd() * 36), felder:felder, frei:{ e:BILDER[bilder[0]].e, w:BILDER[bilder[0]].w[s] } };
     });
     return { b:z, scheiben:scheiben };
@@ -223,17 +223,17 @@ var PX_MM = Labor.PX_MM, SEITE_B = 703, SEITE_H = 1031, RAND_X = 32, RAND_O = 26
 var INNEN_B = SEITE_B - 2 * RAND_X, INNEN_H = SEITE_H - RAND_O - RAND_U, ABSTAND = 3 * PX_MM, FOLGE_KOPF = 28;
 var SPRACH_WAHL = [['de', 'Deutsch'], ['en', 'English'], ['fr', 'Français'], ['it', 'Italiano']];
 var SPRACH_NAME = { de:tx('Deutsch'), en:tx('Englisch'), fr:tx('Französisch'), it:tx('Italienisch') };
-var ANORDNUNG = [['gegenueber', tx('Gegenüber (leichter)')], ['durcheinander', tx('Irgendwo auf der Scheibe (schwieriger)')]];
+var ANORDNUNG = [['gegenueber', tx('Gegenüber (leichter)')], ['durcheinander', tx('Irgendwo auf der Sonne (schwieriger)')]];
 var TINTE = '#1C2530';
 function esc(t){ return Labor.esc(t); }
 function f1(x){ return String(Math.round(x * 10) / 10); }
 function chips(name, liste, label){ return '<div class="an-chips" role="radiogroup" aria-label="' + label + '">' + liste.map(function(a){ return '<label><input type="radio" name="' + name + '" value="' + a[0] + '"><span' + (name === 'anSprache' ? ' lang="' + a[0] + '"' : '') + '>' + a[1] + '</span></label>'; }).join('') + '</div>'; }
 
 var VORLAGE = '<div class="an">' +
-  tx('<header class="an-kopf"><p class="augenbraue">Rätselgenerator</p><h1>Anlautscheiben</h1>') +
+  tx('<header class="an-kopf"><p class="augenbraue">Rätselgenerator</p><h1>Anlautsonnen</h1>') +
     tx('<p>Zu jedem Bild gehört sein Anfangsbuchstabe – nur einer fehlt. Der Grösse nach gelegt, ergeben die fehlenden Buchstaben das Lösungswort.</p></header>') +
   tx('<div class="an-layout"><section class="an-eingabe" aria-label="Eingaben">') +
-    tx('<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">1</span><div><h2>Lösungswort</h2><p>Jeder Buchstabe bekommt eine eigene Scheibe (2 bis 12 Buchstaben).</p></div></div>') +
+    tx('<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">1</span><div><h2>Lösungswort</h2><p>Jeder Buchstabe bekommt eine eigene Sonne (2 bis 12 Buchstaben).</p></div></div>') +
       tx('<label class="feld-label" for="anWort">Lösungswort</label>') +
       '<input type="text" id="anWort" class="an-wort-eingabe" maxlength="40" autocomplete="off" spellcheck="false">' +
       '<p class="an-info" id="anWortInfo" aria-live="polite"></p>' +
@@ -257,6 +257,7 @@ var VORLAGE = '<div class="an">' +
       tx('<button type="button" class="btn klein primary" id="anPdf">PDF herunterladen</button>') +
       tx('<button type="button" class="btn klein primary" id="anHerunterladen" hidden title="Als HTML-Datei speichern, öffnen und drucken">Arbeitsblatt herunterladen</button>') +
     '</div>' +
+    tx('<p class="an-tipp" id="anTipp" hidden>Tipp: Passt ein Bild nicht? Klicke darauf – dann kommt ein anderes mit demselben Anfangsbuchstaben.</p>') +
     '<div class="an-blaetter"><div class="an-seiten" id="anSeiten"></div>' +
     '<div class="an-rahmen an-loesung-rahmen" hidden><article class="an-blatt an-loesungsblatt" id="anLoesung" aria-hidden="true"></article></div></div>' +
   '</section></div></div>';
@@ -266,9 +267,10 @@ var SYMBOL = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke
 
 Labor.registriere({
   id:'anlautscheiben',
-  titel:'Anlautscheiben',
+  titel:'Anlautsonnen',
+  frueher:'Anlautscheiben',
   kurz:'Bilder und Anfangsbuchstaben – die fehlenden ergeben der Grösse nach das Wort',
-  beschreibung:'Für jeden Buchstaben des Lösungsworts eine runde Scheibe mit Bildern und Buchstaben: Zu jedem Bild gehört sein Anfangsbuchstabe, nur einer fehlt. Wer die fehlenden Buchstaben einträgt und die Scheiben der Grösse nach legt, liest das Lösungswort. Bildwörter auf Deutsch, Englisch, Französisch oder Italienisch, mit Lösungsblatt.',
+  beschreibung:'Für jeden Buchstaben des Lösungsworts eine Sonne mit Bildern und Buchstaben: Zu jedem Bild gehört sein Anfangsbuchstabe, nur einer fehlt. Wer die fehlenden Buchstaben einträgt und die Sonnen der Grösse nach legt, liest das Lösungswort. Bildwörter auf Deutsch, Englisch, Französisch oder Italienisch, mit Lösungsblatt.',
   merkmale:['Lösungswort mit 2 bis 12 Buchstaben', 'Bildwörter in vier Sprachen', 'Mit Lösungsblatt'],
   symbol:SYMBOL,
   css:'raetsel/anlautscheiben/anlautscheiben.css',
@@ -282,15 +284,15 @@ function starte(bereich){
   var TAB = 'anlautscheiben-eingaben', OPT = 'anlautscheiben-einstellungen';
   // Keine Vorauswahl bei Sprache und Anordnung; Kästchen angekreuzt
   var STANDARD = { sprache:'', anordnung:'', kaestchen:true, mitLoesung:true, titelAn:true, anleitungAn:true };
-  var st = { wort:'', seed:Math.floor(Math.random() * 1e9) + 1, opt:Object.assign({}, STANDARD) };
+  var st = { wort:'', seed:Math.floor(Math.random() * 1e9) + 1, tausch:{}, tauschFuer:'', opt:Object.assign({}, STANDARD) };
   try { var o = JSON.parse(localStorage.getItem(OPT)); if (o) Object.assign(st.opt, o); } catch(x){}
-  try { var e = JSON.parse(sessionStorage.getItem(TAB)); if (e){ st.wort = String(e.wort || ''); st.seed = +e.seed || st.seed; } } catch(x){}
+  try { var e = JSON.parse(sessionStorage.getItem(TAB)); if (e){ st.wort = String(e.wort || ''); st.seed = +e.seed || st.seed; if (e.tausch && typeof e.tausch === 'object'){ st.tausch = e.tausch; st.tauschFuer = String(e.tauschFuer || ''); } } } catch(x){}
   function gueltig(liste, v){ return liste.some(function(a){ return a[0] === v; }); }
   if (!gueltig(SPRACH_WAHL, st.opt.sprache)) st.opt.sprache = '';
   if (!gueltig(ANORDNUNG, st.opt.anordnung)) st.opt.anordnung = '';
   var timer = 0;
   function speichernJetzt(){ clearTimeout(timer); timer = 0;
-    try { sessionStorage.setItem(TAB, JSON.stringify({ wort:st.wort, seed:st.seed })); } catch(x){}
+    try { sessionStorage.setItem(TAB, JSON.stringify({ wort:st.wort, seed:st.seed, tausch:st.tausch, tauschFuer:st.tauschFuer })); } catch(x){}
     try { localStorage.setItem(OPT, JSON.stringify(st.opt)); } catch(x){} }
   function speichern(){ clearTimeout(timer); timer = setTimeout(speichernJetzt, 200); }
   function meldung(art, html){ $('#anMeldung').innerHTML = html ? '<div class="meldung ' + art + '">' + html + '</div>' : ''; }
@@ -321,20 +323,20 @@ function starte(bereich){
   function schritte(){
     var o = st.opt, andere = o.sprache && o.sprache !== Labor.sprache;
     return [
-      tx('Schneide die Scheiben aus.'),
+      tx('Schneide die Sonnen aus.'),
       (o.anordnung === 'gegenueber' ? tx('Zu jedem Bild gehört der Buchstabe gegenüber: der Anfangsbuchstabe seines Namens.')
-        : tx('Zu jedem Bild gehört ein Buchstabe auf derselben Scheibe: der Anfangsbuchstabe seines Namens.')) +
+        : tx('Zu jedem Bild gehört ein Buchstabe auf derselben Sonne: der Anfangsbuchstabe seines Namens.')) +
         (andere ? ' ' + tx('Benenne die Bilder auf {s}.', { s:SPRACH_NAME[o.sprache] }) : ''),
       o.anordnung === 'gegenueber' ? tx('Ein Kreis ist leer. Schreibe den Anfangsbuchstaben des Bildes gegenüber hinein.')
         : tx('Ein Bild hat keinen Buchstaben. Schreibe seinen Anfangsbuchstaben in den leeren Kreis.'),
-      tx('Lege die Scheiben der Grösse nach nebeneinander, von der grössten zur kleinsten. Die Buchstaben in den leeren Kreisen ergeben das Lösungswort.')
+      tx('Lege die Sonnen der Grösse nach nebeneinander, von der grössten zur kleinsten. Die Buchstaben in den leeren Kreisen ergeben das Lösungswort.')
     ];
   }
 
   /* ---------- Zeichnen ---------- */
   var R = null;
   function verstecken(){
-    R = null; $('#anWerkzeug').hidden = true; $('#anSeiten').innerHTML = ''; $('#anLoesung').innerHTML = ''; $('#anLoesung').parentNode.hidden = true;
+    R = null; $('#anWerkzeug').hidden = true; $('#anTipp').hidden = true; $('#anSeiten').innerHTML = ''; $('#anLoesung').innerHTML = ''; $('#anLoesung').parentNode.hidden = true;
   }
   function zeichnen(){
     if (aus) return;
@@ -344,13 +346,13 @@ function starte(bereich){
     $('#anAnordnungZeile').hidden = !wortOk || !o.sprache;
     $('#anBlattKarte').hidden = !wortOk || !o.sprache || !o.anordnung;
     var D = Kern.durchmesser(n);
-    $('#anWortInfo').textContent = n ? (n === 1 ? tx('1 Buchstabe') : tx('{n} Buchstaben → {n} Scheiben', { n:n })) +
+    $('#anWortInfo').textContent = n ? (n === 1 ? tx('1 Buchstabe') : tx('{n} Buchstaben → {n} Sonnen', { n:n })) +
       (n >= 2 && n <= 12 ? ' (' + tx('{a} bis {b} cm', { a:String(D[0] / 10), b:String(D[n - 1] / 10) }) + ')' : '') +
       (z.weg.length ? ' · ' + tx('weggelassen: {l}', { l:z.weg.join(' ') }) : '') : '';
     $('#anAnordnungInfo').textContent = o.anordnung === 'gegenueber' ? tx('Bild und Buchstabe liegen sich auf derselben Linie gegenüber.')
       : o.anordnung === 'durcheinander' ? tx('Die Bilder stehen nicht beim Buchstaben – die Kinder ordnen sie selbst zu.') : '';
     var fehlt = !n ? tx('Gib links ein Lösungswort ein.') : n < 2 ? tx('Das Lösungswort braucht mindestens 2 Buchstaben.')
-      : n > 12 ? tx('Das Lösungswort hat {n} Buchstaben – höchstens 12 gehen (jeder Buchstabe ist eine Scheibe).', { n:n })
+      : n > 12 ? tx('Das Lösungswort hat {n} Buchstaben – höchstens 12 gehen (jeder Buchstabe ist eine Sonne).', { n:n })
       : !o.sprache ? tx('Wähle links, in welcher Sprache die Bilder benannt werden.')
       : !o.anordnung ? tx('Wähle links, wo der Buchstabe zum Bild steht.') : '';
     if (fehlt){ verstecken(); meldung('info', '<p>' + esc(fehlt) + '</p>'); return; }
@@ -363,7 +365,8 @@ function starte(bereich){
     }
     meldung('');
     R = r;
-    $('#anWerkzeug').hidden = false; $('#anLoesung').parentNode.hidden = false;
+    tauschAnwenden();
+    $('#anWerkzeug').hidden = false; $('#anTipp').hidden = false; $('#anLoesung').parentNode.hidden = false;
     // Seite 1: zuerst Kopf (Titel, Anleitung, Kästchen) zeichnen und messen, dann die Scheiben verteilen
     $('#anSeiten').innerHTML = seite(kopf(), '', 0);
     var k = $('#anSeiten .an-kopfteil'), kh = k ? k.offsetHeight : 0;
@@ -373,10 +376,10 @@ function starte(bereich){
     var verteilt = Kern.packen(radien, { b:INNEN_B, h1:h1, h:h }, ABSTAND, Kern.zufall(st.seed ^ 0x5f3759df));
     var html = '';
     verteilt.forEach(function(liste, si){
-      html += seite(si ? '<p class="an-seitenkopf">' + esc(tx('Anlautscheiben – Seite {i} von {n}', { i:si + 1, n:verteilt.length })) + '</p>' : kopf(),
+      html += seite(si ? '<p class="an-seitenkopf">' + esc(tx('Anlautsonnen – Seite {i} von {n}', { i:si + 1, n:verteilt.length })) + '</p>' : kopf(),
         '<div class="an-flaeche" style="height:' + f1(si ? h : h1) + 'px">' + liste.map(function(p){
           var s = R.scheiben[p.i], d = s.d * PX_MM;
-          return scheibe(s, 1, p.x - d / 2, p.y - d / 2, false);
+          return scheibe(s, 1, p.x - d / 2, p.y - d / 2, false, p.i);
         }).join('') + '</div>', si);
     });
     $('#anSeiten').innerHTML = html;
@@ -387,7 +390,7 @@ function starte(bereich){
   }
   function kopf(){
     var o = st.opt, t = '';
-    if (o.titelAn) t += '<h2>' + esc(tx('Anlautscheiben')) + '</h2>';
+    if (o.titelAn) t += '<h2>' + esc(tx('Anlautsonnen')) + '</h2>';
     if (o.anleitungAn) t += '<ol class="an-anleitung">' + schritte().map(function(s){ return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>';
     if (o.kaestchen) t += kaestchen(false);
     return t ? '<div class="an-kopfteil">' + t + '</div>' : '';
@@ -402,7 +405,7 @@ function starte(bereich){
   }
   /* Eine Scheibe als HTML: Umriss (Schnittlinie) und Speichen als SVG, darüber die Kreise mit Buchstabe oder Bild.
      k = Massstab (1 = Originalgrösse); loesung: den fehlenden Buchstaben rot eintragen */
-  function scheibe(s, k, x, y, loesung){
+  function scheibe(s, k, x, y, loesung, nr){
     var m = Kern.masse(s.d), mm = PX_MM * k, D = s.d * mm, c = D / 2, f = m.f * mm, rs = m.rs * mm, n = s.felder.length;
     var svg = '<svg class="an-umriss" width="' + f1(D) + '" height="' + f1(D) + '" viewBox="0 0 ' + f1(D) + ' ' + f1(D) + '" aria-hidden="true">' +
       '<circle cx="' + f1(c) + '" cy="' + f1(c) + '" r="' + f1(c - 0.6) + '" fill="#fff" ' + Labor.schnitt(mm) + '/>';
@@ -413,7 +416,8 @@ function starte(bereich){
       var inhalt = fe.art === 'b' ? '<span class="an-bst" style="font-size:' + f1(f * 0.6) + 'px">' + esc(fe.t) + '</span>'
         : fe.art === 'bild' ? '<span class="an-emoji" style="font-size:' + f1(f * 0.6) + 'px">' + esc(fe.t) + '</span>'
         : loesung ? '<span class="an-bst an-rot" style="font-size:' + f1(f * 0.6) + 'px">' + esc(s.b) + '</span>' : '';
-      felder += '<span class="an-feld' + (fe.art === 'frei' ? ' an-frei' : '') + '" style="left:' + f1(fx - f / 2) + 'px;top:' + f1(fy - f / 2) + 'px;width:' + f1(f) + 'px;height:' + f1(f) + 'px;border-width:' + f1(Math.max(0.8, 0.35 * mm)) + 'px">' + inhalt + '</span>';
+      var tausch = fe.art === 'bild' && nr !== undefined ? ' an-tauschbar" data-s="' + nr + '" data-j="' + j + '" role="button" tabindex="0" title="' + esc(tx('Anderes Bild')) + '" aria-label="' + esc(tx('Anderes Bild statt {w}', { w:fe.w })) : '';
+      felder += '<span class="an-feld' + (fe.art === 'frei' ? ' an-frei' : '') + tausch + '" style="left:' + f1(fx - f / 2) + 'px;top:' + f1(fy - f / 2) + 'px;width:' + f1(f) + 'px;height:' + f1(f) + 'px;border-width:' + f1(Math.max(0.8, 0.35 * mm)) + 'px">' + inhalt + '</span>';
     });
     svg += '<circle cx="' + f1(c) + '" cy="' + f1(c) + '" r="' + f1(Math.max(1, 0.7 * mm)) + '" fill="' + TINTE + '"/></svg>';
     var pos = x === null ? '' : 'left:' + f1(x) + 'px;top:' + f1(y) + 'px;';
@@ -421,7 +425,7 @@ function starte(bereich){
   }
   function loesung(){
     var o = st.opt, n = R.scheiben.length, k = n <= 3 ? 0.62 : n <= 6 ? 0.5 : 0.42;
-    return (o.titelAn ? '<h2>' + esc(tx('Anlautscheiben – Lösung')) + '</h2>' : '<p class="an-anleitung-text"><b>' + esc(tx('Lösung')) + '</b></p>') +
+    return (o.titelAn ? '<h2>' + esc(tx('Anlautsonnen – Lösung')) + '</h2>' : '<p class="an-anleitung-text"><b>' + esc(tx('Lösung')) + '</b></p>') +
       '<p class="an-loesung-wort">' + esc(tx('Lösungswort:')) + ' <b>' + esc(R.b.join('')) + '</b></p>' +
       '<div class="an-loesung-reihe">' + R.scheiben.map(function(s, i){
         return '<figure class="an-loesung-scheibe">' + scheibe(s, k, null, null, true) +
@@ -429,12 +433,44 @@ function starte(bereich){
       }).join('') + '</div>';
   }
 
+  /* ---------- Bild austauschen: Klick (oder Enter) auf ein Bild auf dem Arbeitsblatt ----------
+     Gespeichert wird je Sonne und Platz die Nummer des neuen Bildes; es gilt, solange Wort, Sprache, Anordnung und
+     Mischung gleich bleiben. Das neue Bild hat denselben Anfangsbuchstaben und kommt möglichst noch nirgends vor. */
+  function tauschSchluessel(){ var o = st.opt; return [st.wort, o.sprache, o.anordnung, st.seed].join('|'); }
+  function tauschAnwenden(){
+    var sp = st.opt.sprache;
+    if (st.tauschFuer !== tauschSchluessel()){ st.tausch = {}; st.tauschFuer = tauschSchluessel(); }
+    Object.keys(st.tausch).forEach(function(k){
+      var p = k.split(':'), s = R.scheiben[+p[0]], fe = s && s.felder[+p[1]], b = Kern.BILDER[st.tausch[k]];
+      if (!fe || fe.art !== 'bild' || !b || !b.w[sp] || b.w[sp] === '-' || Kern.anlaut(b.w[sp], sp) !== Kern.anlaut(fe.w, sp)) return;
+      fe.t = b.e; fe.w = b.w[sp]; fe.nr = st.tausch[k];
+      if (fe.loes) s.frei = { e:b.e, w:b.w[sp] };
+    });
+  }
+  function tauschen(si, j, mitTastatur){
+    var s = R && R.scheiben[si], fe = s && s.felder[j], sp = st.opt.sprache;
+    if (!fe || fe.art !== 'bild') return;
+    var alle = Kern.nachBuchstaben(sp)[Kern.anlaut(fe.w, sp)] || [], da = {};
+    R.scheiben.forEach(function(x){ x.felder.forEach(function(f){ if (f.art === 'bild') da[f.nr] = 1; }); });
+    var frei = alle.filter(function(i){ return !da[i]; }), wahl = frei.length ? frei : alle.filter(function(i){ return i !== fe.nr; });
+    if (!wahl.length){ meldung('info', '<p>' + esc(tx('Für «{b}» gibt es kein anderes Bild.', { b:Kern.anlaut(fe.w, sp) })) + '</p>'); return; }
+    st.tausch[si + ':' + j] = wahl[Math.floor(Math.random() * wahl.length)]; st.tauschFuer = tauschSchluessel();
+    speichern(); zeichnen();
+    if (mitTastatur){ var el = bereich.querySelector('#anSeiten .an-tauschbar[data-s="' + si + '"][data-j="' + j + '"]'); if (el) el.focus(); }
+  }
+  $('#anSeiten').addEventListener('click', function(ev){ var el = ev.target.closest('.an-tauschbar'); if (el) tauschen(+el.dataset.s, +el.dataset.j, false); });
+  $('#anSeiten').addEventListener('keydown', function(ev){
+    if (ev.key !== 'Enter' && ev.key !== ' ') return;
+    var el = ev.target.closest('.an-tauschbar'); if (!el) return;
+    ev.preventDefault(); tauschen(+el.dataset.s, +el.dataset.j, true);
+  });
+
   /* ---------- PDF, Herunterladen ---------- */
   function blaetter(){ return [].slice.call(bereich.querySelectorAll('#anSeiten .an-blatt')).concat(st.opt.mitLoesung ? [$('#anLoesung')] : []); }
   function druckVorbereiten(){ document.body.classList.toggle('mit-loesung', !!st.opt.mitLoesung); }
   window.addEventListener('beforeprint', druckVorbereiten);
   function fehler(t){ meldung('fehler', '<p>' + esc(t) + '</p>'); }
-  function dateiname(){ return Labor.pdfName('Anlautscheiben', R ? R.b.join('') : ''); }
+  function dateiname(){ return Labor.pdfName('Anlautsonnen', R ? R.b.join('') : ''); }
   Labor.pdfKnopf($('#anPdf'), function(){ return R && { blaetter:blaetter(), name:dateiname() }; }, fehler);
   var speicherOrt = null;
   if (Labor.imArtefakt()){
@@ -444,7 +480,7 @@ function starte(bereich){
   $('#anHerunterladen').addEventListener('click', function(){
     if (!speicherOrt || !R) return;
     var inhalt = blaetter().map(function(b, i){ var k = b.cloneNode(true); k.removeAttribute('id'); k.removeAttribute('aria-hidden'); k.classList.remove('zeigen'); if (i) k.classList.add('neue-seite'); return k.outerHTML; }).join('');
-    speicherOrt.save({ filename:dateiname().replace(/\.pdf$/, '.html'), data:Labor.blattDatei(tx('Anlautscheiben'), inhalt, '.an-loesungsblatt{display:block}') }).catch(function(e){
+    speicherOrt.save({ filename:dateiname().replace(/\.pdf$/, '.html'), data:Labor.blattDatei(tx('Anlautsonnen'), inhalt, '.an-loesungsblatt{display:block}') }).catch(function(e){
       if (e && e.code === 'declined') return;
       meldung('warnung', tx('<p>Das Speichern hat nicht geklappt') + (e && e.message ? ' (' + esc(e.message) + ')' : '') + '.</p>');
     });

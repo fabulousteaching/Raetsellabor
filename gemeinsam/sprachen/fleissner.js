@@ -6,6 +6,7 @@ Labor.woerter('fleissner', {
   'Ein eigener Text wird durch die Löcher einer Drehschablone ins Quadrat geschrieben. Mit Schablone zum Ausschneiden (4 × 4 und 6 × 6 passend zu den Holzschablonen, dazu 8 × 8), in Originalgrösse gedruckt, mit Lösungsblatt.': ['Your own text is written into the square through the holes of a turning grille. With a grille to cut out (4 × 4 and 6 × 6 to match the wooden grilles, plus 8 × 8), printed at actual size, with solution sheet.', 'Votre texte est écrit dans le carré à travers les trous d’une grille tournante. Avec grille à découper (4 × 4 et 6 × 6, adaptées aux grilles en bois, plus 8 × 8), imprimée en taille réelle, avec corrigé.', 'Il tuo testo viene scritto nel quadrato attraverso i fori di una griglia rotante. Con griglia da ritagliare (4 × 4 e 6 × 6 adatte alle griglie di legno, più 8 × 8), stampata in dimensioni reali, con foglio delle soluzioni.'],
   '4 × 4 und 6 × 6 wie die Holzschablonen': ['4 × 4 and 6 × 6 like the wooden grilles', '4 × 4 et 6 × 6 comme les grilles en bois', '4 × 4 e 6 × 6 come le griglie di legno'],
   'Schablone zum Ausschneiden': ['Grille to cut out', 'Grille à découper', 'Griglia da ritagliare'],
+  'Schablone {n} × {n} zum Ausschneiden': ['Grille {n} × {n} to cut out', 'Grille {n} × {n} à découper', 'Griglia {n} × {n} da ritagliare'],
   'Druck in Originalgrösse': ['Printed at actual size', 'Impression en taille réelle', 'Stampa in dimensioni reali'],
   // Generator
   'Holzschablone 4 × 4': ['Wooden grille 4 × 4', 'Grille en bois 4 × 4', 'Griglia di legno 4 × 4'],

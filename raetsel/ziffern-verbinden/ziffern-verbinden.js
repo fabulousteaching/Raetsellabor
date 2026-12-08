@@ -1,8 +1,8 @@
-/* Rätsellabor – Generator «Ziffern verbinden»
+/* Rätsellabor – Generator «Buchstaben zu Ziffern» (id ziffern-verbinden, früher «Ziffern verbinden»)
    Ein Code aus 1 bis 5 Ziffern. Jede Ziffer bekommt eine Farbe (mit Zeichen ● ▲ ■ ★ ◆), einen Satz Karten und eine
    Punktekarte mit 6 Buchstaben (2 Spalten × 3 Zeilen). Auf jeder Karte ist in einem Wort ein Buchstabe eingekreist –
    als Bild mit Lücken (das Wort selbst finden) oder mit sichtbarem Wort. Auf der Rückseite der Karte (oder vorne in der
-   Ecke) steht, wohin sie in der Reihe gehört: Lautstärke (ppp … fff), Zahlen, Rechnungen, Uhrzeiten, Monate, Grössen,
+   Ecke) steht, wohin sie in der Reihe gehört: Lautstärke (ppp … fff), Zahlen, Rechnungen, Uhrzeiten, Monate,
    ABC oder eine eigene Reihenfolge. Wer die Karten einer Farbe ordnet und die eingekreisten Buchstaben in dieser
    Reihenfolge auf der Punktekarte verbindet, zeichnet die Ziffer. Die Farben der Code-Kästchen sagen, in welcher
    Reihenfolge die Ziffern kommen.
@@ -66,7 +66,7 @@ var Kern = (function(){
   function pool(thema, sp){
     var L = THEMEN[thema]; if (!L) return [];
     var s = spalte(sp || SPRACHE);
-    return L.map(function(e){ return { w:e[s], h:e[0], abc:abcVon(e[s]), mass:GROESSE[e[1]] || null }; });
+    return L.map(function(e){ return { w:e[s], h:e[0], abc:abcVon(e[s]) }; });
   }
   /* Eigene Wörter: eines pro Zeile – «Wort», «🦒 Giraffe» (Bild davor) oder «Hinweis = Wort».
      → { liste:[{ w, h, abc }], fehler:[Zeilen ohne Buchstaben A–Z oder zu lang] } (gleiche Wörter nur einmal) */
@@ -155,142 +155,6 @@ var Kern = (function(){
     if (rnd() < 0.5){ a = zahl(lo, max - lo, rnd); b = zahl(lo, max - a, rnd); return { t:a + ' + ' + b, v:a + b }; }
     a = zahl(2 * lo, max, rnd); b = zahl(lo, a - lo, rnd); return { t:a + ' − ' + b, v:a - b };
   }
-  /* Grössen: zu jedem Bild der Themen eine typische echte Länge (grösste Ausdehnung, in mm) und ein typisches Gewicht
-     (in g) – gerundete Durchschnittswerte. null: keine eindeutige Grösse (z. B. 🎵 Note, 🐶 Hund – zu verschieden),
-     solche Wörter kommen beim Ordnen nach Grössen nicht vor. Schlüssel: deutsches Wort. */
-  var GROESSE = {
-    // Musikinstrumente
-    Gitarre:[1000, 2000], Klavier:[1500, 250000], Trompete:[500, 1000], Trommel:[350, 3000], Geige:[600, 400], Saxofon:[650, 2500],
-    Akkordeon:[450, 10000], Banjo:[950, 4000], Mikrofon:[180, 300], 'Kopfhörer':[200, 250], Radio:[300, 1500],
-    // Tiere (Länge ohne Schwanz; Giraffe: Höhe)
-    Elefant:[6000, 5000000], Giraffe:[5000, 1000000], 'Löwe':[1900, 190000], Tiger:[2000, 220000], 'Bär':[2200, 250000], Hase:[500, 3000],
-    Maus:[90, 20], Katze:[450, 4000], Pferd:[2400, 500000], Kuh:[2500, 700000], Schwein:[1500, 100000], Schaf:[1300, 70000], Frosch:[70, 30],
-    'Schildkröte':[200, 1500], Pinguin:[900, 15000], Fuchs:[700, 7000], Eule:[400, 500], Schnecke:[50, 25], Igel:[250, 1000], Biene:[12, 0.1],
-    Zebra:[2300, 300000], Krokodil:[4000, 400000],
-    // Obst und Gemüse (ein Stück; Trauben: eine Traube)
-    Apfel:[80, 150], Birne:[100, 180], Banane:[200, 120], Trauben:[150, 500], Erdbeere:[35, 15], Zitrone:[90, 120], Orange:[80, 200],
-    Melone:[300, 5000], Ananas:[250, 1500], Kiwi:[60, 80], Pfirsich:[70, 130], Karotte:[150, 70], Gurke:[300, 400], Tomate:[60, 100],
-    Mais:[200, 300], Pilz:[50, 20], Zwiebel:[70, 110], Brokkoli:[150, 450], Kastanie:[30, 10],
-    // Fahrzeuge (leer)
-    Auto:[4500, 1500000], Bus:[12000, 12000000], Lokomotive:[19000, 80000000], Velo:[1800, 15000], Flugzeug:[38000, 42000000],
-    Rakete:[60000, 800000000], Helikopter:[13000, 3000000], Schiff:[300000, 50000000000], Segelboot:[8000, 2000000], Traktor:[4000, 5000000],
-    Trottinett:[800, 4000], Motorrad:[2100, 200000], Taxi:[4900, 1700000], Lastwagen:[10000, 15000000], Kanu:[5000, 30000], Tram:[36000, 40000000],
-    // Schule
-    Bleistift:[175, 5], Lineal:[300, 30], Schere:[130, 40], Schulsack:[400, 1000], Pinsel:[200, 10], Heft:[297, 150], Schwamm:[150, 20],
-    Laptop:[350, 2000], 'Büroklammer':[32, 0.5], Rechenrahmen:[300, 500], Reissnagel:[10, null], Mikroskop:[350, 3000],
-    Stuhl:[800, 5000], Tastatur:[450, 700], 'Füller':[140, 15]
-  };
-  function zahlText(x, sp){ return x >= 10000 ? tausend(x, sp) : dezimal(x); }
-  // Schreibweisen eines Werts: Längen in mm (unter 1 m), cm (unter 10 m), dm (10 cm bis 10 m), m (ab 10 cm);
-  // Gewichte in g (unter 10 kg), kg (100 g bis unter 10 t), t (ab 100 kg)
-  function laengeText(v, sp){
-    var m = [];
-    if (v < 1000) m.push(zahlText(v, sp) + ' mm');
-    if (v < 10000) m.push(dezimal(v / 10) + ' cm');
-    if (v % 10 === 0 && v >= 100 && v <= 10000) m.push(dezimal(v / 100) + ' dm');
-    if (v >= 100) m.push(zahlText(v / 1000, sp) + ' m');
-    return m;
-  }
-  function gewichtText(v, sp){
-    var m = [];
-    if (v < 10000) m.push(zahlText(v, sp) + ' g');
-    if (v >= 100 && v < 10000000) m.push(dezimal(v / 1000) + ' kg');
-    if (v >= 100000) m.push(zahlText(v / 1000000, sp) + ' t');
-    return m;
-  }
-  /* Ein Satz Karten für «Grössen»: wie satz(), aber die Karten müssen entlang des Wegs immer grösser werden – nach der
-     echten Grösse des abgebildeten Dings (mass 0 = Länge, 1 = Gewicht). Auf jede Karte kommt der Wert dieses Dings. */
-  function satzGroessen(ziffer, P, rnd, genutzt, mass, sp){
-    var pfad = PFADE[ziffer], schritte = {}, k = pfad ? pfad.length : 0;
-    if (!pfad) return null;
-    genutzt = genutzt || {};
-    pfad.forEach(function(p, i){ (schritte[p] = schritte[p] || []).push(i); });
-    var punkte = Object.keys(schritte).map(Number);
-    var mitWert = []; P.forEach(function(e, i){ if (e.mass && e.mass[mass] != null) mitWert.push(i); });
-    function wert(i){ return P[i].mass[mass]; }
-    for (var v = 0; v < 160; v++){
-      var kand = v < 80 ? mitWert.filter(function(i){ return !genutzt[i]; }) : mitWert;   // zuerst nur Wörter, die noch frei sind
-      // je Punkt ein eigener Buchstabe, den genug Wörter enthalten
-      var bVon = {}, belegt = {}, ok = true;
-      mischen(punkte, rnd).forEach(function(p){
-        if (!ok) return;
-        var c = mischen(ABC.split(''), rnd).filter(function(x){ return !belegt[x] && kand.filter(function(i){ return P[i].abc[x]; }).length >= schritte[p].length; })[0];
-        if (!c){ ok = false; return; }
-        bVon[p] = c; belegt[c] = 1;
-      });
-      if (!ok) continue;
-      // geht der Rest des Wegs ab Schritt s noch mit Werten über min? (immer den kleinsten passenden nehmen)
-      var moeglich = function(s, min){
-        for (var t = s; t < k; t++){
-          var best = null, c = bVon[pfad[t]];
-          kand.forEach(function(i){ var x = wert(i); if (x > min && P[i].abc[c] && (best === null || x < best)) best = x; });
-          if (best === null) return false;
-          min = best;
-        }
-        return true;
-      };
-      var wahl = [], min = -1;
-      for (var s = 0; s < k; s++){
-        var c = bVon[pfad[s]];
-        var opt = mischen(kand.filter(function(i){ return wert(i) > min && P[i].abc[c]; }), rnd).filter(function(i){ return moeglich(s + 1, wert(i)); })
-          .sort(function(x, y){ return (genutzt[x] ? 1 : 0) - (genutzt[y] ? 1 : 0); });   // Bilder anderer Farben nur, wenn nötig
-        if (!opt.length){ ok = false; break; }
-        wahl.push(opt[0]); min = wert(opt[0]);
-      }
-      if (!ok) continue;
-      return baue(wahl, bVon);
-    }
-    // Rückfall: alle Kombinationen von k Wörtern mit verschiedenen Werten (zufällige Reihenfolge, höchstens 60'000),
-    // je mit passenden, verschiedenen Buchstaben für die Punkte – zuerst nur freie Wörter, dann alle
-    var gesehen = {};
-    for (var runde = 0; runde < 2; runde++){
-      var L = (runde === 0 ? mitWert.filter(function(i){ return !genutzt[i]; }) : mitWert).slice().sort(function(a, b){ return wert(a) - wert(b); });
-      var key = L.join(','); if (gesehen[key]) continue; gesehen[key] = 1;
-      var kombis = [];
-      (function such(start, akt){
-        if (kombis.length >= 60000) return;
-        if (akt.length === k){ kombis.push(akt.slice()); return; }
-        for (var i = start; i <= L.length - (k - akt.length); i++){
-          if (akt.length && wert(L[i]) === wert(akt[akt.length - 1])) continue;
-          akt.push(L[i]); such(i + 1, akt); akt.pop();
-        }
-      })(0, []);
-      kombis = mischen(kombis, rnd);
-      for (var x = 0; x < kombis.length; x++){
-        var w = kombis[x], gemeinsam = {};
-        var moeglichP = punkte.every(function(p){
-          gemeinsam[p] = mischen(ABC.split(''), rnd).filter(function(c){ return schritte[p].every(function(st){ return P[w[st]].abc[c]; }); });
-          return gemeinsam[p].length > 0;
-        });
-        if (!moeglichP) continue;
-        // verschiedene Buchstaben für die Punkte (Punkte mit wenig Auswahl zuerst)
-        var folge = punkte.slice().sort(function(a, b){ return gemeinsam[a].length - gemeinsam[b].length; }), bv = {}, bel = {};
-        var gelingt = (function setze(j){
-          if (j === folge.length) return true;
-          var p = folge[j];
-          for (var q = 0; q < gemeinsam[p].length; q++){
-            var c = gemeinsam[p][q]; if (bel[c]) continue;
-            bel[c] = 1; bv[p] = c;
-            if (setze(j + 1)) return true;
-            delete bel[c]; delete bv[p];
-          }
-          return false;
-        })(0);
-        if (gelingt) return baue(w, bv);
-      }
-    }
-    return null;
-    function baue(wahl, bVon){
-      var belegt = {}; Object.keys(bVon).forEach(function(p){ belegt[bVon[p]] = 1; });
-      var frei = mischen(ABC.split('').filter(function(c){ return !belegt[c]; }), rnd), pb = [];
-      for (var q = 0; q < 6; q++) pb.push(bVon[q] !== undefined ? bVon[q] : frei.pop());
-      return { ziffer:String(ziffer), pfad:pfad.slice(), punkte:pb, karten:pfad.map(function(p, s){
-        var e = P[wahl[s]], z = zeichen(e.w), stellen = [], x = wert(wahl[s]), m = mass === 0 ? laengeText(x, sp) : gewichtText(x, sp);
-        z.forEach(function(ch, i){ if (ch === bVon[p]) stellen.push(i); });
-        return { i:wahl[s], wort:e.w, h:e.h || '', b:bVon[p], pos:stellen[Math.floor(rnd() * stellen.length)], key:{ t:m[Math.floor(rnd() * m.length)], v:x } };
-      }) };
-    }
-  }
   function reihe(art, unter, k, rnd, sp, eigene){
     sp = sp || SPRACHE;
     if (art === 'dynamik') return k > DYNAMIK.length ? null : ziehe(DYNAMIK.length, k, rnd).map(function(i){ return { t:DYNAMIK[i], v:i, dyn:true }; });
@@ -321,14 +185,13 @@ var Kern = (function(){
     var P = o.quelle === 'eigene' ? (o.woerter || []) : pool(o.quelle, sp);
     var farben = mischen([0, 1, 2, 3, 4], rnd), genutzt = {}, saetze = [];
     for (var i = 0; i < code.length; i++){
-      var gr = o.art === 'groessen';
-      var s = gr ? satzGroessen(code[i], P, rnd, genutzt, o.unter === 'gewichte' ? 1 : 0, sp) : satz(code[i], P, rnd, genutzt);
-      if (!s) return { fehler:gr ? 'groessen' : 'woerter' };
+      var s = satz(code[i], P, rnd, genutzt);
+      if (!s) return { fehler:'woerter' };
       s.karten.forEach(function(k){ genutzt[k.i] = 1; });
-      var keys = gr ? s.karten.map(function(k){ return k.key; }) : reihe(o.art, o.unter, s.karten.length, rnd, sp, o.eigeneReihe);
+      var keys = reihe(o.art, o.unter, s.karten.length, rnd, sp, o.eigeneReihe);
       if (!keys) return { fehler:'reihe' };
       s.karten.forEach(function(k, j){ k.key = keys[j]; k.nr = j; });
-      s.farbe = farben[i];
+      s.farbe = farben[i]; s.pos = i;   // pos: Stelle im Code (für selbst gewählte Farben)
       s.anzeige = mischen(s.karten, rnd);
       // nicht schon in der richtigen Reihenfolge
       for (var v = 0; v < 20 && s.anzeige.every(function(k, j){ return k.nr === j; }); v++) s.anzeige = mischen(s.karten, rnd);
@@ -341,7 +204,7 @@ var Kern = (function(){
   function laengster(code){ return Array.from(String(code || '')).reduce(function(m, c){ return Math.max(m, (PFADE[c] || []).length); }, 0); }
   function karten(code){ return Array.from(String(code || '')).reduce(function(m, c){ return m + (PFADE[c] || []).length; }, 0); }
   return { zufall:zufall, mischen:mischen, PFADE:PFADE, THEMEN:THEMEN, DYNAMIK:DYNAMIK, gross:gross, zeichen:zeichen, abcVon:abcVon, pool:pool,
-    eigeneWoerter:eigeneWoerter, satz:satz, satzGroessen:satzGroessen, GROESSE:GROESSE, reihe:reihe, raetsel:raetsel, laengster:laengster, karten:karten };
+    eigeneWoerter:eigeneWoerter, satz:satz, reihe:reihe, raetsel:raetsel, laengster:laengster, karten:karten };
 })();
 /* KERN-ENDE */
 
@@ -349,12 +212,11 @@ var Kern = (function(){
 var QUELLEN = [['musik', tx('Musikinstrumente')], ['tiere', tx('Tiere')], ['obst', tx('Obst und Gemüse')], ['fahrzeuge', tx('Fahrzeuge')], ['schule', tx('Schule')], ['eigene', tx('Eigene Wörter')]];
 var VORNE = [['luecken', tx('Bild und Lücken')], ['wort', tx('Wort sichtbar')]];
 var ARTEN = [['dynamik', tx('Lautstärke (pp … ff)')], ['zahlen', tx('Zahlen')], ['rechnen', tx('Rechnungen')], ['uhr', tx('Uhrzeiten')], ['monate', tx('Monate')],
-  ['groessen', tx('Grössen')], ['abc', tx('ABC')], ['eigene', tx('Eigene Reihenfolge')]];
+  ['abc', tx('ABC')], ['eigene', tx('Eigene Reihenfolge')]];
 var UNTER = {
   zahlen:{ titel:tx('Zahlenraum'), fehlt:tx('Wähle links den Zahlenraum.'), l:[['20', tx('bis 20')], ['100', tx('bis 100')], ['1000', tx('bis 1000')], ['mio', tx('bis 1 Million')], ['dezimal', tx('Dezimalzahlen')]] },
   rechnen:{ titel:tx('Rechnungen'), fehlt:tx('Wähle links die Rechnungen.'), l:[['pm20', tx('Plus und Minus bis 20')], ['pm100', tx('Plus und Minus bis 100')], ['mal', tx('Einmaleins')]] },
-  uhr:{ titel:tx('Uhr'), fehlt:tx('Wähle links, wie die Uhrzeit aussieht.'), l:[['digital', tx('Digital (07:35)')], ['analog', tx('Zeigeruhr')]] },
-  groessen:{ titel:tx('Grösse'), fehlt:tx('Wähle links Längen oder Gewichte.'), l:[['laengen', tx('Längen (mm, cm, dm, m)')], ['gewichte', tx('Gewichte (g, kg, t)')]] }
+  uhr:{ titel:tx('Uhr'), fehlt:tx('Wähle links, wie die Uhrzeit aussieht.'), l:[['digital', tx('Digital (07:35)')], ['analog', tx('Zeigeruhr')]] }
 };
 var ORTE = [['hinten', tx('Auf der Rückseite')], ['vorne', tx('Vorne auf der Karte')]];
 var FARBEN = ['#1F6FD1', '#E09A00', '#2E9B47', '#8E44B5', '#D8432F'];
@@ -364,10 +226,10 @@ var SPALTEN = 3, ZEILEN = 6, ZELLE_B = 213, ZELLE_H = 158;
 function esc(t){ return Labor.esc(t); }
 function chips(name, liste, label){ return '<div class="zv-chips" role="radiogroup" aria-label="' + label + '">' + liste.map(function(a){ return '<label><input type="radio" name="' + name + '" value="' + a[0] + '"><span>' + a[1] + '</span></label>'; }).join('') + '</div>'; }
 // Zeichen zur Farbe: Kreis, Dreieck, Quadrat, Stern, Raute
-function symbol(i, g){
+function symbol(i, g, farbe){
   var d = ['<circle cx="12" cy="12" r="9.5"/>', '<path d="M12 2.5 22.5 20.5h-21z"/>', '<rect x="3" y="3" width="18" height="18" rx="1.5"/>',
     '<path d="M12 1.8l3 6.4 7 .8-5.2 4.8 1.4 6.9L12 17.2l-6.2 3.5 1.4-6.9L2 9l7-.8z"/>', '<path d="M12 1.5 22.5 12 12 22.5 1.5 12z"/>'][i];
-  return '<svg class="zv-sym" viewBox="0 0 24 24" width="' + g + '" height="' + g + '" fill="' + FARBEN[i] + '" aria-hidden="true">' + d + '</svg>';
+  return '<svg class="zv-sym" viewBox="0 0 24 24" width="' + g + '" height="' + g + '" fill="' + (farbe || FARBEN[i]) + '" aria-hidden="true">' + d + '</svg>';
 }
 var SCHLOSS = '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#1C2530" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="11" rx="2.2"/><path d="M8 10.5V7.2a4 4 0 0 1 8 0v3.3"/><circle cx="12" cy="15.6" r="1.5" fill="#1C2530" stroke="none"/><path d="M12 16.5v2"/></svg>';
 function uhrSvg(m, g){
@@ -379,7 +241,7 @@ function uhrSvg(m, g){
 }
 
 var VORLAGE = '<div class="zv">' +
-  tx('<header class="zv-kopf"><p class="augenbraue">Rätselgenerator</p><h1>Ziffern verbinden</h1>') +
+  tx('<header class="zv-kopf"><p class="augenbraue">Rätselgenerator</p><h1>Buchstaben zu Ziffern</h1>') +
     tx('<p>Karten ordnen, die eingekreisten Buchstaben der Reihe nach verbinden – die Linien zeichnen die Ziffern des Codes.</p></header>') +
   tx('<div class="zv-layout"><section class="zv-eingabe" aria-label="Eingaben">') +
     tx('<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">1</span><div><h2>Code</h2><p>1 bis 5 Ziffern. Jede Ziffer bekommt eine Farbe, einen Satz Karten und eine Punktekarte.</p></div></div>') +
@@ -414,6 +276,8 @@ var VORLAGE = '<div class="zv">' +
     tx('<div class="karte" id="zvBlattKarte" hidden><div class="karte-kopf"><span class="stufe" aria-hidden="true">4</span><div><h2>Arbeitsblatt</h2></div></div>') +
       tx('<label class="opt" id="zvHilfeZeile"><input type="checkbox" id="zvHilfe"><span>Hilfe auf dem Arbeitsblatt (Wörterliste, bei der Lautstärke die Bedeutung der Zeichen)</span></label>') +
       tx('<label class="opt"><input type="checkbox" id="zvZeichen"><span>Zu jeder Farbe ein Zeichen (Kreis, Dreieck, Quadrat, Stern, Raute) – auch schwarz-weiss gedruckt erkennbar</span></label>') +
+      tx('<p class="feld-label zv-abstand">Farben der Ziffern</p>') + '<div class="zv-farbwahl" id="zvFarbwahl"></div>' +
+      tx('<button type="button" class="btn klein" id="zvFarbenStandard">Standardfarben</button>') + '<p class="hinweis" id="zvFarbInfo"></p>' +
     '</div>' +
   '</section>' +
   tx('<section class="zv-ausgabe" aria-label="Ergebnis">') +
@@ -444,7 +308,8 @@ var SYMBOL = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke
 
 Labor.registriere({
   id:'ziffern-verbinden',
-  titel:'Ziffern verbinden',
+  titel:'Buchstaben zu Ziffern',
+  frueher:'Ziffern verbinden',
   kurz:'Karten ordnen, Buchstaben verbinden – die Linien zeichnen den Code',
   beschreibung:'Auf jeder Karte ist ein Buchstabe eingekreist. Wer die Karten einer Farbe richtig ordnet (nach Lautstärke, Zahlen, Uhrzeit, ABC oder einer eigenen Reihenfolge) und die Buchstaben auf der Punktekarte der Reihe nach verbindet, zeichnet eine Ziffer. Alle Ziffern zusammen ergeben den Code. Karten mit Rückseite, mit Lösungsblatt.',
   merkmale:['Code mit 1 bis 5 Ziffern', 'Reihenfolge auf der Rückseite', 'Mit Lösungsblatt'],
@@ -460,9 +325,9 @@ function starte(bereich){
   var TAB = 'ziffern-verbinden-eingaben', OPT = 'ziffern-verbinden-einstellungen';
   // Keine Vorauswahl bei Thema, Darstellung, Reihenfolge und Ort; Hilfe und Zeichen angekreuzt
   var STANDARD = { quelle:'', vorne:'', art:'', unter:'', ort:'', hilfe:true, zeichen:true, mitLoesung:true, titelAn:true, anleitungAn:true };
-  var st = { code:'', woerter:'', reihe:'', regel:'', seed:Math.floor(Math.random() * 1e9) + 1, opt:Object.assign({}, STANDARD) };
+  var st = { code:'', woerter:'', reihe:'', regel:'', farben:[], seed:Math.floor(Math.random() * 1e9) + 1, opt:Object.assign({}, STANDARD) };
   try { var o = JSON.parse(localStorage.getItem(OPT)); if (o) Object.assign(st.opt, o); } catch(x){}
-  try { var e = JSON.parse(sessionStorage.getItem(TAB)); if (e){ ['code', 'woerter', 'reihe', 'regel'].forEach(function(k){ st[k] = String(e[k] || ''); }); st.seed = +e.seed || st.seed; } } catch(x){}
+  try { var e = JSON.parse(sessionStorage.getItem(TAB)); if (e){ ['code', 'woerter', 'reihe', 'regel'].forEach(function(k){ st[k] = String(e[k] || ''); }); st.seed = +e.seed || st.seed; if (Array.isArray(e.farben)) st.farben = e.farben.slice(0, 5); } } catch(x){}
   function gueltig(liste, v){ return liste.some(function(a){ return a[0] === v; }); }
   if (!gueltig(QUELLEN, st.opt.quelle)) st.opt.quelle = '';
   if (!gueltig(VORNE, st.opt.vorne)) st.opt.vorne = '';
@@ -472,7 +337,7 @@ function starte(bereich){
   st.code = st.code.replace(/\D/g, '').slice(0, 5);
   var timer = 0;
   function speichernJetzt(){ clearTimeout(timer); timer = 0;
-    try { sessionStorage.setItem(TAB, JSON.stringify({ code:st.code, woerter:st.woerter, reihe:st.reihe, regel:st.regel, seed:st.seed })); } catch(x){}
+    try { sessionStorage.setItem(TAB, JSON.stringify({ code:st.code, woerter:st.woerter, reihe:st.reihe, regel:st.regel, farben:st.farben, seed:st.seed })); } catch(x){}
     try { localStorage.setItem(OPT, JSON.stringify(st.opt)); } catch(x){} }
   function speichern(){ clearTimeout(timer); timer = setTimeout(speichernJetzt, 200); }
   function meldung(art, html){ $('#zvMeldung').innerHTML = html ? '<div class="meldung ' + art + '">' + html + '</div>' : ''; }
@@ -525,6 +390,31 @@ function starte(bereich){
   $('#zvZeigeLoesung').addEventListener('click', function(){ loesungZeigen(this.getAttribute('aria-pressed') !== 'true'); });
   $('#zvNeu').addEventListener('click', function(){ st.seed = Math.floor(Math.random() * 1e9) + 1; speichern(); zeichnen(); });
 
+  /* Farben selbst wählen: je Stelle im Code eine Farbe (sonst die Standardfarbe des Satzes). «Neu mischen» lässt sie. */
+  function farbeVon(s){ var f = st.farben[s.pos]; return /^#[0-9a-f]{6}$/i.test(f || '') ? f : FARBEN[s.farbe]; }
+  var farbwahlFuer = '';
+  function farbwahlZeigen(){
+    var ziel = $('#zvFarbwahl'), schluessel = R ? R.saetze.map(function(s){ return s.ziffer + ':' + s.farbe; }).join(',') + '|' + st.opt.zeichen : '';
+    if (schluessel !== farbwahlFuer){
+      farbwahlFuer = schluessel;
+      ziel.innerHTML = !R ? '' : R.saetze.map(function(s){
+        return '<label class="zv-farbe" title="' + esc(tx('Farbe der {i}. Ziffer ({z})', { i:s.pos + 1, z:s.ziffer })) + '">' + (st.opt.zeichen ? symbol(s.farbe, 16, farbeVon(s)) : '') +
+          '<b>' + esc(s.ziffer) + '</b><input type="color" data-pos="' + s.pos + '" value="' + farbeVon(s) + '" aria-label="' + esc(tx('Farbe der {i}. Ziffer ({z})', { i:s.pos + 1, z:s.ziffer })) + '"></label>';
+      }).join('');
+    }
+    var fs = R ? R.saetze.map(function(s){ return farbeVon(s).toLowerCase(); }) : [];
+    var doppelt = fs.some(function(f, i){ return fs.indexOf(f) !== i; });
+    $('#zvFarbInfo').textContent = doppelt ? (st.opt.zeichen ? tx('Zwei Ziffern haben dieselbe Farbe – die Kinder unterscheiden sie nur an den Zeichen.') : tx('Zwei Ziffern haben dieselbe Farbe – die Kinder können die Karten nicht auseinanderhalten. Wähle andere Farben oder schalte die Zeichen ein.')) : '';
+    $('#zvFarbInfo').classList.toggle('warnung-text', doppelt);
+    $('#zvFarbenStandard').hidden = !st.farben.some(Boolean);
+  }
+  $('#zvFarbwahl').addEventListener('input', function(e){
+    var i = e.target.getAttribute && e.target.getAttribute('data-pos'); if (i === null) return;
+    st.farben[+i] = e.target.value;
+    speichern(); clearTimeout(warte); warte = setTimeout(zeichnen, 120);
+  });
+  $('#zvFarbenStandard').addEventListener('click', function(){ st.farben = []; farbwahlFuer = ''; speichern(); zeichnen(); });
+
   /* ---------- Hilfen für das Blatt ---------- */
   function regelText(){
     var o = st.opt;
@@ -533,7 +423,6 @@ function starte(bereich){
     if (o.art === 'rechnen') return tx('vom kleinsten bis zum grössten Ergebnis');
     if (o.art === 'uhr') return tx('von der frühesten bis zur spätesten Uhrzeit');
     if (o.art === 'monate') return tx('von Januar bis Dezember');
-    if (o.art === 'groessen') return o.unter === 'gewichte' ? tx('vom leichtesten bis zum schwersten Gewicht') : tx('von der kürzesten bis zur längsten Länge');
     if (o.art === 'abc') return tx('nach dem ABC');
     return st.regel.trim() || tx('in der richtigen Reihenfolge');
   }
@@ -589,7 +478,6 @@ function starte(bereich){
     }
     if (!o.art) return tx('Wähle links, wonach die Karten geordnet werden.');
     if (UNTER[o.art] && !o.unter) return UNTER[o.art].fehlt;
-    if (o.art === 'groessen' && o.quelle === 'eigene') return tx('Die Grössen gehören zu den Bildern der Themen (z. B. das echte Gewicht des Apfels). Wähle ein Thema – oder bei eigenen Wörtern «Eigene Reihenfolge».');
     if (o.art === 'eigene'){
       if (reiheListe.length < n) return tx('Schreib links mindestens {n} Einträge für die Reihenfolge (einen pro Zeile).', { n:n });
       var g = {}, doppelt = reiheListe.filter(function(z){ var k = z.toLocaleLowerCase(); if (g[k]) return true; g[k] = 1; return false; });
@@ -603,6 +491,7 @@ function starte(bereich){
     R = null;
     ['#zvBlatt', '#zvLeerRahmen', '#zvWerkzeug', '#zvDruckhinweis'].forEach(function(s){ $(s).hidden = true; });
     $('#zvBlatt').innerHTML = ''; $('#zvKarten').innerHTML = ''; $('#zvLoesung').innerHTML = ''; $('#zvLoesung').parentNode.hidden = true;
+    farbwahlZeigen();
   }
   function zeichnen(){
     if (aus) return;
@@ -614,7 +503,6 @@ function starte(bereich){
     if (r.fehler){
       verstecken();
       meldung('warnung', '<p>' + esc(r.fehler === 'woerter' ? tx('Mit diesen Wörtern lassen sich nicht genug verschiedene Buchstaben einkreisen. Ergänze Wörter mit anderen Buchstaben.')
-        : r.fehler === 'groessen' ? tx('Mit den Bildern dieses Themas geht dieser Code nach Grössen nicht auf. Wähle ein anderes Thema, Längen statt Gewichte (oder umgekehrt) oder «Neu mischen».')
         : tx('Für diese Reihenfolge gibt es zu wenige Einträge.')) + '</p>');
       return;
     }
@@ -631,6 +519,7 @@ function starte(bereich){
     $('#zvBlatt').innerHTML = arbeitsblatt();
     $('#zvKarten').innerHTML = kartenSeiten();
     $('#zvLoesung').innerHTML = loesungsblatt();
+    farbwahlZeigen();
     $('#zvDigital').disabled = o.ort !== 'vorne';
     $('#zvDigital').title = o.ort !== 'vorne' ? tx('Nur wenn die Reihenfolge vorne auf den Karten steht') : '';
   }
@@ -638,7 +527,7 @@ function starte(bereich){
   /* Punktekarte: Rahmen und (in der Lösung) der Weg als SVG, die Buchstaben als Kreise darüber */
   function punktekarte(s, mitWeg, k){
     k = k || 1;
-    var f = FARBEN[s.farbe], W = 130 * k, H = 196 * k, X = [36, 94], Y = [56, 116, 176].map(function(y){ return y - 8; });
+    var f = farbeVon(s), W = 130 * k, H = 196 * k, X = [36, 94], Y = [56, 116, 176].map(function(y){ return y - 8; });
     function p(i){ return [X[i % 2] * k, Y[Math.floor(i / 2)] * k]; }
     function r(x){ return Math.round(x * 10) / 10; }
     return '<div class="zv-pk" style="width:' + r(W) + 'px;height:' + r(H) + 'px;--f:' + f + ';--g:' + r(36 * k) + 'px;--fs:' + r(19 * k) + 'px">' +
@@ -646,13 +535,13 @@ function starte(bereich){
       '<rect x="' + r(3 * k) + '" y="' + r(3 * k) + '" width="' + r(W - 6 * k) + '" height="' + r(H - 6 * k) + '" rx="' + r(12 * k) + '" fill="#fff" stroke="' + f + '" stroke-width="' + r(5 * k) + '"/>' +
       (mitWeg ? '<polyline points="' + s.pfad.map(function(i){ return p(i).map(r).join(','); }).join(' ') + '" fill="none" stroke="' + f + '" stroke-width="' + r(9 * k) + '" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>' : '') +
       '</svg>' +
-      (st.opt.zeichen ? '<span class="zv-pk-sym" style="top:' + r(10 * k) + 'px">' + symbol(s.farbe, r(17 * k)) + '</span>' : '') +
+      (st.opt.zeichen ? '<span class="zv-pk-sym" style="top:' + r(10 * k) + 'px">' + symbol(s.farbe, r(17 * k), farbeVon(s)) + '</span>' : '') +
       s.punkte.map(function(b, i){ var q = p(i); return '<span class="zv-pk-p" style="left:' + r(q[0]) + 'px;top:' + r(q[1]) + 'px">' + b + '</span>'; }).join('') +
       '</div>';
   }
   function codeKaesten(mitLoesung){
     return '<div class="zv-code"><span class="zv-schloss">' + SCHLOSS + '</span><span class="zv-code-felder">' + R.saetze.map(function(s, i){
-      return '<span class="zv-cf" style="--f:' + FARBEN[s.farbe] + '">' + (st.opt.zeichen ? symbol(s.farbe, 18) : '') +
+      return '<span class="zv-cf" style="--f:' + farbeVon(s) + '">' + (st.opt.zeichen ? symbol(s.farbe, 18, farbeVon(s)) : '') +
         '<span class="zv-cf-feld" data-i="' + i + '">' + (mitLoesung ? esc(s.ziffer) : '') + '</span></span>';
     }).join('') + '</span></div>';
   }
@@ -679,14 +568,14 @@ function starte(bereich){
   function zelle(i){ return { z:Math.floor(i / SPALTEN), s:i % SPALTEN }; }
   function karteVorne(k, s, pos){
     var vorne = st.opt.ort === 'vorne', ohneBild = !k.h;
-    return '<div class="zv-karte' + (pos.s === 0 ? ' zv-l' : '') + (pos.z === 0 ? ' zv-o' : '') + (ohneBild ? ' zv-ohne-bild' : '') + '" style="grid-row:' + (pos.z + 1) + ';grid-column:' + (pos.s + 1) + ';--f:' + FARBEN[s.farbe] + '">' +
-      '<div class="zv-kr"><div class="zv-k-oben">' + (st.opt.zeichen ? symbol(s.farbe, 16) : '<span></span>') + (vorne ? '<span class="zv-ecke">' + keyHtml(k.key, true, R.keyLaenge) + '</span>' : '') + '</div>' +
+    return '<div class="zv-karte' + (pos.s === 0 ? ' zv-l' : '') + (pos.z === 0 ? ' zv-o' : '') + (ohneBild ? ' zv-ohne-bild' : '') + '" style="grid-row:' + (pos.z + 1) + ';grid-column:' + (pos.s + 1) + ';--f:' + farbeVon(s) + '">' +
+      '<div class="zv-kr"><div class="zv-k-oben">' + (st.opt.zeichen ? symbol(s.farbe, 16, farbeVon(s)) : '<span></span>') + (vorne ? '<span class="zv-ecke">' + keyHtml(k.key, true, R.keyLaenge) + '</span>' : '') + '</div>' +
       '<div class="zv-k-mitte">' + bildHtml(k) + '</div>' +
       '<div class="zv-k-unten">' + wortHtml(k, st.opt.vorne === 'wort') + '</div></div></div>';
   }
   function karteHinten(k, s, pos){
-    return '<div class="zv-karte zv-hinten" style="grid-row:' + (pos.z + 1) + ';grid-column:' + (SPALTEN - pos.s) + ';--f:' + FARBEN[s.farbe] + '">' +
-      '<div class="zv-kr"><div class="zv-k-oben">' + (st.opt.zeichen ? symbol(s.farbe, 16) : '<span></span>') + '</div><div class="zv-k-key">' + keyHtml(k.key, false, R.keyLaenge) + '</div></div></div>';
+    return '<div class="zv-karte zv-hinten" style="grid-row:' + (pos.z + 1) + ';grid-column:' + (SPALTEN - pos.s) + ';--f:' + farbeVon(s) + '">' +
+      '<div class="zv-kr"><div class="zv-k-oben">' + (st.opt.zeichen ? symbol(s.farbe, 16, farbeVon(s)) : '<span></span>') + '</div><div class="zv-k-key">' + keyHtml(k.key, false, R.keyLaenge) + '</div></div></div>';
   }
   function kartenSeiten(){
     var alle = [];
@@ -716,7 +605,7 @@ function starte(bereich){
     if (o.art === 'dynamik') teile.push('<p class="zv-hilfe-titel">' + esc(tx('Lautstärke:')) + '</p><p class="zv-hilfe-dyn">' + Kern.DYNAMIK.map(function(d){ return '<span><b class="zv-dyn">' + d + '</b> ' + esc(DYN_TEXT[d]) + '</span>'; }).join('') + '</p>');
     return teile.length ? '<div class="zv-hilfe">' + teile.join('') + '</div>' : '';
   }
-  function titel(){ return tx('Ziffern verbinden'); }
+  function titel(){ return tx('Buchstaben zu Ziffern'); }
   function arbeitsblatt(){
     var o = st.opt, n = R.saetze.length;
     return (o.titelAn ? '<h2>' + esc(titel()) + '</h2>' : '') +
@@ -728,8 +617,8 @@ function starte(bereich){
     var o = st.opt;
     return (o.titelAn ? '<h2>' + esc(tx('{t} – Lösung', { t:titel() })) + '</h2>' : '<p class="zv-anleitung-text"><b>' + esc(tx('Lösung')) + '</b></p>') +
       '<div class="zv-ls-gitter">' + R.saetze.map(function(s){
-        return '<div class="zv-ls" style="--f:' + FARBEN[s.farbe] + '">' + punktekarte(s, true, 0.72) +
-          '<div class="zv-ls-text"><p class="zv-ls-kopf">' + (o.zeichen ? symbol(s.farbe, 16) : '') + '<span>' + esc(tx('Ziffer {z}', { z:s.ziffer })) + '</span></p><ol class="zv-ls-liste">' +
+        return '<div class="zv-ls" style="--f:' + farbeVon(s) + '">' + punktekarte(s, true, 0.72) +
+          '<div class="zv-ls-text"><p class="zv-ls-kopf">' + (o.zeichen ? symbol(s.farbe, 16, farbeVon(s)) : '') + '<span>' + esc(tx('Ziffer {z}', { z:s.ziffer })) + '</span></p><ol class="zv-ls-liste">' +
           s.karten.map(function(k){
             var key = k.key.uhr !== undefined ? uhrSvg(k.key.uhr, 22) + ' ' + esc(k.key.t) : '<span class="' + (k.key.dyn ? 'zv-dyn' : '') + '">' + esc(k.key.t) + '</span>';
             return '<li><span class="zv-ls-key">' + key + '</span><span class="zv-ls-wort">' + Kern.zeichen(k.wort).map(function(c, i){ return i === k.pos ? '<b class="zv-ls-k">' + esc(c) + '</b>' : esc(c); }).join('') + '</span><b class="zv-ls-b">' + k.b + '</b></li>';
@@ -774,7 +663,7 @@ function starte(bereich){
     if (!speicherOrt || !R) return;
     var name = dateiname().replace(/\.pdf$/, '.html');
     var inhalt = blaetter().map(function(b, i){ var k = b.cloneNode(true); k.removeAttribute('id'); k.removeAttribute('aria-hidden'); k.removeAttribute('hidden'); k.classList.remove('zeigen'); if (i) k.classList.add('neue-seite'); return k.outerHTML; }).join('');
-    speicherOrt.save({ filename:name, data:Labor.blattDatei(tx('Ziffern verbinden'), inhalt, '.zv-loesungsblatt{display:block}') }).catch(function(e){
+    speicherOrt.save({ filename:name, data:Labor.blattDatei(tx('Buchstaben zu Ziffern'), inhalt, '.zv-loesungsblatt{display:block}') }).catch(function(e){
       if (e && e.code === 'declined') return;
       meldung('warnung', tx('<p>Das Speichern hat nicht geklappt') + (e && e.message ? ' (' + esc(e.message) + ')' : '') + '.</p>');
     });

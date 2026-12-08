@@ -66,5 +66,6 @@ Labor.woerter('richtungssuchsel', {
   'unten': ['down', 'bas', 'giù'],
   'links': ['left', 'gauche', 'sinistra'],
   'rechts': ['right', 'droite', 'destra'],
-  '«{s}»': ['«{s}»', '« {s} »', '«{s}»']   // der Satz in der Anleitung (Stück zwischen <b> und </b>)
+  '«{s}»': ['«{s}»', '« {s} »', '«{s}»'],   // der Satz in der Anleitung (Stück zwischen <b> und </b>)
+  'Eingaben geändert – «Richtungs-Suchsel erstellen» klicken, um das Feld zu aktualisieren.': ['Input changed – the grid will be updated.', 'Saisie modifiée – la grille va être mise à jour.', 'Dati modificati – la griglia verrà aggiornata.']
 });

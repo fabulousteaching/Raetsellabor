@@ -113,9 +113,12 @@ var VORLAGE = '<div class="sk">' +
     tx('<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">2</span><div><h2>Gegenstand zum Aufwickeln</h2></div></div>') +
       tx('<div class="sk-chips" role="radiogroup" aria-label="Gegenstand">') + GEGENSTAENDE.map(function(g){ return '<label><input type="radio" name="skDing" value="' + g[0] + '"><span>' + g[1] + '</span></label>'; }).join('') + '</div>' +
       '<div class="sk-masse" id="skMasse" hidden>' +
-        tx('<label><span>Durchmesser</span><input type="number" id="skD" min="4" max="200" step="0.5" inputmode="decimal"> mm</label>') +
+        tx('<div class="sk-mass-art" role="radiogroup" aria-label="Was gibst du ein?">') +
+          '<label><input type="radio" name="skMassArt" value="d"><span>' + tx('Durchmesser') + '</span></label>' +
+          '<label><input type="radio" name="skMassArt" value="u"><span>' + tx('Umfang') + '</span></label></div>' +
+        '<label><span id="skDName">' + tx('Durchmesser') + '</span><input type="number" id="skD" min="4" max="700" step="0.5" inputmode="decimal"> mm</label>' +
         tx('<label><span>Länge</span><input type="number" id="skL" min="20" max="3000" step="1" inputmode="numeric"> mm</label>') +
-        tx('<p class="hinweis">Am besten nachmessen: Lege einen Papierstreifen einmal rundherum, markiere und miss den Umfang. Durchmesser = Umfang : 3,14.</p>') +
+        '<p class="hinweis" id="skMassHinweis"></p>' +
       '</div>' +
     '</div>' +
     tx('<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">3</span><div><h2>Band</h2></div></div>') +
@@ -161,7 +164,7 @@ function starte(bereich){
   var $ = function(s){ return bereich.querySelector(s); }, aus = false;
   var TAB = 'skytale-eingaben', OPT = 'skytale-einstellungen';
   // Keine Vorauswahl beim Gegenstand; Band 12 mm, Farbe aus
-  var STANDARD = { ding:'', d:0, l:0, b:12, farbig:false, farbe:FARBEN[0][0], mitLoesung:true, titelAn:true, anleitungAn:true };
+  var STANDARD = { ding:'', d:0, l:0, massArt:'d', b:12, farbig:false, farbe:FARBEN[0][0], mitLoesung:true, titelAn:true, anleitungAn:true };
   var st = { text:'', seed:Math.floor(Math.random() * 1e9) + 1, opt:Object.assign({}, STANDARD) };
   try { var o = JSON.parse(localStorage.getItem(OPT)); if (o) Object.assign(st.opt, o); } catch(x){}
   try { var e = JSON.parse(sessionStorage.getItem(TAB)); if (e){ st.text = String(e.text || ''); st.seed = +e.seed || st.seed; } } catch(x){}
@@ -184,15 +187,30 @@ function starte(bereich){
       var g = GEGENSTAENDE.filter(function(x){ return x[0] === r.value; })[0];
       st.opt.ding = r.value; if (g[2]){ st.opt.d = g[2]; st.opt.l = g[3]; }
       if (!st.opt.d){ st.opt.d = 40; st.opt.l = 100; }
-      $('#skD').value = st.opt.d; $('#skL').value = st.opt.l; speichern(); zeichnen();
+      $('#skD').value = dWert(st.opt.d); $('#skL').value = st.opt.l; speichern(); zeichnen();
     });
   });
-  $('#skD').value = st.opt.d || ''; $('#skL').value = st.opt.l || '';
+  // Eigene Masse: Durchmesser oder Umfang eingeben (gespeichert wird immer der Durchmesser)
+  if (st.opt.massArt !== 'u') st.opt.massArt = 'd';
+  function umfang(){ return st.opt.massArt === 'u'; }
+  function dWert(d){ return d ? (umfang() ? Math.round(d * Math.PI * 10) / 10 : Math.round(d * 10) / 10) : ''; }
+  function massArtZeigen(){
+    $('#skDName').textContent = umfang() ? tx('Umfang') : tx('Durchmesser');
+    $('#skD').step = umfang() ? '1' : '0.5';
+    $('#skMassHinweis').textContent = umfang() ? tx('Am besten nachmessen: Lege einen Papierstreifen einmal rundherum, markiere und miss bis zur Markierung – das ist der Umfang.')
+      : tx('Am besten nachmessen: Lege einen Papierstreifen einmal rundherum, markiere und miss den Umfang. Durchmesser = Umfang : 3.14 – oder oben «Umfang» wählen und ihn direkt eingeben.');
+  }
+  [].forEach.call(bereich.querySelectorAll('input[name="skMassArt"]'), function(r){
+    r.checked = r.value === st.opt.massArt;
+    r.addEventListener('change', function(){ if (!r.checked) return; st.opt.massArt = r.value; $('#skD').value = dWert(st.opt.d); massArtZeigen(); speichern(); zeichnen(); });
+  });
+  massArtZeigen();
+  $('#skD').value = dWert(st.opt.d); $('#skL').value = st.opt.l || '';
   [['#skD', 'd'], ['#skL', 'l']].forEach(function(x){
     $(x[0]).addEventListener('input', function(){
       var v = parseFloat(String(this.value).replace(',', '.'));
       if (!(v > 0)) return;
-      st.opt[x[1]] = v;
+      st.opt[x[1]] = x[1] === 'd' && umfang() ? v / Math.PI : v;
       // eigene Masse: der Vorschlag passt nicht mehr
       var g = GEGENSTAENDE.filter(function(y){ return y[0] === st.opt.ding; })[0];
       if (g && g[2] && (g[2] !== st.opt.d || g[3] !== st.opt.l)){ st.opt.ding = 'eigene'; [].forEach.call(bereich.querySelectorAll('input[name="skDing"]'), function(r){ r.checked = r.value === 'eigene'; }); }
@@ -228,7 +246,7 @@ function starte(bereich){
     // längerer Gegenstand
     for (var l = Math.ceil(o.l / 10) * 10 + 10; l <= 3000; l += 10){ if (passt(Kern.geometrie(o.d, l, o.b))){ t.push(l > 400 ? tx('ein längerer Gegenstand: mindestens {l} mm lang (z. B. ein Besenstiel)', { l:l }) : tx('ein längerer Gegenstand: mindestens {l} mm lang', { l:l })); break; } }
     // dickerer Gegenstand
-    for (var d = Math.ceil(o.d) + 1; d <= 200; d++){ if (passt(Kern.geometrie(d, o.l, o.b))){ t.push(tx('ein dickerer Gegenstand: mindestens {d} mm Durchmesser', { d:d })); break; } }
+    for (var d = Math.ceil(o.d) + 1; d <= 200; d++){ if (passt(Kern.geometrie(d, o.l, o.b))){ t.push(umfang() ? tx('ein dickerer Gegenstand: mindestens {u} mm Umfang', { u:Math.ceil(d * Math.PI) }) : tx('ein dickerer Gegenstand: mindestens {d} mm Durchmesser', { d:d })); break; } }
     t.push(farbig ? tx('eine kürzere Nachricht') : tx('eine kürzere Nachricht: höchstens {n} Zeichen (ohne Abstände)', { n:g.k * g.Tmax }));
     return t;
   }
@@ -245,8 +263,8 @@ function starte(bereich){
     ['#skPdf', '#skHerunterladen', '#skZeigeLoesung', '#skNeu'].forEach(function(s){ $(s).disabled = true; });
     function leer(art, html){ R = null; $('#skSeiten').innerHTML = ''; $('#skLoesung').parentNode.hidden = true; meldung(art, html); }
     if (fehlt) return leer('info', '<p>' + fehlt + '</p>');
-    if (g.fehler === 'masse') return leer('fehler', tx('<p>Gib den Durchmesser und die Länge des Gegenstands in Millimetern ein.</p>'));
-    if (g.fehler === 'duenn') return leer('fehler', tx('<h3>Der Gegenstand ist zu dünn für dieses Band</h3>') + '<p>' + tx('Bei {d} mm Durchmesser darf das Band höchstens {b} mm breit sein. Nimm ein schmaleres Band oder einen dickeren Gegenstand.', { d:f1(o.d), b:f1(g.bMax) }) + '</p>');
+    if (g.fehler === 'masse') return leer('fehler', umfang() ? tx('<p>Gib den Umfang und die Länge des Gegenstands in Millimetern ein.</p>') : tx('<p>Gib den Durchmesser und die Länge des Gegenstands in Millimetern ein.</p>'));
+    if (g.fehler === 'duenn') return leer('fehler', tx('<h3>Der Gegenstand ist zu dünn für dieses Band</h3>') + '<p>' + (umfang() ? tx('Bei {u} mm Umfang darf das Band höchstens {b} mm breit sein. Nimm ein schmaleres Band oder einen dickeren Gegenstand.', { u:f1(o.d * Math.PI), b:f1(g.bMax) }) : tx('Bei {d} mm Durchmesser darf das Band höchstens {b} mm breit sein. Nimm ein schmaleres Band oder einen dickeren Gegenstand.', { d:f1(o.d), b:f1(g.bMax) })) + '</p>');
     var A = Kern.anordnen(st.text, g, o.farbig, Kern.zufall(st.seed));
     if (A.fehler){
       var warum = tx('Die Nachricht hat {n} Zeichen.', { n:A.n }) + ' ' + tx('Auf den Gegenstand passen {k} Reihen rundherum mit je {t} Windungen ({l} mm lang, je Windung {p} mm)', { k:g.k, t:g.Tmax, l:f1(o.l), p:f1(g.p) }) +
@@ -321,7 +339,7 @@ function starte(bereich){
     var ding = dingName();
     var anleitung = '<ol class="sk-anleitung">' +
       tx('<li>Schneide die Streifen aus') + (streifen.length > 1 ? tx(' und klebe sie der Reihe nach zusammen: Streifen 2 genau auf die graue Fläche am Ende von Streifen 1, Streifen 3 auf die von Streifen 2 und so weiter') : '') + '.</li>' +
-      '<li>' + tx('Wickle das Band um einen Gegenstand mit {d} mm Durchmesser{ding}.', { d:'<b>' + f1(o.d) + '</b>', ding:ding ? ' (' + esc(ding) + ')' : '' }) + ' ' + tx('Halte den Gegenstand waagrecht und das Band so, dass die Buchstaben aufrecht stehen – das Anfangsstück mit ▶ ist unten. ') +
+      '<li>' + (umfang() ? tx('Wickle das Band um einen Gegenstand mit {u} mm Umfang{ding}.', { u:'<b>' + f1(o.d * Math.PI) + '</b>', ding:ding ? ' (' + esc(ding) + ')' : '' }) : tx('Wickle das Band um einen Gegenstand mit {d} mm Durchmesser{ding}.', { d:'<b>' + f1(o.d) + '</b>', ding:ding ? ' (' + esc(ding) + ')' : '' })) + ' ' + tx('Halte den Gegenstand waagrecht und das Band so, dass die Buchstaben aufrecht stehen – das Anfangsstück mit ▶ ist unten. ') +
         tx('Klebe es links vorne am Gegenstand fest und wickle das Band nach oben und hinten herum. Jede Windung kommt knapp rechts neben die vorherige: Rand an Rand, ohne Lücke und ohne Überlappung. Klebe auch das Ende fest.</li>') +
       tx('<li>Drehe den Gegenstand langsam, bis du die Nachricht lesen kannst') + (o.farbig ? tx(' – sie ist farbig') : '') + '.</li></ol>';
     var kontrolle = '<div class="sk-kontrolle"><svg width="' + (100 * MM + 2).toFixed(1) + '" height="14" aria-hidden="true"><path d="M1 2V12M' + (100 * MM + 1).toFixed(2) + ' 2V12M1 7H' + (100 * MM + 1).toFixed(2) + '" stroke="' + TINTE + '" stroke-width="1.2" fill="none"/></svg>' +
@@ -348,7 +366,7 @@ function starte(bereich){
       }).join('') + '</g></svg>';
     var loesung = (o.titelAn ? tx('<h2>Skytale – Lösung</h2>') : tx('<p class="sk-anleitung"><b>Lösung</b></p>')) +
       '<p class="sk-loesung-text">' + esc(Kern.woerter(st.text).map(function(w){ return w.join(''); }).join(' ')) + '</p>' +
-      '<p class="sk-erklaerung">' + tx('So steht es auf dem Gegenstand ({d} mm Durchmesser): {k} Reihen rundherum, {t} Windungen der Länge nach.', { d:f1(o.d), k:k, t:T }) + ' ' +
+      '<p class="sk-erklaerung">' + (umfang() ? tx('So steht es auf dem Gegenstand ({u} mm Umfang): {k} Reihen rundherum, {t} Windungen der Länge nach.', { u:f1(o.d * Math.PI), k:k, t:T }) : tx('So steht es auf dem Gegenstand ({d} mm Durchmesser): {k} Reihen rundherum, {t} Windungen der Länge nach.', { d:f1(o.d), k:k, t:T })) + ' ' +
       (o.farbig ? tx('Die Nachricht steht in den farbigen Reihen, alles andere sind Füllbuchstaben.') : tx('Die Nachricht beginnt in Reihe 1 und geht in den nächsten Reihen weiter.')) + '</p>' + gitter;
     return { seiten:html, loesung:loesung, streifen:streifen.length, blaetter:seiten.length };
   }

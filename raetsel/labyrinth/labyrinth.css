@@ -60,7 +60,7 @@ details.optionen[open] summary{margin-bottom:6px}
 .lb-werkzeug input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent)}
 
 .lb-blatt{background:#fff;color:#1C2530;border:1px solid var(--line);border-radius:6px;box-shadow:0 1px 2px rgba(16,24,40,.06),0 12px 32px rgba(16,24,40,.08);padding:30px clamp(16px,3.2vw,40px)}
-.lb-blatt.veraltet::before{content:'Eingaben geändert – «Labyrinth erstellen» klicken, um es zu aktualisieren.';display:block;margin:-10px 0 16px;
+.lb-blatt.veraltet::before{content:var(--t-veraltet-lb,'Eingaben geändert – «Labyrinth erstellen» klicken, um es zu aktualisieren.');display:block;margin:-10px 0 16px;
   background:var(--warn-soft);color:#6B4E00;border:1px solid var(--warn-line);font-size:.86rem;padding:7px 12px;border-radius:8px}
 .lb-blatt h2{font-size:1.6rem;font-weight:700;margin:0 0 6px;letter-spacing:-.015em;color:#1C2530}
 .lb-anleitung{margin:0 0 16px;color:#4B5563;max-width:80ch}
@@ -135,7 +135,7 @@ svg.lb-svg .lb-figur{font-size:11px;text-anchor:middle;dominant-baseline:central
 .sl-werkzeug input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent)}
 
 .sl-blatt{background:#fff;color:#1C2530;border:1px solid var(--line);border-radius:6px;box-shadow:0 1px 2px rgba(16,24,40,.06),0 12px 32px rgba(16,24,40,.08);padding:30px clamp(16px,3.2vw,40px)}
-.sl-blatt.veraltet::before{content:'Eingaben geändert – «Labyrinth erstellen» klicken, um es zu aktualisieren.';display:block;margin:-10px 0 16px;
+.sl-blatt.veraltet::before{content:var(--t-veraltet-lb,'Eingaben geändert – «Labyrinth erstellen» klicken, um es zu aktualisieren.');display:block;margin:-10px 0 16px;
   background:var(--warn-soft);color:#6B4E00;border:1px solid var(--warn-line);font-size:.86rem;padding:7px 12px;border-radius:8px}
 .sl-blatt h2{font-size:1.6rem;font-weight:700;margin:0 0 6px;letter-spacing:-.015em;color:#1C2530}
 .sl-anleitung{margin:0 0 14px;color:#4B5563;max-width:80ch}

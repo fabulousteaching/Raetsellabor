@@ -241,5 +241,6 @@ Labor.woerter('qr-code', {
   'Fertige QR-Codes kann man nicht digital lösen – wähle «Zum Ausmalen».': ['Finished QR codes cannot be solved digitally – choose «To colour in».', 'Les codes QR prêts ne peuvent pas être résolus en ligne – choisissez « À colorier ».', 'I codici QR pronti non si possono risolvere online – scegli «Da colorare».'],
   'Die Botschaft im QR-Code:': ['The message in the QR code:', 'Le message du code QR :', 'Il messaggio nel codice QR:'],
   'Der QR-Code öffnet diesen Link:': ['The QR code opens this link:', 'Le code QR ouvre ce lien :', 'Il codice QR apre questo link:'],
-  'Der QR-Code verrät:': ['The QR code reveals:', 'Le code QR révèle :', 'Il codice QR svela:']
+  'Der QR-Code verrät:': ['The QR code reveals:', 'Le code QR révèle :', 'Il codice QR svela:'],
+  'Eingaben geändert – «QR-Code erstellen» klicken, um das Blatt zu aktualisieren.': ['Input changed – click «Create QR code» to update the sheet.', 'Saisie modifiée – clique sur « Créer le code QR » pour mettre la fiche à jour.', 'Dati modificati – clicca «Crea il codice QR» per aggiornare la scheda.']
 });

@@ -43,7 +43,7 @@ details.optionen[open] summary{margin-bottom:6px}
 
 /* ---------- Das Arbeitsblatt ---------- */
 .rs-blatt{background:#fff;color:#1C2530;border:1px solid var(--line);border-radius:6px;box-shadow:0 1px 2px rgba(16,24,40,.06),0 12px 32px rgba(16,24,40,.08);padding:30px clamp(16px,3.2vw,40px)}
-.rs-blatt.veraltet::before{content:'Eingaben geändert – «Richtungs-Suchsel erstellen» klicken, um das Feld zu aktualisieren.';display:block;margin:-10px 0 16px;
+.rs-blatt.veraltet::before{content:var(--t-veraltet-rs,'Eingaben geändert – «Richtungs-Suchsel erstellen» klicken, um das Feld zu aktualisieren.');display:block;margin:-10px 0 16px;
   background:var(--warn-soft);color:#6B4E00;border:1px solid var(--warn-line);font-size:.86rem;padding:7px 12px;border-radius:8px}
 .rs-blatt h2{font-size:1.6rem;font-weight:700;margin:0 0 6px;letter-spacing:-.015em;color:#1C2530}
 .rs-anleitung{margin:0 0 16px;color:#4B5563;max-width:80ch}

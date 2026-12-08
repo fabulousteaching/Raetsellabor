@@ -3,7 +3,7 @@
    Rad 1 steht, der 2. auf Rad 2 usw.; Wörter mit 4 Buchstaben stellen Rad 5 auf «-».
    Buchstabenschloss.pruefen(zeichen) → null (einstellbar), { laenge:true } oder { rad (1–5), c } – das erste Rad ohne
    dieses Zeichen. Buchstabenschloss.woerter(sprache) → Wörter, die sich einstellen lassen (alle geprüft).
-   Buchstabenschloss.raederHtml(tx) → aufklappbare Tabelle der Räder. */
+   Buchstabenschloss.raederHtml(tx) → aufklappbare Tabelle der Räder; Buchstabenschloss.tafel(tx, sprache, esc) → Tafel für die Kopfleiste. */
 var Buchstabenschloss = (function(){
   'use strict';
   var RAEDER = ['MSTABCDEJL', 'AOELIHURNT', 'TACDEILNRS', 'CSNEYALITO', 'HSKLDYNAE-'];
@@ -45,12 +45,44 @@ var Buchstabenschloss = (function(){
       'BEET', 'DILL', 'BASS', 'SATT', 'EILE', 'ERLE', 'SEEN', 'BEIL']
   };
   function woerter(sprache){ return (WOERTER[sprache] || WOERTER.de).slice(); }
-  function raederHtml(tx){
+  function tabelleHtml(tx){
     tx = tx || function(s){ return s; };
-    return tx('<details class="schloss-raeder"><summary>Räder des Buchstabenschlosses</summary><div class="schloss-raeder-tabelle" role="table" aria-label="Buchstaben auf den 5 Rädern (Spalten)">') +
+    return tx('<div class="schloss-raeder-tabelle" role="table" aria-label="Buchstaben auf den 5 Rädern (Spalten)">') +
       '<div role="row">' + RAEDER.map(function(r, i){ return '<b role="columnheader">' + (i + 1) + '</b>'; }).join('') + '</div>' +
       RAEDER[0].split('').map(function(x, j){ return '<div role="row">' + RAEDER.map(function(r){ var c = r.charAt(j); return '<span role="cell">' + (c === '-' ? '–' : c) + '</span>'; }).join('') + '</div>'; }).join('') +
-      tx('</div><p class="hinweis">Ein Buchstabe pro Rad, in dieser Reihenfolge. Wörter mit 4 Buchstaben: Rad 5 auf «–».</p></details>');
+      tx('</div><p class="hinweis">Ein Buchstabe pro Rad, in dieser Reihenfolge. Wörter mit 4 Buchstaben: Rad 5 auf «–».</p>');
+  }
+  function raederHtml(tx){
+    tx = tx || function(s){ return s; };
+    return tx('<details class="schloss-raeder"><summary>Räder des Buchstabenschlosses von myEscapeBox</summary>') + tabelleHtml(tx) + '</details>';
+  }
+  /* Tafel in der Kopfleiste (Knopf «Buchstabenschloss»): Räder, Wort prüfen, Wörter zum Einstellen.
+     Bleibt offen, während man im Generator weiterarbeitet; wieder auf den Knopf (oder ✕) → zu. */
+  function tafel(tx, sprache, esc){
+    var SPR = [['de', 'DE'], ['en', 'EN'], ['fr', 'FR'], ['it', 'IT']], wl = WOERTER[sprache] ? sprache : 'de';
+    var el = document.createElement('section');
+    el.className = 'schloss-tafel'; el.id = 'schlossTafel'; el.hidden = true; el.setAttribute('aria-labelledby', 'schlossTafelTitel');
+    el.innerHTML = '<div class="schloss-tafel-kopf"><h2 id="schlossTafelTitel">' + tx('Räder des Buchstabenschlosses von myEscapeBox') + '</h2>' +
+      '<button type="button" class="schloss-tafel-zu" aria-label="' + esc(tx('Schliessen')) + '">✕</button></div>' +
+      tabelleHtml(tx) +
+      '<label class="schloss-tafel-label" for="schlossWort">' + tx('Wort prüfen') + '</label>' +
+      '<input id="schlossWort" type="text" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false">' +
+      '<div class="schloss-tafel-info" id="schlossWortInfo" aria-live="polite"></div>' +
+      '<details class="schloss-tafel-woerter"><summary>' + tx('Wörter, die sich einstellen lassen') + '</summary>' +
+      '<div class="schloss-tafel-sprachen" role="group">' + SPR.map(function(x){ return '<button type="button" data-wl="' + x[0] + '" aria-pressed="' + (x[0] === wl) + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+      '<p class="schloss-tafel-liste"></p></details>';
+    function liste(){
+      var w = woerter(wl); w.sort(function(a, b){ return a.length - b.length || a.localeCompare(b); });
+      el.querySelector('.schloss-tafel-liste').textContent = w.join('\u00a0· ');
+      el.querySelectorAll('[data-wl]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-wl') === wl)); });
+    }
+    liste();
+    el.querySelector('.schloss-tafel-sprachen').addEventListener('click', function(e){ var b = e.target.closest('[data-wl]'); if (b){ wl = b.getAttribute('data-wl'); liste(); } });
+    el.querySelector('#schlossWort').addEventListener('input', function(){
+      var z = Array.from(this.value.toLocaleUpperCase('de-CH').replace(/ß/g, 'SS').replace(/[\s]/g, ''));
+      el.querySelector('#schlossWortInfo').innerHTML = z.length ? infoHtml(z, tx, esc) : '';
+    });
+    return el;
   }
   /* Kurzer Satz für die Eingabe: einstellbar oder warum nicht (HTML, Zeichen schon sicher) */
   function infoHtml(z, tx, esc){
@@ -58,5 +90,5 @@ var Buchstabenschloss = (function(){
     return sl ? '<p class="schloss-info">' + tx('Am Buchstabenschloss nicht einstellbar:') + ' ' + (sl.laenge ? tx('Es hat 5 Räder – es braucht 4 oder 5 Buchstaben.') : tx('Rad {r} hat kein «{c}».', { r:sl.rad, c:esc(sl.c) })) + '</p>'
       : '<p class="schloss-info ja">' + (z.length === 4 ? tx('🔒 Lässt sich am Buchstabenschloss einstellen (Rad 5 auf «–»).') : tx('🔒 Lässt sich am Buchstabenschloss einstellen.')) + '</p>';
   }
-  return { RAEDER:RAEDER, pruefen:pruefen, woerter:woerter, raederHtml:raederHtml, infoHtml:infoHtml };
+  return { RAEDER:RAEDER, pruefen:pruefen, woerter:woerter, raederHtml:raederHtml, tabelleHtml:tabelleHtml, infoHtml:infoHtml, tafel:tafel };
 })();

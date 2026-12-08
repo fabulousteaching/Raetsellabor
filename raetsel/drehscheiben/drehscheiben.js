@@ -199,6 +199,13 @@ var Kern = (function(){
       winkel = z.map(function(_, j){ return norm(start + j * schritt + (rnd() * 2 - 1) * 0.1 * schritt); });
     }
     var h = gb - ga;
+    if (!r && o.deckelTeil){
+      /* Zahlen mit Drehpfeil: Auch der Deckel trägt ein Stück – den Fuss der Zeichen. So liegt der Pfeil erst richtig
+         unter dem ersten Zeichen, wenn auch der Deckel passt. Die Höhe der Zeichen teilt sich auf Deckel und Ringe auf. */
+      r = [ga + h / (n + 1)];
+      for (k = 1; k < n; k++) r.push(ga + h * (k + 1) / (n + 1));
+      r.push(R);
+    }
     if (!r){
       r = [ga - ueber];   // der Deckel deckt die Mitte bis kurz vor die Zeichen
       for (k = 1; k < n; k++) r.push(ga + h * k / n);
@@ -243,7 +250,7 @@ var Kern = (function(){
       punkte.push(liste.map(function(p){ return { w:p.w, r:p.r }; }));
     }
     return { mm:mm, R:R, ga:ga, gb:gb, h:h, rm:(ga + gb) / 2, r:r, ringe:n, ueber:ueber, winkel:winkel, zeichen:z.slice(),
-      wort:!!o.wort, satz:satz, papier:papier, schirm:schirm, punkte:punkte, ringBreite:o.satz ? ((n > 1 ? r[n - 1] : R) - r[0]) / Math.max(1, n - 1) : h / n };
+      wort:!!o.wort, satz:satz, papier:papier, schirm:schirm, punkte:punkte, ringBreite:o.satz ? ((n > 1 ? r[n - 1] : R) - r[0]) / Math.max(1, n - 1) : h / (o.deckelTeil ? n + 1 : n), deckelTeil:!!o.deckelTeil && !o.satz };
   }
 
   /* Kreise auf Seiten verteilen. teile: [{ id, d }] (Durchmesser). Der grösste zuerst; jeder Kreis kommt an die oberste,
@@ -327,9 +334,9 @@ function zeichenSvg(G, c, w, farbe){
   return '<text transform="rotate(' + f1(w) + ') translate(0 ' + f1(-G.P.rm) + ')" x="' + f1(-(m.r - m.l) / 2 * s) + '" y="' + f1((m.a - m.d) / 2 * s) + '"' +
     (farbe ? ' fill="' + farbe + '" stroke="' + farbe + '"' : '') + '>' + esc(c) + '</text>';
 }
-// Inhalt der Scheibe k (1 = innerste … n = äusserste), ohne Drehung; id: eindeutiger Name für den Zuschnitt
+// Inhalt der Scheibe k (0 = Deckel mit dem Fuss der Zeichen, 1 = innerste … n = äusserste), ohne Drehung; id: eindeutiger Name für den Zuschnitt
 function ringInhalt(G, k, id){
-  var P = G.P, innen = P.r[k - 1] - P.ueber;
+  var P = G.P, innen = k ? P.r[k - 1] - P.ueber : 0;
   var t = '<defs><clipPath id="' + id + '"><path clip-rule="evenodd" d="' + ringPfad(P.r[k] - 0.4, innen) + '"/></clipPath></defs>' +
     '<g clip-path="url(#' + id + ')"><g font-size="' + f1(G.f) + '" font-weight="700" fill="' + TINTE + '" stroke="' + TINTE + '" stroke-width="' + f1(G.f * (P.satz ? STRICH_SATZ : STRICH)) + '" stroke-linejoin="round" style="font-family:var(--blatt-buchstaben)">';
   if (P.satz) P.satz.zeilen.forEach(function(z){ z.teile.forEach(function(teil){ teil.woerter.forEach(function(w){
@@ -339,7 +346,7 @@ function ringInhalt(G, k, id){
   else P.zeichen.forEach(function(c, j){ if (c !== ' ') t += zeichenSvg(G, c, P.winkel[j], G.farben[j]); });
   t += '</g></g>';
   var pr = 0.75 * P.mm;
-  P.punkte[k - 1].forEach(function(p){ var a = p.w * Math.PI / 180; t += '<circle cx="' + f1(p.r * Math.sin(a)) + '" cy="' + f1(-p.r * Math.cos(a)) + '" r="' + f1(pr) + '" fill="' + TINTE + '"/>'; });
+  (P.punkte[k - 1] || []).forEach(function(p){ var a = p.w * Math.PI / 180; t += '<circle cx="' + f1(p.r * Math.sin(a)) + '" cy="' + f1(-p.r * Math.cos(a)) + '" r="' + f1(pr) + '" fill="' + TINTE + '"/>'; });
   return t;
 }
 function loch(P){
@@ -348,13 +355,14 @@ function loch(P){
 }
 // Deckel: der kleinste Kreis zuoberst, auf Wunsch mit einem Drehpfeil (nur bei Zahlen). pfeil: false = keiner, sonst der
 // Winkel, bei dem er beginnt – genau unter dem ersten Zeichen (so weiss man, wo man zu lesen beginnt); er läuft im Uhrzeigersinn.
-function deckel(P, rand, pfeil){
-  var r0 = P.r[0], ra = r0 * 0.62, a0 = typeof pfeil === 'number' ? pfeil : -100, a1 = a0 + 235, L = Math.max(5, ra * 0.34);
+// Mit Pfeil trägt der Deckel auch den Fuss der Zeichen (P.deckelTeil); der Pfeil bleibt innen, unter den Zeichen.
+function deckel(G, rand, pfeil, id){
+  var P = G.P, r0 = P.r[0], ra = (P.deckelTeil ? P.ga - P.ueber : r0) * 0.62, a0 = typeof pfeil === 'number' ? pfeil : -100, a1 = a0 + 235, L = Math.max(5, ra * 0.34);
   function pt(r, w){ var a = w * Math.PI / 180; return [r * Math.sin(a), -r * Math.cos(a)]; }
   var s = pt(ra, a0), e = pt(ra, a1), b = a1 * Math.PI / 180, rx = Math.cos(b), ty = Math.sin(b), nx = Math.sin(b), ny = -Math.cos(b);
   var spitze = [e[0] + rx * L, e[1] + ty * L], l = [e[0] + nx * L * 0.62, e[1] + ny * L * 0.62], q = [e[0] - nx * L * 0.62, e[1] - ny * L * 0.62];
-  return '<circle r="' + f1(r0) + '" fill="#fff" ' + (rand ? 'stroke="' + rand + '" stroke-width="0.8"' : Labor.schnitt(P.mm)) + '/>' + (pfeil === false ? '' :
-    '<path d="M' + f1(s[0]) + ' ' + f1(s[1]) + 'A' + f1(ra) + ' ' + f1(ra) + ' 0 1 1 ' + f1(e[0]) + ' ' + f1(e[1]) + '" fill="none" stroke="' + PFEIL + '" stroke-width="' + f1(Math.max(1.6, r0 * 0.05)) + '" stroke-linecap="round"/>' +
+  return '<circle r="' + f1(r0) + '" fill="#fff" ' + (rand ? 'stroke="' + rand + '" stroke-width="0.8"' : Labor.schnitt(P.mm)) + '/>' + (P.deckelTeil ? ringInhalt(G, 0, id) : '') + (pfeil === false ? '' :
+    '<path d="M' + f1(s[0]) + ' ' + f1(s[1]) + 'A' + f1(ra) + ' ' + f1(ra) + ' 0 1 1 ' + f1(e[0]) + ' ' + f1(e[1]) + '" fill="none" stroke="' + PFEIL + '" stroke-width="' + f1(Math.max(1.6, ra / 0.62 * 0.05)) + '" stroke-linecap="round"/>' +
     '<path d="M' + f1(spitze[0]) + ' ' + f1(spitze[1]) + 'L' + f1(l[0]) + ' ' + f1(l[1]) + 'L' + f1(q[0]) + ' ' + f1(q[1]) + 'Z" fill="' + PFEIL + '"/>') + loch(P);
 }
 // Eine Scheibe zum Ausschneiden (Blatt): Schnittlinie, Stück, gestrichelt der Platz der nächstkleineren Scheibe, Mitte
@@ -373,7 +381,7 @@ function stapelSvg(G, versatz, praefix, spiel){
     t += '<g class="dr-ring" data-k="' + k + '"' + ' transform="rotate(' + f1(d) + ')"' + (spiel ? ' tabindex="0" role="slider" aria-label="' + tx('Scheibe {k} von unten drehen', { k:n - k + 1 }) + '" aria-valuemin="0" aria-valuemax="359" aria-valuenow="' + Math.round(Kern.norm(d)) + '"' : '') + '>' +
       '<circle class="dr-rand" r="' + f1(P.r[k]) + '" fill="#fff" stroke="#9C9089" stroke-width="0.8"/>' + ringInhalt(G, k, praefix + k) + '</g>';
   }
-  t += '<g class="dr-deckel">' + deckel(P, '#9C9089', G.pfeil) + '</g>';
+  t += '<g class="dr-deckel">' + deckel(G, '#9C9089', G.pfeil, praefix + '0') + '</g>';
   return '<svg class="dr-stapel" viewBox="' + f1(-R - 3) + ' ' + f1(-R - 3) + ' ' + f1(2 * R + 6) + ' ' + f1(2 * R + 6) + tx('" role="img" aria-label="Drehscheiben">') + t + '</svg>';
 }
 
@@ -624,7 +632,7 @@ function starte(bereich){
     var M = {}, hoch = 0;
     z.forEach(function(c){ if (c !== ' ' && !M[c]){ M[c] = metrik(c); hoch = Math.max(hoch, M[c].a + M[c].d); } });
     function breite(c){ return c === ' ' ? 0.35 : ((M[c].l + M[c].r) / 100 + STRICH) / (hoch / 100 + STRICH); }
-    var P = Kern.planen({ zeichen:z, wort:wortArt, breite:breite, ringe:o.ringe, punkte:o.punkte, seed:st.seed });
+    var P = Kern.planen({ zeichen:z, wort:wortArt, breite:breite, ringe:o.ringe, punkte:o.punkte, seed:st.seed, deckelTeil:mitPfeil() });
     G = { P:P, metrik:M, f:P.h / (hoch / 100 + STRICH), farben:z.map(function(_, i){ return st.farben[i] || ''; }), pfeil:mitPfeil() && P.winkel && P.winkel.length ? P.winkel[0] : false };
     var mm = P.mm, schmal = P.ringBreite < 4.5 * mm;
     meldung(schmal ? 'warnung' : '', schmal ? '<p>' + tx('Die Ringe sind nur {b} mm breit – das ist schwierig zum Ausschneiden.', { b:f1(Math.round(P.ringBreite / mm * 10) / 10) }) + ' ' + (wortArt ? tx('Ein kürzeres Wort oder weniger Kreise helfen.') : tx('Weniger Zeichen oder weniger Kreise helfen.')) + '</p>' : '');
@@ -694,7 +702,7 @@ function starte(bereich){
       var hoehe = s ? H : H1, inhalt = '';
       pk.lage.filter(function(l){ return l.seite === s; }).forEach(function(l){
         var dreh = l.id ? P.papier[l.id - 1] : Math.round(Kern.zufall(st.seed + 3)() * 360);
-        inhalt += '<g transform="translate(' + f1(l.x) + ' ' + f1(l.y) + ') rotate(' + dreh + ')">' + (l.id ? scheibeBlatt(G, l.id, 'drb' + nr + '-' + l.id) : deckel(P, null, G.pfeil)) + '</g>';
+        inhalt += '<g transform="translate(' + f1(l.x) + ' ' + f1(l.y) + ') rotate(' + dreh + ')">' + (l.id ? scheibeBlatt(G, l.id, 'drb' + nr + '-' + l.id) : deckel(G, null, G.pfeil, 'drb' + nr + '-0')) + '</g>';
       });
       html += '<div class="dr-seite-platz"><article class="dr-blatt dr-seite' + (s ? ' neue-seite' : '') + '" aria-label="' + tx('Seite {i}', { i:s + 1 }) + '">' +
         (s ? '' : '<div class="dr-kopf">' + kopfHtml(z) + '</div>') +

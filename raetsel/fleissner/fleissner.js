@@ -106,7 +106,7 @@ function schabloneSvg(n, feld){
   [[1, m, a, 0], [2, a, m, -90], [3, m, W - a, 180], [4, W - a, m, 90]].forEach(function(z){
     h += '<text x="' + z[1] + '" y="' + z[2] + '" transform="rotate(' + z[3] + ' ' + z[1] + ' ' + z[2] + ')">' + z[0] + '</text>';
   });
-  return '<svg class="fl-schablone-svg" viewBox="0 0 ' + W + ' ' + W + '" width="' + (W * feld).toFixed(2) + 'mm" height="' + (W * feld).toFixed(2) + tx('mm" role="img" aria-label="Schablone ') + n + ' × ' + n + ' zum Ausschneiden">' +
+  return '<svg class="fl-schablone-svg" viewBox="0 0 ' + W + ' ' + W + '" width="' + (W * feld).toFixed(2) + 'mm" height="' + (W * feld).toFixed(2) + 'mm" role="img" aria-label="' + tx('Schablone {n} × {n} zum Ausschneiden', { n:n }) + '">' +
     '<g style="font-family:var(--blatt-schrift)" font-weight="700" font-size="' + Math.min(0.42, R * 0.7).toFixed(2) + '" fill="' + TINTE + '" text-anchor="middle" dominant-baseline="central">' + h + '</g></svg>';
 }
 // Linie(n) für die Lösung: 4 × 4 eine Linie, 6 × 6 zwei, 8 × 8 vier; im Lösungsblatt stehen die Buchstaben darauf (Farbe = Stellung)

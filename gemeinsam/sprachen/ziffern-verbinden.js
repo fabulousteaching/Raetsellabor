@@ -1,7 +1,7 @@
 /* Rätsellabor – Wörterbuch für «ziffern-verbinden»: deutscher Text → [Englisch, Französisch, Italienisch] */
 Labor.woerter('ziffern-verbinden', {
   // Titel und Beschreibung (Startseite, Menü)
-  'Ziffern verbinden': ['Connect the Digits', 'Relier les chiffres', 'Collega le cifre'],
+  'Buchstaben zu Ziffern': ['Letters to Digits', 'Des lettres aux chiffres', 'Dalle lettere alle cifre'],
   'Karten ordnen, Buchstaben verbinden – die Linien zeichnen den Code': ['Sort cards, connect letters – the lines draw the code', 'Trier les cartes, relier les lettres – les traits dessinent le code', 'Ordina le carte, collega le lettere – le linee disegnano il codice'],
   'Auf jeder Karte ist ein Buchstabe eingekreist. Wer die Karten einer Farbe richtig ordnet (nach Lautstärke, Zahlen, Uhrzeit, ABC oder einer eigenen Reihenfolge) und die Buchstaben auf der Punktekarte der Reihe nach verbindet, zeichnet eine Ziffer. Alle Ziffern zusammen ergeben den Code. Karten mit Rückseite, mit Lösungsblatt.': ['Each card has one circled letter. Whoever puts the cards of one colour in the right order (by volume, numbers, time, ABC or your own order) and connects the letters on the dot card in that order draws a digit. All the digits together make the code. Cards with backs, with solution sheet.', 'Sur chaque carte, une lettre est entourée. En rangeant les cartes d’une couleur dans le bon ordre (nuances, nombres, heures, alphabet ou ordre personnel) et en reliant les lettres de la carte à points dans cet ordre, on dessine un chiffre. Tous les chiffres ensemble forment le code. Cartes avec verso, avec corrigé.', 'Su ogni carta c’è una lettera cerchiata. Chi mette nel giusto ordine le carte di un colore (per dinamica, numeri, orario, alfabeto o un ordine personale) e collega in quell’ordine le lettere sulla carta a punti disegna una cifra. Tutte le cifre insieme formano il codice. Carte con retro, con foglio delle soluzioni.'],
   'Code mit 1 bis 5 Ziffern': ['Code with 1 to 5 digits', 'Code de 1 à 5 chiffres', 'Codice da 1 a 5 cifre'],
@@ -21,7 +21,6 @@ Labor.woerter('ziffern-verbinden', {
   'Rechnungen': ['Sums', 'Calculs', 'Calcoli'],
   'Uhrzeiten': ['Times', 'Heures', 'Orari'],
   'Monate': ['Months', 'Mois', 'Mesi'],
-  'Grössen': ['Measures', 'Grandeurs', 'Grandezze'],
   'ABC': ['ABC', 'Alphabet', 'Alfabeto'],
   'Eigene Reihenfolge': ['Your own order', 'Ordre personnel', 'Ordine personale'],
   'Zahlenraum': ['Number range', 'Domaine numérique', 'Ambito numerico'],
@@ -39,10 +38,6 @@ Labor.woerter('ziffern-verbinden', {
   'Wähle links, wie die Uhrzeit aussieht.': ['Choose on the left how the time is shown.', 'Choisis à gauche comment l’heure est affichée.', 'Scegli a sinistra come appare l’ora.'],
   'Digital (07:35)': ['Digital (07:35)', 'Numérique (07:35)', 'Digitale (07:35)'],
   'Zeigeruhr': ['Clock face', 'Horloge à aiguilles', 'Orologio a lancette'],
-  'Grösse': ['Measure', 'Grandeur', 'Grandezza'],
-  'Wähle links Längen oder Gewichte.': ['Choose lengths or weights on the left.', 'Choisis les longueurs ou les masses à gauche.', 'Scegli a sinistra lunghezze o pesi.'],
-  'Längen (mm, cm, dm, m)': ['Lengths (mm, cm, dm, m)', 'Longueurs (mm, cm, dm, m)', 'Lunghezze (mm, cm, dm, m)'],
-  'Gewichte (g, kg, t)': ['Weights (g, kg, t)', 'Masses (g, kg, t)', 'Pesi (g, kg, t)'],
   'Auf der Rückseite': ['On the back', 'Au verso', 'Sul retro'],
   'Vorne auf der Karte': ['On the front of the card', 'Au recto de la carte', 'Sul fronte della carta'],
   'ganz leise': ['extremely soft', 'très très doux', 'pianississimo'],
@@ -90,8 +85,6 @@ Labor.woerter('ziffern-verbinden', {
   'vom kleinsten bis zum grössten Ergebnis': ['from the smallest to the largest result', 'du plus petit au plus grand résultat', 'dal risultato più piccolo al più grande'],
   'von der frühesten bis zur spätesten Uhrzeit': ['from the earliest to the latest time', 'de l’heure la plus tôt à la plus tardive', 'dall’orario più presto al più tardi'],
   'von Januar bis Dezember': ['from January to December', 'de janvier à décembre', 'da gennaio a dicembre'],
-  'vom leichtesten bis zum schwersten Gewicht': ['from the lightest to the heaviest', 'du plus léger au plus lourd', 'dal più leggero al più pesante'],
-  'von der kürzesten bis zur längsten Länge': ['from the shortest to the longest', 'du plus court au plus long', 'dalla lunghezza più corta alla più lunga'],
   'nach dem ABC': ['in alphabetical order', 'dans l’ordre alphabétique', 'in ordine alfabetico'],
   'in der richtigen Reihenfolge': ['in the correct order', 'dans le bon ordre', 'nell’ordine giusto'],
   'Finde zu jedem Bild das Wort und schreibe es auf die Linien. Der Buchstabe im Kreis ist wichtig.': ['Find the word for each picture and write it on the lines. The letter in the circle is important.', 'Trouve le mot de chaque image et écris-le sur les traits. La lettre dans le cercle est importante.', 'Trova la parola per ogni immagine e scrivila sulle linee. La lettera nel cerchio è importante.'],
@@ -122,8 +115,6 @@ Labor.woerter('ziffern-verbinden', {
   'Wähle links, wo die Reihenfolge steht.': ['Choose on the left where the order is shown.', 'Choisis à gauche où figure l’ordre.', 'Scegli a sinistra dove si trova l’ordine.'],
   'Mit diesen Wörtern lassen sich nicht genug verschiedene Buchstaben einkreisen. Ergänze Wörter mit anderen Buchstaben.': ['These words do not give enough different letters to circle. Add words with other letters.', 'Ces mots ne donnent pas assez de lettres différentes à entourer. Ajoute des mots avec d’autres lettres.', 'Con queste parole non si possono cerchiare abbastanza lettere diverse. Aggiungi parole con altre lettere.'],
   'Für diese Reihenfolge gibt es zu wenige Einträge.': ['There are too few entries for this order.', 'Il y a trop peu d’entrées pour cet ordre.', 'Per quest’ordine ci sono troppo pochi elementi.'],
-  'Mit den Bildern dieses Themas geht dieser Code nach Grössen nicht auf. Wähle ein anderes Thema, Längen statt Gewichte (oder umgekehrt) oder «Neu mischen».': ['With the pictures of this topic, this code does not work for sizes. Choose another topic, lengths instead of weights (or the other way round) or «Shuffle again».', 'Avec les images de ce thème, ce code ne fonctionne pas pour les grandeurs. Choisis un autre thème, les longueurs au lieu des masses (ou l’inverse) ou «Mélanger à nouveau».', 'Con le immagini di questo tema questo codice non funziona per le grandezze. Scegli un altro tema, le lunghezze invece dei pesi (o viceversa) oppure «Rimescola».'],
-  'Die Grössen gehören zu den Bildern der Themen (z. B. das echte Gewicht des Apfels). Wähle ein Thema – oder bei eigenen Wörtern «Eigene Reihenfolge».': ['The sizes belong to the pictures of the topics (e.g. the real weight of the apple). Choose a topic – or, with your own words, «Your own order».', 'Les grandeurs vont avec les images des thèmes (p. ex. la vraie masse de la pomme). Choisis un thème – ou, avec tes propres mots, «Ordre personnel».', 'Le grandezze appartengono alle immagini dei temi (p. es. il peso vero della mela). Scegli un tema – oppure, con parole tue, «Ordine personale».'],
   'Zum Drucken: beidseitig, an der langen Kante wenden, Originalgrösse (100 %). Seite 2 bleibt leer, damit die Rückseiten genau hinter den Karten liegen. Am besten zuerst ein Blatt ausprobieren.': ['For printing: double-sided, flip on the long edge, actual size (100 %). Page 2 is left blank so that the backs line up exactly behind the cards. Best try one sheet first.', 'Pour imprimer : recto verso, retourner sur le bord long, taille réelle (100 %). La page 2 reste vide pour que les versos tombent exactement derrière les cartes. Le mieux est d’essayer d’abord une feuille.', 'Per stampare: fronte-retro, capovolgi sul lato lungo, dimensioni reali (100 %). La pagina 2 resta vuota, così i retri finiscono esattamente dietro le carte. Meglio provare prima con un foglio.'],
   'Nur wenn die Reihenfolge vorne auf den Karten steht': ['Only if the order is shown on the front of the cards', 'Seulement si l’ordre figure au recto des cartes', 'Solo se l’ordine è sul fronte delle carte'],
   // Blätter
@@ -138,5 +129,11 @@ Labor.woerter('ziffern-verbinden', {
   'Lösung': ['Solution', 'Solution', 'Soluzione'],
   'Ziffer {z}': ['Digit {z}', 'Chiffre {z}', 'Cifra {z}'],
   'Code:': ['Code:', 'Code :', 'Codice:'],
-  'Das Speichern hat nicht geklappt': ['Saving did not work', 'L’enregistrement n’a pas fonctionné', 'Il salvataggio non è riuscito']
+  'Das Speichern hat nicht geklappt': ['Saving did not work', 'L’enregistrement n’a pas fonctionné', 'Il salvataggio non è riuscito'],
+  // Farben selbst wählen
+  'Farben der Ziffern': ['Colours of the digits', 'Couleurs des chiffres', 'Colori delle cifre'],
+  'Standardfarben': ['Default colours', 'Couleurs par défaut', 'Colori predefiniti'],
+  'Farbe der {i}. Ziffer ({z})': ['Colour of digit {i} ({z})', 'Couleur du {i}e chiffre ({z})', 'Colore della {i}ª cifra ({z})'],
+  'Zwei Ziffern haben dieselbe Farbe – die Kinder unterscheiden sie nur an den Zeichen.': ['Two digits have the same colour – the children can only tell them apart by the symbols.', 'Deux chiffres ont la même couleur – les enfants ne les distinguent qu’aux symboles.', 'Due cifre hanno lo stesso colore – i bambini le distinguono solo dai simboli.'],
+  'Zwei Ziffern haben dieselbe Farbe – die Kinder können die Karten nicht auseinanderhalten. Wähle andere Farben oder schalte die Zeichen ein.': ['Two digits have the same colour – the children cannot tell the cards apart. Choose other colours or switch on the symbols.', 'Deux chiffres ont la même couleur – les enfants ne peuvent pas distinguer les cartes. Choisissez d’autres couleurs ou activez les symboles.', 'Due cifre hanno lo stesso colore – i bambini non possono distinguere le carte. Scegli altri colori o attiva i simboli.']
 });

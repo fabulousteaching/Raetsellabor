@@ -311,11 +311,22 @@ var Labor = (function(){
     try { if (localStorage.getItem(SPRACH_SPEICHER) !== SPRACHE && (SPRACHE !== 'de' || localStorage.getItem(SPRACH_SPEICHER))) localStorage.setItem(SPRACH_SPEICHER, SPRACHE); } catch(e){}
     knopf = $('#menueKnopf'); menue = $('#menue');
     ['.labor-kopf', '#startseite', '.labor-fuss'].forEach(function(s){ uebersetzeDom($(s), 'labor'); });
+    // Texte aus den Stilen (::before/::after) als CSS-Variablen übersetzen; die Stile haben den deutschen Text als Ersatz
+    if (SPRACHE !== 'de') [
+      ['keine-woerter', 'labor', 'Noch keine Wörter – übernimm Vorschläge oder füge eigene hinzu.'],
+      ['loslassen', 'labor', 'Loslassen: Liste übernehmen'],
+      ['veraltet-sb', 'suchsel', 'Eingaben geändert – «Suchsel erstellen» klicken, um das Feld zu aktualisieren.'],
+      ['veraltet-zs', 'zahlen-suchsel', 'Eingaben geändert – «Suchsel erstellen» klicken, um das Feld zu aktualisieren.'],
+      ['veraltet-qr', 'qr-code', 'Eingaben geändert – «QR-Code erstellen» klicken, um das Blatt zu aktualisieren.'],
+      ['veraltet-rs', 'richtungssuchsel', 'Eingaben geändert – «Richtungs-Suchsel erstellen» klicken, um das Feld zu aktualisieren.'],
+      ['veraltet-lb', 'labyrinth', 'Eingaben geändert – «Labyrinth erstellen» klicken, um es zu aktualisieren.']
+    ].forEach(function(x){ var t = uebersetze(x[1], x[2]); if (t !== x[2]) document.documentElement.style.setProperty('--t-' + x[0], JSON.stringify(t)); });
     var kopfWahl = $('#kopfSprache'); if (kopfWahl) kopfWahl.innerHTML = sprachwahlHtml();
     document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-sprache]'); if (b) spracheWechseln(b.getAttribute('data-sprache')); });
     document.addEventListener('click', zurUebersicht);
     document.documentElement.classList.remove('sprache-wartet');
     baueMenue(); baueStartseite(); sucheEinrichten();
+    schlossEinrichten();
     knopf.addEventListener('click', function(e){ e.stopPropagation(); if (menue.hidden) menueAuf(); else menueZu(true); });
     document.addEventListener('click', function(e){ if (!menue.hidden && !menue.contains(e.target) && !knopf.contains(e.target)) menueZu(false); });
     document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !menue.hidden) menueZu(true); });
@@ -324,6 +335,23 @@ var Labor = (function(){
     document.addEventListener('visibilitychange', versionPruefen);
     setInterval(versionPruefen, 10 * 60 * 1000);
     route();
+  }
+
+  /* Knopf «Buchstabenschloss» in der Kopfleiste: Tafel mit den Rädern (gemeinsam/schloss.js), in jedem Generator */
+  var SCHLOSS = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2.5"/></svg>';
+  function schlossEinrichten(){
+    if (typeof Buchstabenschloss === 'undefined' || !Buchstabenschloss.tafel) return;
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'schloss-knopf'; b.id = 'schlossKnopf';
+    b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'schlossTafel');
+    b.title = txL('Räder des Buchstabenschlosses von myEscapeBox ein- oder ausblenden');
+    b.innerHTML = SCHLOSS + '<span class="schloss-knopf-text">' + txL('Buchstabenschloss') + '</span>';
+    knopf.parentNode.insertBefore(b, knopf);
+    var t = Buchstabenschloss.tafel(txL, SPRACHE, esc);
+    document.body.appendChild(t);
+    function zeigen(auf){ t.hidden = !auf; b.setAttribute('aria-expanded', String(auf)); if (auf) menueZu(false); }
+    b.addEventListener('click', function(e){ e.stopPropagation(); zeigen(t.hidden); });
+    t.querySelector('.schloss-tafel-zu').addEventListener('click', function(){ zeigen(false); b.focus(); });
   }
 
   var HAUS = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>';

@@ -76,6 +76,12 @@
 .sk-masse label span{flex-basis:100%;color:var(--muted);font-size:.82rem}
 .sk-masse input{width:6.5em;padding:7px 10px;border:1px solid var(--line-2);border-radius:8px;background:#fff;font:inherit}
 .sk-masse .hinweis{grid-column:1 / -1;margin:0}
+.sk-mass-art{grid-column:1 / -1;display:inline-flex;gap:3px;padding:3px;border:1px solid var(--line-2);border-radius:10px;background:var(--card);justify-self:start}
+.sk-mass-art label{display:block;cursor:pointer}
+.sk-mass-art input{position:absolute;opacity:0;pointer-events:none}
+.sk-mass-art span{display:block;padding:5px 12px;border-radius:7px;font-size:.86rem;font-weight:600;color:var(--muted)}
+.sk-mass-art input:checked + span{background:var(--accent);color:var(--auf-akzent)}
+.sk-mass-art input:focus-visible + span{outline:2px solid var(--accent-2);outline-offset:1px}
 .sk input[type=range]{width:100%;accent-color:var(--accent)}
 .sk-farbwahl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 0 26px}
 .sk-farbwahl[hidden]{display:none}

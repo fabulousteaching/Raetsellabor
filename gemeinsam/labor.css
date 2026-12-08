@@ -59,6 +59,31 @@ h1,h2,h3{text-wrap:balance}
 h1 .titel-link{color:inherit;text-decoration:none}
 h1 .titel-link:hover{color:var(--accent);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
 .kopf-luecke{flex:1}
+.schloss-knopf{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 12px;border:1px solid var(--line-2);border-radius:10px;background:var(--card);
+  color:var(--text);font-weight:600;font-size:.9rem;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.schloss-knopf:hover{background:#F8FAFC;border-color:#B6BDC8}
+.schloss-knopf[aria-expanded="true"]{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent-2)}
+@media (max-width:1000px){ .schloss-knopf-text{display:none} .schloss-knopf{padding:0 10px} }
+/* Tafel mit den Rädern: oben rechts, bleibt offen beim Weiterarbeiten */
+.schloss-tafel{position:fixed;z-index:19;top:calc(env(safe-area-inset-top,0px) + var(--kopf-h) + 10px);right:max(16px,env(safe-area-inset-right,0px));width:min(290px,calc(100vw - 32px));
+  max-height:calc(100vh - var(--kopf-h) - 26px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 44px rgba(16,24,40,.16);padding:12px 14px 14px;font-size:.88rem}
+.schloss-tafel[hidden]{display:none}
+.schloss-tafel-kopf{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px}
+.schloss-tafel-kopf h2{margin:0;font-size:.95rem;line-height:1.35}
+.schloss-tafel-zu{flex:none;width:28px;height:28px;border:0;border-radius:50%;background:transparent;color:var(--muted);font-size:1rem;cursor:pointer}
+.schloss-tafel-zu:hover{background:var(--bg);color:var(--text)}
+.schloss-tafel .schloss-raeder-tabelle{max-width:none}
+.schloss-tafel .hinweis{margin:6px 0 0}
+.schloss-tafel-label{display:block;margin:12px 0 4px;font-weight:600;font-size:.82rem;color:var(--muted)}
+.schloss-tafel input{width:100%;height:36px;padding:0 10px;border:1px solid var(--line-2);border-radius:8px;font:inherit;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.schloss-tafel-info .schloss-info{margin:6px 0 0}
+.schloss-tafel-woerter{margin-top:10px}
+.schloss-tafel-woerter summary{cursor:pointer;color:var(--muted);font-weight:600}
+.schloss-tafel-sprachen{display:flex;gap:3px;margin:8px 0 6px}
+.schloss-tafel-sprachen button{min-width:34px;height:26px;border:1px solid var(--line-2);border-radius:7px;background:var(--card);color:var(--muted);font:inherit;font-size:.76rem;font-weight:650;cursor:pointer}
+.schloss-tafel-sprachen button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--auf-akzent)}
+.schloss-tafel-liste{margin:0;line-height:1.6;font-size:.82rem;letter-spacing:.02em}
+@media print{ .schloss-tafel{display:none!important} }
 .menue-knopf{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px 0 12px;border:1px solid var(--line-2);border-radius:10px;background:var(--card);
   color:var(--text);font-weight:600;font-size:.9rem;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
 .menue-knopf:hover{background:#F8FAFC;border-color:#B6BDC8}
@@ -215,7 +240,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input[type=checkbox]:
 .woerter-kopf .feld-label{margin:0}
 .zaehler{font-weight:600;color:var(--accent-2);text-transform:none;letter-spacing:0;margin-left:4px}
 .chips.gewaehlt{min-height:44px;padding:8px;border:1px dashed var(--line-2);border-radius:10px;margin-bottom:10px;align-content:flex-start}
-.chips.gewaehlt:empty::before{content:'Noch keine Wörter – übernimm Vorschläge oder füge eigene hinzu.';color:var(--muted-2);font-size:.86rem;padding:3px 4px}
+.chips.gewaehlt:empty::before{content:var(--t-keine-woerter,'Noch keine Wörter – übernimm Vorschläge oder füge eigene hinzu.');color:var(--muted-2);font-size:.86rem;padding:3px 4px}
 .chip-wort{display:inline-flex;align-items:center;gap:1px;font-size:.86rem;background:#F1F4F7;border:1px solid var(--line);border-radius:999px;padding:2px 3px 2px 11px}
 .chip-wort button{border:0;background:transparent;width:22px;height:22px;border-radius:50%;cursor:pointer;color:var(--muted);font-size:1rem;line-height:1;display:grid;place-items:center;padding:0}
 .chip-wort button:hover{background:var(--err-soft);color:var(--err)}
@@ -317,7 +342,7 @@ a.raetsel-karte:hover .oeffnen{background:var(--accent);color:var(--auf-akzent)}
 .pl-dateiknopf input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
 .pl-dateihinweis{font-size:.8rem;color:var(--muted)}
 [data-fach].pl-ziehen,.pl-ziehen{position:relative;outline:2px dashed var(--accent);outline-offset:4px;border-radius:10px;background:var(--accent-soft)}
-.pl-ziehen::after{content:"Loslassen: Liste übernehmen";position:absolute;inset:0;display:grid;place-items:center;font-weight:700;color:var(--accent-2);background:rgba(240,247,252,.86);border-radius:10px;pointer-events:none;z-index:2}
+.pl-ziehen::after{content:var(--t-loslassen,"Loslassen: Liste übernehmen");position:absolute;inset:0;display:grid;place-items:center;font-weight:700;color:var(--accent-2);background:rgba(240,247,252,.86);border-radius:10px;pointer-events:none;z-index:2}
 .pl-meldung.pl-gut{background:var(--ok-soft);color:var(--ok)}
 /* Blätter im Querformat (Klasse «blatt-quer»): 273 mm breit; beim Drucken eine Seite A4 quer */
 @media print{
