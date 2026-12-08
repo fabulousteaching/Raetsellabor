@@ -17,6 +17,9 @@
    Emoji.einbetten(wurzel)  in Kopien (PDF, Bild): Emoji-Bilder in SVG-Grafiken als data:-Adresse (eine Grafik, die als
                             Bild gezeichnet wird, darf nichts nachladen) → Promise
    Emoji.html(text)         Text mit Emojis → HTML mit Bildern;  Emoji.datei(emoji) → Adresse des Bilds
+   Emoji.zerlegen(text)     → [{ c, emoji:true|false }]: jedes Emoji (mit Bild) als Ganzes, sonst einzelne Zeichen – für
+                            Zeichenflächen (Canvas), die Emojis als Bild zeichnen;  Emoji.masse: Noto-Massstab in em
+   Emoji.laden(emoji)       → Promise mit dem geladenen Bild (auch aus dem Paket) oder null – zum Zeichnen in eine Fläche
    Nach neuen Emojis im Quelltext prüfen: node werkzeuge/emoji-bilder.js pruefen (gleiche Erkennung und Dateinamen). */
 var Emoji = (function(){
   'use strict';
@@ -76,10 +79,31 @@ var Emoji = (function(){
     document.head.appendChild(s);
   }
   // paket.js ruft Emoji.paket({ name: '<svg …>', … }) auf
+  var nachPaket = [];
   function paketDa(p){
     paket = p; paketStand = p ? 2 : 3;
     var l = warten; warten = [];
     l.forEach(ausPaket);
+    l = nachPaket; nachPaket = [];
+    l.forEach(function(f){ f(); });
+  }
+  // Bild für eine Zeichenfläche laden; fehlt die Datei, über das Paket
+  var geladen = {};
+  function laden(e){
+    if (!geladen[e]) geladen[e] = new Promise(function(fertig){
+      function versuch(src, zuerst){
+        var b = new Image();
+        b.onload = function(){ fertig(b); };
+        b.onerror = function(){
+          if (!zuerst || /^data:/.test(src)){ fertig(null); return; }
+          var weiter = function(){ var d = datei(e); if (/^data:/.test(d)) versuch(d, false); else fertig(null); };
+          if (paketStand >= 2) weiter(); else { nachPaket.push(weiter); paketHolen(); }
+        };
+        b.src = src;
+      }
+      versuch(datei(e), true);
+    });
+    return geladen[e];
   }
 
   var NICHT = /^(INPUT|TEXTAREA|SELECT|OPTION|SCRIPT|STYLE|NOSCRIPT|TITLE|CANVAS|IFRAME|TEMPLATE)$/;
@@ -99,7 +123,12 @@ var Emoji = (function(){
       f.appendChild(b); pos = m.index + m[0].length;
     });
     if (pos < t.length) f.appendChild(doc.createTextNode(t.slice(pos)));
-    n.parentNode.replaceChild(f, n);
+    // In Flex- und Grid-Behältern wäre jedes Stück ein eigenes Element, und die Leerzeichen am Rand fielen weg
+    // («Hund🐶bellt»): dann alles in einem <span> zusammenhalten, wie vorher der eine Text
+    var p = n.parentNode, anzeige = '';
+    if (f.childNodes.length > 1){ try { anzeige = doc.defaultView.getComputedStyle(p).display || ''; } catch(x){} }
+    if (/flex|grid/.test(anzeige)){ var sp = doc.createElement('span'); sp.appendChild(f); f = sp; }
+    p.replaceChild(f, n);
   }
   // <text> mit nur einem Emoji → <image> gleicher Grösse und Lage
   function svgText(el){
@@ -151,6 +180,13 @@ var Emoji = (function(){
     l.forEach(function(m){ aus += t.slice(pos, m.index) + '<img class="emo" src="' + datei(m[0]) + '" alt="' + m[0] + '" draggable="false">'; pos = m.index + m[0].length; });
     return aus + t.slice(pos);
   }
+  function zerlegen(t){
+    t = String(t); var l = treffer(t) || [], aus = [], pos = 0;
+    function zeichen(x){ Array.from(x).forEach(function(c){ aus.push({ c:c, emoji:false }); }); }
+    l.forEach(function(m){ zeichen(t.slice(pos, m.index)); aus.push({ c:m[0], emoji:true }); pos = m.index + m[0].length; });
+    zeichen(t.slice(pos));
+    return aus;
+  }
   var daten = {};
   function alsDaten(url){
     if (!daten[url]) daten[url] = fetch(url).then(function(r){ if (!r.ok) throw new Error(r.status); return r.text(); })
@@ -179,5 +215,6 @@ var Emoji = (function(){
   }
   if (document.body) beobachten(); else document.addEventListener('DOMContentLoaded', beobachten);
 
-  return { ersetzen:ersetzen, einbetten:einbetten, html:html, datei:datei, ordner:ORDNER, paket:paketDa };
+  return { ersetzen:ersetzen, einbetten:einbetten, html:html, datei:datei, zerlegen:zerlegen, laden:laden, masse:{ gross:GROSS, oben:OBEN, vorschub:VORSCHUB },
+    ordner:ORDNER, paket:paketDa };
 })();

@@ -129,7 +129,18 @@ var SAETZE = [tx('Du bist ein super Detektiv'), tx('Der Schatz liegt unter dem B
 var messer = document.createElement('canvas').getContext('2d');
 function schrift(gr, dick){ return (dick || 700) + ' ' + gr + 'px ' + Labor.blattSchrift('buchstaben'); }
 function sperrung(gr){ return gr * 0.04; }
-function messen(w){ messer.font = schrift(100); return w === ' ' ? messer.measureText(' ').width * 1.3 : messer.measureText(w).width + sperrung(100) * Math.max(0, w.length - 1); }
+/* Emojis im Satz zeichnet die Fläche als Noto-Bild (gemeinsam/emoji.js), nicht mit der Emoji-Schrift des Geräts: Ein Emoji ist
+   eine Einheit wie ein Buchstabe, Breite = Noto-Vorschub (1.25 × Schriftgrösse), das Bild 1.184 × Schriftgrösse. */
+var EM = (window.Emoji && Emoji.masse) || { gross:1.184, vorschub:1.25 };
+function einheiten(w){ return window.Emoji && Emoji.zerlegen ? Emoji.zerlegen(w) : Array.from(w).map(function(c){ return { c:c, emoji:false }; }); }
+function messen(w){
+  messer.font = schrift(100);
+  if (w === ' ') return messer.measureText(' ').width * 1.3;
+  var u = einheiten(w);
+  if (!u.some(function(x){ return x.emoji; })) return messer.measureText(w).width + sperrung(100) * Math.max(0, w.length - 1);
+  return u.reduce(function(s, x){ return s + (x.emoji ? 100 * EM.vorschub : messer.measureText(x.c).width); }, 0) + sperrung(100) * Math.max(0, u.length - 1);
+}
+var emojiBilder = {};   // Emoji → geladenes Bild (null: keins) fürs Zeichnen in die Fläche
 var MAX_HOEHE = 620;   // höchstens so hoch wird das Bild – dann passen Titel, Anleitung und Linien noch aufs Blatt
 /* Satz setzen (Grösse vom Schieberegler): Lage jedes Buchstabens – Zeilen mittig, Block senkrecht mittig.
    → { b, h, gr, kleiner, zeilen, buchst:[{ c, x, y }] } oder null */
@@ -143,7 +154,7 @@ function plan(satz, wunsch){
     messer.font = schrift(gr);   // nach messen() – das stellt auf 100 px
     z.forEach(function(w, k){
       if (k) x += leer;
-      Array.from(w).forEach(function(c){ var cb = messer.measureText(c).width; buchst.push({ c:c, x:x + cb / 2, y:y }); x += cb + sp; });
+      einheiten(w).forEach(function(u){ var cb = u.emoji ? gr * EM.vorschub : messer.measureText(u.c).width; buchst.push({ c:u.c, emoji:u.emoji, x:x + cb / 2, y:y }); x += cb + sp; });
       x -= sp;
     });
   });
@@ -175,7 +186,7 @@ function figur(ctx, f, gefuellt){
   ctx.restore();
 }
 // Die Fläche zeichnen: Konfetti, der Satz in Hellblau, darüber deckend das rote Muster
-function malen(P, T, seed){
+function malen(P, T, seed, ohneEmojis){
   var cv = document.createElement('canvas'), S = MASSSTAB, rnd = Kern.zufall(seed + 11);
   cv.width = Math.round(P.b * S); cv.height = Math.round(P.h * S);
   var ctx = cv.getContext('2d');
@@ -185,7 +196,10 @@ function malen(P, T, seed){
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
   P.buchst.forEach(function(q){
     ctx.save(); ctx.translate(q.x, q.y); ctx.rotate((rnd() - 0.5) * 0.12);
-    ctx.font = schrift(P.gr, 800); ctx.fillStyle = Kern.BLAU[Math.floor(rnd() * Kern.BLAU.length)]; ctx.fillText(q.c, 0, 0); ctx.restore();
+    ctx.font = schrift(P.gr, 800); ctx.fillStyle = Kern.BLAU[Math.floor(rnd() * Kern.BLAU.length)];
+    if (!q.emoji) ctx.fillText(q.c, 0, 0);
+    else if (!ohneEmojis && emojiBilder[q.c]){ var s = P.gr * EM.gross; ctx.drawImage(emojiBilder[q.c], -s / 2, -s / 2, s, s); }
+    ctx.restore();
   });
   // rote Schicht auf eigener Ebene: Wortreihen (dicht, deckend, in drei Lagen) und Figuren, danach eingefärbt durch die
   // Farbwolken (nur wo die Ebene etwas trägt) und deckend über den Satz gelegt
@@ -388,9 +402,18 @@ function starte(bereich){
     $('#rfZaehler').innerHTML = '<p class="rf-zaehler-haupt ok">' + tx(P.zeilen.length === 1 ? '<b>{n}</b> Zeichen · 1 Zeile, Schrift {g} px' : '<b>{n}</b> Zeichen · {z} Zeilen, Schrift {g} px', { n:satz.length, z:P.zeilen.length, g:P.gr }) + '</p>' +
       (P.kleiner ? '<p class="warnung">' + tx('Kleiner gesetzt als gewählt ({g} px): Sonst wäre ein Wort zu lang für die Zeile oder das Bild höher als die Seite.', { g:st.opt.groesse }) + '</p>' : '') + h;
     var k = [satz, P.gr, st.seed, Labor.blattSchrift('buchstaben')].join('|');
+    // Emoji-Bilder erst laden, dann (nochmals) zeichnen
+    var offen = P.buchst.filter(function(q){ return q.emoji && !(q.c in emojiBilder); });
+    if (offen.length && window.Emoji && Emoji.laden)
+      Promise.all(offen.map(function(q){ return Emoji.laden(q.c).then(function(b){ emojiBilder[q.c] = b; }); }))
+        .then(function(){ if (!aus && P && k === schluessel){ schluessel = ''; zeichnen(); } });
     if (k !== schluessel || !bilder){
-      var cv = malen(P, Kern.muster({ seed:st.seed, b:P.b, h:P.h, gr:P.gr }), st.seed);
-      bilder = { normal:cv.toDataURL('image/png'), rot:durchFolie(cv, 'rot').toDataURL('image/png'), grau:durchFolie(cv, 'grau').toDataURL('image/png') };
+      var T = Kern.muster({ seed:st.seed, b:P.b, h:P.h, gr:P.gr }), cv = malen(P, T, st.seed);
+      try { bilder = { normal:cv.toDataURL('image/png'), rot:durchFolie(cv, 'rot').toDataURL('image/png'), grau:durchFolie(cv, 'grau').toDataURL('image/png') }; }
+      catch(x){   // ein Browser, der nach einem Bild in der Fläche nichts mehr herausgibt: ohne Emojis zeichnen
+        cv = malen(P, T, st.seed, true);
+        bilder = { normal:cv.toDataURL('image/png'), rot:durchFolie(cv, 'rot').toDataURL('image/png'), grau:durchFolie(cv, 'grau').toDataURL('image/png') };
+      }
       schluessel = k;
     }
     var zeige = $('#rfZeigeLoesung').getAttribute('aria-pressed') === 'true';
