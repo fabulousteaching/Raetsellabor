@@ -48,6 +48,9 @@ Labor.woerter('rebus', {
   'Schreiblinien': ['Writing lines', 'Lignes d’écriture', 'Righe per scrivere'],
   // Sprache der Rätsel
   'Sprache der Rätsel': ['Language of the puzzles', 'Langue des énigmes', 'Lingua dei rebus'],
+  // Ohne Vorauswahl: «Wähle links {x}.» (Satz aus labor.js)
+  'die Sprache der Rätsel': ['the language of the puzzles', 'la langue des énigmes', 'la lingua dei rebus'],
+  'die Schwierigkeit': ['the difficulty', 'la difficulté', 'la difficoltà'],
   'In welcher Sprache die Wörter und die Namen der Bilder sind.': ['The language of the words and of the picture names.', 'La langue des mots et des noms des images.', 'La lingua delle parole e dei nomi delle immagini.'],
   'Deutsch': ['German', 'Allemand', 'Tedesco'],
   'Englisch': ['English', 'Anglais', 'Inglese'],

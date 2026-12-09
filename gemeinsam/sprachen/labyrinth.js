@@ -90,6 +90,12 @@ Labor.woerter('labyrinth', {
   'Zufall': ['Random', 'Hasard', 'Casuale'],
   'Ein Labyrinth als Rechteck, Kreis, Herz, Stern oder in einer zufälligen Form – mit einem versteckten Lösungssatz (in jedem Feld ein Buchstabe, nur auf dem richtigen Weg ergeben sie deinen Satz) – oder ein Labyrinth, dessen richtiger Weg deinen Satz schreibt.': ['A maze as a rectangle, circle, heart, star or a random shape – with a hidden solution sentence (a letter in every cell; only on the right path do they spell your sentence) – or a maze whose correct path writes your sentence.', 'Un labyrinthe en rectangle, cercle, cœur, étoile ou de forme aléatoire – avec une phrase-solution cachée (une lettre dans chaque case ; seul le bon chemin forme votre phrase) – ou un labyrinthe dont le bon chemin écrit votre phrase.', 'Un labirinto a forma di rettangolo, cerchio, cuore, stella o di forma casuale – con una frase misteriosa nascosta (una lettera in ogni casella; solo sul percorso giusto formano la tua frase) – oppure un labirinto il cui percorso giusto scrive la tua frase.'],
   'Art des Labyrinths': ['Type of maze', 'Type de labyrinthe', 'Tipo di labirinto'],
+  // Ohne Vorauswahl: «Wähle links {x}.» (Satz aus labor.js)
+  'die Art des Labyrinths': ['the type of maze', 'le type de labyrinthe', 'il tipo di labirinto'],
+  'eine Form': ['a shape', 'une forme', 'una forma'],
+  'die Schwierigkeit': ['the difficulty', 'la difficulté', 'la difficoltà'],
+  'ein Paar für Start und Ziel': ['a pair for start and finish', 'une paire pour le départ et l’arrivée', 'una coppia per partenza e arrivo'],
+  'die Schwierigkeit der Irrwege': ['how difficult the dead ends are', 'la difficulté des fausses pistes', 'la difficoltà dei vicoli ciechi'],
   'Rechteck, Kreis, Herz, Stern oder eine zufällige Form': ['Rectangle, circle, heart, star or a random shape', 'Rectangle, cercle, cœur, étoile ou forme aléatoire', 'Rettangolo, cerchio, cuore, stella o una forma casuale'],
   'In jedem Feld ein Buchstabe – der richtige Weg ergibt deinen Satz': ['A letter in every cell – the correct path spells your sentence', 'Une lettre dans chaque case – le bon chemin forme votre phrase', 'Una lettera in ogni casella – il percorso giusto forma la tua frase'],
   'Zeichnet man den richtigen Weg nach, erscheint dein Satz in Blockschrift': ['Tracing the correct path reveals your sentence in block letters', 'En traçant le bon chemin, votre phrase apparaît en capitales', 'Ripassando il percorso giusto, appare la tua frase in stampatello'],

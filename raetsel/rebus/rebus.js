@@ -351,7 +351,8 @@ function starte(bereich){
   var $ = function(s){ return bereich.querySelector(s); };
   var esc = Labor.esc, aus = false;
   var TAB = 'rebus-eingaben', OPT = 'rebus-einstellungen', MAX = 12;
-  var STANDARD = { stufe:'mittel', sprache:Labor.sprache || 'de', namen:false, striche:true, mitLoesung:true, titelAn:true, anleitungAn:true };
+  // Ohne Vorauswahl: Sprache der Rätsel und Schwierigkeit sind leer (''), bis die Lehrperson sie wählt
+  var STANDARD = { stufe:'', sprache:'', namen:false, striche:true, mitLoesung:true, titelAn:true, anleitungAn:true };
 
   /* ---------- Zustand: Einträge nur für diesen Tab, Einstellungen bleiben ---------- */
   var st = { titel:'', eintraege:[], opt:Object.assign({}, STANDARD) };
@@ -366,8 +367,11 @@ function starte(bereich){
   function speichern(){ clearTimeout(timer); timer = setTimeout(speichernJetzt, 200); }
 
   // Fertige Rätsel je Eintrag (ein neuer Eintrag verändert die anderen nicht)
-  if (!/^(de|en|fr|it)$/.test(st.opt.sprache)) st.opt.sprache = Labor.sprache || 'de';
-  Kern.sprache(st.opt.sprache);
+  if (!/^(de|en|fr|it)$/.test(st.opt.sprache)) st.opt.sprache = '';
+  if (!Kern.STUFEN[st.opt.stufe]) st.opt.stufe = '';
+  // Solange keine Sprache gewählt ist, gelten die Bildnamen der Seite (für das Beispiel und das Prüfen der Einträge)
+  function raetselSprache(){ return st.opt.sprache || Labor.sprache || 'de'; }
+  Kern.sprache(raetselSprache());
   var raetsel = {};
   function schluessel(t){ return Kern.woerter(t).join(' '); }
   var abgelehnt = {};   // je Wort: Bilder, die man per Klick weggeschickt hat (kommen dort nicht wieder)
@@ -453,7 +457,7 @@ function starte(bereich){
     if (!loesung && (st.opt.anleitungAn || beispiel)) html += '<p class="rb-anleitung">' + (beispiel ? tx('So sieht ein Rebus aus: ') : '') +
       tx('Welche Wörter verstecken sich in den Bildern? Die Bilder stehen für Wörter in der Einzahl, ohne Artikel. Die Regeln unter einem Bild wendet man der Reihe nach an.') +
       // andere Sprache als die Seite: sagen, in welcher Sprache die Wörter sind
-      (st.opt.sprache !== (Labor.sprache || 'de') ? ' ' + { de:tx('Die Wörter sind auf Deutsch.'), en:tx('Die Wörter sind auf Englisch.'), fr:tx('Die Wörter sind auf Französisch.'), it:tx('Die Wörter sind auf Italienisch.') }[st.opt.sprache] : '') + '</p>';
+      (st.opt.sprache && st.opt.sprache !== (Labor.sprache || 'de') ? ' ' + { de:tx('Die Wörter sind auf Deutsch.'), en:tx('Die Wörter sind auf Englisch.'), fr:tx('Die Wörter sind auf Französisch.'), it:tx('Die Wörter sind auf Italienisch.') }[st.opt.sprache] : '') + '</p>';
     // Alle Kärtchen auf dem Blatt gleich gross: so breit wie die längste Regel, so hoch wie das Bild mit den meisten Regeln
     var zeichen = 4, regeln = 0;
     liste.forEach(function(x){ x.r.forEach(function(w){ w.teile.forEach(function(c){
@@ -476,6 +480,12 @@ function starte(bereich){
     return html + '</ol>';
   }
   function meldung(art, html){ $('#rbMeldung').innerHTML = html ? '<div class="meldung ' + art + '">' + html + '</div>' : ''; }
+  // Ohne Vorauswahl: Was fehlt noch, bevor ein Blatt entsteht? ('' = nichts)
+  function fehltNoch(){
+    if (!st.opt.sprache) return tx('die Sprache der Rätsel');
+    if (!st.opt.stufe) return tx('die Schwierigkeit');
+    return '';
+  }
 
   function zeige(){
     if (aus) return;
@@ -483,16 +493,26 @@ function starte(bereich){
     if (!st.eintraege.length){
       // Leerer Zustand: ein Beispiel zeigt, wie ein Rebus aussieht
       // Beispielsatz in der Sprache der Rätsel (kann von der Sprache der Seite abweichen); die Lösung zeigt genau diesen Satz
-      var bspSatz = { de:'Ich arbeite gerne', en:'Cats like milk', fr:'Le chat aime le lait', it:'Mi piace la pizza' }[st.opt.sprache] || tx('Ich arbeite gerne');
+      var bspSatz = { de:'Ich arbeite gerne', en:'Cats like milk', fr:'Le chat aime le lait', it:'Mi piace la pizza' }[raetselSprache()] || tx('Ich arbeite gerne');
       var bsp = [{ r:Kern.rebus(bspSatz, { stufe:'mittel', rnd:festerZufall(11) }) }];
       blatt.innerHTML = tx('<p class="rb-beispiel-marke">Beispiel</p>') + blattHtml(bsp, false, true) +
         tx('<p class="rb-beispiel-text">Lösung: <b>') + esc(bspSatz.toLocaleUpperCase('de-CH')) + '</b> – ' + bsp[0].r.map(function(w){ return w.teile.map(erklaere).map(esc).join(' + '); }).join(' · ') +
         tx('. Gib links ein Wort oder einen Satz ein, um dein eigenes Rätsel zu erstellen.</p>');
-      blatt.classList.add('rb-beispiel'); blatt.classList.remove('zeige-loesung');
+      blatt.classList.add('rb-beispiel'); blatt.classList.remove('zeige-loesung'); blatt.hidden = false;
       loes.innerHTML = ''; $('#rbWerkzeug').hidden = true; meldung('', '');
       $('#rbZeigeLoesung').setAttribute('aria-pressed', 'false');
       return;
     }
+    // Fehlt noch eine Wahl (Sprache, Schwierigkeit): kein Blatt, nur die Meldung, was fehlt
+    var fehlt = fehltNoch();
+    if (fehlt){
+      blatt.innerHTML = ''; blatt.hidden = true; blatt.classList.remove('rb-beispiel', 'zeige-loesung');
+      loes.innerHTML = ''; $('#rbWerkzeug').hidden = true;
+      $('#rbZeigeLoesung').setAttribute('aria-pressed', 'false');
+      meldung('info', '<p>' + tx('Wähle links {x}.', { x:fehlt }) + '</p>');
+      return;
+    }
+    blatt.hidden = false;
     sicherstellen();
     var liste = st.eintraege.map(function(t){ return { t:t, r:raetsel[schluessel(t)] }; });
     blatt.classList.remove('rb-beispiel');
@@ -567,14 +587,14 @@ function starte(bereich){
   });
   function druckVorbereiten(){ document.body.classList.toggle('mit-loesung', !!st.opt.mitLoesung); }
   window.addEventListener('beforeprint', druckVorbereiten);
-  Labor.pdfKnopf($('#rbDrucken'), function(){ return st.eintraege.length && { blaetter:[$('#rbBlatt'), st.opt.mitLoesung && $('#rbLoesung')], name:Labor.pdfName('Rebus', st.titel) }; }, function(t){ meldung('fehler', '<p>' + Labor.esc(t) + '</p>'); });
+  Labor.pdfKnopf($('#rbDrucken'), function(){ return st.eintraege.length && !fehltNoch() && { blaetter:[$('#rbBlatt'), st.opt.mitLoesung && $('#rbLoesung')], name:Labor.pdfName('Rebus', st.titel) }; }, function(t){ meldung('fehler', '<p>' + Labor.esc(t) + '</p>'); });
   /* Digital lösen: zu jedem Rebus ein Antwortfeld (Nummer wie auf dem Blatt), dazu der Stift für Notizen auf dem Bild.
      Lange Blätter verkleinert Digital auf höchstens 6300 Bildpunkte Höhe; über 12600 (viele lange Sätze) wäre die Schrift
      zu klein: dann abbrechen und sagen, was hilft. */
   var dgZuLang = false;
   Digital.knopf($('#rbDigital'), function(){
     dgZuLang = false;
-    if (!st.eintraege.length) return null;
+    if (!st.eintraege.length || fehltNoch()) return null;
     sicherstellen();
     var liste = st.eintraege.map(function(t){ return raetsel[schluessel(t)]; }), mehrere = liste.length > 1;
     var antworten = liste.map(function(r, i){
@@ -597,7 +617,7 @@ function starte(bereich){
     return k;
   }
   $('#rbHerunterladen').addEventListener('click', function(){
-    if (!speicherOrt || !st.eintraege.length) return;
+    if (!speicherOrt || !st.eintraege.length || fehltNoch()) return;
     var titel = st.titel.trim() || tx('Bilderrätsel'), inhalt = ohneBildschirmteile($('#rbBlatt')).outerHTML;
     if (st.opt.mitLoesung){ var l = ohneBildschirmteile($('#rbLoesung')); l.classList.add('neue-seite'); inhalt += l.outerHTML; }
     speicherOrt.save({ filename:'Rebus-' + (Labor.dateiname(titel) || 'Raetsel') + '.html', data:Labor.blattDatei(tx('Rebus – ') + titel, inhalt, '.rb-loesungsblatt{display:block}') }).catch(function(e){

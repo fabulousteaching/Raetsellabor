@@ -227,9 +227,11 @@ window.LabyrinthSatz = { vorlage:vorlage, starte:starte, Kern:Kern };
 function starte(bereich){
   var $ = function(s){ return bereich.querySelector(s); }, esc = Labor.esc, aus = false, NS = 'http://www.w3.org/2000/svg';
   var TAB = 'satz-labyrinth-eingaben', OPT = 'satz-labyrinth-einstellungen';
-  var STANDARD = { stufe:'mittel', schrift:'wie', linie:'0.9', mitLoesung:true, titelAn:true, anleitungAn:true };
+  // Ohne Vorauswahl: keine Schwierigkeit gewählt (''), bis die Lehrperson eine wählt
+  var STANDARD = { stufe:'', schrift:'wie', linie:'0.9', mitLoesung:true, titelAn:true, anleitungAn:true };
   var st = { satz:'', titel:'', seed:Math.floor(Math.random() * 1e9) + 1, opt:Object.assign({}, STANDARD) };
   try { var o = JSON.parse(localStorage.getItem(OPT)); if (o) Object.assign(st.opt, o); } catch(x){}
+  if (!STUFEN[st.opt.stufe]) st.opt.stufe = '';
   try { var e = JSON.parse(sessionStorage.getItem(TAB)); if (e){ st.satz = String(e.satz || ''); st.titel = String(e.titel || ''); st.seed = +e.seed || st.seed; } } catch(x){}
   var timer = 0;
   function speichernJetzt(){ clearTimeout(timer); timer = 0;
@@ -264,9 +266,12 @@ function starte(bereich){
   /* ---------- Erstellen ---------- */
   function erstellen(){
     erstellt = true;
-    var stufe = STUFEN[st.opt.stufe] || STUFEN.mittel;
-    function fehler(html){ aktuell = null; $('#slBlatt').hidden = true; $('#slWerkzeug').hidden = true; meldung('fehler', html); }
+    var stufe = STUFEN[st.opt.stufe];
+    function fehler(html, art){ aktuell = null; $('#slBlatt').hidden = true; $('#slWerkzeug').hidden = true; $('#slLoesung').innerHTML = ''; meldung(art || 'fehler', html); }
     if (!st.satz.trim()){ fehler(tx('<h3>Noch kein Lösungssatz</h3><p>Schreibe zuerst den Satz, der im Labyrinth versteckt werden soll.</p>')); return; }
+    if (Kern.zeichen(st.satz, st.opt.schrift === 'gross').length < 3){ fehler(tx('<h3>Der Satz ist zu kurz</h3><p>Gib mindestens drei Buchstaben ein.</p>')); return; }
+    // Ohne Vorauswahl: Fehlt die Schwierigkeit, entsteht kein Blatt – die Meldung sagt, was noch fehlt
+    if (!stufe){ fehler('<p>' + tx('Wähle links {x}.', { x:tx('die Schwierigkeit') }) + '</p>', 'info'); return; }
     var lab = Kern.erzeugen(st.satz, { seed:st.seed, faktor:stufe.faktor, neu:stufe.neu, gross:st.opt.schrift === 'gross' });
     if (lab.fehler === 'kurz'){ fehler(tx('<h3>Der Satz ist zu kurz</h3><p>Gib mindestens drei Buchstaben ein.</p>')); return; }
     if (lab.fehler){ fehler(tx('<h3>Das hat nicht geklappt</h3><p>Klicke noch einmal auf «Labyrinth erstellen» oder wähle eine andere Stufe.</p>')); st.seed = Math.floor(Math.random() * 1e9) + 1; return; }

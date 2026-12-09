@@ -277,6 +277,14 @@ function figurVorlage(karte){
   '</section></div>';
 }
 
+// Noch keine Art gewählt: nur die Karte «Art des Labyrinths» und rechts die Meldung, was fehlt
+function ohneArtVorlage(karte){
+  return tx('<div class="lb-layout"><section class="lb-eingabe" aria-label="Eingaben">') + karte + '</section>' +
+    tx('<section class="lb-ausgabe" aria-label="Ergebnis">') +
+      '<div id="lbMeldung" aria-live="polite"><div class="meldung info"><p>' + tx('Wähle links {x}.', { x:tx('die Art des Labyrinths') }) + '</p></div></div>' +
+    '</section></div>';
+}
+
 var SYMBOL = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
   '<path d="M3 3h18v18H3zM7 3v10M7 17v4M11 7h6M11 7v10h4M17 11v10M3 17h4"/></svg>';
 
@@ -292,21 +300,22 @@ Labor.registriere({
   start:starte
 });
 
-/* ===== Art wählen: die passende Oberfläche einsetzen ===== */
+/* ===== Art wählen: die passende Oberfläche einsetzen =====
+   Ohne Vorauswahl: Beim Öffnen ist keine Art gewählt (art ''), dann steht nur die Karte «Art des Labyrinths» da. */
 function starte(bereich){
-  var OPT = 'labyrinth-einstellungen', ort = bereich.querySelector('.lb-art-ort'), art = 'figur', stopp = null;
-  var ARTEN = { satz:window.LabyrinthSatz, schrift:window.LabyrinthSchrift };   // weitere Arten (eigene Dateien); sonst «figur»
-  try { var o = JSON.parse(localStorage.getItem(OPT)); if (o && ARTEN[o.art]) art = o.art; } catch(x){}
+  var OPT = 'labyrinth-einstellungen', ort = bereich.querySelector('.lb-art-ort'), art = '', stopp = null;
+  var ARTEN = { satz:window.LabyrinthSatz, schrift:window.LabyrinthSchrift };   // weitere Arten (eigene Dateien); dazu «figur» (diese Datei)
+  try { var o = JSON.parse(localStorage.getItem(OPT)); if (o && (o.art === 'figur' || ARTEN[o.art])) art = o.art; } catch(x){}
   function zeige(neu){
     if (stopp){ try { stopp(); } catch(e){ console.error(e); } stopp = null; }
-    art = neu;
+    art = neu === 'figur' || ARTEN[neu] ? neu : '';
     try { var o = JSON.parse(localStorage.getItem(OPT)) || {}; o.art = art; localStorage.setItem(OPT, JSON.stringify(o)); } catch(x){}
     var karte = artKarte(art);
-    ort.innerHTML = ARTEN[art] ? ARTEN[art].vorlage(karte) : figurVorlage(karte);
+    ort.innerHTML = ARTEN[art] ? ARTEN[art].vorlage(karte) : art ? figurVorlage(karte) : ohneArtVorlage(karte);
     [].forEach.call(ort.querySelectorAll('input[name="lbArt"]'), function(r){
       r.addEventListener('change', function(){ if (r.checked && r.value !== art){ zeige(r.value); var f = ort.querySelector('input[name="lbArt"]:checked'); if (f) f.focus(); } });
     });
-    try { stopp = ARTEN[art] ? ARTEN[art].starte(ort) : starteFigur(ort); } catch(e){ console.error(e); }
+    try { stopp = ARTEN[art] ? ARTEN[art].starte(ort) : art ? starteFigur(ort) : null; } catch(e){ console.error(e); }
   }
   zeige(art);
   return function(){ if (stopp) stopp(); };
@@ -316,10 +325,13 @@ function starte(bereich){
 function starteFigur(bereich){
   var $ = function(s){ return bereich.querySelector(s); }, esc = Labor.esc, aus = false, NS = 'http://www.w3.org/2000/svg';
   var TAB = 'labyrinth-eingaben', OPT = 'labyrinth-einstellungen';
-  var STANDARD = { form:'rechteck', stufe:'mittel', paar:'pfeile', linie:'1.4', farbe:'#1C1714', toenen:true, mitLoesung:true, titelAn:true, anleitungAn:true };
+  // Ohne Vorauswahl: Form, Schwierigkeit und Start/Ziel sind leer (''), bis die Lehrperson sie wählt
+  var STANDARD = { form:'', stufe:'', paar:'', linie:'1.4', farbe:'#1C1714', toenen:true, mitLoesung:true, titelAn:true, anleitungAn:true };
   var st = { titel:'', seed:Math.floor(Math.random() * 1e9) + 1, start:'', ziel:'', opt:Object.assign({}, STANDARD) };
   try { var o = JSON.parse(localStorage.getItem(OPT)); if (o) Object.assign(st.opt, o); } catch(x){}
-  if (!FORMEN[st.opt.form]) st.opt.form = 'rechteck';   // die frühere Wortform gibt es nicht mehr
+  if (!FORMEN[st.opt.form]) st.opt.form = '';   // auch die frühere Wortform gibt es nicht mehr
+  if (!STUFEN[st.opt.stufe]) st.opt.stufe = '';
+  if (st.opt.paar !== 'eigene' && !PAARE.some(function(p){ return p[0] === st.opt.paar; })) st.opt.paar = '';
   try { var e = JSON.parse(sessionStorage.getItem(TAB)); if (e){ st.titel = String(e.titel || ''); st.seed = +e.seed || st.seed; st.start = String(e.start || ''); st.ziel = String(e.ziel || ''); } } catch(x){}
   var timer = 0;
   function speichernJetzt(){ clearTimeout(timer); timer = 0;
@@ -340,7 +352,8 @@ function starteFigur(bereich){
   radios('lbForm', 'form'); radios('lbStufe', 'stufe'); radios('lbPaar', 'paar', eigeneZeigen);
   /* Eigene Icons: Start und Ziel antippen oder eintippen. Fehlt eines, bleibt das alte Blatt stehen (als veraltet markiert). */
   function paar(){
-    if (st.opt.paar !== 'eigene') return PAARE.filter(function(p){ return p[0] === st.opt.paar; })[0] || PAARE[0];
+    if (!st.opt.paar) return null;
+    if (st.opt.paar !== 'eigene') return PAARE.filter(function(p){ return p[0] === st.opt.paar; })[0] || null;
     var a = erstesZeichen(st.start), b = erstesZeichen(st.ziel);
     return a && b ? ['eigene', a, b, '', ''] : null;
   }
@@ -378,9 +391,18 @@ function starteFigur(bereich){
   $('#lbMitLoesung').checked = st.opt.mitLoesung; $('#lbMitLoesung').addEventListener('change', function(){ st.opt.mitLoesung = this.checked; speichern(); });
 
   /* ---------- Erstellen ---------- */
+  // Ohne Vorauswahl: Was fehlt noch, bevor ein Labyrinth entsteht? ('' = nichts)
+  function fehltNoch(){
+    if (!st.opt.form) return tx('eine Form');
+    if (!st.opt.stufe) return tx('die Schwierigkeit');
+    if (!st.opt.paar) return tx('ein Paar für Start und Ziel');
+    return '';
+  }
   function erstellen(){
     erstellt = true;
-    var stufe = STUFEN[st.opt.stufe] || STUFEN.mittel;
+    var fehlt = fehltNoch();
+    if (fehlt){ aktuell = null; $('#lbBlatt').hidden = true; $('#lbWerkzeug').hidden = true; $('#lbLoesung').innerHTML = ''; meldung('info', '<p>' + tx('Wähle links {x}.', { x:fehlt }) + '</p>'); return; }
+    var stufe = STUFEN[st.opt.stufe];
     (function(){
       var g = st.opt.form === 'stern' ? Math.round(stufe.figur * 1.45) : stufe.figur;   // der Stern füllt seine Fläche nur zum Teil
       var breit = { rechteck:1.4, herz:1.1, zufall:1.2 }[st.opt.form] || 1;

@@ -296,11 +296,12 @@ function vorlage(artKarte){
 function starte(bereich){
   var $ = function(s){ return bereich.querySelector(s); }, esc = Labor.esc, aus = false, NS = 'http://www.w3.org/2000/svg';
   var TAB = 'schrift-labyrinth-eingaben', OPT = 'schrift-labyrinth-einstellungen';
-  var STANDARD = { stufe:'mittel', linie:'1', mitLoesung:true, titelAn:true, anleitungAn:true };
+  // Ohne Vorauswahl: keine Stufe für die Irrwege gewählt (''), bis die Lehrperson eine wählt
+  var STANDARD = { stufe:'', linie:'1', mitLoesung:true, titelAn:true, anleitungAn:true };
   var st = { satz:'', titel:'', seed:Math.floor(Math.random() * 1e9) + 1, opt:Object.assign({}, STANDARD) };
   try { var o = JSON.parse(localStorage.getItem(OPT)); if (o) Object.assign(st.opt, o); } catch(x){}
   try { var e = JSON.parse(sessionStorage.getItem(TAB)); if (e){ st.satz = String(e.satz || ''); st.titel = String(e.titel || ''); st.seed = +e.seed || st.seed; } } catch(x){}
-  if (!STUFEN[st.opt.stufe]) st.opt.stufe = 'mittel';
+  if (!STUFEN[st.opt.stufe]) st.opt.stufe = '';
   var timer = 0;
   function speichernJetzt(){ clearTimeout(timer); timer = 0;
     try { sessionStorage.setItem(TAB, JSON.stringify({ satz:st.satz, titel:st.titel, seed:st.seed })); } catch(x){}
@@ -334,8 +335,10 @@ function starte(bereich){
   /* ---------- Erstellen ---------- */
   function erstellen(){
     erstellt = true;
-    function fehler(html){ aktuell = null; $('#lsBlatt').hidden = true; $('#lsWerkzeug').hidden = true; meldung('fehler', html); }
+    function fehler(html, art){ aktuell = null; $('#lsBlatt').hidden = true; $('#lsWerkzeug').hidden = true; $('#lsLoesung').innerHTML = ''; meldung(art || 'fehler', html); }
     if (!Kern.woerter(st.satz).length){ fehler(tx('<h3>Noch kein Satz</h3><p>Schreibe zuerst den Satz, den der Weg schreiben soll – Buchstaben oder Ziffern.</p>')); return; }
+    // Ohne Vorauswahl: Fehlen die Irrwege (Stufe), entsteht kein Blatt – die Meldung sagt, was noch fehlt
+    if (!STUFEN[st.opt.stufe]){ fehler('<p>' + tx('Wähle links {x}.', { x:tx('die Schwierigkeit der Irrwege') }) + '</p>', 'info'); return; }
     var lab;
     try { lab = Kern.erzeugen(st.satz, { seed:st.seed, neu:STUFEN[st.opt.stufe].neu, platz:PLATZ }); }
     catch(x){ console.error(x); fehler(tx('<h3>Das hat nicht geklappt</h3><p>Klicke noch einmal auf «Labyrinth erstellen».</p>')); st.seed = Math.floor(Math.random() * 1e9) + 1; return; }

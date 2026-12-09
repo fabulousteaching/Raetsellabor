@@ -213,6 +213,12 @@ function vorlage(karte){ return '<div class="sb">' + kopfHtml('sb-kopf') +
     '<article class="sb-blatt" id="sbBlatt" hidden></article>' +
     '<article class="sb-blatt sb-loesungsblatt" id="sbLoesung" aria-hidden="true"></article>' +
   '</section></div></div>'; }
+// Noch keine Art gewählt: nur die Karte «Art des Suchsels» und rechts die Meldung, was fehlt
+function ohneArtVorlage(karte){ return '<div class="sb">' + kopfHtml('sb-kopf') +
+  tx('<div class="sb-layout"><section class="sb-eingabe" aria-label="Eingaben">') + karte + '</section>' +
+  tx('<section class="sb-ausgabe" aria-label="Ergebnis">') +
+    '<div id="sbMeldung" aria-live="polite"><div class="meldung info"><p>' + tx('Wähle links {x}.', { x:tx('die Art des Suchsels') }) + '</p></div></div>' +
+  '</section></div></div>'; }
 
 var SYMBOL = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
   '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 8h10" stroke-width="3" opacity=".55"/><path d="M8 12l8 5" stroke-width="3" opacity=".55"/></svg>';
@@ -238,12 +244,13 @@ function alterLink(){
 alterLink();
 window.addEventListener('hashchange', alterLink);
 
-/* ===== Art wählen: die passende Oberfläche einsetzen; das Zahlen-Suchsel bringt sein eigenes Stylesheet mit ===== */
+/* ===== Art wählen: die passende Oberfläche einsetzen; das Zahlen-Suchsel bringt sein eigenes Stylesheet mit =====
+   Ohne Vorauswahl: Beim Öffnen ist keine Art gewählt (art ''), dann steht nur die Karte «Art des Suchsels» da. */
 function starteArt(bereich){
-  var OPT = 'suchsel-art', ort = bereich.querySelector('.sb-art-ort') || bereich, art = 'woerter', stopp = null;
+  var OPT = 'suchsel-art', ort = bereich.querySelector('.sb-art-ort') || bereich, art = '', stopp = null;
   var MODULE = { zahl:window.ZahlenSuchsel, richtung:window.RichtungsSuchsel }, eigene = {};   // Arten mit eigener Datei und eigenem Stylesheet
   try { var a = localStorage.getItem(OPT); if (a === 'woerter' || MODULE[a]) art = a; } catch(x){}
-  if (vorwahl){ art = vorwahl; vorwahl = null; }
+  if (vorwahl){ art = vorwahl; vorwahl = null; }   // alter Link (…/#zahlen-suchsel): die Art steht in der Adresse
   function eigenesCss(){ return document.querySelector('link[href*="raetsel/suchsel/suchsel.css"]'); }
   // nur das Stylesheet der gewählten Art ist aktiv (die Arten benutzen teils dieselben Klassennamen)
   function cssFuer(neu){
@@ -252,19 +259,19 @@ function starteArt(bereich){
       if (k === neu && !eigene[k]){ var l = eigene[k] = document.createElement('link'); l.rel = 'stylesheet'; l.href = m.css + (Labor.version ? '?v=' + Labor.version : ''); document.head.appendChild(l); }
       if (eigene[k]) eigene[k].disabled = k !== neu;
     });
-    var l = eigenesCss(); if (l) l.disabled = neu !== 'woerter';
+    var l = eigenesCss(); if (l) l.disabled = neu !== 'woerter' && neu !== '';
   }
   function zeige(neu){
     if (stopp){ try { stopp(); } catch(e){ console.error(e); } stopp = null; }
-    art = MODULE[neu] ? neu : 'woerter';
-    try { localStorage.setItem(OPT, art); } catch(x){}
+    art = MODULE[neu] ? neu : neu === 'woerter' ? 'woerter' : '';
+    try { if (art) localStorage.setItem(OPT, art); else localStorage.removeItem(OPT); } catch(x){}
     cssFuer(art);
     var karte = artKarte(art);
-    ort.innerHTML = MODULE[art] ? MODULE[art].vorlage(karte, kopfHtml(art === 'zahl' ? 'zs-kopf' : 'rs-kopf')) : vorlage(karte);
+    ort.innerHTML = MODULE[art] ? MODULE[art].vorlage(karte, kopfHtml(art === 'zahl' ? 'zs-kopf' : 'rs-kopf')) : art ? vorlage(karte) : ohneArtVorlage(karte);
     [].forEach.call(ort.querySelectorAll('input[name="sbArt"]'), function(r){
       r.addEventListener('change', function(){ if (r.checked && r.value !== art){ zeige(r.value); var f = ort.querySelector('input[name="sbArt"]:checked'); if (f) f.focus(); } });
     });
-    try { stopp = MODULE[art] ? MODULE[art].starte(ort) : starte(ort); } catch(e){ console.error(e); }
+    try { stopp = MODULE[art] ? MODULE[art].starte(ort) : art ? starte(ort) : null; } catch(e){ console.error(e); }
   }
   zeige(art);
   return function(){ if (stopp) stopp(); Object.keys(eigene).forEach(function(k){ eigene[k].disabled = true; }); var l = eigenesCss(); if (l) l.disabled = false; };
@@ -274,12 +281,14 @@ function starteArt(bereich){
 function starte(bereich){
   var $ = function(s){ return bereich.querySelector(s); }, esc = Labor.esc, aus = false;
   var TAB = 'suchsel-eingaben', OPT = 'suchsel-einstellungen';
-  var STANDARD = { stufe:'mittel', groesse:'auto', kreuzen:true, nachrichtAn:false, nachrichtKaestchen:true, umlaute:Labor.sprache !== 'de', wortliste:true, linien:true, mitLoesung:true, titelAn:true, anleitungAn:true };
+  // Ohne Vorauswahl: keine Schwierigkeit gewählt (''), bis die Lehrperson eine wählt
+  var STANDARD = { stufe:'', groesse:'auto', kreuzen:true, nachrichtAn:false, nachrichtKaestchen:true, umlaute:Labor.sprache !== 'de', wortliste:true, linien:true, mitLoesung:true, titelAn:true, anleitungAn:true };
 
   /* ---------- Zustand: Thema und Wörter nur für diesen Tab, Einstellungen bleiben ---------- */
   var st = { titel:'', woerter:[], nachricht:'', opt:Object.assign({}, STANDARD) };
   try { var o = JSON.parse(localStorage.getItem(OPT)); if (o) Object.assign(st.opt, o); } catch(x){}
   delete st.opt.look;   // frühere Version speicherte noch einen Look
+  if (!Kern.STUFEN[st.opt.stufe]) st.opt.stufe = '';
   try { var e = JSON.parse(sessionStorage.getItem(TAB)); if (e && Array.isArray(e.woerter)){ st.woerter = e.woerter.map(String).filter(Boolean); st.titel = String(e.titel || ''); st.nachricht = String(e.nachricht || ''); } } catch(x){}
   var timer = 0;
   function speichernJetzt(){
@@ -370,6 +379,9 @@ function starte(bereich){
     if (!a.woerter.length){ meldung('fehler', tx('<h3>Noch keine Wörter</h3><p>Gib zuerst einige Wörter zum Thema ein.</p>')); return; }
     if (st.opt.nachrichtAn && !nachricht().b.length){ aktuell = null; $('#sbBlatt').hidden = true; $('#sbWerkzeug').hidden = true;
       meldung('fehler', tx('<h3>Noch keine Nachricht</h3><p>Schreib links den Satz, der am Schluss übrig bleiben soll – oder nimm das Häkchen bei «Versteckte Nachricht» weg.</p>')); return; }
+    // Ohne Vorauswahl: Fehlt die Schwierigkeit, entsteht kein Blatt – die Meldung sagt, was noch fehlt
+    if (!st.opt.stufe){ aktuell = null; $('#sbBlatt').hidden = true; $('#sbWerkzeug').hidden = true; $('#sbLoesung').innerHTML = '';
+      meldung('info', '<p>' + tx('Wähle links {x}.', { x:tx('die Schwierigkeit') }) + '</p>'); return; }
     setzen(a);
   }
   function setzen(a){
