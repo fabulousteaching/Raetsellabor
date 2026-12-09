@@ -95,7 +95,7 @@ var BLAU = '#1565C0', RAND = '#8A8079', GITTER = '#C9D6E8', TINTE = '#1C1714';
 function esc(t){ return Labor.esc(t); }
 function f1(x){ return (Math.round(x * 10) / 10).toString(); }
 var PS = window.Pixelschrift;
-var WOERTER = ['MAUS', 'HALLO', 'ZEBRA', 'PIRAT', 'ROBOTER', 'SONNE', 'KATZE', 'TIGER', 'FUCHS', 'APFEL', 'WOLKE', 'DRACHE', 'SCHATZ', 'ZAUBER'];
+var WOERTER = ['MAUS', 'HALLO', 'ZEBRA', 'PIRAT', 'ROBOTER', 'SONNE', 'KATZE', 'TIGER', 'FUCHS', 'APFEL', 'WOLKE', 'DRACHE', 'SCHATZ', 'ZAUBER'].map(function(w){ return tx(w); });   // Codewörter für «Andere», in der Sprache der Seite
 
 /* ---------- Zeichnen ---------- */
 // Zeichen unten auf den Karten: obere Karten tragen eine Nummer (links), untere ein Symbol (rechts)
@@ -221,7 +221,6 @@ function starte(bereich){
   try { var e = JSON.parse(sessionStorage.getItem(TAB)); if (e){ st.code = String(e.code || ''); st.seed = +e.seed || st.seed; } } catch(x){}
   if (['gemischt', 'unter'].indexOf(st.opt.lage) < 0) st.opt.lage = '';
   delete st.opt.zelle;   // früher wählbar
-  if (!PS.lesen(st.code).zeichen.length) st.code = String(1000 + Math.floor(Math.random() * 9000));
   var timer = 0;
   function speichernJetzt(){ clearTimeout(timer); timer = 0;
     try { sessionStorage.setItem(TAB, JSON.stringify({ code:st.code, seed:st.seed })); } catch(x){}

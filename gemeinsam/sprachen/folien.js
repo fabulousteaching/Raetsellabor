@@ -52,4 +52,19 @@ Labor.woerter('folien', {
   'Ziehe die oberen Karten (mit Nummer) auf die unteren. Passen zwei zusammen, erscheint ein Zeichen.': ['Drag the top cards (with numbers) onto the bottom ones. If two match, a character appears.', 'Fais glisser les cartes du dessus (numérotées) sur celles du dessous. Si deux vont ensemble, un signe apparaît.', 'Trascina le carte superiori (con il numero) su quelle inferiori. Se due vanno insieme, appare un carattere.'],
   // Keine Vorauswahl: was links noch fehlt (in «Wähle links {x}.» aus labor.js)
   'die Lage der unteren Karten': ['the position of the bottom cards', 'la position des cartes du dessous', 'la posizione delle carte inferiori'],
+  // Codewörter für «Andere» (nur A–Z, ohne Akzente)
+  'MAUS': ['MOUSE', 'SOURIS', 'TOPO'],
+  'HALLO': ['HELLO', 'SALUT', 'CIAO'],
+  'ZEBRA': ['ZEBRA', 'ZEBRE', 'ZEBRA'],
+  'PIRAT': ['PIRATE', 'PIRATE', 'PIRATA'],
+  'ROBOTER': ['ROBOT', 'ROBOT', 'ROBOT'],
+  'SONNE': ['SUN', 'SOLEIL', 'SOLE'],
+  'KATZE': ['CAT', 'CHAT', 'GATTO'],
+  'TIGER': ['TIGER', 'TIGRE', 'TIGRE'],
+  'FUCHS': ['FOX', 'RENARD', 'VOLPE'],
+  'APFEL': ['APPLE', 'POMME', 'MELA'],
+  'WOLKE': ['CLOUD', 'NUAGE', 'NUVOLA'],
+  'DRACHE': ['DRAGON', 'DRAGON', 'DRAGO'],
+  'SCHATZ': ['TREASURE', 'TRESOR', 'TESORO'],
+  'ZAUBER': ['MAGIC', 'MAGIE', 'MAGIA']
 });

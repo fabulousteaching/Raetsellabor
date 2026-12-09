@@ -66,7 +66,7 @@ var TINTE = '#1C1714', SCHWARZ = '#111111', B = 639;
 var PS = window.Pixelschrift;
 function esc(t){ return Labor.esc(t); }
 function f1(x){ return (Math.round(x * 10) / 10).toString(); }
-var WOERTER = ['SCHATZ', 'PIRAT', 'TIGER', 'HALLO', 'ROBOTER', 'ZAUBER', 'DRACHE', 'KATZE', 'APFEL', 'RAKETE', 'WOLKE', 'FUCHS'];
+var WOERTER = ['SCHATZ', 'PIRAT', 'TIGER', 'HALLO', 'ROBOTER', 'ZAUBER', 'DRACHE', 'KATZE', 'APFEL', 'RAKETE', 'WOLKE', 'FUCHS'].map(function(w){ return tx(w); });   // Codewörter für «Andere», in der Sprache der Seite
 
 /* ---------- Zeichnen ---------- */
 // Farben, die gut gedruckt werden und auf denen ein weisses Zeichen gut zu sehen ist
@@ -203,7 +203,6 @@ function starte(bereich){
   try { var e = JSON.parse(sessionStorage.getItem(TAB)); if (e){ st.code = String(e.code || ''); st.seed = +e.seed || st.seed; if (Array.isArray(e.farben)) st.farben = e.farben; } } catch(x){}
   delete st.opt.zelle;   // früher wählbar
   if (!/^#[0-9a-f]{6}$/i.test(st.opt.farbe)) st.opt.farbe = '';
-  if (!PS.lesen(st.code).zeichen.length) st.code = String(10000 + Math.floor(Math.random() * 90000));
   var timer = 0;
   function speichernJetzt(){ clearTimeout(timer); timer = 0;
     try { sessionStorage.setItem(TAB, JSON.stringify({ code:st.code, seed:st.seed, farben:st.farben })); } catch(x){}

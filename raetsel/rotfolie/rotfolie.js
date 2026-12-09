@@ -299,7 +299,6 @@ function starte(bereich){
   try { var o = JSON.parse(localStorage.getItem(OPT)); if (o) Object.assign(st.opt, o); } catch(x){}
   try { var e = JSON.parse(sessionStorage.getItem(TAB)); if (e){ st.satz = String(e.satz || ''); st.seed = +e.seed || st.seed; } } catch(x){}
   delete st.opt.staerke; delete st.opt.farbe;   // frühere Einstellungen (Stärke, Farbe) gibt es nicht mehr
-  if (!Kern.text(st.satz)) st.satz = SAETZE[Math.floor(Math.random() * SAETZE.length)];
   var timer = 0;
   function speichernJetzt(){ clearTimeout(timer); timer = 0;
     try { sessionStorage.setItem(TAB, JSON.stringify({ satz:st.satz, seed:st.seed })); } catch(x){}

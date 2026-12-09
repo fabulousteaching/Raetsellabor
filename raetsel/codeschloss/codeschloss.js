@@ -444,7 +444,6 @@ function starte(bereich){
   if (!Kern.THEMEN.some(function(T){ return T.id === st.opt.thema; })) st.opt.thema = '';
   st.opt.n = [5, 6, 7].indexOf(+st.opt.n) < 0 ? '' : +st.opt.n;
   st.opt.kaestchen = [2, 3, 4].indexOf(+st.opt.kaestchen) < 0 ? '' : +st.opt.kaestchen;
-  if (!Kern.code(st.code).length) st.code = Kern.zufallsWort(Kern.zufall(st.seed + 5), 5, '', Kern.themaSaetze(st.opt.thema), st.opt.n);
   var timer = 0;
   function speichernJetzt(){ clearTimeout(timer); timer = 0;
     try { sessionStorage.setItem(TAB, JSON.stringify({ code:st.code, satz:st.satz, seed:st.seed })); } catch(x){}

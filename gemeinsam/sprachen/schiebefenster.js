@@ -56,4 +56,17 @@ Labor.woerter('schiebefenster', {
   'Streifen': ['Strip', 'Bande', 'Striscia'],
   // Keine Vorauswahl: was links noch fehlt (in «Wähle links {x}.» aus labor.js)
   'die Farbe der Bruchstücke': ['the colour of the fragments', 'la couleur des fragments', 'il colore dei frammenti'],
+  // Codewörter für «Andere» (nur A–Z, ohne Akzente)
+  'SCHATZ': ['TREASURE', 'TRESOR', 'TESORO'],
+  'PIRAT': ['PIRATE', 'PIRATE', 'PIRATA'],
+  'TIGER': ['TIGER', 'TIGRE', 'TIGRE'],
+  'HALLO': ['HELLO', 'SALUT', 'CIAO'],
+  'ROBOTER': ['ROBOT', 'ROBOT', 'ROBOT'],
+  'ZAUBER': ['MAGIC', 'MAGIE', 'MAGIA'],
+  'DRACHE': ['DRAGON', 'DRAGON', 'DRAGO'],
+  'KATZE': ['CAT', 'CHAT', 'GATTO'],
+  'APFEL': ['APPLE', 'POMME', 'MELA'],
+  'RAKETE': ['ROCKET', 'FUSEE', 'RAZZO'],
+  'WOLKE': ['CLOUD', 'NUAGE', 'NUVOLA'],
+  'FUCHS': ['FOX', 'RENARD', 'VOLPE']
 });

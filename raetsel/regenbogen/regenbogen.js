@@ -357,7 +357,6 @@ function starte(bereich){
   delete st.opt.antwort;   // früher: Linie für die Antwort
   // Anzahl Farben: 3 bis MAX_FARBEN; alles andere (auch das frühere 0 = «so wenige wie nötig») → nicht gewählt
   st.opt.farben = +st.opt.farben >= 3 && +st.opt.farben <= Kern.MAX_FARBEN && +st.opt.farben % 1 === 0 ? +st.opt.farben : '';
-  if (!Kern.zeichen(st.ziffern).length) st.ziffern = '243';
   var timer = 0;
   function speichernJetzt(){ clearTimeout(timer); timer = 0;
     try { sessionStorage.setItem(TAB, JSON.stringify({ ziffern:st.ziffern, seed:st.seed })); } catch(x){}
