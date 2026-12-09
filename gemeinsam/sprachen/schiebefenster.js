@@ -53,5 +53,7 @@ Labor.woerter('schiebefenster', {
   'Geschafft! 🎉': ['Done! 🎉', 'Bravo ! 🎉', 'Ce l’hai fatta! 🎉'],
   'bis hier richtig …': ['correct so far …', 'juste jusqu’ici …', 'giusto fin qui …'],
   'Da stimmt etwas noch nicht.': ['Something is not right yet.', 'Quelque chose ne va pas encore.', 'Qualcosa non va ancora.'],
-  'Streifen': ['Strip', 'Bande', 'Striscia']
+  'Streifen': ['Strip', 'Bande', 'Striscia'],
+  // Keine Vorauswahl: was links noch fehlt (in «Wähle links {x}.» aus labor.js)
+  'die Farbe der Bruchstücke': ['the colour of the fragments', 'la couleur des fragments', 'il colore dei frammenti'],
 });

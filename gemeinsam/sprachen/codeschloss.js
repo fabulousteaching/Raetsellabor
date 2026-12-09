@@ -90,4 +90,10 @@ Labor.woerter('code-schloss', {
   'es fehlt {l}': ['missing: {l}', 'il manque {l}', 'manca {l}'],
   'enthält das Codewort': ['contains the code word', 'contient le mot de code', 'contiene la parola del codice'],
   'Der Satz enthält das Codewort «{z}» – im Feld wäre der Code schon zu lesen. Ändere den Satz oder den Code.': ['The sentence contains the code word «{z}» – the code could already be read in the grid. Change the sentence or the code.', 'La phrase contient le mot de code «{z}» – le code se lirait déjà dans la grille. Modifiez la phrase ou le code.', 'La frase contiene la parola in codice «{z}» – il codice si leggerebbe già nella griglia. Cambia la frase o il codice.'],
+  // Keine Vorauswahl: was links noch fehlt (in «Wähle links {x}.» aus labor.js)
+  'ein Emoji-Thema': ['an emoji theme', 'un thème d’emojis', 'un tema di emoji'],
+  'die Art der Buchstaben im Feld': ['the kind of letters in the grid', 'le type de lettres dans la grille', 'il tipo di lettere nella griglia'],
+  'die Grösse des Felds': ['the size of the grid', 'la taille de la grille', 'la dimensione della griglia'],
+  'die Grösse der Kästchen': ['the size of the boxes', 'la taille des cases', 'la dimensione dei riquadri'],
+  'Höchstens {n} Zeichen – es werden die ersten {n} verwendet.': ['At most {n} characters – the first {n} are used.', 'Au plus {n} signes – les {n} premiers sont utilisés.', 'Al massimo {n} caratteri – vengono usati i primi {n}.'],
 });

@@ -152,11 +152,16 @@ Labor.registriere({
 function starte(bereich){
   var $ = function(s){ return bereich.querySelector(s); }, aus = false;
   var TAB = 'gegenlicht-eingaben', OPT = 'gegenlicht-einstellungen';
-  var STANDARD = { zeichen:'', pos:'ueber', eigene:'', format:'hoch', groesse:'mittel', farbe:'schwarz', spiegeln:true, linien:true, mitLoesung:true, titelAn:true, anleitungAn:true };
+  // Keine Vorauswahl: Zeichen, Lage, Format, Grösse und Farbe wählt die Lehrperson ('' = noch nicht gewählt)
+  var STANDARD = { zeichen:'', pos:'', eigene:'', format:'', groesse:'', farbe:'', spiegeln:true, linien:true, mitLoesung:true, titelAn:true, anleitungAn:true };
   var st = { text:'', titel:'', marks:[], farbSeed:Math.floor(Math.random() * 1e9) + 1, opt:Object.assign({}, STANDARD) }, licht = false, zeigeLoesung = false;
   try { var o0 = JSON.parse(localStorage.getItem(OPT)); if (o0) Object.assign(st.opt, o0); } catch(x){}
   try { var e0 = JSON.parse(sessionStorage.getItem(TAB)); if (e0){ st.text = String(e0.text || ''); st.titel = String(e0.titel || ''); st.marks = Array.isArray(e0.marks) ? e0.marks.map(String) : []; st.farbSeed = +e0.farbSeed || st.farbSeed; } } catch(x){}
   if (!ZEICHEN.some(function(z){ return z[0] === st.opt.zeichen; })) st.opt.zeichen = '';   // keine Vorauswahl
+  if (['ueber', 'auf'].indexOf(st.opt.pos) < 0) st.opt.pos = '';
+  if (['hoch', 'quer'].indexOf(st.opt.format) < 0) st.opt.format = '';
+  if (!GROESSEN.some(function(g){ return g[0] === st.opt.groesse; })) st.opt.groesse = '';
+  if (!FARBWAHL.some(function(f){ return f[0] === st.opt.farbe; })) st.opt.farbe = '';
   var timer = 0;
   function speichernJetzt(){ clearTimeout(timer); timer = 0;
     try { sessionStorage.setItem(TAB, JSON.stringify({ text:st.text, titel:st.titel, marks:st.marks, farbSeed:st.farbSeed })); } catch(x){}
@@ -283,8 +288,10 @@ function starte(bereich){
     $('#glTextInfo').textContent = text ? tx('{n} Wörter', { n:W.length }) : '';
     $('#glMarkKarte').hidden = !text;
     $('#glZeichenKarte').hidden = !text || !n;
-    var bereit = text && n && !!o.zeichen;
-    $('#glAussehenKarte').hidden = $('#glEinstKarte').hidden = !bereit;
+    // Schritt für Schritt: «Blatt und Schrift» erst, wenn das Zeichen (und, ausser beim Kreis, seine Lage) gewählt ist
+    var zeichenFertig = text && n && !!o.zeichen && (o.zeichen === 'kreis' || !!o.pos);
+    var bereit = zeichenFertig && !!o.format && !!o.groesse && !!o.farbe;
+    $('#glAussehenKarte').hidden = $('#glEinstKarte').hidden = !zeichenFertig;
     $('#glEigeneZeile').hidden = o.zeichen !== 'eigene';
     $('#glPosZeile').hidden = !o.zeichen || o.zeichen === 'kreis';
     $('#glNeueFarben').hidden = o.farbe !== 'bunt';
@@ -301,7 +308,9 @@ function starte(bereich){
       $('#glVorne').innerHTML = $('#glHinten').innerHTML = $('#glLoesung').innerHTML = '';
       meldung('info', !text ? tx('<p>Schreibe links einen Text oder füge ihn ein – oder nimm das Beispiel.</p>')
         : !n ? tx('<p>Tippe links die Wörter an, die auf der Rückseite ein Zeichen bekommen sollen.</p>')
-        : tx('<p>Wähle links, welches Zeichen auf der Rückseite hinter den markierten Wörtern stehen soll.</p>'));
+        : !o.zeichen ? tx('<p>Wähle links, welches Zeichen auf der Rückseite hinter den markierten Wörtern stehen soll.</p>')
+        : !zeichenFertig ? tx('<p>Wähle links, wo das Zeichen steht: über dem Wort oder auf dem Wort.</p>')
+        : '<p>' + tx('Wähle links {x}.', { x:!o.format ? tx('das Format des Blatts') : !o.groesse ? tx('die Grösse der Schrift') : tx('die Farbe des Texts') }) + '</p>');
       return;
     }
     meldung('', '');

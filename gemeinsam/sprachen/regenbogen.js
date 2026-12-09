@@ -42,5 +42,8 @@ Labor.woerter('regenbogen', {
   'hellblau': ['light blue', 'bleu clair', 'azzurro'],
   'blau': ['blue', 'bleu', 'blu'],
   'dunkelblau': ['dark blue', 'bleu foncé', 'blu scuro'],
-  'violett': ['purple', 'violet', 'viola']
+  'violett': ['purple', 'violet', 'viola'],
+  // Keine Vorauswahl: was links noch fehlt (in «Wähle links {x}.» aus labor.js)
+  'die Anzahl Farben': ['the number of colours', 'le nombre de couleurs', 'il numero di colori'],
+  'die Anzahl Farben – diese Zeichen brauchen mindestens {n}': ['the number of colours – these characters need at least {n}', 'le nombre de couleurs – ces signes en demandent au moins {n}', 'il numero di colori – questi caratteri ne richiedono almeno {n}'],
 });

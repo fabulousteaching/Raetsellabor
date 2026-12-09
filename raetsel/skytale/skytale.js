@@ -163,13 +163,13 @@ Labor.registriere({
 function starte(bereich){
   var $ = function(s){ return bereich.querySelector(s); }, aus = false;
   var TAB = 'skytale-eingaben', OPT = 'skytale-einstellungen';
-  // Keine Vorauswahl beim Gegenstand; Band 12 mm, Farbe aus
-  var STANDARD = { ding:'', d:0, l:0, massArt:'d', b:12, farbig:false, farbe:FARBEN[0][0], mitLoesung:true, titelAn:true, anleitungAn:true };
+  // Keine Vorauswahl beim Gegenstand, bei Durchmesser/Umfang und bei der Farbe ('' = noch nicht gewählt); Band 12 mm, Farbe aus
+  var STANDARD = { ding:'', d:0, l:0, massArt:'', b:12, farbig:false, farbe:'', mitLoesung:true, titelAn:true, anleitungAn:true };
   var st = { text:'', seed:Math.floor(Math.random() * 1e9) + 1, opt:Object.assign({}, STANDARD) };
   try { var o = JSON.parse(localStorage.getItem(OPT)); if (o) Object.assign(st.opt, o); } catch(x){}
   try { var e = JSON.parse(sessionStorage.getItem(TAB)); if (e){ st.text = String(e.text || ''); st.seed = +e.seed || st.seed; } } catch(x){}
   if (!GEGENSTAENDE.some(function(g){ return g[0] === st.opt.ding; })) st.opt.ding = '';
-  if (!FARBEN.some(function(f){ return f[0] === st.opt.farbe; })) st.opt.farbe = FARBEN[0][0];
+  if (!FARBEN.some(function(f){ return f[0] === st.opt.farbe; })) st.opt.farbe = '';
   var timer = 0;
   function speichernJetzt(){ clearTimeout(timer); timer = 0;
     try { sessionStorage.setItem(TAB, JSON.stringify({ text:st.text, seed:st.seed })); } catch(x){}
@@ -191,13 +191,15 @@ function starte(bereich){
     });
   });
   // Eigene Masse: Durchmesser oder Umfang eingeben (gespeichert wird immer der Durchmesser)
-  if (st.opt.massArt !== 'u') st.opt.massArt = 'd';
+  if (['d', 'u'].indexOf(st.opt.massArt) < 0) st.opt.massArt = '';
   function umfang(){ return st.opt.massArt === 'u'; }
   function dWert(d){ return d ? (umfang() ? Math.round(d * Math.PI * 10) / 10 : Math.round(d * 10) / 10) : ''; }
+  // Das Feld für Durchmesser bzw. Umfang erscheint erst, wenn gewählt ist, was man eingibt
   function massArtZeigen(){
+    $('#skD').parentNode.hidden = !st.opt.massArt;
     $('#skDName').textContent = umfang() ? tx('Umfang') : tx('Durchmesser');
     $('#skD').step = umfang() ? '1' : '0.5';
-    $('#skMassHinweis').textContent = umfang() ? tx('Am besten nachmessen: Lege einen Papierstreifen einmal rundherum, markiere und miss bis zur Markierung – das ist der Umfang.')
+    $('#skMassHinweis').textContent = !st.opt.massArt ? '' : umfang() ? tx('Am besten nachmessen: Lege einen Papierstreifen einmal rundherum, markiere und miss bis zur Markierung – das ist der Umfang.')
       : tx('Am besten nachmessen: Lege einen Papierstreifen einmal rundherum, markiere und miss den Umfang. Durchmesser = Umfang : 3.14 – oder oben «Umfang» wählen und ihn direkt eingeben.');
   }
   [].forEach.call(bereich.querySelectorAll('input[name="skMassArt"]'), function(r){
@@ -259,7 +261,8 @@ function starte(bereich){
     $('#skFarbwahl').hidden = !o.farbig;
     var g = o.ding ? Kern.geometrie(o.d, o.l, o.b) : null;
     $('#skGeoInfo').textContent = g && !g.fehler ? (g.k === 1 ? tx('Rundherum 1 Reihe') : tx('Rundherum {k} Reihen', { k:g.k })) + ' · ' + tx('der Länge nach {t} Windungen', { t:g.Tmax }) + ' · ' + tx('eine Windung braucht {c} cm Band.', { c:f1(g.L / 10) }) : '';
-    var fehlt = !n ? tx('Schreib links eine Nachricht.') : !o.ding ? tx('Wähle links, um welchen Gegenstand das Band gewickelt wird.') : '';
+    var fehlt = !n ? tx('Schreib links eine Nachricht.') : !o.ding ? tx('Wähle links, um welchen Gegenstand das Band gewickelt wird.') :
+      !o.massArt ? tx('Wähle links, ob du den Durchmesser oder den Umfang eingibst.') : o.farbig && !o.farbe ? tx('Wähle links {x}.', { x:tx('die Farbe der Nachricht') }) : '';
     ['#skPdf', '#skHerunterladen', '#skZeigeLoesung', '#skNeu'].forEach(function(s){ $(s).disabled = true; });
     function leer(art, html){ R = null; $('#skSeiten').innerHTML = ''; $('#skLoesung').parentNode.hidden = true; meldung(art, html); }
     if (fehlt) return leer('info', '<p>' + fehlt + '</p>');

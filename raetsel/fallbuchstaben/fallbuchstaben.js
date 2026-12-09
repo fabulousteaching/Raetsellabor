@@ -179,14 +179,14 @@ function rasterSvg(F, c, loesung, farbe){
 function starte(bereich){
   var $ = function(s){ return bereich.querySelector(s); }, aus = false;
   var TAB = 'fallbuchstaben-eingaben', OPT = 'fallbuchstaben-einstellungen';
-  // Keine Vorauswahl bei Schreibweise und Anzahl; Satzzeichen angekreuzt
-  var STANDARD = { schreib:'', menge:'', farbe:'#1C1714', satzzeichen:true, trennen:false, mitLoesung:true, titelAn:true, anleitungAn:true };
+  // Keine Vorauswahl bei Schreibweise, Farbe und Anzahl ('' = noch nicht gewählt); Satzzeichen angekreuzt
+  var STANDARD = { schreib:'', menge:'', farbe:'', satzzeichen:true, trennen:false, mitLoesung:true, titelAn:true, anleitungAn:true };
   var st = { satz:'', breite:0, zahl:0, seed:Math.floor(Math.random() * 1e9) + 1, opt:Object.assign({}, STANDARD) };
   try { var o = JSON.parse(localStorage.getItem(OPT)); if (o) Object.assign(st.opt, o); } catch(x){}
   try { var e = JSON.parse(sessionStorage.getItem(TAB)); if (e){ st.satz = String(e.satz || ''); st.breite = +e.breite || 0; st.zahl = +e.zahl || 0; st.seed = +e.seed || st.seed; } } catch(x){}
   if (!SCHREIB.some(function(a){ return a[0] === st.opt.schreib; })) st.opt.schreib = '';
   if (!MENGE.some(function(a){ return a[0] === st.opt.menge; })) st.opt.menge = '';
-  if (!/^#[0-9a-f]{6}$/i.test(st.opt.farbe || '')) st.opt.farbe = STANDARD.farbe;
+  if (!/^#[0-9a-f]{6}$/i.test(st.opt.farbe || '')) st.opt.farbe = '';
   var timer = 0;
   function speichernJetzt(){ clearTimeout(timer); timer = 0;
     try { sessionStorage.setItem(TAB, JSON.stringify({ satz:st.satz, breite:st.breite, zahl:st.zahl, seed:st.seed })); } catch(x){}
@@ -209,10 +209,11 @@ function starte(bereich){
   });
   /* Farbe der Felder zwischen den Wörtern: eine der Farben oder eine eigene */
   function farbeZeigen(){
-    var f = st.opt.farbe.toLowerCase(), eigen = !FELDFARBEN.some(function(x){ return x[0].toLowerCase() === f; });
-    [].forEach.call(bereich.querySelectorAll('input[name="fbFarbe"]'), function(r){ r.checked = r.value.toLowerCase() === f; });
+    var f = st.opt.farbe.toLowerCase(), eigen = !!f && !FELDFARBEN.some(function(x){ return x[0].toLowerCase() === f; });
+    [].forEach.call(bereich.querySelectorAll('input[name="fbFarbe"]'), function(r){ r.checked = !!f && r.value.toLowerCase() === f; });
     $('.fb-eigene').classList.toggle('gewaehlt', eigen);
     if (eigen) $('#fbFarbeEigen').value = st.opt.farbe;
+    if (!f){ $('#fbFarbeInfo').textContent = ''; return; }   // noch keine Farbe gewählt
     // dunkle Farbe (wie Schwarz)? Dann der Tipp, dass helle Farben Tinte sparen
     var hell = (0.299 * parseInt(f.slice(1, 3), 16) + 0.587 * parseInt(f.slice(3, 5), 16) + 0.114 * parseInt(f.slice(5, 7), 16)) / 255;
     $('#fbFarbeInfo').textContent = tx('Felder zwischen den Wörtern: ') + farbName(f) + '.' + (hell < 0.45 ? tx(' Tipp: Helle Farben sparen Druckertinte.') : '');
@@ -258,7 +259,8 @@ function starte(bereich){
     }
     var anzahl = !m || !n ? 0 : o.menge === 'zahl' ? Math.max(1, Math.min(st.zahl, n)) : Math.max(1, Math.round(n * m[2]));
     $('#fbMengeInfo').textContent = m && n ? tx('{a} von {n} Buchstaben fallen herunter.', { a:anzahl, n:n }) + (o.menge === 'zahl' && st.zahl > n ? ' ' + tx('(Mehr hat der Satz nicht.)') : '') : '';
-    var fehlt = !n ? tx('Schreib links einen Satz oder lass dir einen vorschlagen.') : !o.schreib ? tx('Wähle links, ob die Buchstaben im Raster GROSS oder wie geschrieben stehen.') : !m ? tx('Wähle links, wie viele Buchstaben herunterfallen.') : '';
+    var fehlt = !n ? tx('Schreib links einen Satz oder lass dir einen vorschlagen.') : !o.schreib ? tx('Wähle links, ob die Buchstaben im Raster GROSS oder wie geschrieben stehen.') :
+      !o.farbe ? tx('Wähle links {x}.', { x:tx('die Farbe der Felder zwischen den Wörtern') }) : !m ? tx('Wähle links, wie viele Buchstaben herunterfallen.') : '';
     ['#fbPdf', '#fbDigital', '#fbHerunterladen', '#fbZeigeLoesung', '#fbNeu'].forEach(function(s){ $(s).disabled = !!fehlt; });
     if (fehlt){ F = null; $('#fbBlatt').hidden = true; $('#fbBlatt').innerHTML = ''; $('#fbLoesung').parentNode.hidden = true; meldung('info', '<p>' + fehlt + '</p>'); return; }
     meldung(''); $('#fbBlatt').hidden = false; $('#fbLoesung').parentNode.hidden = false;

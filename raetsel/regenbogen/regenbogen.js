@@ -350,11 +350,13 @@ Labor.registriere({
 function starte(bereich){
   var $ = function(s){ return bereich.querySelector(s); }, aus = false;
   var TAB = 'regenbogen-eingaben', OPT = 'regenbogen-einstellungen';
-  var STANDARD = { farben:0, ablenker:true, mitLoesung:true, titelAn:true, anleitungAn:true };   // farben 0: so wenige wie nötig
+  var STANDARD = { farben:'', ablenker:true, mitLoesung:true, titelAn:true, anleitungAn:true };   // farben '': noch nicht gewählt (keine Vorauswahl)
   var st = { ziffern:'', seed:Math.floor(Math.random() * 1e9) + 1, opt:Object.assign({}, STANDARD) };
   try { var o = JSON.parse(localStorage.getItem(OPT)); if (o) Object.assign(st.opt, o); } catch(x){}
   try { var e = JSON.parse(sessionStorage.getItem(TAB)); if (e){ st.ziffern = String(e.ziffern || ''); st.seed = +e.seed || st.seed; } } catch(x){}
   delete st.opt.antwort;   // früher: Linie für die Antwort
+  // Anzahl Farben: 3 bis MAX_FARBEN; alles andere (auch das frühere 0 = «so wenige wie nötig») → nicht gewählt
+  st.opt.farben = +st.opt.farben >= 3 && +st.opt.farben <= Kern.MAX_FARBEN && +st.opt.farben % 1 === 0 ? +st.opt.farben : '';
   if (!Kern.zeichen(st.ziffern).length) st.ziffern = '243';
   var timer = 0;
   function speichernJetzt(){ clearTimeout(timer); timer = 0;
@@ -381,12 +383,13 @@ function starte(bereich){
     zahlDran = !zahlDran;
     st.ziffern = z; $('#rbZiffern').value = z; speichern(); zeichnen();
   });
-  // Anzahl Farben: von «so wenige wie nötig» bis 10; zu kleine sind gesperrt
+  /* Anzahl Farben: 3 bis 10; zu kleine sind gesperrt. Keine Vorauswahl – und ist die gewählte Anzahl für neue Zeichen zu
+     klein, ist nichts gewählt (gewaehlt 0), bis die Lehrperson eine passende wählt. */
   $('#rbFarben').addEventListener('change', function(ev){ var r = ev.target.closest('input'); if (!r) return; st.opt.farben = +r.value; speichern(); zeichnen(); });
   function farbenZeigen(min){
     var l = [];
     for (var n = 3; n <= Kern.MAX_FARBEN; n++) l.push(n);
-    var gewaehlt = Math.max(min, st.opt.farben || min);
+    var gewaehlt = st.opt.farben && st.opt.farben >= min ? st.opt.farben : 0;
     $('#rbFarben').innerHTML = l.map(function(n){
       return '<label' + (n < min ? ' class="gesperrt" title="' + esc(tx('Diese Zeichen brauchen mindestens {n} Farben', { n:min })) + '"' : '') + '><input type="radio" name="rbFarben" value="' + n + '"' + (n === gewaehlt ? ' checked' : '') + (n < min ? ' disabled' : '') + '><span>' + n + '</span></label>';
     }).join('');
@@ -427,9 +430,15 @@ function starte(bereich){
     $('#rbZaehler').innerHTML = z.length ? tx('<p class="rb-zaehler-haupt ok">Lösung: <b>') + esc(z.join('')) + '</b></p>' + h : h;
     var leer = !z.length;
     ['#rbZeigeLoesung', '#rbNeu', '#rbPdf', '#rbDigital', '#rbHerunterladen'].forEach(function(s){ $(s).disabled = leer; });
-    if (leer){ P = null; $('#rbBlatt').parentNode.hidden = true; meldung('info', tx('<p>Gib links die Zahl oder das Wort ein, das erscheinen soll.</p>')); return; }
-    meldung('', ''); $('#rbBlatt').parentNode.hidden = false;
+    if (leer){ P = null; $('#rbBlatt').parentNode.hidden = true; $('#rbFolge').innerHTML = ''; meldung('info', tx('<p>Gib links die Zahl oder das Wort ein, das erscheinen soll.</p>')); return; }
     var min = Kern.mindestens(z), n = farbenZeigen(min);
+    if (!n){
+      P = null; $('#rbBlatt').parentNode.hidden = true; $('#rbFolge').innerHTML = $('#rbBlatt').innerHTML = $('#rbLoesung').innerHTML = '';
+      ['#rbZeigeLoesung', '#rbNeu', '#rbPdf', '#rbDigital', '#rbHerunterladen'].forEach(function(s){ $(s).disabled = true; });
+      meldung('info', '<p>' + tx('Wähle links {x}.', { x:st.opt.farben ? tx('die Anzahl Farben – diese Zeichen brauchen mindestens {n}', { n:min }) : tx('die Anzahl Farben') }) + '</p>');
+      return;
+    }
+    meldung('', ''); $('#rbBlatt').parentNode.hidden = false;
     P = Kern.planen({ zeichen:z, farben:n, ablenker:st.opt.ablenker !== false, seed:st.seed });
     $('#rbFolge').innerHTML = P.farben.map(function(f, i){ return '<span><i style="background:' + Kern.FARBE[f] + '"></i>' + (i + 1) + '. ' + esc(tx(Kern.FARBNAME[f])) + '</span>'; }).join('');
     var zeige = $('#rbZeigeLoesung').getAttribute('aria-pressed') === 'true';

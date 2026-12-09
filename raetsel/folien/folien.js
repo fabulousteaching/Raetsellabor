@@ -213,12 +213,13 @@ Labor.registriere({
 function starte(bereich){
   var $ = function(s){ return bereich.querySelector(s); }, aus = false;
   var TAB = 'folien-eingaben', OPT = 'folien-einstellungen';
-  var STANDARD = { lage:'gemischt', extra:true, doppelt:true, mitLoesung:true, titelAn:true, anleitungAn:true };
+  // lage '': noch nicht gewählt (keine Vorauswahl)
+  var STANDARD = { lage:'', extra:true, doppelt:true, mitLoesung:true, titelAn:true, anleitungAn:true };
   var ZELLE = 8;   // Feldgrösse in mm: Karte 29 × 47 mm – bis 4 Zeichen auf einem Blatt, sonst die unteren Karten auf einem zweiten
   var st = { code:'', seed:Math.floor(Math.random() * 1e9) + 1, opt:Object.assign({}, STANDARD) };
   try { var o = JSON.parse(localStorage.getItem(OPT)); if (o) Object.assign(st.opt, o); } catch(x){}
   try { var e = JSON.parse(sessionStorage.getItem(TAB)); if (e){ st.code = String(e.code || ''); st.seed = +e.seed || st.seed; } } catch(x){}
-  if (['gemischt', 'unter'].indexOf(st.opt.lage) < 0) st.opt.lage = 'gemischt';
+  if (['gemischt', 'unter'].indexOf(st.opt.lage) < 0) st.opt.lage = '';
   delete st.opt.zelle;   // früher wählbar
   if (!PS.lesen(st.code).zeichen.length) st.code = String(1000 + Math.floor(Math.random() * 9000));
   var timer = 0;
@@ -299,10 +300,17 @@ function starte(bereich){
     if (aehnlich.length) h += tx('<p class="warnung">Sehen sich ähnlich: ') + aehnlich.map(function(p){ return p[0] + tx(' und ') + p[1]; }).join(', ') + '.</p>';
     $('#ufZaehler').innerHTML = Z.length ? tx('<p class="uf-zaehler-haupt ok">Code: <b>') + esc(Z.join('')) + '</b> · ' + Z.length + (Z.length === 1 ? tx(' Zeichen') : tx(' Zeichen')) + '</p>' + h : h;
     $('#ufExtraZeile').hidden = !gemischt();
-    $('#ufLageInfo').textContent = gemischt() ? tx('Die unteren Karten liegen in anderer Reihenfolge und tragen Symbole statt Nummern – man muss die passende suchen.') : tx('Jede untere Karte trägt dieselbe Nummer wie ihre obere.');
+    $('#ufLageInfo').textContent = !st.opt.lage ? '' : gemischt() ? tx('Die unteren Karten liegen in anderer Reihenfolge und tragen Symbole statt Nummern – man muss die passende suchen.') : tx('Jede untere Karte trägt dieselbe Nummer wie ihre obere.');
     var leer = !Z.length;
     ['#ufNeu', '#ufPdf', '#ufHerunterladen', '#ufZurueck', '#ufZeige'].forEach(function(s){ $(s).disabled = leer; });
     if (leer){ P = null; $('#ufBlatt').parentNode.hidden = true; $('#ufBlatt2').parentNode.hidden = true; $('#ufLoesung').parentNode.hidden = true; $('.uf-spiel').hidden = true; meldung('info', tx('<p>Gib links den Code ein.</p>')); return; }
+    // Keine Vorauswahl: ohne Lage der unteren Karten kein Blatt
+    if (!st.opt.lage){
+      P = null; ['#ufBlatt', '#ufBlatt2', '#ufLoesung'].forEach(function(s){ $(s).parentNode.hidden = true; $(s).innerHTML = ''; }); $('.uf-spiel').hidden = true; $('#ufSpielfeld').innerHTML = '';
+      ['#ufNeu', '#ufPdf', '#ufHerunterladen', '#ufZurueck', '#ufZeige'].forEach(function(s){ $(s).disabled = true; });
+      meldung('info', '<p>' + tx('Wähle links {x}.', { x:tx('die Lage der unteren Karten') }) + '</p>');
+      return;
+    }
     P = Kern.planen({ zeichen:Z, gemischt:gemischt(), extra:st.opt.extra ? 2 : 0, doppelt:st.opt.doppelt ? 0.15 : 0, seed:st.seed });
     if (!P){ $('#ufBlatt').parentNode.hidden = true; $('#ufBlatt2').parentNode.hidden = true; $('.uf-spiel').hidden = true; meldung('warnung', tx('<p>Für diesen Code finde ich keine eindeutige Aufteilung. Versuche «Neu mischen» oder andere Zeichen.</p>')); return; }
     meldung('', ''); $('#ufBlatt').parentNode.hidden = false; $('#ufLoesung').parentNode.hidden = false; $('.uf-spiel').hidden = false;

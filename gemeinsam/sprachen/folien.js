@@ -49,5 +49,7 @@ Labor.woerter('folien', {
   'Geschafft! 🎉 Der Code heisst {c}.': ['Done! 🎉 The code is {c}.', 'Bravo ! 🎉 Le code est {c}.', 'Ce l’hai fatta! 🎉 Il codice è {c}.'],
   'Gefunden:': ['Found:', 'Trouvé :', 'Trovati:'],
   '. Weiter so!': ['. Keep going!', '. Continue !', '. Continua così!'],
-  'Ziehe die oberen Karten (mit Nummer) auf die unteren. Passen zwei zusammen, erscheint ein Zeichen.': ['Drag the top cards (with numbers) onto the bottom ones. If two match, a character appears.', 'Fais glisser les cartes du dessus (numérotées) sur celles du dessous. Si deux vont ensemble, un signe apparaît.', 'Trascina le carte superiori (con il numero) su quelle inferiori. Se due vanno insieme, appare un carattere.']
+  'Ziehe die oberen Karten (mit Nummer) auf die unteren. Passen zwei zusammen, erscheint ein Zeichen.': ['Drag the top cards (with numbers) onto the bottom ones. If two match, a character appears.', 'Fais glisser les cartes du dessus (numérotées) sur celles du dessous. Si deux vont ensemble, un signe apparaît.', 'Trascina le carte superiori (con il numero) su quelle inferiori. Se due vanno insieme, appare un carattere.'],
+  // Keine Vorauswahl: was links noch fehlt (in «Wähle links {x}.» aus labor.js)
+  'die Lage der unteren Karten': ['the position of the bottom cards', 'la position des cartes du dessous', 'la posizione delle carte inferiori'],
 });

@@ -434,15 +434,16 @@ Labor.registriere({
 function starte(bereich){
   var $ = function(s){ return bereich.querySelector(s); }, aus = false;
   var TAB = 'code-schloss-eingaben', OPT = 'code-schloss-einstellungen';
-  // feldArt: zufällige Buchstaben oder ein Satz (satz: der eingegebene Text)
-  var STANDARD = { thema:'fruechte', n:6, kaestchen:2, feldArt:'zufall', mitLoesung:true, titelAn:true, anleitungAn:true };
+  // feldArt: zufällige Buchstaben oder ein Satz (satz: der eingegebene Text). Keine Vorauswahl: Thema, Art, Feld und Kästchen
+  // wählt die Lehrperson selbst ('' = noch nicht gewählt); n und kaestchen als Zahl
+  var STANDARD = { thema:'', n:'', kaestchen:'', feldArt:'', mitLoesung:true, titelAn:true, anleitungAn:true }, ZAHL = { n:true, kaestchen:true };
   var st = { code:'', satz:'', seed:Math.floor(Math.random() * 1e9) + 1, opt:Object.assign({}, STANDARD) };
   try { var o = JSON.parse(localStorage.getItem(OPT)); if (o) Object.assign(st.opt, o); } catch(x){}
   try { var e = JSON.parse(sessionStorage.getItem(TAB)); if (e){ st.code = String(e.code || ''); st.satz = String(e.satz || ''); st.seed = +e.seed || st.seed; } } catch(x){}
-  if (['zufall', 'satz'].indexOf(st.opt.feldArt) < 0) st.opt.feldArt = 'zufall';
-  if (!Kern.THEMEN.some(function(T){ return T.id === st.opt.thema; })) st.opt.thema = 'fruechte';
-  if ([5, 6, 7].indexOf(+st.opt.n) < 0) st.opt.n = 6;
-  if ([2, 3, 4].indexOf(+st.opt.kaestchen) < 0) st.opt.kaestchen = 2;
+  if (['zufall', 'satz'].indexOf(st.opt.feldArt) < 0) st.opt.feldArt = '';
+  if (!Kern.THEMEN.some(function(T){ return T.id === st.opt.thema; })) st.opt.thema = '';
+  st.opt.n = [5, 6, 7].indexOf(+st.opt.n) < 0 ? '' : +st.opt.n;
+  st.opt.kaestchen = [2, 3, 4].indexOf(+st.opt.kaestchen) < 0 ? '' : +st.opt.kaestchen;
   if (!Kern.code(st.code).length) st.code = Kern.zufallsWort(Kern.zufall(st.seed + 5), 5, '', Kern.themaSaetze(st.opt.thema), st.opt.n);
   var timer = 0;
   function speichernJetzt(){ clearTimeout(timer); timer = 0;
@@ -457,22 +458,24 @@ function starte(bereich){
   function radios(name, k, nachher){
     [].forEach.call(bereich.querySelectorAll('input[name="' + name + '"]'), function(r){
       r.checked = r.value === String(st.opt[k]);
-      r.addEventListener('change', function(){ if (!r.checked) return; st.opt[k] = typeof STANDARD[k] === 'number' ? +r.value : r.value; speichern(); if (nachher) nachher(); zeichnen(); });
+      r.addEventListener('change', function(){ if (!r.checked) return; st.opt[k] = ZAHL[k] ? +r.value : r.value; speichern(); if (nachher) nachher(); zeichnen(); });
     });
   }
-  function codeJetzt(){ return Kern.code(st.code).slice(0, Kern.farbenVon(st.opt.thema).length); }
-  // Satz im Feld: beim ersten Mal einen passenden Satz vorschlagen
+  // höchstens so viele Zeichen, wie das Thema Farben hat (ohne Thema: so viele, wie ein Thema höchstens hat)
+  function maxZeichen(){ return st.opt.thema ? Kern.farbenVon(st.opt.thema).length : Kern.REIHE.length; }
+  function codeJetzt(){ return Kern.code(st.code).slice(0, maxZeichen()); }
+  // Satz im Feld: beim ersten Mal einen passenden Satz vorschlagen (sobald Thema und Feld gewählt sind)
   function satzArtZeigen(){
     var an = st.opt.feldArt === 'satz';
     $('#csSatzTeil').hidden = !an;
-    if (an && !st.satz.trim()){
+    if (an && !st.satz.trim() && st.opt.thema && st.opt.n){
       st.satz = Kern.satzVorschlag(codeJetzt(), st.opt.n, Kern.zufall(st.seed + 9), null, st.opt.thema) || Kern.themaSaetze(st.opt.thema)[0] || Kern.SAETZE[0];
       $('#csSatz').value = st.satz; speichern();
     }
   }
   // Die Satz-Liste erscheint nur nach «Vorschlag»; ändert sich Thema, Feld oder Art, verschwindet sie
   function ohneListe(){ vorschlaegeZeigen(null); }
-  radios('csThema', 'thema', ohneListe); radios('csN', 'n', ohneListe); radios('csKaestchen', 'kaestchen'); radios('csFeldArt', 'feldArt', function(){ ohneListe(); satzArtZeigen(); });
+  radios('csThema', 'thema', function(){ ohneListe(); satzArtZeigen(); }); radios('csN', 'n', function(){ ohneListe(); satzArtZeigen(); }); radios('csKaestchen', 'kaestchen'); radios('csFeldArt', 'feldArt', function(){ ohneListe(); satzArtZeigen(); });
   $('#csSatz').value = st.satz; satzArtZeigen();
   $('#csSatz').addEventListener('input', function(){ st.satz = this.value; speichern(); baldZeichnen(); });
   /* ---------- Satz-Vorschläge ----------
@@ -497,7 +500,7 @@ function starte(bereich){
   $('#csSatzListe').addEventListener('click', function(ev){ var b = ev.target.closest('button'); if (b && !b.disabled) satzWaehlen(b.getAttribute('data-satz')); });
   $('#csSatzVorschlag').addEventListener('click', function(){
     var z = codeJetzt(), n = st.opt.n, T = Kern.thema(st.opt.thema);
-    if (z.length < 3) return;
+    if (z.length < 3 || !st.opt.thema || !n) return;
     var eigene = Kern.themaSaetze(T.id), gute = Kern.themenSaetze(T.id, z, n);
     var andere = gute.length ? null : Kern.mischen(Kern.andereSaetze(z, n, T.id), Kern.zufall(Date.now())).slice(0, 6);
     vorschlaegeZeigen(eigene, z, n, andere, tx('Sätze zum Thema «{t}» – zum Auswählen anklicken:', { t:tx(T.name) }));
@@ -509,7 +512,8 @@ function starte(bereich){
   /* «Andere»: ein Wort fürs Buchstabenschloss. Mit eigenem Satz zuerst eines, das zu diesem Satz passt; sonst eines, zu dem
      möglichst viele Sätze des Themas passen – und passt der Satz dann nicht mehr, kommt (ohne Liste) ein passender. */
   $('#csZufall').addEventListener('click', function(){
-    var max = Kern.farbenVon(st.opt.thema).length, alt = Kern.code(st.code).join(''), rnd = Kern.zufall(Date.now()), n = st.opt.n, satzArt = st.opt.feldArt === 'satz', w = null;
+    // ohne Thema: ein Wort, das zu jedem Thema passt (so viele Zeichen, wie das kleinste Thema Farben hat)
+    var max = st.opt.thema ? maxZeichen() : Math.min.apply(null, Kern.THEMEN.map(function(T){ return Kern.farbenVon(T.id).length; })), alt = Kern.code(st.code).join(''), rnd = Kern.zufall(Date.now()), n = st.opt.n, satzArt = st.opt.feldArt === 'satz' && !!n, w = null;
     if (satzArt && Kern.code(st.satz).length) w = Kern.zufallsWort(rnd, max, alt, [st.satz], n, true);
     if (!w) w = Kern.zufallsWort(rnd, max, alt, Kern.themaSaetze(st.opt.thema), n);
     if (!w) return;
@@ -541,10 +545,20 @@ function starte(bereich){
       '<div class="cs-figuren">' + R.reihe.map(function(i){ return figurHtml(R.ziele[i], loesung, R.gr); }).join('') + '</div></div>' +
       (kopf && R.satz ? '<p class="cs-satz-loesung">' + tx('Satz im Feld:') + ' <b>' + esc(st.satz.trim()) + '</b></p>' : '');
   }
+  // Was muss links noch gewählt werden? '' = alles gewählt
+  function fehltNoch(){
+    var o = st.opt;
+    if (!o.thema) return tx('ein Emoji-Thema');
+    if (!o.feldArt) return tx('die Art der Buchstaben im Feld');
+    if (!o.n) return tx('die Grösse des Felds');
+    if (!o.kaestchen) return tx('die Grösse der Kästchen');
+    return '';
+  }
   function zeichnen(){
     if (aus) return;
-    var o = st.opt, max = Kern.farbenVon(o.thema).length, alle = Kern.code(st.code), z = alle.slice(0, max), T = Kern.thema(o.thema), h = '';
-    if (alle.length > max) h += '<p class="warnung">' + tx('«{t}» hat {n} Farben – es werden die ersten {n} Zeichen verwendet.', { t:esc(tx(T.name)), n:max }) + '</p>';
+    var o = st.opt, max = maxZeichen(), alle = Kern.code(st.code), z = alle.slice(0, max), T = o.thema ? Kern.thema(o.thema) : null, h = '';
+    $('#csSatzVorschlag').disabled = !o.thema || !o.n;
+    if (alle.length > max) h += '<p class="warnung">' + (T ? tx('«{t}» hat {n} Farben – es werden die ersten {n} Zeichen verwendet.', { t:esc(tx(T.name)), n:max }) : tx('Höchstens {n} Zeichen – es werden die ersten {n} verwendet.', { n:max })) + '</p>';
     if (z.length && z.length < 3) h += tx('<p class="warnung">Es braucht mindestens 3 Zeichen.</p>');
     if (z.length >= 3) h += Buchstabenschloss.infoHtml(z, tx, esc);
     $('#csZaehler').innerHTML = z.length ? '<p class="cs-zaehler-haupt ' + (z.length >= 3 ? 'ok' : 'fehlt') + '">' + tx('Code: {c} ({n} Zeichen)', { c:'<b>' + esc(z.join('')) + '</b>', n:z.length }) + '</p>' + h : '';
@@ -553,6 +567,13 @@ function starte(bereich){
     if (leer){
       R = null; $('#csInhalt').hidden = true;
       meldung('info', '<p>' + tx('Gib links den Code ein – 3 bis {n} Buchstaben oder Ziffern.', { n:max }) + '</p>');
+      return;
+    }
+    var fehlt = fehltNoch();
+    if (fehlt){
+      R = null; $('#csInhalt').hidden = true; $('#csSatzInfo').innerHTML = '';
+      ['#csZeigeLoesung', '#csNeu', '#csPdf', '#csDigital', '#csHerunterladen'].forEach(function(s){ $(s).disabled = true; });
+      meldung('info', '<p>' + tx('Wähle links {x}.', { x:fehlt }) + '</p>');
       return;
     }
     // Satz im Feld: Lässt sich der Code aus seinen Buchstaben legen, und passt er ins Feld?

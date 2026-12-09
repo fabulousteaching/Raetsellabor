@@ -367,14 +367,15 @@ Labor.registriere({
 function starte(bereich){
   var $ = function(s){ return bereich.querySelector(s); }, aus = false;
   var TAB = 'koordinaten-eingaben', OPT = 'koordinaten-einstellungen';
-  var STANDARD = { art:'', quad:0, gemischt:false, kaestchen:true, hilfe:true, karten:false, kartenGroesse:'mittel', kartenDesign:'kompass', kartenGemischt:true, mitLoesung:true, titelAn:true, anleitungAn:true };
+  // Keine Vorauswahl: art, quad und (mit Kärtchen) Grösse und Aussehen der Kärtchen wählt die Lehrperson ('' bzw. 0 = noch nicht gewählt)
+  var STANDARD = { art:'', quad:0, gemischt:false, kaestchen:true, hilfe:true, karten:false, kartenGroesse:'', kartenDesign:'', kartenGemischt:true, mitLoesung:true, titelAn:true, anleitungAn:true };
   var st = { code:'', richtungen:[], seed:Math.floor(Math.random() * 1e9) + 1, opt:Object.assign({}, STANDARD) }, zeigeLoesung = false;
   try { var o0 = JSON.parse(localStorage.getItem(OPT)); if (o0) Object.assign(st.opt, o0); } catch(x){}
   try { var e0 = JSON.parse(sessionStorage.getItem(TAB)); if (e0){ st.code = String(e0.code || ''); st.richtungen = (e0.richtungen || []).filter(function(r){ return PFEIL[r]; }).slice(0, MAXR); st.seed = +e0.seed || st.seed; } } catch(x){}
   if (['zeichen', 'richtung'].indexOf(st.opt.art) < 0) st.opt.art = '';
   if ([1, 4].indexOf(st.opt.quad) < 0) st.opt.quad = 0;
-  if (!KARTEN[st.opt.kartenGroesse]) st.opt.kartenGroesse = 'mittel';
-  if (['kompass', 'schlicht'].indexOf(st.opt.kartenDesign) < 0) st.opt.kartenDesign = 'kompass';
+  if (!Object.prototype.hasOwnProperty.call(KARTEN, st.opt.kartenGroesse)) st.opt.kartenGroesse = '';
+  if (['kompass', 'schlicht'].indexOf(st.opt.kartenDesign) < 0) st.opt.kartenDesign = '';
   var timer = 0;
   function speichernJetzt(){ clearTimeout(timer); timer = 0;
     try { sessionStorage.setItem(TAB, JSON.stringify({ code:st.code, richtungen:st.richtungen, seed:st.seed })); } catch(x){}
@@ -447,6 +448,8 @@ function starte(bereich){
     if (!o.art){ alleZu(); P = null; meldung('info', tx('<p>Wähle links, wofür das Rätsel ist: Zeichen zeichnen oder ein Richtungsschloss.</p>')); return; }
     if (!eingabe){ alleZu(); P = null; meldung('info', zeichenArt ? tx('<p>Gib den Code ein – Ziffern oder Buchstaben.</p>') : tx('<p>Gib mit den Pfeilen den Code des Richtungsschlosses ein.</p>')); return; }
     if (!o.quad){ alleZu(); P = null; meldung('info', tx('<p>Wähle, ob das Koordinatensystem nur positive oder auch negative Zahlen hat.</p>')); return; }
+    // Kärtchen zum Ausschneiden: erst mit gewählter Grösse und gewähltem Aussehen
+    if (o.karten && (!o.kartenGroesse || !o.kartenDesign)){ alleZu(); P = null; meldung('info', '<p>' + tx('Wähle links {x}.', { x:!o.kartenGroesse ? tx('die Grösse der Kärtchen') : tx('das Aussehen der Kärtchen') }) + '</p>'); return; }
     P = zeichenArt ? Kern.zeichenPlan(Z, { quad:o.quad, gemischt:o.gemischt, seed:st.seed }) : Kern.richtungPlan(st.richtungen, { quad:o.quad, seed:st.seed });
     meldung('', '');
     $('#koWerkzeug').hidden = false;

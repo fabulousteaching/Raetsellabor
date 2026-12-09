@@ -79,5 +79,7 @@ Labor.woerter('fallbuchstaben', {
   'Farbige Felder trennen die Wörter': ['Coloured cells separate the words', 'Des cases de couleur séparent les mots', 'Le caselle colorate separano le parole'],
   '; ein Wort kann am Zeilenende in der nächsten Zeile weitergehen.': ['; a word can continue on the next row at the end of a row.', ' ; un mot peut continuer à la ligne suivante en fin de ligne.', '; a fine riga una parola può continuare nella riga successiva.'],
   'Gefallene Buchstaben – Lösung': ['Fallen Letters – Solution', 'Lettres tombées – Solution', 'Lettere cadute – Soluzione'],
-  'alle': ['all', 'toutes', 'tutte']
+  'alle': ['all', 'toutes', 'tutte'],
+  // Keine Vorauswahl: was links noch fehlt (in «Wähle links {x}.» aus labor.js)
+  'die Farbe der Felder zwischen den Wörtern': ['the colour of the cells between the words', 'la couleur des cases entre les mots', 'il colore delle caselle tra le parole'],
 });

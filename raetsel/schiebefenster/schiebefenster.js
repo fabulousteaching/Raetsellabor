@@ -195,13 +195,14 @@ Labor.registriere({
 function starte(bereich){
   var $ = function(s){ return bereich.querySelector(s); }, aus = false;
   var TAB = 'schiebefenster-eingaben', OPT = 'schiebefenster-einstellungen';
-  var STANDARD = { ablenkung:true, farbig:false, farbe:FARBEN[0], jeFarbe:false, linie:true, mitLoesung:true, titelAn:true, anleitungAn:true };
+  // farbe '': noch keine Farbe gewählt (keine Vorauswahl – nötig erst mit «In Farbe»)
+  var STANDARD = { ablenkung:true, farbig:false, farbe:'', jeFarbe:false, linie:true, mitLoesung:true, titelAn:true, anleitungAn:true };
   var ZELLE = 7;   // Feldgrösse in mm: Fenster 21 × 35 mm, bis 5 Zeichen je Streifen, höchstens 3 Streifen – passt immer auf ein Blatt
   var st = { code:'', farben:[], seed:Math.floor(Math.random() * 1e9) + 1, opt:Object.assign({}, STANDARD) };
   try { var o = JSON.parse(localStorage.getItem(OPT)); if (o) Object.assign(st.opt, o); } catch(x){}
   try { var e = JSON.parse(sessionStorage.getItem(TAB)); if (e){ st.code = String(e.code || ''); st.seed = +e.seed || st.seed; if (Array.isArray(e.farben)) st.farben = e.farben; } } catch(x){}
   delete st.opt.zelle;   // früher wählbar
-  if (!/^#[0-9a-f]{6}$/i.test(st.opt.farbe)) st.opt.farbe = FARBEN[0];
+  if (!/^#[0-9a-f]{6}$/i.test(st.opt.farbe)) st.opt.farbe = '';
   if (!PS.lesen(st.code).zeichen.length) st.code = String(10000 + Math.floor(Math.random() * 90000));
   var timer = 0;
   function speichernJetzt(){ clearTimeout(timer); timer = 0;
@@ -227,9 +228,11 @@ function starte(bereich){
     $('#sfFarbTeil').hidden = !st.opt.farbig;
     $('#sfFarbListe').hidden = !st.opt.jeFarbe;
     bereich.querySelector('.sf-farbwahl').classList.toggle('aus', !!st.opt.jeFarbe);
-    [].forEach.call(bereich.querySelectorAll('input[name="sfFarbe"]'), function(r){ r.checked = r.value.toLowerCase() === st.opt.farbe.toLowerCase(); });
-    $('#sfEigeneFarbe').value = st.opt.farbe;
-    $('.sf-eigene').classList.toggle('gewaehlt', FARBEN.map(function(f){ return f.toLowerCase(); }).indexOf(st.opt.farbe.toLowerCase()) < 0);
+    var f = st.opt.farbe.toLowerCase();
+    [].forEach.call(bereich.querySelectorAll('input[name="sfFarbe"]'), function(r){ r.checked = !!f && r.value.toLowerCase() === f; });
+    if (f) $('#sfEigeneFarbe').value = st.opt.farbe;
+    $('.sf-eigene').classList.toggle('gewaehlt', !!f && FARBEN.map(function(x){ return x.toLowerCase(); }).indexOf(f) < 0);
+    var gleich = $('#sfGleich'); if (gleich) gleich.disabled = !f;   // «Alle wie oben» erst, wenn oben eine Farbe gewählt ist
   }
   [].forEach.call(bereich.querySelectorAll('input[name="sfFarbe"]'), function(r){
     r.addEventListener('change', function(){ if (r.checked){ st.opt.farbe = r.value; speichern(); farbWahlZeigen(); zeichnen(); } });
@@ -245,6 +248,7 @@ function starte(bereich){
     $('#sfFarbListe').innerHTML = '<div class="sf-farbfelder">' + Z.map(function(c, i){
       return '<label class="sf-farbe" title="' + esc(tx('Farbe von {c} ({i}. Zeichen)', { c:c, i:i + 1 })) + '"><input type="color" data-k="' + i + '" value="' + st.farben[i] + '"><span>' + esc(c) + '</span></label>';
     }).join('') + tx('</div><div class="sf-farb-knoepfe"><button type="button" class="btn klein" id="sfBunt">Bunt</button><button type="button" class="btn klein" id="sfGleich">Alle wie oben</button></div>');
+    $('#sfGleich').disabled = !st.opt.farbe;
   }
   $('#sfFarbListe').addEventListener('input', function(ev){
     var f = ev.target.closest('input[type=color]'); if (!f) return;
@@ -253,7 +257,7 @@ function starte(bereich){
   $('#sfFarbListe').addEventListener('click', function(ev){
     var b = ev.target.closest('button'); if (!b) return;
     if (b.id === 'sfBunt') st.farben = Z.map(function(c, i){ return FARBEN[i % FARBEN.length]; });
-    if (b.id === 'sfGleich') st.farben = Z.map(function(){ return st.opt.farbe; });
+    if (b.id === 'sfGleich'){ if (!st.opt.farbe) return; st.farben = Z.map(function(){ return st.opt.farbe; }); }
     listeFuer = ''; speichern(); zeichnen();
   });
   [['#sfFarbig', 'farbig'], ['#sfJeFarbe', 'jeFarbe']].forEach(function(x){
@@ -285,6 +289,14 @@ function starte(bereich){
     var leer = !Z.length;
     ['#sfNeu', '#sfPdf', '#sfHerunterladen', '#sfZeige'].forEach(function(s){ $(s).disabled = leer; });
     if (leer){ P = null; $('#sfZaehler').innerHTML = h; ['#sfBlatt', '#sfFolie', '#sfLoesung'].forEach(function(s){ $(s).parentNode.hidden = true; }); $('.sf-spiel').hidden = true; meldung('info', tx('<p>Gib links den Code ein.</p>')); return; }
+    // «In Farbe» (eine Farbe für alle Zeichen): ohne gewählte Farbe kein Blatt
+    if (o.farbig && !o.jeFarbe && !o.farbe){
+      P = null; $('#sfZaehler').innerHTML = tx('<p class="sf-zaehler-haupt ok">Code: <b>') + esc(Z.join('')) + '</b></p>' + h;
+      ['#sfBlatt', '#sfFolie', '#sfLoesung'].forEach(function(s){ $(s).parentNode.hidden = true; $(s).innerHTML = ''; }); $('.sf-spiel').hidden = true; $('#sfSpielfeld').innerHTML = '';
+      ['#sfNeu', '#sfPdf', '#sfHerunterladen', '#sfZeige'].forEach(function(s){ $(s).disabled = true; });
+      meldung('info', '<p>' + tx('Wähle links {x}.', { x:tx('die Farbe der Bruchstücke') }) + '</p>');
+      return;
+    }
     var M = masse(ZELLE * MM), pro = Kern.proStreifen(Math.floor((B - 40) / M.z));
     P = Kern.planen({ zeichen:Z, proStreifen:pro, ablenkung:o.ablenkung, seed:st.seed });
     if (!P){ meldung('warnung', tx('<p>Das hat nicht geklappt – versuche «Neu mischen».</p>')); return; }
