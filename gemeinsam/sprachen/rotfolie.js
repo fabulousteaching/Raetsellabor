@@ -51,6 +51,5 @@ Labor.woerter('rotfolie', {
   'Zeichen · {z} Zeilen, Schrift {g} px': ['characters · {z} lines, text {g} px', 'caractères · {z} lignes, texte de {g} px', 'caratteri · {z} righe, testo {g} px'],
   'Kleiner gesetzt als gewählt ({g} px): Sonst wäre ein Wort zu lang für die Zeile oder das Bild höher als die Seite.': ['Set smaller than chosen ({g} px): otherwise a word would be too long for the line or the picture taller than the page.', 'Composé plus petit que choisi ({g} px) : sinon un mot serait trop long pour la ligne ou l’image plus haute que la page.', 'Più piccolo di quanto scelto ({g} px): altrimenti una parola sarebbe troppo lunga per la riga o l’immagine più alta della pagina.'],
   // Stücke, die beim Übersetzen von HTML mitkommen (bleiben gleich)
-  '{n}': ['{n}', '{n}', '{n}'],
-  'px;height:': ['px;height:', 'px;height:', 'px;height:']
+  '{n}': ['{n}', '{n}', '{n}']
 });

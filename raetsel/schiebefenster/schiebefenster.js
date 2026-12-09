@@ -333,7 +333,7 @@ function starte(bereich){
     M.m = Math.max(8, z * 0.6); M.balkenH = 5 * z + 2 * M.m;
     schienen = P.streifen.map(function(s, i){
       var w = s.spalten.length * z;
-      h += '<div class="sf-schiene" data-i="' + i + '" style="width:' + (w + 24) + tx('px;height:') + f1(M.balkenH) + 'px">' +
+      h += '<div class="sf-schiene" data-i="' + i + '" style="width:' + (w + 24) + 'px;height:' + f1(M.balkenH) + 'px">' +
         '<svg class="sf-schiene-streifen" width="' + (w + 24) + '" height="' + f1(M.balkenH) + '">' + felderSvg(s, 12, M.m, z) +
           s.ziele.map(function(x, k){ return '<g class="sf-ziel"><rect x="' + f1(12 + x * z - 1) + '" y="' + f1(M.m - 1) + '" width="' + f1(3 * z + 2) + '" height="' + f1(5 * z + 2) + '" fill="none" stroke="#0075BA" stroke-width="2"/>' +
             '<text x="' + f1(12 + (x + 1.5) * z) + '" y="' + f1(M.m - 3) + '" font-size="11" font-weight="700" fill="#005A90" text-anchor="middle">' + esc(s.zeichen[k]) + '</text></g>'; }).join('') + '</svg>' +

@@ -372,7 +372,7 @@ function starte(bereich){
     return '<div class="rf-linien">' + h + '</div>';
   }
   function bildHtml(src, mitFolie, alt){
-    return '<div class="rf-bild" style="width:' + B + tx('px;height:') + P.h + 'px"><img src="' + src + '" width="' + B + '" height="' + P.h + '" alt="' + esc(alt) + '">' +
+    return '<div class="rf-bild" style="width:' + B + 'px;height:' + P.h + 'px"><img src="' + src + '" width="' + B + '" height="' + P.h + '" alt="' + esc(alt) + '">' +
       (mitFolie ? tx('<div class="rf-folie nur-bildschirm" tabindex="0" role="slider" aria-label="Rote Folie verschieben" aria-valuemin="0" aria-valuemax="100" hidden style="width:') + folieBreite() + 'px">' +
         '<img src="' + bilder.rot + '" width="' + B + '" height="' + P.h + '" alt=""></div>' : '') + '</div>';
   }

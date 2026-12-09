@@ -339,7 +339,7 @@ function starte(bereich){
     P.oben.forEach(function(k, i){ karten.push({ art:'oben', i:i, felder:k.felder, start:o.orte[i], x:o.orte[i].x, y:o.orte[i].y, marke:{ art:'nummer', text:String(i + 1) } }); });
     P.unten.forEach(function(k, j){ karten.push({ art:'unten', i:j, felder:k.felder, start:u.orte[j], x:u.orte[j].x, y:u.orte[j].y, marke:gemischt() ? { art:'symbol', name:SYMBOLE[j % SYMBOLE.length] } : { art:'nummer', text:String(k.zu + 1) } }); });
     karten.forEach(function(k, n){
-      h += '<div class="uf-spielkarte' + (k.art === 'oben' ? ' oben' : '') + '" data-n="' + n + '" tabindex="0" role="button" aria-label="' + esc(k.art === 'oben' ? tx('Obere Karte {n} – ziehen', { n:k.i + 1 }) : tx('Untere Karte – ziehen')) + '" style="width:' + f1(SM.b) + tx('px;height:') + f1(SM.h) + 'px">' +
+      h += '<div class="uf-spielkarte' + (k.art === 'oben' ? ' oben' : '') + '" data-n="' + n + '" tabindex="0" role="button" aria-label="' + esc(k.art === 'oben' ? tx('Obere Karte {n} – ziehen', { n:k.i + 1 }) : tx('Untere Karte – ziehen')) + '" style="width:' + f1(SM.b) + 'px;height:' + f1(SM.h) + 'px">' +
         '<svg width="' + f1(SM.b) + '" height="' + f1(SM.h) + '" viewBox="0 0 ' + f1(SM.b) + ' ' + f1(SM.h) + '">' + karteInhalt(SM, 0, 0, k.felder, k.marke, { grund:k.art === 'oben' ? 'rgba(255,255,255,.08)' : '#fff' }) + '</svg></div>';
     });
     feld.innerHTML = h;
