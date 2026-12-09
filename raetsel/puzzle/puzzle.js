@@ -74,11 +74,16 @@ Labor.registriere({
 function starte(bereich){
   var $ = function(s){ return bereich.querySelector(s); }, esc = Labor.esc, aus = false;
   var OPT = 'puzzle-einstellungen', SERVER = 'api/puzzle.php';
-  var STANDARD = { teile:24, vorlage:false, form:'klassisch', titelAn:true, anleitungAn:true };
+  var STANDARD = { teile:'', vorlage:false, form:'', titelAn:true, anleitungAn:true };   // keine Vorauswahl: Anzahl und Form wählt die Lehrperson
   var st = { opt:Object.assign({}, STANDARD) };
   try { var o = JSON.parse(localStorage.getItem(OPT)); if (o) Object.assign(st.opt, o); } catch(x){}
   function speichern(){ try { localStorage.setItem(OPT, JSON.stringify(st.opt)); } catch(x){} }
-  function meldung(art, html){ $('#pzMeldung').innerHTML = html ? '<div class="meldung ' + art + '">' + html + '</div>' : ''; }
+  // Ungültige oder alte gespeicherte Werte: nichts gewählt
+  if (!TEILE.some(function(t){ return t[0] === +st.opt.teile; })) st.opt.teile = '';
+  if (PuzzleSpiel.FORMEN.indexOf(st.opt.form) < 0) st.opt.form = '';
+  var infoAn = false;   // steht gerade die Meldung, was noch fehlt?
+  function meldung(art, html){ $('#pzMeldung').innerHTML = html ? '<div class="meldung ' + art + '">' + html + '</div>' : ''; infoAn = !!html && art === 'info'; }
+  function fehltNoch(){ return !st.opt.teile ? tx('die Anzahl Teile') : !st.opt.form ? tx('die Form der Teile') : ''; }
   var bild = null, bildNr = 0, spiel = null, qr = null;   // qr: { schluessel, id, url }
 
   /* ---------- Bild: auswählen oder hineinziehen; verkleinert auf höchstens 1600 Pixel (läuft flüssig, wird klein gespeichert) ---------- */
@@ -115,11 +120,10 @@ function starte(bereich){
 
   /* ---------- Schwierigkeit ---------- */
   [].forEach.call(bereich.querySelectorAll('input[name="pzTeile"]'), function(r){
-    r.checked = +r.value === +st.opt.teile;
+    r.checked = r.value === String(st.opt.teile);
     r.addEventListener('change', function(){ if (!r.checked) return; st.opt.teile = +r.value; speichern(); neuesSpiel(); });
   });
   // Form der Teile
-  if (PuzzleSpiel.FORMEN.indexOf(st.opt.form) < 0) st.opt.form = 'klassisch';
   [].forEach.call(bereich.querySelectorAll('input[name="pzForm"]'), function(r){
     r.checked = r.value === st.opt.form;
     r.addEventListener('change', function(){ if (!r.checked) return; st.opt.form = r.value; speichern(); neuesSpiel(); });
@@ -132,8 +136,11 @@ function starte(bereich){
   function neuesSpiel(){
     if (spiel){ spiel.stopp(); spiel = null; }
     $('#pzFertig').hidden = true; qrVeraltet();
-    $('#pzLeer').hidden = !!bild; $('#pzMischen').disabled = !bild;
-    if (!bild){ $('#pzStatus').textContent = ''; return; }
+    // Ohne Anzahl und Form der Teile kein Puzzle: sagen, was noch fehlt (ein Bild verlangt das Feld «Lade ein Bild hoch»)
+    var fehlt = fehltNoch();
+    if (fehlt) meldung('info', '<p>' + tx('Wähle links {x}.', { x:fehlt }) + '</p>'); else if (infoAn) meldung('', '');
+    $('#pzLeer').hidden = !!bild; $('#pzMischen').disabled = !bild || !!fehlt;
+    if (!bild || fehlt){ $('#pzStatus').textContent = ''; return; }
     spiel = PuzzleSpiel.starte($('#pzSpiel'), { bild:bild, teile:st.opt.teile, vorlage:st.opt.vorlage, form:st.opt.form,
       status:function(s){ $('#pzStatus').textContent = tx('{a} von {b} Teilen', { a:s.fest, b:s.alle }) + ' · ' + zeit(s.sekunden); },
       fertig:function(sek){ var f = $('#pzFertig'); f.innerHTML = '<p>🎉 <b>' + tx('Geschafft!') + '</b> ' + tx('In {z} Minuten.', { z:zeit(sek) }) + '</p><button type="button" class="btn primary klein">' + tx('Nochmals') + '</button>';
@@ -175,6 +182,7 @@ function starte(bereich){
   $('#pzQr').addEventListener('click', function(){
     var knopf = this;
     if (!bild){ meldung('fehler', tx('<p>Wähle zuerst ein Bild aus.</p>')); return; }
+    if (fehltNoch()){ $('#pzQrInfo').textContent = tx('Wähle links {x}.', { x:fehltNoch() }); return; }
     var dauer = Labor.dauerWert(bereich, 'pzDauer');
     if (dauer === null){ $('#pzQrInfo').textContent = tx('Wähle zuerst, wie lange das Puzzle gespeichert bleiben soll.'); return; }
     var daten = { teile:st.opt.teile, vorlage:!!st.opt.vorlage, form:st.opt.form, sprache:Labor.sprache, dauer:dauer };

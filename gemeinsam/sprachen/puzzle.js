@@ -50,6 +50,9 @@ Labor.woerter('puzzle', {
   '✓ Kopiert': ['✓ Copied', '✓ Copié', '✓ Copiato'],
   // Form der Teile
   'Form der Teile': ['Shape of the pieces', 'Forme des pièces', 'Forma dei pezzi'],
+  // Keine Vorauswahl: «Wähle links {x}.» (Satz im Wörterbuch labor.js)
+  'die Anzahl Teile': ['the number of pieces', 'le nombre de pièces', 'il numero di pezzi'],
+  'die Form der Teile': ['the shape of the pieces', 'la forme des pièces', 'la forma dei pezzi'],
   'Klassisch': ['Classic', 'Classique', 'Classica'],
   'Rund': ['Round', 'Rond', 'Rotonda'],
   'Eckig': ['Square tabs', 'Carré', 'Squadrata'],

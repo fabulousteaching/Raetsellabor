@@ -445,6 +445,16 @@ var SPIEGEL_ARTEN = [['horizontal', tx('An vertikaler Achse gespiegelt'), tx('vo
   ['vertikal', tx('An waagrechter Achse gespiegelt'), tx('Buchstaben kopfüber, Zeilen von unten nach oben')], ['rueckwaerts', tx('Von rechts nach links'), tx('Buchstaben in umgekehrter Reihenfolge')],
   ['woerter', tx('Wörter rückwärts'), tx('jedes Wort rückwärts, die Reihenfolge bleibt')]];
 var GROESSEN = [['klein', tx('Klein'), 30], ['mittel', tx('Mittel'), 42], ['gross', tx('Gross'), 58]];
+/* Unteroptionen, die erst nach der Wahl einer Schrift erscheinen – ohne Vorauswahl: opt = Feld in st.opt, werte = gültige
+   Werte, was = was in der Meldung «Wähle links {x}.» steht, solange nichts gewählt ist */
+var UNTER = {
+  spiegel:{ opt:'spiegelArt', werte:SPIEGEL_ARTEN.map(function(a){ return a[0]; }), was:tx('die Art der Spiegelschrift') },
+  binaer:{ opt:'binArt', werte:['ziffern', 'perlen'], was:tx('die Darstellung des Binärcodes') },
+  halb:{ opt:'halbArt', werte:['oben', 'unten'], was:tx('den sichtbaren Teil: oben oder unten') },
+  polybios:{ opt:'koordX', werte:Object.keys(Kern.KOORD), was:tx('die Beschriftung der Achsen') },   // beide Achsen gleich (koordY = koordX)
+  segmente:{ opt:'segArt', werte:['ausmalen', 'anzeige'], was:tx('die Aufgabe beim Segmente-Code') },
+  erpresser:{ opt:'erpFarbe', werte:['bunt', 'sw'], was:tx('die Farben der Schnipsel') }
+};
 
 /* ---------- Zeichnen der Zeichen ---------- */
 function esc(t){ return Labor.esc(t); }
@@ -1277,7 +1287,8 @@ window.addEventListener('hashchange', alterLink);
 function starte(bereich){
   var $ = function(s){ return bereich.querySelector(s); }, aus = false;
   var TAB = 'geheimschrift-eingaben', OPT = 'geheimschrift-einstellungen';
-  var STANDARD = { art:'', wahl:'', scheibenArt:'', werteArt:'', spiegelArt:'horizontal', binArt:'ziffern', halbArt:'oben', halbAnteil:40, koordX:'zahlen', koordY:'zahlen', erpFarbe:'bunt', verschiebung:3, scheibe:true, segArt:'ausmalen', erpSeed:1, erpMisch:true, anlautSeed:0, anlautTausch:{}, anlautAlle:false, emojiThema:'', bildVerschiebung:0, bildScheibe:true, notenBS:false, notenAudio:false, qrCm:6, groesse:'mittel', linien:true, mitLoesung:true, mitSchluessel:true, titelAn:true, anleitungAn:true };
+  // keine Vorauswahl: Schrift, Variante, Unteroptionen (Spiegel-Art, Binär-Darstellung, Teil, Achsen, Aufgabe, Farben) und Grösse wählt die Lehrperson
+  var STANDARD = { art:'', wahl:'', scheibenArt:'', werteArt:'', spiegelArt:'', binArt:'', halbArt:'', halbAnteil:40, koordX:'', koordY:'', erpFarbe:'', verschiebung:3, scheibe:true, segArt:'', erpSeed:1, erpMisch:true, anlautSeed:0, anlautTausch:{}, anlautAlle:false, emojiThema:'', bildVerschiebung:0, bildScheibe:true, notenBS:false, notenAudio:false, qrCm:6, groesse:'', linien:true, mitLoesung:true, mitSchluessel:true, titelAn:true, anleitungAn:true };
   var st = { text:'', titel:'', opt:Object.assign({}, STANDARD) }, dgTitel = $('#gsDigital').title;
   try { var o = JSON.parse(localStorage.getItem(OPT)); if (o) Object.assign(st.opt, o); } catch(x){}
   if (Labor.sprache !== 'de') st.opt.notenBS = false;   // B und S (wie bei Bach) gibt es nur mit deutschen Tonnamen
@@ -1290,6 +1301,11 @@ function starte(bereich){
   else if (st.opt.art) st.opt.wahl = st.opt.art;
   else if (!GRUPPEN[st.opt.wahl]) st.opt.wahl = '';
   Object.keys(GRUPPEN).forEach(function(g){ if (gruppeVon(st.opt[GRUPPEN[g].opt]) !== g) st.opt[GRUPPEN[g].opt] = ''; });
+  // Ungültige oder alte gespeicherte Unteroptionen und Grösse: nichts gewählt
+  Object.keys(UNTER).forEach(function(k){ var u = UNTER[k]; if (u.werte.indexOf(st.opt[u.opt]) < 0) st.opt[u.opt] = ''; });
+  if (!GROESSEN.some(function(g){ return g[0] === st.opt.groesse; })) st.opt.groesse = '';
+  // Unteroption der gewählten Schrift fehlt noch? → Text für «Wähle links {x}.» oder ''
+  function unterFehlt(){ var u = UNTER[st.opt.art]; return u && u.werte.indexOf(st.opt[u.opt]) < 0 ? u.was : ''; }
   st.opt.erpSeed = erpNeuerZufall(); erpVorschau = erpNeuerZufall();   // Erpresserschrift: jedes Mal anders
   st.opt.anlautDa = anlautNeueDa();   // Anlaut-Emojis: auch die neuen (eigene Bilder)
   var timer = 0;
@@ -1406,26 +1422,27 @@ function starte(bereich){
   halbAnteilZeigen();
   $('#gsHalbAnteil').addEventListener('input', function(){ st.opt.halbAnteil = +this.value; halbAnteilZeigen(); speichern(); alles(); });
   // Koordinaten: beide Achsen mit derselben Art beschriften
-  if (!Kern.KOORD[st.opt.koordX]) st.opt.koordX = 'zahlen';
+  if (!Kern.KOORD[st.opt.koordX]) st.opt.koordX = '';
   st.opt.koordY = st.opt.koordX;
   [].forEach.call(bereich.querySelectorAll('input[name="gsKoordArt"]'), function(r){
-    r.checked = r.value === (Kern.KOORD[st.opt.koordX] ? st.opt.koordX : 'zahlen');
+    r.checked = r.value === st.opt.koordX;
     r.addEventListener('change', function(){ if (!r.checked) return; st.opt.koordX = st.opt.koordY = r.value; speichern(); alles(); });
   });
-  [['gsBinArt', 'binArt', 'ziffern'], ['gsHalbArt', 'halbArt', 'oben'], ['gsErpFarbe', 'erpFarbe', 'bunt']].forEach(function(x){
+  [['gsBinArt', 'binArt'], ['gsHalbArt', 'halbArt'], ['gsErpFarbe', 'erpFarbe']].forEach(function(x){
     [].forEach.call(bereich.querySelectorAll('input[name="' + x[0] + '"]'), function(r){
-      r.checked = r.value === (st.opt[x[1]] || x[2]);
+      r.checked = r.value === st.opt[x[1]];
       r.addEventListener('change', function(){ if (!r.checked) return; st.opt[x[1]] = r.value; speichern(); alles(); });
     });
   });
   // Halbe Schrift misst die Blattschrift: sobald sie geladen ist, noch einmal zeichnen
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ if (!aus && st.opt.art === 'halb'){ halbMass = null; alles(); } });
   [].forEach.call(bereich.querySelectorAll('input[name="gsSpiegelArt"]'), function(r){
-    r.checked = r.value === (st.opt.spiegelArt || 'horizontal');
+    r.checked = r.value === st.opt.spiegelArt;
     r.addEventListener('change', function(){ if (!r.checked) return; st.opt.spiegelArt = r.value; speichern(); alles(); });
   });
   $('#gsSpiegelKopieren').addEventListener('click', function(){
-    var t = Kern.spiegelText(st.text, st.opt.spiegelArt || 'horizontal'), k = this, alt = k.textContent;
+    if (!st.opt.spiegelArt) return;   // erst nach der Wahl, wie gespiegelt wird
+    var t = Kern.spiegelText(st.text, st.opt.spiegelArt), k = this, alt = k.textContent;
     if (!st.text.trim()){ $('#gsText').focus(); return; }
     (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){
       k.textContent = tx('✓ Kopiert'); setTimeout(function(){ k.textContent = alt; }, 1600);
@@ -1470,13 +1487,15 @@ function starte(bereich){
     Object.keys(GRUPPEN).forEach(function(g){ $('#' + GRUPPEN[g].id).hidden = o.wahl !== g; });
     $('#gsKoord').hidden = o.art !== 'polybios';
     // Menüs nacheinander: Text erst nach der Wahl der Schrift, Blatt erst mit Text
-    var bild = o.art === 'emojis' || o.art === 'farben', themaFehlt = o.art === 'emojis' && !Kern.EMOJI_THEMEN[o.emojiThema];
+    var bild = o.art === 'emojis' || o.art === 'farben', themaFehlt = o.art === 'emojis' && !Kern.EMOJI_THEMEN[o.emojiThema], unter = unterFehlt();
     $('#gsBild').hidden = !bild; $('#gsEmojiThemen').hidden = o.art !== 'emojis'; $('#gsBildMehr').hidden = themaFehlt;
-    $('#gsTextKarte').hidden = !o.art || themaFehlt;
-    $('#gsBlattKarte').hidden = !o.art || themaFehlt || !st.text.trim();
+    // Text erst, wenn auch die Unteroption der Schrift gewählt ist (wie das Emoji-Thema)
+    $('#gsTextKarte').hidden = !o.art || themaFehlt || !!unter;
+    $('#gsBlattKarte').hidden = !o.art || themaFehlt || !!unter || !st.text.trim();
+    $('#gsSpiegelKopieren').disabled = !o.spiegelArt;
     $('#gsNotenText').hidden = $('#gsNotenBlatt').hidden = o.art !== 'noten';
     $('#gsTeilText').hidden = !o.art;
-    bereich.querySelector('.gs-teil-schluessel').hidden = !o.art;
+    bereich.querySelector('.gs-teil-schluessel').hidden = !o.art || !!unter;   // der Schlüssel hängt von der Unteroption ab
     $('#gsErpresser').hidden = o.art !== 'erpresser';
     $('#gsNoten').hidden = o.art !== 'noten';
     var melodie = o.art === 'noten' ? notenMelodie() : [];
@@ -1500,24 +1519,31 @@ function starte(bereich){
       o.art === 'buecher' ? tx('Umlaute werden als AE, OE, UE geschrieben, ß als SS.') + tx(' Für . , ! und - gibt es eigene Zeichen; Ziffern und andere Satzzeichen bleiben stehen.') : Kern.UMLAUTE[o.art] ? tx('Ä, Ö, Ü und ß haben in dieser Schrift eigene Zeichen') + (o.art === 'morse' ? tx('; Ziffern und einige Satzzeichen auch.') : tx('; Ziffern bekommen das Zahlzeichen.')) :
       tx('Umlaute werden als AE, OE, UE geschrieben, ß als SS.') + (o.art === 'polybios' ? tx(' J wird wie I geschrieben.') : '') + tx(' Ziffern und Satzzeichen bleiben stehen.') +
       (o.art === 'anlaut' ? ' ' + tx('Buchstaben ohne passendes Emoji (wie X) bleiben auch stehen.') : '');
-    if (!o.art || themaFehlt){
+    if (!o.art || themaFehlt || unter){
       $('#gsBlatt').innerHTML = $('#gsLoesung').innerHTML = '';
       $('#gsTeilText').hidden = true;
       meldung('info', themaFehlt ? tx('<p>Wähle links ein Emoji-Thema. Danach schreibst du den Text.</p>')
+        : unter ? '<p>' + tx('Wähle links {x}.', { x:unter }) + ' ' + tx('Danach schreibst du den Text.') + '</p>'
         : GRUPPEN[o.wahl] ? GRUPPEN[o.wahl].info
         : tx('<p>Wähle links zuerst eine Geheimschrift. Danach schreibst du den Text.</p>'));
       return;
     }
-    $('#gsBlatt').hidden = $('#gsLoesung').hidden = leer;
-    ['#gsZeigeLoesung', '#gsCodeBild', '#gsPdf', '#gsHerunterladen'].forEach(function(s){ $(s).disabled = leer; });
+    var keinBlatt = leer || !o.groesse;   // ohne gewählte Grösse der Zeichen kein Blatt
+    $('#gsBlatt').hidden = $('#gsLoesung').hidden = keinBlatt;
+    ['#gsZeigeLoesung', '#gsCodeBild', '#gsPdf', '#gsHerunterladen'].forEach(function(s){ $(s).disabled = keinBlatt; });
     // Digital lösen: nicht bei der Erpresserschrift (nichts zu entschlüsseln) und nicht bei Noten mit Audio (QR-Code auf dem Blatt)
     var dgGrund = digitalGrund();
-    $('#gsDigital').disabled = leer || !!dgGrund; $('#gsDigital').title = dgGrund || dgTitel;
-    $('#gsTipp').hidden = leer;
+    $('#gsDigital').disabled = keinBlatt || !!dgGrund; $('#gsDigital').title = dgGrund || dgTitel;
+    $('#gsTipp').hidden = keinBlatt;
     if (leer){
       $('#gsBlatt').innerHTML = $('#gsLoesung').innerHTML = '';
       if (notenWarnung){ meldung('warnung', notenWarnung + tx('<p>Tipp: Unter «Notenschrift» stehen Wörter, die gehen.</p>')); return; }
       meldung('info', o.art === 'erpresser' ? tx('<p>Schreibe links einen Text – er erscheint hier in der Erpresserschrift.</p>') : tx('<p>Schreibe links einen Text – er erscheint hier in der Geheimschrift. Den Schlüssel unten kannst du schon jetzt herunterladen.</p>'));
+      return;
+    }
+    if (!o.groesse){
+      $('#gsBlatt').innerHTML = $('#gsLoesung').innerHTML = '';
+      meldung('info', '<p>' + tx('Wähle links {x}.', { x:tx('die Grösse der Zeichen') }) + '</p>');
       return;
     }
     meldung(notenWarnung ? 'warnung' : '', notenWarnung);
@@ -1563,7 +1589,7 @@ function starte(bereich){
   /* ---------- Schlüssel ---------- */
   function schluesselZeichnen(){
     var o = st.opt;
-    if (!o.art){ $('#gsSchluessel').innerHTML = ''; return; }
+    if (!o.art || unterFehlt()){ $('#gsSchluessel').innerHTML = ''; return; }
     var oo = o.art === 'anlaut' && st.text.trim() ? Object.assign({}, o, { anlautZellen:zellen() }) : o;   // Anlaut-Emojis: Schlüssel mit den Emojis aus dem Text
     $('#gsSchluessel').innerHTML = (o.titelAn ? '<h2>' + tx('Schlüssel: {s}', { s:esc(schriftName(o.art, o)) }) + '</h2>' : '') + '<div class="gs-art-' + o.art + '">' + schluesselHtml(o.art, oo) + '</div>';
   }
@@ -1577,9 +1603,10 @@ function starte(bereich){
   function druckVorbereiten(){ document.body.classList.toggle('mit-loesung', !!st.opt.mitLoesung && st.opt.art !== 'erpresser'); }
   window.addEventListener('beforeprint', druckVorbereiten);
   function fehler(t){ meldung('fehler', '<p>' + esc(t) + '</p>'); }
-  Labor.pdfKnopf($('#gsPdf'), function(){ return hatZeichen() && { blaetter:codeBlaetter(), name:dateiName(tx('Geheimschrift'), 'pdf') }; }, fehler);
+  function blattDa(){ return !!st.opt.groesse && !unterFehlt() && hatZeichen(); }
+  Labor.pdfKnopf($('#gsPdf'), function(){ return blattDa() && { blaetter:codeBlaetter(), name:dateiName(tx('Geheimschrift'), 'pdf') }; }, fehler);
   Labor.pdfKnopf($('#gsSchluesselPdf'), function(){ return { blaetter:[$('#gsSchluessel')], name:tx('Schluessel-') + (Labor.dateiname(schriftName(st.opt.art, st.opt)) || tx('Geheimschrift')) + '.pdf' }; }, fehler);
-  Labor.bildKnopf($('#gsCodeBild'), function(){ return hatZeichen() && { blatt:$('#gsBlatt'), name:dateiName(tx('Geheimschrift'), 'png') }; }, fehler);
+  Labor.bildKnopf($('#gsCodeBild'), function(){ return blattDa() && { blatt:$('#gsBlatt'), name:dateiName(tx('Geheimschrift'), 'png') }; }, fehler);
   Labor.bildKnopf($('#gsSchluesselBild'), function(){ return { blatt:$('#gsSchluessel'), name:tx('Schluessel-') + (Labor.dateiname(schriftName(st.opt.art, st.opt)) || tx('Geheimschrift')) + '.png' }; }, fehler);
   /* ---------- Digital lösen ---------- */
   function digitalGrund(){
@@ -1614,7 +1641,7 @@ function starte(bereich){
   var dgZuLang = false;
   Digital.knopf($('#gsDigital'), function(){
     dgZuLang = false;
-    if (!hatZeichen() || digitalGrund() || !digitalAntworten(digitalAbsaetze()).length) return null;
+    if (!blattDa() || digitalGrund() || !digitalAntworten(digitalAbsaetze()).length) return null;
     var mitSchluessel = !!st.opt.mitSchluessel, absaetze = digitalAbsaetze();
     return { blatt:mitSchluessel ? bereich.querySelector('.gs-ausgabe') : $('#gsBlatt'), art:'geheimschrift', titel:titel(), stift:true,
       weg:mitSchluessel ? ['#gsMeldung', '.gs-teil-titel', '.gs-werkzeug', '#gsTipp', '#gsLoesung'] : [],
@@ -1684,7 +1711,7 @@ function starte(bereich){
       meldung('warnung', '<p>' + tx('Das Speichern hat nicht geklappt') + (e && e.message ? ' (' + esc(e.message) + ')' : '') + '.</p>');
     });
   }
-  $('#gsHerunterladen').addEventListener('click', function(){ if (hatZeichen()) htmlSpeichern(codeBlaetter(), dateiName(tx('Geheimschrift'), 'html')); });
+  $('#gsHerunterladen').addEventListener('click', function(){ if (blattDa()) htmlSpeichern(codeBlaetter(), dateiName(tx('Geheimschrift'), 'html')); });
   $('#gsSchluesselHerunterladen').addEventListener('click', function(){ htmlSpeichern([$('#gsSchluessel')], tx('Schluessel-') + (Labor.dateiname(schriftName(st.opt.art, st.opt)) || tx('Geheimschrift')) + '.html'); });
 
   if (!document.getElementById('gsErpSchriften')){ var l = document.createElement('link'); l.id = 'gsErpSchriften'; l.rel = 'stylesheet'; l.href = ERP_CSS; document.head.appendChild(l); }

@@ -424,7 +424,8 @@ Labor.registriere({
 function starte(bereich){
   var $ = function(s){ return bereich.querySelector(s); }, esc = Labor.esc, aus = false;
   var TAB = 'qr-code-eingaben', OPT = 'qr-code-einstellungen', NS = 'http://www.w3.org/2000/svg';
-  var STANDARD = { modus:'malen', ziel:'text', symbol:'🎉', art:'punkte', regel:'gerade', ziffern:'', zahlen:'', eigene:'', zahlenraum:20, rechenart:'plus20', buchstaben:'vokale', raster:0, schwarz:0.75, ecken:true, nummern:true, mitLoesung:true, titelAn:true, anleitungAn:true,
+  // keine Vorauswahl: Ziel, Symbol und Ausmal-Art wählt die Lehrperson (Auswahllisten und Häkchen haben Standardwerte)
+  var STANDARD = { modus:'malen', ziel:'', symbol:'', art:'', regel:'gerade', ziffern:'', zahlen:'', eigene:'', zahlenraum:20, rechenart:'plus20', buchstaben:'vokale', raster:0, schwarz:0.75, ecken:true, nummern:true, mitLoesung:true, titelAn:true, anleitungAn:true,
     proBlatt:4, stufeFertig:'M', titelZeigen:true, inhaltZeigen:false, schnitt:true };
 
   /* ---------- Zustand: Inhalte nur für diesen Tab, Einstellungen bleiben ---------- */
@@ -435,6 +436,10 @@ function starte(bereich){
     if (e){ st.text = String(e.text || ''); st.link = String(e.link || ''); st.bTitel = String(e.bTitel || ''); st.bText = String(e.bText || ''); st.titel = String(e.titel || ''); st.seed = +e.seed || 1;
       if (Array.isArray(e.liste) && e.liste.length) st.liste = e.liste.map(function(x){ return { titel:String(x.titel || ''), inhalt:String(x.inhalt || '') }; }); }
   } catch(x){}
+  // Ungültige oder alte gespeicherte Werte: nichts gewählt
+  if (['text', 'link', 'botschaft'].indexOf(st.opt.ziel) < 0) st.opt.ziel = '';
+  if (SYMBOLE.indexOf(st.opt.symbol) < 0) st.opt.symbol = '';
+  if (['punkte', 'zahlen', 'rechnungen', 'buchstaben'].indexOf(st.opt.art) < 0) st.opt.art = '';
   var timer = 0;
   function speichernJetzt(){
     clearTimeout(timer); timer = 0;
@@ -443,14 +448,17 @@ function starte(bereich){
   }
   function speichern(){ clearTimeout(timer); timer = setTimeout(speichernJetzt, 200); }
 
-  function meldung(art, html){ $('#qrMeldung').innerHTML = html ? '<div class="meldung ' + art + '">' + html + '</div>' : ''; leer(); }
-  function leer(){ $('#qrLeer').hidden = !!$('#qrBlaetter').innerHTML || !!$('#qrMeldung').innerHTML || st.opt.modus !== 'malen'; }
+  // fehlt: Meldung, was noch zu wählen ist – darunter bleibt die Anleitung «Noch kein QR-Code» stehen
+  var infoFehlt = false;
+  function meldung(art, html, fehlt){ infoFehlt = !!(fehlt && html); $('#qrMeldung').innerHTML = html ? '<div class="meldung ' + art + '">' + html + '</div>' : ''; leer(); }
+  function leer(){ $('#qrLeer').hidden = !!$('#qrBlaetter').innerHTML || (!!$('#qrMeldung').innerHTML && !infoFehlt) || st.opt.modus !== 'malen'; }
   // www.… ohne https:// öffnet nicht jedes Handy als Link
   function inhalt(t){ t = String(t || '').trim(); return /^www\./i.test(t) ? 'https://' + t : t; }
   // Ziellink: ohne «https://» wird es ergänzt; gültig ist ein Web-Link mit Punkt in der Adresse
   function linkNorm(t){ t = String(t || '').trim().replace(/\s+/g, ''); if (!t) return ''; return /^[a-z][a-z0-9+.-]*:/i.test(t) ? t : 'https://' + t.replace(/^\/+/, ''); }
   function linkGueltig(u){ try { var x = new URL(u); return /^https?:$/.test(x.protocol) && /\.[a-z]{2,}$/i.test(x.hostname); } catch(e){ return false; } }
   function malInhalt(){
+    if (!st.opt.ziel) return '';
     if (st.opt.ziel === 'link') return linkNorm(st.link);
     if (st.opt.ziel === 'botschaft') return st.bText.trim() ? botschaftUrl('XXXX') : '';   // Platzhalter: so gross wird der Code
     return inhalt(st.text);
@@ -495,7 +503,7 @@ function starte(bereich){
       if (st.opt.modus === t.dataset.modus) return;
       st.opt.modus = t.dataset.modus; speichern(); modusZeigen();
       $('#qrBlaetter').innerHTML = ''; $('#qrWerkzeug').hidden = true; meldung('', '');
-      if (st.opt.modus === 'fertig') fertigZeigen(); else if (erstellt) erstellen();
+      if (st.opt.modus === 'fertig') fertigZeigen(); else if (erstellt) erstellen(); else fehltZeigen();
     });
   });
 
@@ -504,7 +512,8 @@ function starte(bereich){
   textFeld.value = st.text; linkFeld.value = st.link; $('#qrTitel').value = st.titel;
   function textInfo(){
     var link = st.opt.ziel === 'link', t = malInhalt(), box = $('#qrTextInfo');
-    if (st.opt.ziel === 'botschaft'){
+    if (!st.opt.ziel) box.textContent = '';
+    else if (st.opt.ziel === 'botschaft'){
       box.textContent = tx('Die Botschaft wird auf deinem Server gespeichert, der QR-Code enthält nur einen kurzen Link darauf. Darum bleibt das Raster klein – egal wie lang die Botschaft ist.') +
         (t ? ' ' + (st.bTitel.trim() ? tx('Beim Scannen öffnet sich eine eigene Seite mit Titel und Botschaft.') : tx('Beim Scannen öffnet sich eine eigene Seite mit der Botschaft.')) : '');
     } else if (!t){
@@ -556,26 +565,27 @@ function starte(bereich){
   }
   rasterWahl.addEventListener('change', function(){ st.opt.raster = +rasterWahl.value; speichern(); rasterZeigen(); if (erstellt) erstellen(); });
   function zielZeigen(){
-    if (st.opt.ziel === 'botschaft' && $('#qrZielBotschaft').hidden) st.opt.ziel = 'text';   // ohne Server keine Botschaften
+    if (st.opt.ziel === 'botschaft' && $('#qrZielBotschaft').hidden) st.opt.ziel = '';   // ohne Server keine Botschaften (und keine Vorauswahl)
     [].forEach.call(bereich.querySelectorAll('input[name="qrZiel"]'), function(r){ r.checked = r.value === st.opt.ziel; });
     [].forEach.call(bereich.querySelectorAll('[data-ziel]'), function(d){ d.hidden = d.dataset.ziel !== st.opt.ziel; });
   }
   [].forEach.call(bereich.querySelectorAll('input[name="qrZiel"]'), function(r){
-    r.addEventListener('change', function(){ if (!r.checked) return; st.opt.ziel = r.value; speichern(); zielZeigen(); textInfo(); veraltet(); (st.opt.ziel === 'link' ? linkFeld : textFeld).focus(); });
+    r.addEventListener('change', function(){ if (!r.checked) return; st.opt.ziel = r.value; speichern(); zielZeigen(); textInfo(); veraltet(); fehltZeigen(); (st.opt.ziel === 'link' ? linkFeld : st.opt.ziel === 'botschaft' ? $('#qrBText') : textFeld).focus(); });
   });
   linkFeld.addEventListener('input', function(){ st.link = linkFeld.value; speichern(); textInfo(); veraltet(); });
   var gewuenscht = st.opt.ziel;
   botschaftBereit().then(function(ok){
     if (aus || !ok) return;
     $('#qrZielBotschaft').hidden = false;
-    if (gewuenscht === 'botschaft'){ st.opt.ziel = 'botschaft'; zielZeigen(); textInfo(); if (erstellt || malInhalt()) erstellen(); }
+    if (gewuenscht === 'botschaft'){ st.opt.ziel = 'botschaft'; zielZeigen(); textInfo(); if (erstellt || malInhalt()) erstellen(); else fehltZeigen(); }
+    else fehltZeigen();   // jetzt mit «Botschaft» in der Meldung
   });
   $('#qrBTitel').value = st.bTitel; $('#qrBText').value = st.bText;
   $('#qrBTitel').addEventListener('input', function(){ st.bTitel = this.value; speichern(); textInfo(); veraltet(); });
   $('#qrBText').addEventListener('input', function(){ st.bText = this.value; speichern(); textInfo(); veraltet(); });
   [].forEach.call(bereich.querySelectorAll('input[name="qrSymbol"]'), function(r){
     r.checked = r.value === st.opt.symbol;
-    r.addEventListener('change', function(){ if (r.checked){ st.opt.symbol = r.value; speichern(); veraltet(); } });
+    r.addEventListener('change', function(){ if (r.checked){ st.opt.symbol = r.value; speichern(); veraltet(); fehltZeigen(); } });
   });
   linkFeld.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); erstellen(); } });
   function artName(){ if (st.opt.art === 'zahlen' && st.opt.regel === 'ziffern') return tx('Ziffern'); return { punkte:tx('Kreise'), zahlen:tx('Zahlen'), rechnungen:tx('Rechnungen'), buchstaben:tx('Buchstaben') }[st.opt.art]; }
@@ -586,8 +596,22 @@ function starte(bereich){
 
   [].forEach.call(bereich.querySelectorAll('input[name="qrArt"]'), function(r){
     r.checked = r.value === st.opt.art;
-    r.addEventListener('change', function(){ if (!r.checked) return; st.opt.art = r.value; speichern(); unteroptionen(); textInfo(); modusZeigen(); neu(); });
+    r.addEventListener('change', function(){ if (!r.checked) return; st.opt.art = r.value; speichern(); unteroptionen(); textInfo(); modusZeigen(); neu(); fehltZeigen(); });
   });
+  /* Was fehlt noch zum Ausmal-Blatt? (keine Vorauswahl) → ganzer Satz oder '' */
+  function fehltNoch(){
+    var o = st.opt;
+    if (!o.ziel) return $('#qrZielBotschaft').hidden ? tx('Wähle links, was beim Scannen erscheint: Text oder Link.') : tx('Wähle links, was beim Scannen erscheint: Text, Link oder Botschaft.');
+    if (o.ziel === 'botschaft' && !o.symbol) return tx('Wähle links {x}.', { x:tx('ein Symbol für die Botschaftsseite') });
+    if (!o.art) return tx('Wähle links {x}.', { x:tx('die Art der Felder: Kreise, Zahlen, Rechnungen oder Buchstaben') });
+    return '';
+  }
+  // Solange kein Blatt da ist: sagen, was noch fehlt (oder die Meldung wieder wegnehmen)
+  function fehltZeigen(){
+    if (st.opt.modus !== 'malen' || $('#qrBlaetter').innerHTML) return;
+    var f = fehltNoch();
+    if (f) meldung('info', '<p>' + f + '</p>', true); else if (infoFehlt) meldung('', '');
+  }
   function unteroptionen(){
     [].forEach.call(bereich.querySelectorAll('[data-fuer]'), function(d){ d.hidden = d.dataset.fuer !== st.opt.art; });
     [].forEach.call(bereich.querySelectorAll('[data-gerade]'), function(d){ d.hidden = st.opt.regel !== 'gerade'; });   // Reihen gehen immer bis 10·k
@@ -677,7 +701,8 @@ function starte(bereich){
   function nichts(h){ aktuell = null; $('#qrBlaetter').innerHTML = ''; $('#qrWerkzeug').hidden = true; meldung('fehler', h); }
   function erstellen(){
     erstellt = true;
-    var token = ++bLauf;
+    var token = ++bLauf, fehlt = fehltNoch();
+    if (fehlt){ aktuell = null; $('#qrBlaetter').innerHTML = ''; $('#qrWerkzeug').hidden = true; meldung('info', '<p>' + fehlt + '</p>', true); return; }
     if (st.opt.ziel === 'botschaft'){
       if (!st.bText.trim()){ nichts(tx('<h3>Noch keine Botschaft</h3><p>Schreib zuerst die Botschaft, die sich beim Scannen öffnen soll.</p>')); return; }
       var dauer = Labor.dauerWert(bereich, 'qrDauer');
@@ -904,15 +929,17 @@ function starte(bereich){
       var t = inhalt(x.inhalt); if (!t) return;
       var q = Kern.code(t, logoUrl() ? 'H' : st.opt.stufeFertig);   // mit Logo immer höchste Fehlertoleranz
       if (!q){ zuLang.push(i + 1); return; }
-      var c = { titel:x.titel.trim(), text:t, q:q };
-      c.svg = Kern.gestaltet(q, designKern(), 'c' + i).replace('<svg ', tx('<svg role="img" aria-label="QR-Code') + (c.titel ? ': ' + esc(c.titel) : '') + '" ');
-      codes.push(c);
+      codes.push({ titel:x.titel.trim(), text:t, q:q, nr:i });
     });
     if (!codes.length){
       box.innerHTML = ''; $('#qrWerkzeug').hidden = true;
       meldung(zuLang.length ? 'fehler' : 'info', zuLang.length ? '<p>' + tx('Code {l}: Der Text ist zu lang für einen QR-Code.', { l:zuLang.join(', ') }) + '</p>' : tx('<p>Gib links einen Text oder Link ein – die QR-Codes erscheinen sofort hier.</p>'));
       return;
     }
+    // Gestaltung noch nicht ganz gewählt (keine Vorauswahl): sagen, was fehlt
+    var fehlt = designFehlt();
+    if (fehlt){ box.innerHTML = ''; $('#qrWerkzeug').hidden = true; meldung('info', '<p>' + tx('Wähle links {x}.', { x:fehlt }) + '</p>'); return; }
+    codes.forEach(function(c){ c.svg = Kern.gestaltet(c.q, designKern(), 'c' + c.nr).replace('<svg ', tx('<svg role="img" aria-label="QR-Code') + (c.titel ? ': ' + esc(c.titel) : '') + '" '); });
     meldung(zuLang.length ? 'warnung' : '', zuLang.length ? '<p>' + tx('Code {l} ist zu lang und wird weggelassen.', { l:zuLang.join(', ') }) + '</p>' : '');
     var pro = st.opt.proBlatt, html = '';
     for (var s = 0; s < codes.length; s += pro){
@@ -950,7 +977,18 @@ function starte(bereich){
     rahmen:[['quadrat', tx('Eckig')], ['abgerundet', tx('Abgerundet')], ['kreis', tx('Rund')], ['blatt', tx('Blatt')]],
     mitte:[['quadrat', tx('Eckig')], ['abgerundet', tx('Abgerundet')], ['kreis', tx('Rund')], ['blatt', tx('Blatt')]]
   };
-  var D = st.opt.design = Object.assign({ logoArt:'kein', logoGroesse:22, logoFrei:true, durchsichtig:false, vorlage:'klassisch' }, VORLAGEN[0].d, st.opt.design || {});
+  // Gestaltung: Formen, Logo und Vorlage ohne Vorauswahl (die Farben brauchen einen Wert: die der Vorlage «Klassisch»)
+  var D = st.opt.design = Object.assign({ logoArt:'', logoGroesse:22, logoFrei:true, durchsichtig:false, vorlage:'' }, VORLAGEN[0].d, { form:'', rahmen:'', mitte:'' }, st.opt.design || {});
+  function hat(liste, k){ return liste.some(function(f){ return f[0] === k; }); }
+  if (!hat(FORMEN.form, D.form)) D.form = '';
+  if (!hat(FORMEN.rahmen, D.rahmen)) D.rahmen = '';
+  if (!hat(FORMEN.mitte, D.mitte) || (D.rahmen && Kern.MITTE_ZU[D.rahmen].indexOf(D.mitte) < 0)) D.mitte = '';
+  if (['kein', 'labor', 'eigen'].indexOf(D.logoArt) < 0) D.logoArt = '';
+  if (!VORLAGEN.some(function(v){ return v.k === D.vorlage; })) D.vorlage = '';
+  function designFehlt(){
+    return !D.form ? tx('eine Vorlage oder die Form der Punkte') : !D.rahmen ? tx('die Form der Ecken aussen') : !D.mitte ? tx('die Form der Ecken innen')
+      : !D.logoArt ? tx('ein Logo für die Mitte (oder «Keines»)') : '';
+  }
   // Logo «Rätsellabor»: der Kolben aus dem Kopf der Seite, auf weissem Grund
   var LABOR_LOGO = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 4 160 160">' +
     '<circle cx="34" cy="21" r="6" fill="#0075BA"/><circle cx="44" cy="12" r="6.5" fill="#0075BA"/><circle cx="57" cy="13" r="6.5" fill="#0075BA"/><circle cx="66" cy="25" r="6" fill="#0075BA"/>' +
@@ -978,12 +1016,13 @@ function starte(bereich){
     Object.keys(FORMEN).forEach(function(art){
       var box = bereich.querySelector('.qr-formen[data-wahl="' + art + '"]'), erlaubt = art === 'mitte' ? Kern.MITTE_ZU[D.rahmen] : null;
       box.innerHTML = FORMEN[art].map(function(f){
-        var aus = erlaubt && erlaubt.indexOf(f[0]) < 0, an = (art === 'mitte' ? Kern.passendeMitte(D.rahmen, D.mitte) : D[art]) === f[0];
+        var aus = erlaubt && erlaubt.indexOf(f[0]) < 0, an = !!D[art] && D[art] === f[0];   // D.mitte passt immer zu D.rahmen (sonst leer)
         return '<button type="button" role="radio" class="qr-form" data-wert="' + f[0] + '" aria-checked="' + an + '"' + (aus ? tx(' disabled title="Passt nicht zu dieser äusseren Ecke – so liessen sich die Codes schlecht scannen"') : '') + '>' +
           formBild(art, f[0]) + '<span>' + f[1] + '</span></button>';
       }).join('');
       [].forEach.call(box.querySelectorAll('.qr-form'), function(b){
-        b.addEventListener('click', function(){ D[art] = b.dataset.wert; if (art === 'rahmen') D.mitte = Kern.passendeMitte(D.rahmen, D.mitte); geaendertDesign(); });
+        // passt die innere Ecke nicht zur neuen äusseren, ist sie wieder offen (nichts automatisch wählen)
+        b.addEventListener('click', function(){ D[art] = b.dataset.wert; if (art === 'rahmen' && D.mitte && Kern.MITTE_ZU[D.rahmen].indexOf(D.mitte) < 0) D.mitte = ''; geaendertDesign(); });
       });
     });
   }
@@ -1003,7 +1042,7 @@ function starte(bereich){
     $('#qrLogoGroesse').value = D.logoGroesse; $('#qrLogoFrei').checked = D.logoFrei;
     [].forEach.call(bereich.querySelectorAll('input[name="qrLogo"]'), function(r){ r.checked = r.value === D.logoArt; });
     bereich.querySelector('[data-verlauf]').hidden = !D.verlauf; bereich.querySelector('[data-augen]').hidden = !D.augenEigen; bereich.querySelector('[data-grund]').hidden = D.durchsichtig;
-    bereich.querySelector('[data-logo]').hidden = D.logoArt === 'kein'; bereich.querySelector('[data-logo-eigen]').hidden = D.logoArt !== 'eigen';
+    bereich.querySelector('[data-logo]').hidden = D.logoArt !== 'labor' && D.logoArt !== 'eigen'; bereich.querySelector('[data-logo-eigen]').hidden = D.logoArt !== 'eigen';
     var sf = $('#qrStufeFertig'); sf.disabled = !!logoUrl(); sf.title = logoUrl() ? tx('Mit Logo wird automatisch die höchste Fehlertoleranz (30 %) verwendet.') : '';
     formenZeichnen(); designInfo();
   }
@@ -1174,7 +1213,7 @@ function starte(bereich){
   /* ---------- Start ---------- */
   unteroptionen(); zielZeigen(); modusZeigen(); listeZeichnen(); textInfo(); vorlagenZeichnen(); designFelder();
   if (st.opt.modus === 'fertig') fertigZeigen();
-  else { leer(); try { if (malInhalt() && sessionStorage.getItem(TAB)) erstellen(); } catch(x){} }
+  else { leer(); try { if (malInhalt() && sessionStorage.getItem(TAB)) erstellen(); } catch(x){} fehltZeigen(); }
 
   return function stopp(){
     aus = true; clearTimeout(fertigTimer);

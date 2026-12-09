@@ -51,5 +51,10 @@ Labor.woerter('emoji-rechnen', {
   'Ziffer {i}': ['Digit {i}', 'Chiffre {i}', 'Cifra {i}'],
   'Code': ['Code', 'Code', 'Codice'],
   ' Jedes Ergebnis ist eine Ziffer des Codes: Schreibe sie der Reihe nach in die Kästchen unten.': [' Each result is a digit of the code: write them in order in the boxes below.', ' Chaque résultat est un chiffre du code : écris-les dans l’ordre dans les cases en bas.', ' Ogni risultato è una cifra del codice: scrivile in ordine nelle caselle qui sotto.'],
-  '<p>Gib links alle Zielziffern ein.</p>': ['<p>Enter all target digits on the left.</p>', '<p>Saisissez à gauche tous les chiffres cibles.</p>', '<p>Inserisci a sinistra tutte le cifre obiettivo.</p>'],
+  'Gib links alle Zielziffern ein.': ['Enter all target digits on the left.', 'Saisissez à gauche tous les chiffres cibles.', 'Inserisci a sinistra tutte le cifre obiettivo.'],
+  // Keine Vorauswahl: «Wähle links {x}.» (Satz im Wörterbuch labor.js)
+  'das Ergebnis: einzelne Rätsel oder einen Code': ['the result: single puzzles or a code', 'le résultat : des énigmes séparées ou un code', 'il risultato: enigmi singoli o un codice'],
+  'die Anzahl Ziffern': ['the number of digits', 'le nombre de chiffres', 'il numero di cifre'],
+  'die Schwierigkeit': ['the difficulty', 'la difficulté', 'la difficoltà'],
+  'ein Emoji-Thema': ['an emoji theme', 'un thème d’emojis', 'un tema di emoji'],
 });

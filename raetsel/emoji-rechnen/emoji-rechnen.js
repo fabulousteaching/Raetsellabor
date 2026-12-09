@@ -192,9 +192,9 @@ var VORLAGE = '<div class="em">' +
         tx('<p class="feld-label">Anzahl Ziffern</p><div class="em-stufen" role="radiogroup" aria-label="Anzahl Ziffern">') +
           [3, 4, 5].map(function(n){ return '<label class="em-stufe"><input type="radio" name="emStellen" value="' + n + '"><span>' + n + '</span></label>'; }).join('') +
         '</div>' +
-        tx('<p class="feld-label">Zielziffern</p>') +
+        '<div id="emZielTeil" hidden>' + tx('<p class="feld-label">Zielziffern</p>') +
         '<div class="em-ziffern-zeile"><div class="em-ziffern" id="emZiffern"></div>' +
-          tx('<button type="button" class="btn klein" id="emZifferZufall">Zufällige Ziffern</button></div>') +
+          tx('<button type="button" class="btn klein" id="emZifferZufall">Zufällige Ziffern</button></div></div>') +
         tx('<p class="hinweis">Zu jeder Ziffer entsteht ein Rätsel, dessen Ergebnis genau diese Ziffer ist. Der Reihe nach ergeben die Ergebnisse den Code – z. B. für ein Zahlenschloss. Auf «Leicht» brauchen 0, 1 und 2 eine Minus-Rechnung.</p>') +
       '</div>' +
     '</div>' +
@@ -250,12 +250,16 @@ Labor.registriere({
 function starte(bereich){
   var $ = function(s){ return bereich.querySelector(s); }, esc = Labor.esc, aus = false;
   var TAB = 'emoji-rechnen-eingaben', OPT = 'emoji-rechnen-einstellungen';
-  var STANDARD = { art:'einzeln', stellen:3, stufe:'leicht', thema:'fruechte', anzahl:2, hilfe:true, mitLoesung:true, titelAn:true, anleitungAn:true };
+  var STANDARD = { art:'', stellen:'', stufe:'', thema:'', anzahl:2, hilfe:true, mitLoesung:true, titelAn:true, anleitungAn:true };   // keine Vorauswahl
   function zufallsZiffern(n){ var z = ''; for (var i = 0; i < n; i++) z += Math.floor(Math.random() * 10); return z; }
   var st = { titel:'', ziffern:zufallsZiffern(5), seed:Math.floor(Math.random() * 1e9) + 1, opt:Object.assign({}, STANDARD) };
   try { var o = JSON.parse(localStorage.getItem(OPT)); if (o) Object.assign(st.opt, o); } catch(x){}
   try { var e = JSON.parse(sessionStorage.getItem(TAB)); if (e){ st.titel = String(e.titel || ''); st.seed = +e.seed || st.seed; if (typeof e.ziffern === 'string') st.ziffern = e.ziffern.replace(/[^\d ]/g, '').slice(0, 5); } } catch(x){}
-  if ([3, 4, 5].indexOf(+st.opt.stellen) < 0) st.opt.stellen = 3;
+  // Ungültige oder alte gespeicherte Werte: nichts gewählt
+  if (['einzeln', 'code'].indexOf(st.opt.art) < 0) st.opt.art = '';
+  if ([3, 4, 5].indexOf(+st.opt.stellen) < 0) st.opt.stellen = '';
+  if (!Kern.STUFEN[st.opt.stufe]) st.opt.stufe = '';
+  if (!THEMEN.some(function(t){ return t[0] === st.opt.thema; })) st.opt.thema = '';
   var timer = 0;
   function speichernJetzt(){ clearTimeout(timer); timer = 0;
     try { sessionStorage.setItem(TAB, JSON.stringify({ titel:st.titel, ziffern:st.ziffern, seed:st.seed })); } catch(x){}
@@ -278,12 +282,13 @@ function starte(bereich){
     r.addEventListener('change', function(){ if (!r.checked) return; st.opt.art = r.value; speichern(); codeWahlZeigen(); erzeugen(); });
   });
   [].forEach.call(bereich.querySelectorAll('input[name="emStellen"]'), function(r){
-    r.checked = +r.value === +st.opt.stellen;
+    r.checked = r.value === String(st.opt.stellen);
     r.addEventListener('change', function(){ if (!r.checked) return; st.opt.stellen = +r.value; speichern(); zifferFelder(); erzeugen(); });
   });
   function ziffer(i){ var c = st.ziffern.charAt(i); return /\d/.test(c) ? c : ''; }
   function zifferFelder(){
-    var n = +st.opt.stellen, h = '';
+    var n = +st.opt.stellen || 0, h = '';
+    $('#emZielTeil').hidden = !n;   // Zielziffern erst, wenn die Anzahl Ziffern gewählt ist
     while (st.ziffern.length < 5) st.ziffern += String(Math.floor(Math.random() * 10));
     for (var i = 0; i < n; i++) h += '<input type="text" class="em-ziffer" data-i="' + i + '" maxlength="1" inputmode="numeric" autocomplete="off" value="' + ziffer(i) + '" aria-label="' + tx('Ziffer {i}', { i:i + 1 }) + '">';
     $('#emZiffern').innerHTML = h;
@@ -324,11 +329,20 @@ function starte(bereich){
     return alle.filter(function(x, i){ return alle.indexOf(x) === i; });
   }
   function mitCode(){ return st.opt.art === 'code'; }
-  function zielZiffern(){ var z = []; for (var i = 0; i < +st.opt.stellen; i++) z.push(ziffer(i)); return z; }
+  function zielZiffern(){ var z = []; for (var i = 0; i < (+st.opt.stellen || 0); i++) z.push(ziffer(i)); return z; }
+  // Was fehlt noch, bevor Rätsel entstehen? (keine Vorauswahl: jede Wahl trifft die Lehrperson selbst)
+  function fehltNoch(){
+    var o = st.opt;
+    if (!o.art) return tx('das Ergebnis: einzelne Rätsel oder einen Code');
+    if (o.art === 'code' && !o.stellen) return tx('die Anzahl Ziffern');
+    if (!o.stufe) return tx('die Schwierigkeit');
+    if (!o.thema) return tx('ein Emoji-Thema');
+    return '';
+  }
   function erzeugen(){
     raetsel = [];
     var ziele = mitCode() ? zielZiffern() : null, n = ziele ? ziele.length : st.opt.anzahl;
-    if (ziele && ziele.some(function(z){ return z === ''; })){ zeichnen(); return; }
+    if (fehltNoch() || (ziele && ziele.some(function(z){ return z === ''; }))){ zeichnen(); return; }
     for (var i = 0; i < n; i++){
       var r = null;
       for (var v = 0; v < 5 && !r; v++) r = Kern.raetsel(st.opt.stufe, vorrat(st.opt.thema), st.seed + i * 7919 + v * 104729, ziele ? +ziele[i] : undefined);
@@ -378,7 +392,9 @@ function starte(bereich){
     ['#emNeu', '#emZeigeLoesung', '#emLeeren', '#emPdf', '#emDigital', '#emHerunterladen'].forEach(function(s){ $(s).disabled = !raetsel.length; });
     if (!raetsel.length){
       blatt.innerHTML = ''; loes.innerHTML = '';
-      if (mitCode() && zielZiffern().some(function(z){ return z === ''; })) meldung('info', tx('<p>Gib links alle Zielziffern ein.</p>'));
+      var fehlt = fehltNoch();
+      if (fehlt) meldung('info', '<p>' + tx('Wähle links {x}.', { x:fehlt }) + '</p>');
+      else if (mitCode() && zielZiffern().some(function(z){ return z === ''; })) meldung('info', tx('<p>Gib links alle Zielziffern ein.</p>'));
       else meldung('fehler', tx('<p>Es konnte kein Rätsel erstellt werden. Klicke auf «Neue Rätsel».</p>'));
       return;
     }
