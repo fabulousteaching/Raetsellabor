@@ -79,5 +79,15 @@ Labor.woerter('triomino', {
   'Schneide die Dreiecke aus. Lege sie so aneinander, dass die Seiten zusammenpassen – es entsteht {figur}.': ['Cut out the triangles. Put them together so that the sides match – you get {figur}.', 'Découpe les triangles. Assemble-les de façon que les côtés correspondent – tu obtiens {figur}.', 'Ritaglia i triangoli. Accostali in modo che i lati combacino – si forma {figur}.'],
   'Ablenker:': ['Distractors:', 'Pièges :', 'Trappole:'],
   'Verwendete Paare ({n})': ['Pairs used ({n})', 'Paires utilisées ({n})', 'Coppie usate ({n})'],
-  '{a} durch {b}': ['{a} over {b}', '{a} sur {b}', '{a} fratto {b}']
+  '{a} durch {b}': ['{a} over {b}', '{a} sur {b}', '{a} fratto {b}'],
+  // Keine Vorauswahl: Meldung «Wähle links …» (was noch fehlt)
+  'die Form': ['the shape', 'la forme', 'la forma'],
+  'ein Fach': ['a subject', 'une branche', 'una materia'],
+  'bei Mathe ein Thema': ['for maths, a topic', 'pour les maths, un thème', 'un tema per la matematica'],
+  'den Zahlenraum': ['the number range', 'le domaine numérique', 'l’intervallo numerico'],
+  'die Brüche': ['the fractions', 'les fractions', 'le frazioni'],
+  'die Art der Zahlen': ['the kind of numbers', 'le type de nombres', 'il tipo di numeri'],
+  'den grössten Nenner': ['the largest denominator', 'le plus grand dénominateur', 'il denominatore più grande'],
+  'die Aussenkanten': ['the outer edges', 'les bords extérieurs', 'i bordi esterni'],
+  'die Farbe der Ecken': ['the colour of the corners', 'la couleur des coins', 'il colore degli angoli']
 });

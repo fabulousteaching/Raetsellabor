@@ -110,4 +110,8 @@ Labor.woerter('drehscheiben', {
   'Alle gleich gross': ['All the same size', 'Tous de la même taille', 'Tutte della stessa grandezza'],
   'Grösse aller Wörter:': ['Size of all words:', 'Taille de tous les mots :', 'Grandezza di tutte le parole:'],
   'Alle Wörter auf einmal kleiner oder grösser. 100 % ist so gross, wie es auf die Scheiben passt.': ['Make all words smaller or larger at once. 100 % is as large as fits on the discs.', 'Rendre tous les mots plus petits ou plus grands d’un coup. 100 % correspond à la plus grande taille qui tient sur les disques.', 'Tutte le parole più piccole o più grandi in una volta. 100 % è la grandezza massima che sta sui dischi.'],
+  // Keine Vorauswahl: Meldung «Wähle links …» (was noch fehlt)
+  'Wähle links, ob Zahlen, ein Wort oder ein Satz erscheinen sollen.': ['On the left, choose whether numbers, a word or a sentence should appear.', 'Choisissez à gauche si des nombres, un mot ou une phrase doivent apparaître.', 'Scegli a sinistra se devono apparire numeri, una parola o una frase.'],
+  'die Anzahl Zeichen oder tippe sie selbst ein': ['the number of characters or type them yourself', 'le nombre de signes ou tapez-les vous-même', 'il numero di segni oppure scrivili tu'],
+  'die Anzahl Kreise': ['the number of circles', 'le nombre de cercles', 'il numero di cerchi']
 });

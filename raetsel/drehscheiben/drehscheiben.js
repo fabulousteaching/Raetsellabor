@@ -391,6 +391,7 @@ var VORLAGE = '<div class="dr">' +
   tx('<div class="dr-layout"><section class="dr-eingabe" aria-label="Eingaben">') +
     tx('<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">1</span><div><h2>Zeichen</h2><p>Was soll auf den Scheiben erscheinen?</p></div></div>') +
       tx('<div class="dr-chips" role="radiogroup" aria-label="Art">') + chips('drArt', [['ziffern', tx('Zahlen')], ['wort', tx('Wort')], ['satz', tx('Satz')]]) + '</div>' +
+      '<div id="drArtTeil">' +   // erst sichtbar, wenn Zahlen, Wort oder Satz gewählt ist
       tx('<label class="feld-label" for="drZeichen" id="drFeldName">Zeichen</label>') +
       '<div class="dr-zeichen-zeile"><input type="text" id="drZeichen" maxlength="40" autocomplete="off" spellcheck="false">' +
         tx('<button type="button" class="btn klein" id="drZufall" title="Andere zufällig wählen">Andere</button></div>') +
@@ -403,6 +404,7 @@ var VORLAGE = '<div class="dr">' +
       tx('<div class="dr-farb-knoepfe"><button type="button" class="btn klein" id="drSchwarz">Alle schwarz</button><button type="button" class="btn klein" id="drBunt">Bunt</button><button type="button" class="btn klein" id="drGleich" hidden>Alle gleich gross</button></div>') +
       tx('<div class="dr-gesamt" id="drGesamtTeil" hidden><label class="feld-label" for="drGesamt">Grösse aller Wörter: <b id="drGesamtWert"></b></label><input type="range" id="drGesamt" min="50" max="100" step="5">') +
         tx('<p class="hinweis">Alle Wörter auf einmal kleiner oder grösser. 100 % ist so gross, wie es auf die Scheiben passt.</p></div>') +
+      '</div>' +
     '</div>' +
     tx('<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">2</span><div><h2>Kreise</h2></div></div>') +
       tx('<p class="feld-label">Anzahl Kreise (mit Deckel)</p><div class="dr-chips" role="radiogroup" aria-label="Anzahl Kreise mit Deckel">') + chips('drRinge', [[2, tx('3 · leicht')], [3, '4'], [4, '5'], [5, tx('6 · schwer')]]) + '</div>' +
@@ -449,7 +451,9 @@ function starte(bereich){
   var $ = function(s){ return bereich.querySelector(s); }, aus = false;
   var TAB = 'drehscheiben-eingaben', OPT = 'drehscheiben-einstellungen';
   // ringe: Scheiben mit Zeichen (dazu kommt der Deckel → 3 bis 6 Kreise)
-  var STANDARD = { art:'ziffern', anzahl:4, gesamt:100, ringe:4, pfeil:true, punkte:false, mitLoesung:true, titelAn:true, anleitungAn:true };
+  // Keine Vorauswahl: Art, Anzahl und Kreise wählt die Lehrperson selbst; auch die Zeichen, das Wort und der Satz sind leer
+  // («Andere» schlägt welche vor)
+  var STANDARD = { art:'', anzahl:'', gesamt:100, ringe:'', pfeil:true, punkte:false, mitLoesung:true, titelAn:true, anleitungAn:true };
   // farben: je Stelle (Zeichen bzw. Buchstabe im Wort) eine Farbe; leer = schwarz
   // farbenSatz: je Wort des Satzes eine Farbe
   // groessenSatz: je Wort des Satzes die Grösse (Faktor, 1 = normal)
@@ -459,11 +463,10 @@ function starte(bereich){
   try { var e = JSON.parse(sessionStorage.getItem(TAB)); if (e){ st.zeichen = String(e.zeichen || ''); st.wortText = String(e.wortText || ''); st.satzText = String(e.satzText || ''); st.seed = +e.seed || st.seed;
     st.farben = farbenLesen(e.farben); st.farbenSatz = farbenLesen(e.farbenSatz);
     if (Array.isArray(e.groessenSatz)) st.groessenSatz = e.groessenSatz.map(function(g){ return GROESSEN.some(function(x){ return x[0] === +g; }) ? +g : 1; }); } } catch(x){}
-  if ([2, 3, 4, 5].indexOf(+st.opt.ringe) < 0) st.opt.ringe = 4;
-  if (['ziffern', 'wort', 'satz'].indexOf(st.opt.art) < 0) st.opt.art = 'ziffern';   // die Art «Buchstaben» gibt es nicht mehr («Wort» reicht)
-  if (!Kern.zeichen(st.zeichen).length) st.zeichen = Kern.zufallsZeichen(st.opt.art === 'buchstaben' ? 'buchstaben' : 'ziffern', st.opt.anzahl, Kern.zufall(st.seed + 7)).join(' ');
-  if (!Kern.wort(st.wortText).length) st.wortText = Kern.zufallsWort(Kern.zufall(st.seed + 11));
-  if (!st.satzText.trim()) st.satzText = Kern.zufallsSatz(Kern.zufall(st.seed + 13));
+  // ungültige oder alte gespeicherte Werte → '' (keine Wahl); die Art «Buchstaben» gibt es nicht mehr («Wort» reicht)
+  st.opt.ringe = [2, 3, 4, 5].indexOf(+st.opt.ringe) >= 0 ? +st.opt.ringe : '';
+  st.opt.anzahl = +st.opt.anzahl >= 1 && +st.opt.anzahl <= 8 ? +st.opt.anzahl : '';
+  if (['ziffern', 'wort', 'satz'].indexOf(st.opt.art) < 0) st.opt.art = '';
   var timer = 0;
   function speichernJetzt(){ clearTimeout(timer); timer = 0;
     try { sessionStorage.setItem(TAB, JSON.stringify({ zeichen:st.zeichen, wortText:st.wortText, satzText:st.satzText, farben:st.farben, farbenSatz:st.farbenSatz, groessenSatz:st.groessenSatz, seed:st.seed })); } catch(x){}
@@ -474,10 +477,11 @@ function starte(bereich){
   function baldZeichnen(){ clearTimeout(warte); warte = setTimeout(zeichnen, 250); }
 
   /* ---------- Eingaben ---------- */
+  // kein Knopf ist vorgewählt; Anzahl und Kreise sind Zahlen
   function radios(name, k, nachher){
     [].forEach.call(bereich.querySelectorAll('input[name="' + name + '"]'), function(r){
       r.checked = r.value === String(st.opt[k]);
-      r.addEventListener('change', function(){ if (!r.checked) return; st.opt[k] = typeof STANDARD[k] === 'number' ? +r.value : r.value; speichern(); if (nachher) nachher(); zeichnen(); });
+      r.addEventListener('change', function(){ if (!r.checked) return; st.opt[k] = k === 'anzahl' || k === 'ringe' ? +r.value : r.value; speichern(); if (nachher) nachher(); zeichnen(); });
     });
   }
   function istWort(){ return st.opt.art === 'wort'; }
@@ -489,25 +493,28 @@ function starte(bereich){
   function liste(){ return Kern.zeichen(st.zeichen).slice(0, 8); }
   function feldSetzen(z){ st.zeichen = z.join(' '); $('#drZeichen').value = st.zeichen; speichern(); }
   function wortSetzen(w){ st.wortText = w; $('#drZeichen').value = w; speichern(); }
+  // Die Anzahl zeigt, wie viele Zeichen im Feld stehen (mehr als 8: die ersten 8 zählen); leeres Feld → keine gewählt
   function anzahlZeigen(){
-    var n = Kern.zeichen(st.zeichen).length;
+    var n = Math.min(8, Kern.zeichen(st.zeichen).length);
     [].forEach.call(bereich.querySelectorAll('input[name="drAnzahl"]'), function(r){ r.checked = +r.value === n; });
-    if (n >= 1 && n <= 8) st.opt.anzahl = n;
+    if (n >= 1) st.opt.anzahl = n;
   }
   // Zahlen/Buchstaben: Anzahl zeigen; Wort: eigenes Feld (beide Eingaben bleiben erhalten, wenn man wechselt)
   function artZeigen(){
     var w = istWort(), sa = istSatz(), f = $('#drZeichen');
-    $('#drAnzahlTeil').hidden = w || sa; $('#drWortHinweis').hidden = !w; $('#drSatzHinweis').hidden = !sa; $('#drGesamtTeil').hidden = !sa; $('#drGleich').hidden = !sa; $('#drPfeilWahl').hidden = w || sa;
+    $('#drArtTeil').hidden = !st.opt.art;
+    $('#drAnzahlTeil').hidden = w || sa; $('#drWortHinweis').hidden = !w; $('#drSatzHinweis').hidden = !sa; $('#drGesamtTeil').hidden = !sa; $('#drGleich').hidden = !sa; $('#drPfeilWahl').hidden = st.opt.art !== 'ziffern';
     $('#drFeldName').textContent = w ? tx('Wort') : sa ? tx('Satz') : tx('Zeichen');
     f.maxLength = sa ? 80 : 40; f.classList.toggle('dr-satz-feld', sa);
     f.value = w ? st.wortText : sa ? st.satzText : st.zeichen;
-    if (!w && !sa) anzahlZeigen();
+    if (st.opt.art === 'ziffern') anzahlZeigen();
   }
-  // Wechsel zu Zahlen oder Buchstaben: passende Zeichen von vorher bleiben, sonst kommen zufällige
+  // Wechsel zu Zahlen: passende Zeichen von vorher bleiben; andere werden durch zufällige ersetzt (so viele, wie bei
+  // «Anzahl» gewählt sind – ohne gewählte Anzahl bleibt das Feld leer)
   radios('drArt', 'art', function(){
-    if (!istWort() && !istSatz()){
-      var z = Kern.zeichen(st.zeichen), ziffern = st.opt.art === 'ziffern';
-      if (!z.length || !z.every(function(c){ return /\d/.test(c) === ziffern; })) feldSetzen(Kern.zufallsZeichen(st.opt.art, st.opt.anzahl, Kern.zufall(Date.now())));
+    if (st.opt.art === 'ziffern'){
+      var z = Kern.zeichen(st.zeichen);
+      if (z.length && !z.every(function(c){ return /\d/.test(c); })) feldSetzen(Kern.zufallsZeichen('ziffern', st.opt.anzahl || 0, Kern.zufall(Date.now())));
     }
     artZeigen();
   });
@@ -515,10 +522,12 @@ function starte(bereich){
   radios('drRinge', 'ringe');
   artZeigen();
   $('#drZeichen').addEventListener('input', function(){ if (istWort()) st.wortText = this.value; else if (istSatz()) st.satzText = this.value; else { st.zeichen = this.value; anzahlZeigen(); } speichern(); baldZeichnen(); });
+  // «Andere»: bei Zahlen so viele wie im Feld (bzw. bei «Anzahl» gewählt) – ohne beides ist der Knopf gesperrt
+  function andereZahlen(){ return Math.min(8, Kern.zeichen(st.zeichen).length) || +st.opt.anzahl || 0; }
   $('#drZufall').addEventListener('click', function(){
     if (istWort()) wortSetzen(Kern.zufallsWort(Kern.zufall(Date.now()), Kern.wort(st.wortText).join('')));
     else if (istSatz()){ st.satzText = Kern.zufallsSatz(Kern.zufall(Date.now()), st.satzText.trim()); $('#drZeichen').value = st.satzText; speichern(); }
-    else { feldSetzen(Kern.zufallsZeichen(st.opt.art, st.opt.anzahl, Kern.zufall(Date.now()))); anzahlZeigen(); }
+    else if (st.opt.art === 'ziffern' && andereZahlen()){ feldSetzen(Kern.zufallsZeichen('ziffern', andereZahlen(), Kern.zufall(Date.now()))); anzahlZeigen(); }
     zeichnen();
   });
   /* Farben: für jedes Zeichen ein Farbfeld. Neu aufgebaut wird die Reihe nur, wenn sich die Zeichen ändern – sonst
@@ -610,8 +619,18 @@ function starte(bereich){
     return anfang + versteckt(a, n) + ' ' + frage(z);
   }
   function titel(){ return tx('Drehscheiben'); }
+  // kein Blatt: leeren, Knöpfe sperren, Meldung (html: was fehlt)
+  function leeren(html){
+    G = null; $('#drInhalt').hidden = true;
+    $('#drSeiten').innerHTML = $('#drLoesung').innerHTML = spielfeld.innerHTML = $('#drSeitenInfo').textContent = '';
+    ['#drZeigeLoesung', '#drNeu', '#drPdf', '#drHerunterladen'].forEach(function(s){ $(s).disabled = true; });
+    meldung('info', html);
+  }
+  function wahlFehlt(x){ return '<p>' + tx('Wähle links {x}.', { x:x }) + '</p>'; }
   function zeichnen(){
     if (aus) return;
+    $('#drZufall').disabled = st.opt.art === 'ziffern' && !andereZahlen();
+    if (!st.opt.art){ $('#drZaehler').innerHTML = ''; farbenZeigen([]); leeren(tx('<p>Wähle links, ob Zahlen, ein Wort oder ein Satz erscheinen sollen.</p>')); return; }
     if (istSatz()){ satzZeichnen(); return; }
     var o = st.opt, wortArt = istWort(), alle = wortArt ? Kern.wort(st.wortText) : Kern.zeichen(st.zeichen), max = wortArt ? 12 : 8, z = alle.slice(0, max);
     while (z.length && z[z.length - 1] === ' ') z.pop();
@@ -622,12 +641,13 @@ function starte(bereich){
     var nb = z.filter(function(c){ return c !== ' '; }).length;
     $('#drZaehler').innerHTML = z.length ? '<p class="dr-zaehler-haupt ok">' + (wortArt ? (nb === 1 ? tx('Wort: {w} (1 Buchstabe)', { w:'<b>' + esc(z.join('')) + '</b>' }) : tx('Wort: {w} ({n} Buchstaben)', { w:'<b>' + esc(z.join('')) + '</b>', n:nb })) : tx('{n} Zeichen: {z}', { n:'<b>' + z.length + '</b>', z:z.map(esc).join(' · ') })) + '</p>' + h : '';
     if (!z.length){
-      G = null; farbenZeigen([]); $('#drInhalt').hidden = true; ['#drZeigeLoesung', '#drNeu', '#drPdf', '#drHerunterladen'].forEach(function(s){ $(s).disabled = true; });
-      meldung('info', wortArt ? tx('<p>Gib links das Wort ein, das auf den Scheiben erscheinen soll.</p>') : tx('<p>Gib links die Zahlen oder Buchstaben ein, die auf den Scheiben erscheinen sollen.</p>'));
+      farbenZeigen([]);
+      leeren(wortArt ? tx('<p>Gib links das Wort ein, das auf den Scheiben erscheinen soll.</p>') : wahlFehlt(tx('die Anzahl Zeichen oder tippe sie selbst ein')));
       return;
     }
-    $('#drInhalt').hidden = false; ['#drZeigeLoesung', '#drNeu', '#drPdf', '#drHerunterladen'].forEach(function(s){ $(s).disabled = false; });
     farbenZeigen(z);
+    if (!o.ringe){ leeren(wahlFehlt(tx('die Anzahl Kreise'))); return; }
+    $('#drInhalt').hidden = false; ['#drZeigeLoesung', '#drNeu', '#drPdf', '#drHerunterladen'].forEach(function(s){ $(s).disabled = false; });
     // Masse der Zeichen in der gewählten Schrift; die Schrift ist so gross, dass das höchste Zeichen (mit Strich) genau ins Band ga … gb passt
     var M = {}, hoch = 0;
     z.forEach(function(c){ if (c !== ' ' && !M[c]){ M[c] = metrik(c); hoch = Math.max(hoch, M[c].a + M[c].d); } });
@@ -648,17 +668,18 @@ function starte(bereich){
     $('#drZaehler').innerHTML = woerter.length ? '<p class="dr-zaehler-haupt ok">' + (woerter.length === 1 ? tx('Satz mit {n} Wort', { n:'<b>1</b>' }) : tx('Satz mit {n} Wörtern', { n:'<b>' + woerter.length + '</b>' })) + '</p>' +
       (roh.length > 80 ? tx('<p class="warnung">Höchstens 80 Zeichen – der Rest fällt weg.</p>') : '') : '';
     if (!woerter.length){
-      G = null; farbenZeigen([]); $('#drInhalt').hidden = true; ['#drZeigeLoesung', '#drNeu', '#drPdf', '#drHerunterladen'].forEach(function(s){ $(s).disabled = true; });
-      meldung('info', tx('<p>Gib links den Satz ein, der auf den Scheiben erscheinen soll.</p>'));
+      farbenZeigen([]);
+      leeren(tx('<p>Gib links den Satz ein, der auf den Scheiben erscheinen soll.</p>'));
       return;
     }
-    $('#drInhalt').hidden = false; ['#drZeigeLoesung', '#drNeu', '#drPdf', '#drHerunterladen'].forEach(function(s){ $(s).disabled = false; });
     farbenZeigen(woerter);
+    if (!o.ringe){ leeren(wahlFehlt(tx('die Anzahl Kreise'))); return; }
+    $('#drInhalt').hidden = false; ['#drZeigeLoesung', '#drNeu', '#drPdf', '#drHerunterladen'].forEach(function(s){ $(s).disabled = false; });
     messer.font = '700 100px ' + Labor.blattSchrift('buchstaben');
     var leer = messer.measureText(' ').width, breiten = woerter.map(function(w){ return messer.measureText(w).width + STRICH_SATZ * 100; });
     var P = Kern.planen({ satz:{ breiten:breiten, leer:leer, groessen:woerter.map(function(_, i){ return st.groessenSatz[i] || 1; }), gesamt:Math.min(100, Math.max(50, +st.opt.gesamt || 100)) / 100 }, ringe:o.ringe, punkte:o.punkte, seed:st.seed });
     if (!P.satz){
-      G = null; $('#drInhalt').hidden = true;
+      leeren('');
       meldung('warnung', tx('<p>Dieser Satz passt nicht auf die Scheibe – ein Wort ist zu lang. Ein kürzerer Satz hilft.</p>'));
       return;
     }

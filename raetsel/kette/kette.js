@@ -544,7 +544,7 @@ var VORLAGE = '<div class="kt">' +
         '<div class="kt-unter" data-mathe="einmaleins">' +
           tx('<p class="feld-label">Einmaleins</p><div class="kt-chips">') + chips('ktEinmal', [['klein', tx('Kleines 1 × 1')], ['gross', tx('Grosses 1 × 1')]]) + '</div>' +
           tx('<p class="feld-label">Rechnungen</p><div class="kt-chips">') + kaestchen('ktEOp', [['mal', tx('Mal ·')], ['geteilt', tx('Geteilt :')]]) + '</div>' +
-          tx('<p class="feld-label">Reihen</p>') +
+          tx('<p class="feld-label" data-einmal="klein gross">Reihen</p>') +
           '<div class="kt-chips kt-reihen" data-einmal="klein">' + kaestchen('ktReihe', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function(n){ return [n, n + 'er']; })) + '</div>' +
           '<div class="kt-chips kt-reihen" data-einmal="gross">' + kaestchen('ktReiheG', [11, 12, 13, 14, 15, 16, 17, 18, 19, 20].map(function(n){ return [n, n + 'er']; })) + '</div>' +
         '</div>' +
@@ -614,9 +614,10 @@ Labor.registriere({
 function starte(bereich){
   var $ = function(s){ return bereich.querySelector(s); }, aus = false;
   var TAB = 'kettenraetsel-eingaben', OPT = 'kettenraetsel-einstellungen';
-  var STANDARD = { modus:'buchstabe', zeichen:'M', fach:'deutsch', deutschArt:'reime', matheArt:'plusminus', ops:['plus', 'minus'], zr:'100',
-    eOps:['mal', 'geteilt'], einmal:'klein', reihen:[2, 3, 4, 5, 6, 7, 8, 9, 10], reihenGross:[11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
-    dez:'2', dezArt:'echt', darst:'zahl', bildN:'2', nenner:'10', bruchArt:'echt', drei:true, ablenker:8, mitLoesung:true, titelAn:true, anleitungAn:true };
+  // Keine Vorauswahl: Buchstabe/Zahl, Zeichen, Fach, Thema und seine Einstellungen und die Ablenker wählt die Lehrperson selbst
+  var STANDARD = { modus:'', zeichen:'', fach:'', deutschArt:'', matheArt:'', ops:['plus', 'minus'], zr:'',
+    eOps:['mal', 'geteilt'], einmal:'', reihen:[2, 3, 4, 5, 6, 7, 8, 9, 10], reihenGross:[11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
+    dez:'', dezArt:'', darst:'', bildN:'', drei:true, ablenker:'', mitLoesung:true, titelAn:true, anleitungAn:true };
   // zeilen: je Liste (d-reime, d-mehrzahl, d-gegenteile, d-eigene, englisch, franzoesisch); vorschlag: Liste ist unverändert vorgeschlagen
   var st = { titel:'', zeilen:{}, vorschlag:{}, seed:Math.floor(Math.random() * 1e9) + 1, opt:Object.assign({}, STANDARD) };
   try { var o = JSON.parse(localStorage.getItem(OPT)); if (o) Object.assign(st.opt, o); } catch(x){}
@@ -629,13 +630,12 @@ function starte(bereich){
       if (e.vorschlag) Object.keys(e.vorschlag).forEach(function(k){ st.vorschlag[k] = !!e.vorschlag[k]; });
     }
   } catch(x){}
-  if (!Kern.ZEICHEN[st.opt.zeichen]) st.opt.zeichen = st.opt.modus === 'zahl' ? '7' : 'M';
-  if (!FAECHER.some(function(f){ return f[0] === st.opt.fach; })) st.opt.fach = 'deutsch';
-  if (!DEUTSCH.some(function(f){ return f[0] === st.opt.deutschArt; })) st.opt.deutschArt = 'reime';
+  // Ungültige oder alte gespeicherte Werte → '' (keine Wahl); die Radioknöpfe prüft radios() unten
   if (st.opt.matheArt === 'brueche') st.opt.matheArt = 'dezimal';
-  if (st.opt.darst !== 'bild') st.opt.darst = 'zahl';
-  if (['1', '2', '3'].indexOf(String(st.opt.bildN)) < 0) st.opt.bildN = '2';
-  if (!MATHE.some(function(f){ return f[0] === st.opt.matheArt; })) st.opt.matheArt = 'plusminus';
+  if (['buchstabe', 'zahl'].indexOf(st.opt.modus) < 0) st.opt.modus = '';
+  if ((st.opt.modus === 'zahl' ? ZIFFERN : st.opt.modus === 'buchstabe' ? BUCHSTABEN : []).indexOf(String(st.opt.zeichen)) < 0) st.opt.zeichen = '';
+  st.opt.ablenker = st.opt.ablenker !== '' && ABLENKER.some(function(a){ return a[0] === +st.opt.ablenker; }) ? +st.opt.ablenker : '';
+  delete st.opt.nenner; delete st.opt.bruchArt;   // früher «Brüche in Worten»
   st.opt.ops = (st.opt.ops || []).filter(function(x){ return x === 'plus' || x === 'minus'; }); if (!st.opt.ops.length) st.opt.ops = ['plus', 'minus'];   // früher auch Mal/Geteilt
   if (!Array.isArray(st.opt.eOps) || !st.opt.eOps.length) st.opt.eOps = ['mal', 'geteilt'];
   if (!Array.isArray(st.opt.reihen) || !st.opt.reihen.length) st.opt.reihen = STANDARD.reihen.slice();
@@ -651,15 +651,20 @@ function starte(bereich){
   function baldZeichnen(){ clearTimeout(warte); warte = setTimeout(zeichnen, 250); }
 
   /* ---------- Eingaben ---------- */
+  // Kein Knopf ist vorgewählt; ein gespeicherter Wert, den es nicht (mehr) gibt, wird zu '' (keine Wahl)
   function radios(name, k, nachher){
-    [].forEach.call(bereich.querySelectorAll('input[name="' + name + '"]'), function(r){
+    var liste = bereich.querySelectorAll('input[name="' + name + '"]');
+    if (![].some.call(liste, function(r){ return r.value === String(st.opt[k]); })) st.opt[k] = '';
+    [].forEach.call(liste, function(r){
       r.checked = r.value === String(st.opt[k]);
-      r.addEventListener('change', function(){ if (!r.checked) return; st.opt[k] = typeof STANDARD[k] === 'number' ? +r.value : r.value; speichern(); if (nachher) nachher(); zeichnen(); });
+      r.addEventListener('change', function(){ if (!r.checked) return; st.opt[k] = k === 'ablenker' ? +r.value : r.value; speichern(); if (nachher) nachher(); zeichnen(); });
     });
   }
+  // Die Zeichen A–Z bzw. 0–9 erscheinen erst, wenn Buchstabe oder Zahl gewählt ist; ein Zeichen der anderen Art fällt weg
   function zeichenZeigen(){
-    var liste = st.opt.modus === 'zahl' ? ZIFFERN : BUCHSTABEN;
-    if (liste.indexOf(String(st.opt.zeichen)) < 0) st.opt.zeichen = liste === ZIFFERN ? '7' : 'M';
+    var liste = st.opt.modus === 'zahl' ? ZIFFERN : st.opt.modus === 'buchstabe' ? BUCHSTABEN : [];
+    if (liste.indexOf(String(st.opt.zeichen)) < 0) st.opt.zeichen = '';
+    $('#ktZeichen').hidden = !liste.length;
     $('#ktZeichen').innerHTML = liste.map(function(z){ return '<label><input type="radio" name="ktZeichenWahl" value="' + z + '"' + (String(st.opt.zeichen) === z ? ' checked' : '') + '><span>' + z + '</span></label>'; }).join('');
   }
   $('#ktZeichen').addEventListener('change', function(ev){ if (ev.target.name === 'ktZeichenWahl'){ st.opt.zeichen = ev.target.value; speichern(); zeichnen(); } });
@@ -668,7 +673,7 @@ function starte(bereich){
   radios('ktZr', 'zr'); radios('ktAblenker', 'ablenker');
   radios('ktMathe', 'matheArt', fachZeigen); radios('ktDeutsch', 'deutschArt', fachZeigen);
   radios('ktDarst', 'darst', fachZeigen); radios('ktBildN', 'bildN');
-  radios('ktDez', 'dez'); radios('ktNenner', 'nenner'); radios('ktDezArt', 'dezArt'); radios('ktBruchArt', 'bruchArt');
+  radios('ktDez', 'dez'); radios('ktDezArt', 'dezArt');
   radios('ktEinmal', 'einmal', fachZeigen);
   // Mehrfachwahl (mindestens eines bleibt gewählt)
   function mehrfach(name, k, zahl){
@@ -693,9 +698,10 @@ function starte(bereich){
   $('#ktNeu').addEventListener('click', function(){ st.seed = Math.floor(Math.random() * 1e9) + 1; speichern(); zeichnen(); });
   $('#ktZeigeLoesung').addEventListener('click', function(){ var an = this.getAttribute('aria-pressed') !== 'true'; this.setAttribute('aria-pressed', an ? 'true' : 'false'); zeichnen(); });
 
-  function sprache(){ return st.opt.fach !== 'mathe'; }
+  // Paare aus der Liste: Englisch, Französisch oder Deutsch (sobald die Art der Paare gewählt ist)
+  function sprache(){ return st.opt.fach === 'englisch' || st.opt.fach === 'franzoesisch' || (st.opt.fach === 'deutsch' && !!st.opt.deutschArt); }
   function listeName(){ return st.opt.fach === 'deutsch' ? 'd-' + st.opt.deutschArt : st.opt.fach; }
-  function vorschlagbar(){ return st.opt.fach === 'deutsch' && st.opt.deutschArt !== 'eigene'; }
+  function vorschlagbar(){ return st.opt.fach === 'deutsch' && !!st.opt.deutschArt && st.opt.deutschArt !== 'eigene'; }
   var paarliste = Paarliste.starte($('#ktPaarliste'), {
     liste:function(art){ return st.zeilen[art] || (st.zeilen[art] = []); },
     art:listeName,
@@ -707,7 +713,8 @@ function starte(bereich){
     aus:function(){ return aus; }
   });
   // Vorschläge (Deutsch): so viele Paare, wie die Form und die Ablenker brauchen; ersetzen = neue Auswahl
-  function bedarf(){ return Kern.form(String(st.opt.zeichen), st.opt.drei === false).kanten.length + 2 * st.opt.ablenker; }
+  // (ohne gewähltes Zeichen bzw. Ablenker zählen diese 0 – die Liste wird ergänzt, sobald sie gewählt sind)
+  function bedarf(){ return Kern.form(String(st.opt.zeichen), st.opt.drei === false).kanten.length + 2 * (+st.opt.ablenker || 0); }
   function vorschlagen(ersetzen){
     if (!vorschlagbar()) return false;
     var k = listeName(), l = st.zeilen[k] || [], voll = l.filter(function(z){ return z.a && z.b; }).length;
@@ -722,9 +729,10 @@ function starte(bereich){
   $('#ktVorschlaege').addEventListener('click', function(){ vorschlagen(true); paarliste.zeigen(); zeichnen(); });
   function fachZeigen(){
     [].forEach.call(bereich.querySelectorAll('.kt-teil'), function(d){ d.hidden = d.dataset.fach.split(' ').indexOf(st.opt.fach) < 0; });
+    $('.kt-paare').hidden = !sprache();   // Deutsch: die Liste erst, wenn die Art der Paare gewählt ist
     [].forEach.call(bereich.querySelectorAll('.kt-unter'), function(d){ d.hidden = d.dataset.mathe !== st.opt.matheArt; });
     [].forEach.call(bereich.querySelectorAll('[data-darst]'), function(d){ d.hidden = d.dataset.darst !== st.opt.darst; });
-    [].forEach.call(bereich.querySelectorAll('[data-einmal]'), function(d){ d.hidden = d.dataset.einmal !== st.opt.einmal; });
+    [].forEach.call(bereich.querySelectorAll('[data-einmal]'), function(d){ d.hidden = d.dataset.einmal.split(' ').indexOf(st.opt.einmal) < 0; });
     $('#ktVorschlaege').hidden = !vorschlagbar();
     if (sprache()){ vorschlagen(false); paarliste.zeigen(); }
   }
@@ -737,7 +745,6 @@ function starte(bereich){
       if (o.matheArt === 'einmaleins') return Kern.einmaleins(o.einmal === 'gross' ? o.reihenGross : o.reihen, o.eOps, bedarf, rnd);
       if (o.matheArt === 'dezimal' && o.darst === 'bild') return Kern.bruchBilder(+o.bildN, bedarf, rnd);
       if (o.matheArt === 'dezimal') return Kern.dezimal(+o.dez, '.', o.dezArt, bedarf, rnd)   // Dezimalzahlen immer mit Punkt;
-      if (o.matheArt === 'brueche') return Kern.brueche(+o.nenner, o.bruchArt, bedarf, rnd);
       return Kern.plusMinus(o.ops, +o.zr, bedarf, rnd);
     }
     return Kern.paareListe((st.zeilen[listeName()] || []).map(function(z){ return [z.a, z.b]; })).paare;
@@ -747,26 +754,55 @@ function starte(bereich){
       tx('Mach bei jedem neuen Kreis weiter, bis alle Wörter in den verbundenen Kreisen einen Partner haben. Nicht alle Kreise gehören dazu.') + ' ' +
       (st.opt.modus === 'zahl' ? tx('Welche Zahl entsteht?') : tx('Welcher Buchstabe entsteht?'));
   }
+  // Was fehlt noch, bevor ein Blatt entsteht? (von oben nach unten, wie links angeordnet) → Satz «Wähle links …» oder ''
+  function fehltNoch(){
+    var o = st.opt, w = function(x){ return tx('Wähle links {x}.', { x:x }); };
+    if (!o.modus) return tx('Wähle links, ob ein Buchstabe oder eine Zahl erscheinen soll.');
+    if (!o.zeichen) return w(o.modus === 'zahl' ? tx('die Zahl') : tx('den Buchstaben'));
+    if (!o.fach) return w(tx('ein Fach'));
+    if (o.fach === 'mathe'){
+      if (!o.matheArt) return w(tx('bei Mathe ein Thema'));
+      if (o.matheArt === 'plusminus' && !o.zr) return w(tx('den Zahlenraum'));
+      if (o.matheArt === 'einmaleins' && !o.einmal) return w(tx('das kleine oder das grosse Einmaleins'));
+      if (o.matheArt === 'dezimal' && !o.darst) return w(tx('die Darstellung der Brüche'));
+      if (o.matheArt === 'dezimal' && !(o.darst === 'bild' ? o.bildN : o.dez)) return w(tx('die Nenner'));
+      if (o.matheArt === 'dezimal' && o.darst === 'zahl' && !o.dezArt) return w(tx('die Art der Brüche'));
+    }
+    if (o.fach === 'deutsch' && !o.deutschArt) return w(tx('bei {fach} die Art der Paare', { fach:SPRACHFACH }));
+    if (o.ablenker === '') return w(tx('die Anzahl Ablenker-Kreise'));
+    return '';
+  }
+  // kein Blatt: leeren und die Knöpfe sperren
+  function leeren(){
+    raetsel = null; lage = null;
+    $('#ktBlatt').innerHTML = $('#ktLoesung').innerHTML = '';
+    $('#ktBlatt').parentNode.hidden = true;
+    ['#ktZeigeLoesung', '#ktNeu', '#ktPdf', '#ktDigital', '#ktHerunterladen'].forEach(function(s){ $(s).disabled = true; });
+  }
   function zeichnen(){
     if (aus) return;
     var o = st.opt, z = String(o.zeichen), einfach = o.drei === false, f = Kern.form(z, einfach), e = f.kanten.length, rnd = Kern.zufall(st.seed);
     var drei = f.ecken.filter(function(_, i){ return f.grad[i] + (f.start.indexOf(i) >= 0 || f.ende.indexOf(i) >= 0 ? 1 : 0) >= 3; }).length;
-    $('#ktDreiInfo').textContent = einfach ? (Kern.ZEICHEN_EINFACH[z] ? tx('Darum stösst bei «{z}» ein Strich nicht an oder ein Ring hat eine kleine Lücke.', { z:z }) : '')
+    $('#ktDreiInfo').textContent = !z ? '' : einfach ? (Kern.ZEICHEN_EINFACH[z] ? tx('Darum stösst bei «{z}» ein Strich nicht an oder ein Ring hat eine kleine Lücke.', { z:z }) : '')
       : drei ? (drei > 1 ? tx('«{z}» hat {n} Kreise mit drei Feldern.', { z:z, n:drei }) : tx('«{z}» hat 1 Kreis mit drei Feldern.', { z:z })) : '';
     if (sprache() && vorschlagen(false)) paarliste.zeigen();   // vorgeschlagene Liste reicht nicht (andere Form, mehr Ablenker): ergänzen
-    var liste = paare(rnd, e + 2 * o.ablenker + 4);
-    $('#ktFormInfo').innerHTML = tx('«{z}» hat {k} und {l} – also braucht es {n} Paare.', { z:esc(z), k:'<b>' + tx('{n} Kreise', { n:f.ecken.length }) + '</b>', l:'<b>' + tx('{n} Linien', { n:e }) + '</b>', n:e }) +
+    $('#ktFormInfo').innerHTML = !z ? '' : tx('«{z}» hat {k} und {l} – also braucht es {n} Paare.', { z:esc(z), k:'<b>' + tx('{n} Kreise', { n:f.ecken.length }) + '</b>', l:'<b>' + tx('{n} Linien', { n:e }) + '</b>', n:e }) +
       (f.start.length > 1 ? ' ' + tx('Die Form hat {n} Teile, darum gibt es {n}-mal START.', { n:f.start.length }) : '');
-    // Zähler bei den Sprachen
-    if (sprache()){
-      var p = Kern.paareListe((st.zeilen[listeName()] || []).map(function(x){ return [x.a, x.b]; })), n = p.paare.length, fehlt = e - n, ab = Math.max(0, Math.floor((n - e) / 2));
-      var wartend = (st.zeilen[listeName()] || []).filter(function(x){ return x.laedt; }).length;
-      $('#ktZaehler').innerHTML = '<p class="kt-zaehler-haupt ' + (fehlt > 0 ? 'fehlt' : 'ok') + '">' + (n === 1 ? tx('{n} Paar', { n:'<b>1</b>' }) : tx('{n} Paare', { n:'<b>' + n + '</b>' })) + ' · ' + tx('«{z}» braucht {n} für die Linien', { z:esc(z), n:'<b>' + e + '</b>' }) +
-        (fehlt > 0 ? tx(' – es fehlen noch {n}.', { n:'<b>' + fehlt + '</b>' }) : ' ✓') + '</p>' +
-        (fehlt <= 0 ? '<p>' + tx('Weitere Paare werden zu Ablenkern: Von jedem kommt nur ein Wort aufs Blatt, je zwei Wörter ergeben einen Kreis. Jetzt möglich: {n} Ablenker-Kreise.', { n:'<b>' + ab + '</b>' }) + '</p>' : '') +
-        (p.ohne > wartend ? '<p class="warnung">' + (p.ohne - wartend > 1 ? tx('{n} Zeilen haben erst ein Wort – sie zählen, sobald beide Felder ausgefüllt sind.', { n:p.ohne - wartend }) : tx('1 Zeile hat erst ein Wort – sie zählt, sobald beide Felder ausgefüllt sind.')) + '</p>' : '') +
-        (p.doppelt ? '<p class="warnung">' + (p.doppelt > 1 ? tx('{n} Paare mit einem doppelten Wort nicht verwendet (sonst gäbe es zwei Partner).', { n:p.doppelt }) : tx('1 Paar mit einem doppelten Wort nicht verwendet (sonst gäbe es zwei Partner).')) + '</p>' : '');
+    // Zähler bei den Sprachen (ohne gewähltes Zeichen nur die Anzahl Paare)
+    if (sprache() && !z){
+      var p0 = Kern.paareListe((st.zeilen[listeName()] || []).map(function(x){ return [x.a, x.b]; })).paare.length;
+      $('#ktZaehler').innerHTML = '<p class="kt-zaehler-haupt">' + (p0 === 1 ? tx('{n} Paar', { n:'<b>1</b>' }) : tx('{n} Paare', { n:'<b>' + p0 + '</b>' })) + '</p>';
     }
+    var fehlt = fehltNoch();
+    if (fehlt){
+      leeren();
+      $('#ktAblenkerInfo').textContent = '';
+      meldung('info', '<p>' + fehlt + '</p>');
+      if (z && sprache()) zaehler(z, e);
+      return;
+    }
+    var liste = paare(rnd, e + 2 * o.ablenker + 4);
+    if (sprache()) zaehler(z, e);
     raetsel = Kern.belegen(z, liste, o.ablenker, rnd, einfach);
     var leer = raetsel.fehlen > 0;
     ['#ktZeigeLoesung', '#ktNeu', '#ktPdf', '#ktDigital', '#ktHerunterladen'].forEach(function(s){ $(s).disabled = leer; });
@@ -787,6 +823,16 @@ function starte(bereich){
       raetselSvg(raetsel, lage, zeige) + '<p class="kt-antwort">' + (st.opt.modus === 'zahl' ? tx('Zahl:') : tx('Buchstabe:')) + ' <span class="kt-linie">' + (zeige ? esc(z) : '') + '</span></p>';
     $('#ktLoesung').innerHTML = (o.titelAn ? '<h2>' + esc(titel()) + ' ' + tx('– Lösung') + '</h2>' : tx('<p class="kt-anleitung"><b>Lösung</b></p>')) +
       raetselSvg(raetsel, lage, true) + '<p class="kt-antwort">' + (st.opt.modus === 'zahl' ? tx('Zahl:') : tx('Buchstabe:')) + ' <span class="kt-linie">' + esc(z) + '</span></p>';
+  }
+  // Zähler bei den Sprachen: Paare in der Liste, wie viele das Zeichen braucht, mögliche Ablenker
+  function zaehler(z, e){
+    var p = Kern.paareListe((st.zeilen[listeName()] || []).map(function(x){ return [x.a, x.b]; })), n = p.paare.length, fehlt = e - n, ab = Math.max(0, Math.floor((n - e) / 2));
+    var wartend = (st.zeilen[listeName()] || []).filter(function(x){ return x.laedt; }).length;
+    $('#ktZaehler').innerHTML = '<p class="kt-zaehler-haupt ' + (fehlt > 0 ? 'fehlt' : 'ok') + '">' + (n === 1 ? tx('{n} Paar', { n:'<b>1</b>' }) : tx('{n} Paare', { n:'<b>' + n + '</b>' })) + ' · ' + tx('«{z}» braucht {n} für die Linien', { z:esc(z), n:'<b>' + e + '</b>' }) +
+      (fehlt > 0 ? tx(' – es fehlen noch {n}.', { n:'<b>' + fehlt + '</b>' }) : ' ✓') + '</p>' +
+      (fehlt <= 0 ? '<p>' + tx('Weitere Paare werden zu Ablenkern: Von jedem kommt nur ein Wort aufs Blatt, je zwei Wörter ergeben einen Kreis. Jetzt möglich: {n} Ablenker-Kreise.', { n:'<b>' + ab + '</b>' }) + '</p>' : '') +
+      (p.ohne > wartend ? '<p class="warnung">' + (p.ohne - wartend > 1 ? tx('{n} Zeilen haben erst ein Wort – sie zählen, sobald beide Felder ausgefüllt sind.', { n:p.ohne - wartend }) : tx('1 Zeile hat erst ein Wort – sie zählt, sobald beide Felder ausgefüllt sind.')) + '</p>' : '') +
+      (p.doppelt ? '<p class="warnung">' + (p.doppelt > 1 ? tx('{n} Paare mit einem doppelten Wort nicht verwendet (sonst gäbe es zwei Partner).', { n:p.doppelt }) : tx('1 Paar mit einem doppelten Wort nicht verwendet (sonst gäbe es zwei Partner).')) + '</p>' : '');
   }
 
   /* ---------- PDF, Herunterladen ---------- */

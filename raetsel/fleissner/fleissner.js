@@ -158,7 +158,7 @@ var VORLAGE = '<div class="fl">' +
       '<div class="fl-rahmen"><article class="fl-blatt" id="flBlatt"></article></div>' +
       '<div class="fl-rahmen"><article class="fl-blatt fl-loesungsblatt" id="flLoesung" aria-hidden="true"></article></div>' +
     '</div>' +
-    '<div class="fl-teil">' +
+    '<div class="fl-teil" id="flSchabloneTeil">' +
       tx('<h2 class="fl-teil-titel">Schablone zum Ausschneiden</h2>') +
       tx('<div class="fl-werkzeug"><span class="fl-werkzeug-text">Auf Karton kleben, graue Felder ausschneiden. Gleiche Feldgrösse wie das Buchstabenfeld.</span><span class="abstand"></span>') +
         tx('<button type="button" class="btn klein primary" id="flSchablonePdf">PDF herunterladen</button>') +
@@ -189,11 +189,14 @@ Labor.registriere({
 function starte(bereich){
   var $ = function(s){ return bereich.querySelector(s); }, aus = false;
   var TAB = 'fleissner-eingaben', OPT = 'fleissner-einstellungen';
-  var STANDARD = { n:4, fuell:'zufall', linie:true, mitLoesung:true, mitSchablone:true, titelAn:true, anleitungAn:true };
+  // Keine Vorauswahl: Grösse der Schablone und Füllung der freien Felder wählt die Lehrperson selbst
+  var STANDARD = { n:'', fuell:'', linie:true, mitLoesung:true, mitSchablone:true, titelAn:true, anleitungAn:true };
   var st = { text:'', titel:'', seed:Math.floor(Math.random() * 1e9) + 1, opt:Object.assign({}, STANDARD) };
   try { var o = JSON.parse(localStorage.getItem(OPT)); if (o) Object.assign(st.opt, o); } catch(x){}
   try { var e = JSON.parse(sessionStorage.getItem(TAB)); if (e){ st.text = String(e.text || ''); st.titel = String(e.titel || ''); st.seed = +e.seed || st.seed; } } catch(x){}
-  if (!Kern.SCHABLONEN[st.opt.n]) st.opt.n = 4;   // z. B. früher gewähltes 8 × 8
+  // ungültige oder alte gespeicherte Werte → '' (keine Wahl)
+  st.opt.n = Kern.SCHABLONEN[st.opt.n] ? +st.opt.n : '';
+  if (st.opt.fuell !== 'zufall' && st.opt.fuell !== 'x') st.opt.fuell = '';
   var timer = 0;
   function speichernJetzt(){ clearTimeout(timer); timer = 0;
     try { sessionStorage.setItem(TAB, JSON.stringify({ text:st.text, titel:st.titel, seed:st.seed })); } catch(x){}
@@ -231,37 +234,58 @@ function starte(bereich){
     return tx('Lege die Schablone in Stellung 1 (die 1 oben) genau auf das Buchstabenfeld. Schreibe die Buchstaben in den Löchern Zeile für Zeile von links nach rechts ab. ') +
       tx('Drehe die Schablone dann eine Vierteldrehung im Uhrzeigersinn, bis die 2 oben ist, und lies weiter – ebenso mit der 3 und der 4.');
   }
+  // Was fehlt noch für das Arbeitsblatt? (Grösse, Text, Füllung – wie links angeordnet)
+  function fehltNoch(){
+    if (!st.opt.n) return '<p>' + tx('Wähle links {x}.', { x:tx('die Grösse der Schablone') }) + '</p>';
+    if (!Kern.zeichen(st.text).length) return tx('<p>Schreibe links deinen geheimen Text – er erscheint hier im Buchstabenfeld. Die Schablone unten kannst du schon jetzt herunterladen.</p>');
+    if (!st.opt.fuell) return '<p>' + tx('Wähle links {x}.', { x:tx('die Füllung für die freien Felder') }) + '</p>';
+    return '';
+  }
   function zeichnen(){
-    var o = st.opt, n = o.n, f = FELD;
-    g = Kern.verschluesseln(st.text, n, o.fuell, Kern.zufall(st.seed));
+    var o = st.opt, n = o.n, f = FELD, fehlt = fehltNoch();
     var anzahl = Kern.zeichen(st.text).length, felder = n * n;
-    $('#flZaehler').innerHTML = !anzahl ? '' : '<p class="fl-zaehler-haupt ' + (g.zuLang ? 'fehlt' : 'ok') + '">' + tx('<b>{a}</b> von {f} Feldern', { a:anzahl, f:felder }) +
-      (g.zuLang ? ' – <b>' + tx('{n} zu viel', { n:g.zuLang }) + '</b>' : g.aufgefuellt ? ' · ' + tx('{n} werden aufgefüllt', { n:g.aufgefuellt }) : ' ✓') + '</p>' +
-      '<p class="fl-zeichen">' + esc(g.zeichen.join('')) + '</p>';
-    $('#flNeu').hidden = !(g.aufgefuellt && o.fuell === 'zufall' && anzahl);
-    var leer = !anzahl;
-    ['#flZeigeLoesung', '#flPdf', '#flHerunterladen'].forEach(function(s){ $(s).disabled = leer; });
-    if (g.zuLang){
-      var groesser = GROESSEN.filter(function(x){ return x[0] * x[0] >= anzahl; })[0];
-      meldung('warnung', '<p>' + tx('Der Text hat {a} Buchstaben, die Schablone {n} × {n} nur {f} Felder. Die letzten {z} fehlen im Rätsel.', { a:anzahl, n:n, f:felder, z:g.zuLang }) + ' ' +
-        (groesser ? tx('Wähle {g} oder kürze den Text.', { g:groesser[1] }) : tx('Kürze den Text.')) + '</p>');
-    } else meldung(leer ? 'info' : '', leer ? tx('<p>Schreibe links deinen geheimen Text – er erscheint hier im Buchstabenfeld. Die Schablone unten kannst du schon jetzt herunterladen.</p>') : '');
-    var zeige = $('#flZeigeLoesung').getAttribute('aria-pressed') === 'true';
-    $('#flBlatt').parentNode.hidden = leer;
-    $('#flBlatt').innerHTML = leer ? '' : (o.titelAn ? '<h2>' + esc(titel()) + '</h2>' : '') +
-      (o.anleitungAn ? '<p class="fl-anleitung">' + anleitung() + '</p>' : '') +
-      '<div class="fl-mitte">' + gitterSvg(g, n, f, zeige) + '</div>' +
-      (o.linie ? tx('<p class="fl-unter">Lösung</p>') + linienHtml(g, n, zeige) : '');
-    $('#flLoesung').innerHTML = leer ? '' : (o.titelAn ? '<h2>' + esc(titel()) + tx(' – Lösung</h2>') : tx('<p class="fl-anleitung"><b>Lösung</b></p>')) +
-      tx('<p class="fl-anleitung">Die Farbe zeigt, in welcher Stellung der Schablone ein Buchstabe gelesen wird') + (g.aufgefuellt ? tx('; graue Buchstaben sind aufgefüllt') : '') + '.</p>' +
-      '<div class="fl-mitte">' + gitterSvg(g, n, f, true) + '</div>' +
-      tx('<p class="fl-unter">Lösung</p>') + linienHtml(g, n, true) +
-      tx('<p class="fl-text"><b>Text:</b> ') + esc(st.text.trim()) + '</p>';
-    $('#flSchablone').innerHTML = (o.titelAn ? tx('<h2>Schablone ') + n + ' × ' + n + '</h2>' : '') +
+    // Schablone: sobald die Grösse gewählt ist (auch ohne Text)
+    $('#flSchabloneTeil').hidden = !n;
+    ['#flSchablonePdf', '#flSchabloneHerunterladen'].forEach(function(s){ $(s).disabled = !n; });
+    $('#flSchablone').innerHTML = !n ? '' : (o.titelAn ? tx('<h2>Schablone ') + n + ' × ' + n + '</h2>' : '') +
       tx('<p class="fl-anleitung">Auf festen Karton kleben, aussen entlang der Linie und die grauen Felder ausschneiden. Die Ziffer, die oben steht, zeigt die Stellung: Start mit der 1 oben, dann im Uhrzeigersinn drehen.</p>') +
       '<div class="fl-mitte">' + schabloneSvg(n, f) + '</div>' +
       '<p class="fl-kontrolle">' + tx('Kontrolle: Das Buchstabenfeld ist {b} mm breit, ein Feld {f} mm (wie im Excel). Diese Linie muss genau {b} mm lang sein:', { b:fmt(n * f), f:fmt(f) }) + ' ' +
       '<span class="fl-mass" style="width:' + (n * f) + 'mm"></span></p>';
+    if (fehlt){
+      // kein Arbeitsblatt: leeren, Knöpfe sperren
+      g = null;
+      $('#flZaehler').innerHTML = !n || !anzahl ? '' : '<p class="fl-zaehler-haupt ' + (anzahl > felder ? 'fehlt' : 'ok') + '">' + tx('<b>{a}</b> von {f} Feldern', { a:anzahl, f:felder }) +
+        (anzahl > felder ? ' – <b>' + tx('{n} zu viel', { n:anzahl - felder }) + '</b>' : '') + '</p>' + '<p class="fl-zeichen">' + esc(Kern.zeichen(st.text).slice(0, felder).join('')) + '</p>';
+      $('#flNeu').hidden = true;
+      ['#flZeigeLoesung', '#flPdf', '#flHerunterladen'].forEach(function(s){ $(s).disabled = true; });
+      $('#flBlatt').parentNode.hidden = true;
+      $('#flBlatt').innerHTML = $('#flLoesung').innerHTML = '';
+      meldung('info', fehlt);
+      return;
+    }
+    g = Kern.verschluesseln(st.text, n, o.fuell, Kern.zufall(st.seed));
+    $('#flZaehler').innerHTML = '<p class="fl-zaehler-haupt ' + (g.zuLang ? 'fehlt' : 'ok') + '">' + tx('<b>{a}</b> von {f} Feldern', { a:anzahl, f:felder }) +
+      (g.zuLang ? ' – <b>' + tx('{n} zu viel', { n:g.zuLang }) + '</b>' : g.aufgefuellt ? ' · ' + tx('{n} werden aufgefüllt', { n:g.aufgefuellt }) : ' ✓') + '</p>' +
+      '<p class="fl-zeichen">' + esc(g.zeichen.join('')) + '</p>';
+    $('#flNeu').hidden = !(g.aufgefuellt && o.fuell === 'zufall');
+    ['#flZeigeLoesung', '#flPdf', '#flHerunterladen'].forEach(function(s){ $(s).disabled = false; });
+    if (g.zuLang){
+      var groesser = GROESSEN.filter(function(x){ return x[0] * x[0] >= anzahl; })[0];
+      meldung('warnung', '<p>' + tx('Der Text hat {a} Buchstaben, die Schablone {n} × {n} nur {f} Felder. Die letzten {z} fehlen im Rätsel.', { a:anzahl, n:n, f:felder, z:g.zuLang }) + ' ' +
+        (groesser ? tx('Wähle {g} oder kürze den Text.', { g:groesser[1] }) : tx('Kürze den Text.')) + '</p>');
+    } else meldung('', '');
+    var zeige = $('#flZeigeLoesung').getAttribute('aria-pressed') === 'true';
+    $('#flBlatt').parentNode.hidden = false;
+    $('#flBlatt').innerHTML = (o.titelAn ? '<h2>' + esc(titel()) + '</h2>' : '') +
+      (o.anleitungAn ? '<p class="fl-anleitung">' + anleitung() + '</p>' : '') +
+      '<div class="fl-mitte">' + gitterSvg(g, n, f, zeige) + '</div>' +
+      (o.linie ? tx('<p class="fl-unter">Lösung</p>') + linienHtml(g, n, zeige) : '');
+    $('#flLoesung').innerHTML = (o.titelAn ? '<h2>' + esc(titel()) + tx(' – Lösung</h2>') : tx('<p class="fl-anleitung"><b>Lösung</b></p>')) +
+      tx('<p class="fl-anleitung">Die Farbe zeigt, in welcher Stellung der Schablone ein Buchstabe gelesen wird') + (g.aufgefuellt ? tx('; graue Buchstaben sind aufgefüllt') : '') + '.</p>' +
+      '<div class="fl-mitte">' + gitterSvg(g, n, f, true) + '</div>' +
+      tx('<p class="fl-unter">Lösung</p>') + linienHtml(g, n, true) +
+      tx('<p class="fl-text"><b>Text:</b> ') + esc(st.text.trim()) + '</p>';
   }
   function fmt(x){ return String(Math.round(x * 10) / 10); }   // Dezimalzahlen mit Punkt
 
@@ -270,11 +294,10 @@ function starte(bereich){
   window.addEventListener('beforeprint', druckVorbereiten);
   function fehler(t){ meldung('fehler', '<p>' + esc(t) + '</p>'); }
   function blaetter(){ return [$('#flBlatt'), st.opt.mitLoesung && $('#flLoesung'), st.opt.mitSchablone && $('#flSchablone')].filter(Boolean); }
-  function hatText(){ return Kern.zeichen(st.text).length > 0; }
   // vor dem PDF «Lösung zeigen» ausschalten, damit das Arbeitsblatt ohne Lösung ins PDF kommt
   function ohneLoesung(){ var k = $('#flZeigeLoesung'); if (k.getAttribute('aria-pressed') === 'true'){ k.setAttribute('aria-pressed', 'false'); zeichnen(); } }
-  Labor.pdfKnopf($('#flPdf'), function(){ ohneLoesung(); return hatText() && { blaetter:blaetter(), name:Labor.pdfName('Fleissner', st.titel) }; }, fehler);
-  Labor.pdfKnopf($('#flSchablonePdf'), function(){ return { blaetter:[$('#flSchablone')], name:'Fleissner-Schablone-' + st.opt.n + 'x' + st.opt.n + '.pdf' }; }, fehler);
+  Labor.pdfKnopf($('#flPdf'), function(){ ohneLoesung(); return !!g && { blaetter:blaetter(), name:Labor.pdfName('Fleissner', st.titel) }; }, fehler);
+  Labor.pdfKnopf($('#flSchablonePdf'), function(){ return !!st.opt.n && { blaetter:[$('#flSchablone')], name:'Fleissner-Schablone-' + st.opt.n + 'x' + st.opt.n + '.pdf' }; }, fehler);
   var speicherOrt = null;
   if (Labor.imArtefakt()){
     ['#flPdf', '#flSchablonePdf'].forEach(function(s){ $(s).hidden = true; });
@@ -288,8 +311,8 @@ function starte(bereich){
       meldung('warnung', tx('<p>Das Speichern hat nicht geklappt') + (e && e.message ? ' (' + esc(e.message) + ')' : '') + '.</p>');
     });
   }
-  $('#flHerunterladen').addEventListener('click', function(){ ohneLoesung(); if (hatText()) htmlSpeichern(blaetter(), Labor.pdfName('Fleissner', st.titel).replace(/\.pdf$/, '.html')); });
-  $('#flSchabloneHerunterladen').addEventListener('click', function(){ htmlSpeichern([$('#flSchablone')], 'Fleissner-Schablone-' + st.opt.n + 'x' + st.opt.n + '.html'); });
+  $('#flHerunterladen').addEventListener('click', function(){ ohneLoesung(); if (g) htmlSpeichern(blaetter(), Labor.pdfName('Fleissner', st.titel).replace(/\.pdf$/, '.html')); });
+  $('#flSchabloneHerunterladen').addEventListener('click', function(){ if (st.opt.n) htmlSpeichern([$('#flSchablone')], 'Fleissner-Schablone-' + st.opt.n + 'x' + st.opt.n + '.html'); });
 
   zeichnen();
   return function stopp(){ aus = true; if (timer) speichernJetzt(); window.removeEventListener('beforeprint', druckVorbereiten); document.body.classList.remove('mit-loesung'); };

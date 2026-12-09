@@ -230,7 +230,6 @@ var Kern = (function(){
 // zuerst das Fach; die Mathe-Themen erscheinen erst, wenn Mathe gewählt ist
 var FAECHER = [['mathe', tx('Mathe')], ['englisch', tx('Englisch')], ['franzoesisch', tx('Französisch')], ['eigene', tx('Eigene Paare')]];
 var MATHE = [['rechnen', tx('Rechnen')], ['dezimalbrueche', tx('Dezimalbrüche')], ['stellenwerte', tx('Stellenwerte')], ['brueche', tx('Brüche in Worten')]];
-var MATHE_ARTEN = MATHE.map(function(m){ return m[0]; }).join(' ');
 var SPRACHE = { englisch:[tx('Deutsch'), tx('Englisch'), tx('Hund = dog')], franzoesisch:[tx('Deutsch'), tx('Französisch'), tx('Hund = le chien')], eigene:[tx('Begriff'), tx('Partner'), tx('Hauptstadt der Schweiz = Bern')] };
 var FARBEN = [['#F28C38', tx('Orange')], ['#C62828', tx('Rot')], ['#1E63C4', tx('Blau')], ['#2E7D32', tx('Grün')], ['#7B3FB5', tx('Lila')], ['#E3B505', tx('Gelb')], ['#9E9E9E', tx('Grau')]];
 var MARKE = '#D32F2F';   // farbige Ziffer bei den Stellenwerten
@@ -256,7 +255,7 @@ var VORLAGE = '<div class="tr">' +
       '</div></div>' +
     tx('<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">2</span><div><h2>Inhalt</h2></div></div>') +
       tx('<p class="feld-label">Fach</p><div class="tr-chips" role="radiogroup" aria-label="Fach">') + chips('trFach', FAECHER) + '</div>' +
-      '<div class="tr-teil" data-art="' + MATHE_ARTEN + '">' +
+      '<div class="tr-teil" data-fach="mathe">' +
       tx('<p class="feld-label">Thema</p><div class="tr-chips" role="radiogroup" aria-label="Mathe-Thema">') + chips('trArt', MATHE) + '</div>' +
       '<div class="tr-unter" data-art="rechnen">' +
         tx('<p class="feld-label">Rechenarten</p><div class="tr-chips tr-mehr">') +
@@ -276,7 +275,7 @@ var VORLAGE = '<div class="tr">' +
         tx('<p class="hinweis">z. B. «drei Fünftel» und 3/5. Reichen die echten Brüche nicht, kommen unechte dazu (z. B. fünf Viertel).</p>') +
       '</div>' +
       '</div>' +
-      '<div class="tr-teil" data-art="englisch franzoesisch eigene">' +
+      '<div class="tr-teil" data-fach="englisch franzoesisch eigene">' +
         '<div class="tr-paarliste" id="trPaarliste">' + Paarliste.html() + '</div>' +
         '<div class="tr-zaehler" id="trZaehler" aria-live="polite"></div>' +
       '</div>' +
@@ -330,11 +329,14 @@ window.addEventListener('hashchange', alterLink);
 function starte(bereich){
   var $ = function(s){ return bereich.querySelector(s); }, esc = Labor.esc, aus = false;
   var TAB = 'triomino-eingaben', OPT = 'triomino-einstellungen';
-  var STANDARD = { form:'stern', art:'rechnen', matheArt:'rechnen', ops:['plus', 'minus'], zr:'100', dez:'2', stellen:'dezimal', bruch:'10', rand:'leer', farbe:'#1E63C4',
+  // Keine Vorauswahl: Form, Fach, Thema und seine Einstellung, Aussenkanten und Farbe wählt die Lehrperson selbst
+  var STANDARD = { form:'', fach:'', matheArt:'', ops:['plus', 'minus'], zr:'', dez:'', stellen:'', bruch:'', rand:'', farbe:'',
     mitLoesung:true, titelAn:true, anleitungAn:true };
   // zeilen[art]: [{ a, b, auto }] – auto: welche Seite automatisch übersetzt wurde ('a', 'b' oder '')
   var st = { titel:'', zeilen:{ englisch:[], franzoesisch:[], eigene:[] }, seed:Math.floor(Math.random() * 1e9) + 1, opt:Object.assign({}, STANDARD) };
   try { var o = JSON.parse(localStorage.getItem(OPT)); if (o) Object.assign(st.opt, o); } catch(x){}
+  delete st.opt.art;   // früher: Fach und Thema in einem Wert
+  if (!Array.isArray(st.opt.ops) || !st.opt.ops.length) st.opt.ops = STANDARD.ops.slice();
   try {
     var e = JSON.parse(sessionStorage.getItem(TAB));
     if (e){
@@ -351,26 +353,22 @@ function starte(bereich){
     try { localStorage.setItem(OPT, JSON.stringify(st.opt)); } catch(x){} }
   function speichern(){ clearTimeout(timer); timer = setTimeout(speichernJetzt, 200); }
   function meldung(art, html){ $('#trMeldung').innerHTML = html ? '<div class="meldung ' + art + '">' + html + '</div>' : ''; }
-  function sprache(){ return !!SPRACHE[st.opt.art]; }
+  function sprache(){ return !!SPRACHE[st.opt.fach]; }
+  // Inhalt: das Mathe-Thema oder das Sprachfach; '' solange nichts gewählt ist
+  function art(){ return st.opt.fach === 'mathe' ? st.opt.matheArt : sprache() ? st.opt.fach : ''; }
 
   /* ---------- Eingaben ---------- */
+  // Ungültige oder alte gespeicherte Werte → '' (keine Wahl); kein Knopf ist vorgewählt
   function radios(name, k, nachher){
-    [].forEach.call(bereich.querySelectorAll('input[name="' + name + '"]'), function(r){
+    var liste = bereich.querySelectorAll('input[name="' + name + '"]');
+    if (![].some.call(liste, function(r){ return r.value === String(st.opt[k]); })) st.opt[k] = '';
+    [].forEach.call(liste, function(r){
       r.checked = r.value === String(st.opt[k]);
       r.addEventListener('change', function(){ if (!r.checked) return; st.opt[k] = r.value; speichern(); if (nachher) nachher(); erzeugen(); });
     });
   }
-  if (!SPRACHE[st.opt.art] && MATHE_ARTEN.split(' ').indexOf(st.opt.art) < 0) st.opt.art = 'rechnen';
-  if (MATHE_ARTEN.split(' ').indexOf(st.opt.matheArt) < 0) st.opt.matheArt = 'rechnen';
-  function fach(){ return SPRACHE[st.opt.art] ? st.opt.art : 'mathe'; }
-  [].forEach.call(bereich.querySelectorAll('input[name="trFach"]'), function(r){
-    r.checked = r.value === fach();
-    r.addEventListener('change', function(){ if (!r.checked) return; st.opt.art = r.value === 'mathe' ? st.opt.matheArt : r.value; speichern(); artZeigen(); erzeugen(); });
-  });
-  [].forEach.call(bereich.querySelectorAll('input[name="trArt"]'), function(r){
-    r.checked = r.value === st.opt.matheArt;
-    r.addEventListener('change', function(){ if (!r.checked) return; st.opt.art = st.opt.matheArt = r.value; speichern(); artZeigen(); erzeugen(); });
-  });
+  // zuerst das Fach; die Mathe-Themen erscheinen erst, wenn Mathe gewählt ist (das gewählte Thema bleibt beim Wechseln erhalten)
+  radios('trFach', 'fach', artZeigen); radios('trArt', 'matheArt', artZeigen);
   radios('trForm', 'form'); radios('trZr', 'zr'); radios('trDez', 'dez'); radios('trStellen', 'stellen');
   radios('trBruch', 'bruch'); radios('trRand', 'rand'); radios('trFarbe', 'farbe');
   [].forEach.call(bereich.querySelectorAll('input[name="trOp"]'), function(c){
@@ -389,21 +387,19 @@ function starte(bereich){
   var warte = 0;
   function baldErzeugen(){ clearTimeout(warte); warte = setTimeout(erzeugen, 250); }
   function artZeigen(){
-    [].forEach.call(bereich.querySelectorAll('.tr-teil, .tr-unter'), function(d){ d.hidden = d.dataset.art.split(' ').indexOf(st.opt.art) < 0; });
-    if (sprache()){
-      var s = SPRACHE[st.opt.art];
-      paarliste.zeigen();
-    }
+    [].forEach.call(bereich.querySelectorAll('.tr-teil'), function(d){ d.hidden = d.dataset.fach.split(' ').indexOf(st.opt.fach) < 0; });
+    [].forEach.call(bereich.querySelectorAll('.tr-unter'), function(d){ d.hidden = d.dataset.art !== st.opt.matheArt; });
+    if (sprache()) paarliste.zeigen();
   }
 
   /* ---------- Wortpaare: Zeilen mit zwei Feldern (Baustein gemeinsam/paarliste.js, mit automatischer Übersetzung) ---------- */
-  function zeilen(){ return st.zeilen[st.opt.art] || (st.zeilen[st.opt.art] = []); }
+  function zeilen(){ return st.zeilen[art()] || (st.zeilen[art()] = []); }
   function paare(){ return Kern.paareListe(zeilen().map(function(z){ return [z.a, z.b]; })); }
   var paarliste = Paarliste.starte($('#trPaarliste'), {
     liste:function(art){ return st.zeilen[art] || (st.zeilen[art] = []); },
-    art:function(){ return st.opt.art; },
+    art:art,
     sprache:function(art){ return art === 'englisch' || art === 'franzoesisch' ? art : null; },
-    kopf:function(){ return SPRACHE[st.opt.art] || ['', '', '']; },
+    kopf:function(){ return SPRACHE[st.opt.fach] || ['', '', '']; },
     hilfe:function(){ return tx('Links der Begriff, rechts das Gegenstück – zum Beispiel «Hauptstadt der Schweiz» und «Bern».'); },
     geaendert:function(){ speichern(); baldErzeugen(); },
     aus:function(){ return aus; }
@@ -411,40 +407,71 @@ function starte(bereich){
 
   /* ---------- Triomino erzeugen ---------- */
   var trimino = null, info = null;
-  function form(){ return Kern.FORMEN[st.opt.form] || Kern.FORMEN.stern; }
+  function form(){ return Kern.FORMEN[st.opt.form] || null; }
   function quelle(bedarf){
-    var o = st.opt;
-    if (o.art === 'rechnen') return Kern.rechnen(o.ops, +o.zr);
-    if (o.art === 'dezimalbrueche') return Kern.dezimalbrueche(+o.dez, '.');
-    if (o.art === 'stellenwerte') return Kern.stellenwerte(o.stellen, '.')   // Dezimalzahlen immer mit Punkt;
-    if (o.art === 'brueche') return Kern.brueche(+o.bruch, bedarf);
+    var o = st.opt, a = art();
+    if (a === 'rechnen') return Kern.rechnen(o.ops, +o.zr);
+    if (a === 'dezimalbrueche') return Kern.dezimalbrueche(+o.dez, '.');
+    if (a === 'stellenwerte') return Kern.stellenwerte(o.stellen, '.')   // Dezimalzahlen immer mit Punkt;
+    if (a === 'brueche') return Kern.brueche(+o.bruch, bedarf);
     return paare().paare;
+  }
+  // Was fehlt noch, bevor ein Blatt entsteht? (von oben nach unten, wie links angeordnet) → Text für «Wähle links …» oder ''
+  function fehltNoch(){
+    var o = st.opt;
+    if (!o.form) return tx('die Form');
+    if (!o.fach) return tx('ein Fach');
+    if (o.fach === 'mathe'){
+      if (!o.matheArt) return tx('bei Mathe ein Thema');
+      if (o.matheArt === 'rechnen' && !o.zr) return tx('den Zahlenraum');
+      if (o.matheArt === 'dezimalbrueche' && !o.dez) return tx('die Brüche');
+      if (o.matheArt === 'stellenwerte' && !o.stellen) return tx('die Art der Zahlen');
+      if (o.matheArt === 'brueche' && !o.bruch) return tx('den grössten Nenner');
+    }
+    if (!o.rand) return tx('die Aussenkanten');
+    if (!o.farbe) return tx('die Farbe der Ecken');
+    return '';
   }
   function zaehlerZeigen(){
     if (!sprache()) return;
-    var w = paare(), n = w.paare.length, f = form(), fehlt = f.paare - n;
-    var h = '<p class="tr-zaehler-haupt ' + (fehlt > 0 ? 'fehlt' : 'ok') + '">' + (n === 1 ? tx('{n} Paar eingegeben', { n:'<b>1</b>' }) : tx('{n} Paare eingegeben', { n:'<b>' + n + '</b>' })) + ' · ' + tx('{name} braucht {n}', { name:esc(tx(f.name)), n:'<b>' + f.paare + '</b>' }) +
-      (fehlt > 0 ? tx(' – es fehlen noch {n}.', { n:'<b>' + fehlt + '</b>' }) : ' ✓') + '</p>';
-    h += '<p class="tr-zaehler-formen">' + Object.keys(Kern.FORMEN).map(function(k){ var x = Kern.FORMEN[k]; return '<span class="' + (n >= x.paare ? 'ok' : '') + '">' + x.name + ': ' + x.paare + '</span>'; }).join('') + '</p>';
+    var w = paare(), n = w.paare.length, f = form(), fehlt = f ? f.paare - n : 0;
+    // ohne gewählte Form: nur die Anzahl Paare (und unten, wie viele jede Form braucht)
+    var h = '<p class="tr-zaehler-haupt' + (f ? (fehlt > 0 ? ' fehlt' : ' ok') : '') + '">' + (n === 1 ? tx('{n} Paar eingegeben', { n:'<b>1</b>' }) : tx('{n} Paare eingegeben', { n:'<b>' + n + '</b>' })) +
+      (f ? ' · ' + tx('{name} braucht {n}', { name:esc(tx(f.name)), n:'<b>' + f.paare + '</b>' }) + (fehlt > 0 ? tx(' – es fehlen noch {n}.', { n:'<b>' + fehlt + '</b>' }) : ' ✓') : '') + '</p>';
+    h += '<p class="tr-zaehler-formen">' + Object.keys(Kern.FORMEN).map(function(k){ var x = Kern.FORMEN[k]; return '<span class="' + (n >= x.paare ? 'ok' : '') + '">' + esc(tx(x.name)) + ': ' + x.paare + '</span>'; }).join('') + '</p>';
     if (fehlt < 0) h += '<p>' + tx('{a} Paare mehr als nötig: Es werden zufällig {b} ausgewählt', { a:-fehlt, b:f.paare }) + (st.opt.rand === 'ablenker' ? tx(', übrige Wörter dienen als Ablenker an den Aussenkanten.') : '.') + '</p>';
     var wartend = zeilen().filter(function(z){ return z.laedt; }).length;
     if (w.ohne > wartend) h += '<p class="warnung">' + (w.ohne - wartend > 1 ? tx('{n} Zeilen haben erst ein Wort – sie zählen, sobald beide Felder ausgefüllt sind.', { n:w.ohne - wartend }) : tx('1 Zeile hat erst ein Wort – sie zählt, sobald beide Felder ausgefüllt sind.')) + '</p>';
     if (w.doppelt) h += '<p class="warnung">' + (w.doppelt > 1 ? tx('{n} doppelte Wörter nicht verwendet (sonst passten zwei Teile).', { n:w.doppelt }) : tx('1 doppeltes Wort nicht verwendet (sonst passten zwei Teile).')) + '</p>';
     $('#trZaehler').innerHTML = h;
   }
+  // kein Blatt: leeren, Knöpfe sperren (Neu mischen nur, wenn eine Wahl fehlt)
+  function leeren(auchNeu){
+    trimino = null; info = null;
+    $('#trBlatt').innerHTML = $('#trLoesung').innerHTML = $('#trPaarListe').innerHTML = '';
+    $('#trBlatt').hidden = $('#trLoesung').hidden = $('#trPaare').hidden = true;
+    ['#trZeigeLoesung', '#trPdf', '#trHerunterladen'].concat(auchNeu ? ['#trNeu'] : []).forEach(function(s){ $(s).disabled = true; });
+  }
   function erzeugen(){
     if (aus) return;
+    zaehlerZeigen();
+    var fehlt = fehltNoch();
+    if (fehlt){
+      $('#trRandInfo').textContent = st.opt.rand === 'ablenker' ? tx('An den Aussenkanten stehen Aufgaben oder Lösungen, die nirgends passen.') : st.opt.rand === 'leer' ? tx('Randteile erkennt man an den leeren Seiten.') : '';
+      leeren(true);
+      meldung('info', '<p>' + tx('Wähle links {x}.', { x:fehlt }) + '</p>');
+      return;
+    }
     var f = form(), rnd = Kern.zufall(st.seed), tris = Kern.dreiecke(st.opt.form), k = Kern.kanten(tris);
     var ablenker = st.opt.rand === 'ablenker' ? k.aussen.length : 0;
-    zaehlerZeigen();
     info = Kern.auswahl(quelle(f.paare + ablenker), f.paare, ablenker, rnd);
     $('#trRandInfo').textContent = st.opt.rand === 'ablenker' ? (sprache() && info.ablenker.length < k.aussen.length ? tx('Für Ablenker braucht es zusätzliche Wortpaare (bis {a}). Jetzt: {b}.', { a:k.aussen.length, b:info.ablenker.length }) : tx('An den Aussenkanten stehen Aufgaben oder Lösungen, die nirgends passen.')) : tx('Randteile erkennt man an den leeren Seiten.');
+    $('#trNeu').disabled = false;
     if (info.fehlen > 0){
-      trimino = null;
-      $('#trBlatt').hidden = $('#trLoesung').hidden = $('#trPaare').hidden = true;
-      ['#trZeigeLoesung', '#trPdf', '#trHerunterladen'].forEach(function(s){ $(s).disabled = true; });
+      var fehlen = info.fehlen;
+      leeren(false);
       meldung(sprache() && !paare().paare.length ? 'info' : 'warnung', sprache()
-        ? '<p>' + (st.opt.form === 'stern' ? tx('Für einen {name} braucht es {n} Paare', { name:esc(tx(f.name)), n:'<b>' + f.paare + '</b>' }) : tx('Für ein {name} braucht es {n} Paare', { name:esc(tx(f.name)), n:'<b>' + f.paare + '</b>' })) + (paare().paare.length ? tx(' – es fehlen noch {n}.', { n:info.fehlen }) : '. ' + tx('Gib links deine Wortpaare ein.')) + '</p>'
+        ? '<p>' + (st.opt.form === 'stern' ? tx('Für einen {name} braucht es {n} Paare', { name:esc(tx(f.name)), n:'<b>' + f.paare + '</b>' }) : tx('Für ein {name} braucht es {n} Paare', { name:esc(tx(f.name)), n:'<b>' + f.paare + '</b>' })) + (paare().paare.length ? tx(' – es fehlen noch {n}.', { n:fehlen }) : '. ' + tx('Gib links deine Wortpaare ein.')) + '</p>'
         : tx('<p>Mit diesen Einstellungen gibt es nicht genug verschiedene Aufgaben. Wähle einen grösseren Zahlenraum oder eine kleinere Form.</p>'));
       return;
     }

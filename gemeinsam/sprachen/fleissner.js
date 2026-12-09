@@ -40,5 +40,8 @@ Labor.woerter('fleissner', {
   'Text:': ['Text:', 'Texte :', 'Testo:'],
   'Auf festen Karton kleben, aussen entlang der Linie und die grauen Felder ausschneiden. Die Ziffer, die oben steht, zeigt die Stellung: Start mit der 1 oben, dann im Uhrzeigersinn drehen.': ['Glue onto firm card, cut along the outer line and cut out the grey cells. The digit at the top shows the position: start with the 1 at the top, then turn clockwise.', 'Coller sur un carton solide, découper le long de la ligne extérieure et découper les cases grises. Le chiffre en haut indique la position : commencer avec le 1 en haut, puis tourner dans le sens des aiguilles d’une montre.', 'Incolla su un cartoncino rigido, ritaglia lungo la linea esterna e ritaglia le caselle grigie. La cifra in alto indica la posizione: inizia con l’1 in alto, poi gira in senso orario.'],
   'Kontrolle: Das Buchstabenfeld ist {b} mm breit, ein Feld {f} mm (wie im Excel). Diese Linie muss genau {b} mm lang sein:': ['Check: the letter grid is {b} mm wide, one cell {f} mm (as in the Excel file). This line must be exactly {b} mm long:', 'Contrôle : la grille de lettres mesure {b} mm de large, une case {f} mm (comme dans l’Excel). Cette ligne doit mesurer exactement {b} mm :', 'Controllo: il quadrato di lettere è largo {b} mm, una casella {f} mm (come nell’Excel). Questa linea deve essere lunga esattamente {b} mm:'],
-  '16 Löcher': ['16 holes', '16 trous', '16 fori']
+  '16 Löcher': ['16 holes', '16 trous', '16 fori'],
+  // Keine Vorauswahl: Meldung «Wähle links …» (was noch fehlt)
+  'die Grösse der Schablone': ['the size of the grille', 'la taille de la grille', 'la dimensione della griglia'],
+  'die Füllung für die freien Felder': ['what to fill the empty cells with', 'le remplissage des cases vides', 'con che cosa riempire le caselle libere']
 });

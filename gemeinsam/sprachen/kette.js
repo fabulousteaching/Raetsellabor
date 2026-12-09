@@ -91,5 +91,17 @@ Labor.woerter('kettenraetsel', {
   'Gib links deine Wortpaare ein.': ['Enter your word pairs on the left.', 'Saisissez vos paires de mots à gauche.', 'Inserisci a sinistra le tue coppie di parole.'],
   'Mit diesen Einstellungen gibt es nicht genug verschiedene Ergebnisse. Wähle mehr Reihen, einen grösseren Zahlenraum oder mehr Rechenarten.': ['With these settings there are not enough different results. Choose more times tables, a larger number range or more operations.', 'Avec ces réglages, il n’y a pas assez de résultats différents. Choisissez plus de livrets, un domaine numérique plus grand ou plus d’opérations.', 'Con queste impostazioni non ci sono abbastanza risultati diversi. Scegli più tabelline, un intervallo numerico più grande o più operazioni.'],
   'Zahl:': ['Number:', 'Nombre :', 'Numero:'],
-  'Buchstabe:': ['Letter:', 'Lettre :', 'Lettera:']
+  'Buchstabe:': ['Letter:', 'Lettre :', 'Lettera:'],
+  // Keine Vorauswahl: Meldung «Wähle links …» (was noch fehlt)
+  'Wähle links, ob ein Buchstabe oder eine Zahl erscheinen soll.': ['On the left, choose whether a letter or a number should appear.', 'Choisissez à gauche si une lettre ou un nombre doit apparaître.', 'Scegli a sinistra se deve apparire una lettera o un numero.'],
+  'den Buchstaben': ['the letter', 'la lettre', 'la lettera'],
+  'die Zahl': ['the number', 'le nombre', 'il numero'],
+  'ein Fach': ['a subject', 'une branche', 'una materia'],
+  'bei Mathe ein Thema': ['for maths, a topic', 'pour les maths, un thème', 'un tema per la matematica'],
+  'den Zahlenraum': ['the number range', 'le domaine numérique', 'l’intervallo numerico'],
+  'das kleine oder das grosse Einmaleins': ['the small or the large times tables', 'les petits ou les grands livrets', 'le tabelline piccole o grandi'],
+  'die Nenner': ['the denominators', 'les dénominateurs', 'i denominatori'],
+  'die Art der Brüche': ['the kind of fractions', 'le type de fractions', 'il tipo di frazioni'],
+  'bei {fach} die Art der Paare': ['for {fach}, the type of pairs', 'pour {fach}, le type de paires', 'il tipo di coppie per {fach}'],
+  'die Anzahl Ablenker-Kreise': ['the number of distractor circles', 'le nombre de cercles pièges', 'il numero di cerchi trappola']
 });
