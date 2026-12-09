@@ -49,7 +49,7 @@ Labor.woerter('anlautscheiben', {
   'Anlautsonnen – Seite {i} von {n}': ['Initial Letter Suns – page {i} of {n}', 'Soleils des initiales – page {i} sur {n}', 'Soli delle iniziali – pagina {i} di {n}'],
   'Anlautsonnen – Lösung': ['Initial Letter Suns – solution', 'Soleils des initiales – corrigé', 'Soli delle iniziali – soluzione'],
   // Bild austauschen
-  'Tipp: Passt ein Bild nicht? Klicke darauf – dann kommt ein anderes mit demselben Anfangsbuchstaben.': ['Tip: a picture doesn’t fit? Click on it – another one with the same initial letter appears.', 'Astuce : une image ne convient pas ? Cliquez dessus – une autre avec la même initiale apparaît.', 'Suggerimento: un’immagine non va bene? Cliccaci sopra – ne arriva un’altra con la stessa iniziale.'],
+  'Tipp: Passt ein Bild nicht? Klicke darauf – dann kommt ein anderes mit demselben Anfangsbuchstaben.': ['Tip: a picture doesn’t fit? Click on it – another one with the same initial letter appears.', 'Astuce : une image ne convient pas ? Clique dessus – une autre avec la même initiale apparaît.', 'Suggerimento: un’immagine non va bene? Cliccaci sopra – ne arriva un’altra con la stessa iniziale.'],
   'Anderes Bild': ['Other picture', 'Autre image', 'Altra immagine'],
   'Anderes Bild statt {w}': ['Other picture instead of {w}', 'Autre image à la place de {w}', 'Altra immagine al posto di {w}'],
   'Für «{b}» gibt es kein anderes Bild.': ['There is no other picture for «{b}».', 'Il n’y a pas d’autre image pour « {b} ».', 'Per «{b}» non c’è un’altra immagine.']

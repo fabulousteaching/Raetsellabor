@@ -4,7 +4,7 @@ Labor.woerter('nonogramm', {
   'Nonogramm': ['Nonogram', 'Logimage', 'Nonogramma'],
   'Malen nach Zahlen – Ziffern oder Buchstaben erscheinen': ['Colour by numbers – digits or letters appear', 'Coloriage logique – des chiffres ou des lettres apparaissent', 'Colora seguendo i numeri – compaiono cifre o lettere'],
   'Ein Raster mit Zahlen an jeder Zeile und Spalte: Wer richtig anmalt, sieht am Schluss Ziffern oder Buchstaben. Immer eindeutig und ohne Raten lösbar, nötigenfalls mit Hilfsfeldern. Mit Lösungsblatt.': ['A grid with numbers on every row and column: colour it in correctly and digits or letters appear at the end. Always unique and solvable without guessing, with helper cells if needed. With solution sheet.', 'Une grille avec des nombres à chaque ligne et colonne : en coloriant correctement, on voit apparaître des chiffres ou des lettres. Toujours unique et résoluble sans deviner, au besoin avec des cases d’aide. Avec corrigé.', 'Una griglia con numeri a ogni riga e colonna: chi colora correttamente alla fine vede cifre o lettere. Sempre univoco e risolvibile senza tirare a indovinare, se necessario con caselle d’aiuto. Con foglio delle soluzioni.'],
-  'Eigene Ziffern und Buchstaben': ['Your own digits and letters', 'Vos propres chiffres et lettres', 'Cifre e lettere a scelta'],
+  'Eigene Ziffern und Buchstaben': ['Your own digits and letters', 'Tes propres chiffres et lettres', 'Cifre e lettere a scelta'],
   'Immer ohne Raten lösbar': ['Always solvable without guessing', 'Toujours résoluble sans deviner', 'Sempre risolvibile senza tirare a indovinare'],
   // Generator
   'Malen nach Zahlen: Die Zahlen an Zeilen und Spalten sagen, welche Felder angemalt werden – am Schluss erscheinen Ziffern oder Buchstaben.': ['Colour by numbers: the numbers next to the rows and columns tell you which cells to colour in – at the end digits or letters appear.', 'Coloriage logique : les nombres à côté des lignes et des colonnes indiquent quelles cases colorier – à la fin, des chiffres ou des lettres apparaissent.', 'Colora seguendo i numeri: i numeri accanto alle righe e alle colonne dicono quali caselle colorare – alla fine compaiono cifre o lettere.'],
@@ -19,7 +19,7 @@ Labor.woerter('nonogramm', {
   '1 Zeichen': ['1 character', '1 caractère', '1 carattere'],
   ', zwei Zeilen': [', two rows', ', deux lignes', ', due righe'],
   'sehen sich in der Blockschrift ähnlich.': ['look similar in the block letters.', 'se ressemblent en lettres capitales.', 'si somigliano in stampatello.'],
-  'Gib links Ziffern oder Buchstaben ein.': ['Enter digits or letters on the left.', 'Saisissez des chiffres ou des lettres à gauche.', 'Inserisci cifre o lettere a sinistra.'],
+  'Gib links Ziffern oder Buchstaben ein.': ['Enter digits or letters on the left.', 'Saisis des chiffres ou des lettres à gauche.', 'Inserisci cifre o lettere a sinistra.'],
   'Lösbar ohne Hilfsfelder – Zeile um Zeile und Spalte um Spalte, ohne Raten.': ['Solvable without helper cells – row by row and column by column, without guessing.', 'Résoluble sans cases d’aide – ligne par ligne et colonne par colonne, sans deviner.', 'Risolvibile senza caselle d’aiuto – riga per riga e colonna per colonna, senza tirare a indovinare.'],
   'Hilfsfeld': ['helper cell', 'case d’aide', 'casella d’aiuto'],
   'Hilfsfelder': ['helper cells', 'cases d’aide', 'caselle d’aiuto'],

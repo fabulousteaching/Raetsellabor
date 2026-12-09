@@ -9,7 +9,7 @@ Labor.woerter('uhrenraetsel', {
   // Generator
   'in Worten': ['in words', 'en toutes lettres', 'in lettere'],
   'Zeiger einzeichnen, dann die Zeiger verbinden, die aufeinander zeigen – und eine Zahl erscheint.': ['Draw in the hands, then connect the hands that point at each other – and a number appears.', 'Dessiner les aiguilles, puis relier celles qui pointent l’une vers l’autre – et un nombre apparaît.', 'Disegna le lancette, poi collega quelle che puntano l’una verso l’altra – e appare un numero.'],
-  'Ziffern antippen – 1 bis 4. Jede Ziffer besteht aus 6 Uhren.': ['Tap digits – 1 to 4. Each digit is made of 6 clocks.', 'Touchez des chiffres – 1 à 4. Chaque chiffre est formé de 6 horloges.', 'Tocca le cifre – da 1 a 4. Ogni cifra è formata da 6 orologi.'],
+  'Ziffern antippen – 1 bis 4. Jede Ziffer besteht aus 6 Uhren.': ['Tap digits – 1 to 4. Each digit is made of 6 clocks.', 'Touche des chiffres – 1 à 4. Chaque chiffre est formé de 6 horloges.', 'Tocca le cifre – da 1 a 4. Ogni cifra è formata da 6 orologi.'],
   'Möglich sind 0, 1, 2, 3, 4, 5 und 7 (die 3 mit flachem Kopf und die 4 mit einem schrägen Strich). 6, 8 und 9 gehen nicht: Dort treffen sich drei Striche in einer Uhr – jede Uhr hat aber nur zwei Zeiger.': ['Possible are 0, 1, 2, 3, 4, 5 and 7 (the 3 with a flat top and the 4 with a slanted stroke). 6, 8 and 9 do not work: there three strokes would meet in one clock – but each clock only has two hands.', 'Sont possibles 0, 1, 2, 3, 4, 5 et 7 (le 3 avec le haut plat et le 4 avec un trait oblique). 6, 8 et 9 ne vont pas : trois traits s’y rencontreraient dans une horloge – or chaque horloge n’a que deux aiguilles.', 'Sono possibili 0, 1, 2, 3, 4, 5 e 7 (il 3 con la testa piatta e il 4 con un tratto obliquo). 6, 8 e 9 non vanno: lì tre tratti si incontrerebbero in un orologio – ma ogni orologio ha solo due lancette.'],
   '⌫ Letzte weg': ['⌫ Remove last', '⌫ Effacer le dernier', '⌫ Togli l’ultima'],
   'Zufällige Zahl': ['Random number', 'Nombre au hasard', 'Numero a caso'],
@@ -32,7 +32,7 @@ Labor.woerter('uhrenraetsel', {
   'Seite {i} von {n}': ['page {i} of {n}', 'page {i} sur {n}', 'pagina {i} di {n}'],
   'jeder gehört zur Uhr mit der gleichen Farbe': ['each belongs to the clock of the same colour', 'chacun va avec l’horloge de la même couleur', 'ognuna va con l’orologio dello stesso colore'],
   'jeder gehört zur Uhr mit der gleichen Nummer': ['each belongs to the clock with the same number', 'chacun va avec l’horloge du même numéro', 'ognuna va con l’orologio con lo stesso numero'],
-  'eine Zahl (Ziffern antippen)': ['a number (tap digits)', 'un nombre (touchez des chiffres)', 'un numero (tocca le cifre)'],
+  'eine Zahl (Ziffern antippen)': ['a number (tap digits)', 'un nombre (touche des chiffres)', 'un numero (tocca le cifre)'],
   'die Zeitangabe ({a})': ['the time format ({a})', 'le format de l’heure ({a})', 'il formato dell’ora ({a})'],
   'Vormittags und nachmittags gemischt (3:00 oder 15:00 – die Zeiger stehen gleich).': ['Morning and afternoon mixed (3:00 or 15:00 – the hands are in the same place).', 'Matin et après-midi mélangés (3:00 ou 15:00 – les aiguilles sont au même endroit).', 'Mattina e pomeriggio mescolati (3:00 o 15:00 – le lancette sono nella stessa posizione).'],
   'Zum Beispiel «Viertel nach drei», «halb vier», «zehn vor vier».': ['For example «Viertel nach drei», «halb vier», «zehn vor vier».', 'Par exemple « Viertel nach drei », « halb vier », « zehn vor vier ».', 'Per esempio «Viertel nach drei», «halb vier», «zehn vor vier».'],

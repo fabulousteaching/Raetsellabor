@@ -19,7 +19,7 @@ Labor.woerter('rebus', {
   'Bildnamen als Hilfe klein unter die Bilder schreiben': ['Write the picture names small under the pictures as a hint', 'Écrire en petit le nom des images en dessous, comme aide', 'Scrivi in piccolo il nome sotto le immagini, come aiuto'],
   'Alle Rätsel mit anderen Bildern': ['All puzzles with other pictures', 'Tous les rébus avec d’autres images', 'Tutti i rebus con altre immagini'],
   'Neu würfeln': ['Roll again', 'Relancer', 'Rilancia'],
-  'Tipp: Gefällt dir ein Bild nicht? Klicke darauf – dann kommt ein anderer Vorschlag.': ['Tip: don’t like a picture? Click on it – another suggestion appears.', 'Astuce : une image ne vous plaît pas ? Cliquez dessus – une autre proposition apparaît.', 'Suggerimento: un’immagine non ti piace? Cliccaci sopra – arriva un’altra proposta.'],
+  'Tipp: Gefällt dir ein Bild nicht? Klicke darauf – dann kommt ein anderer Vorschlag.': ['Tip: don’t like a picture? Click on it – another suggestion appears.', 'Astuce : une image ne te plaît pas ? Clique dessus – une autre proposition apparaît.', 'Suggerimento: un’immagine non ti piace? Cliccaci sopra – arriva un’altra proposta.'],
   '«{t}» enthält keine Buchstaben': ['«{t}» contains no letters', '« {t} » ne contient aucune lettre', '«{t}» non contiene lettere'],
   '«{t}» ist schon in der Liste': ['«{t}» is already in the list', '« {t} » est déjà dans la liste', '«{t}» è già nella lista'],
   'Höchstens {n} Rätsel pro Blatt': ['At most {n} puzzles per sheet', 'Au plus {n} rébus par fiche', 'Al massimo {n} rebus per scheda'],
@@ -37,7 +37,7 @@ Labor.woerter('rebus', {
   'Ich arbeite gerne': ['Cats like milk', 'Le chat aime le lait', 'Mi piace la pizza'],
   'Beispiel': ['Example', 'Exemple', 'Esempio'],
   'ICH ARBEITE GERNE': ['CATS LIKE MILK', 'LE CHAT AIME LE LAIT', 'MI PIACE LA PIZZA'],
-  '. Gib links ein Wort oder einen Satz ein, um dein eigenes Rätsel zu erstellen.': ['. Enter a word or a sentence on the left to create your own puzzle.', '. Saisissez un mot ou une phrase à gauche pour créer votre propre rébus.', '. Inserisci una parola o una frase a sinistra per creare il tuo rebus.'],
+  '. Gib links ein Wort oder einen Satz ein, um dein eigenes Rätsel zu erstellen.': ['. Enter a word or a sentence on the left to create your own puzzle.', '. Saisis un mot ou une phrase à gauche pour créer ton propre rébus.', '. Inserisci una parola o una frase a sinistra per creare il tuo rebus.'],
   '«{t}» ist selbst ein Bild – dieses Rätsel ist sehr leicht.': ['«{t}» is itself a picture – this puzzle is very easy.', '« {t} » est lui-même une image – ce rébus est très facile.', '«{t}» è già un’immagine – questo rebus è molto facile.'],
   'Für «{t}» gibt es wenige passende Bilder, einige Buchstaben stehen einzeln. «Anders» oder eine höhere Schwierigkeit kann helfen.': ['There are few matching pictures for «{t}», some letters stand alone. «Change» or a higher difficulty may help.', 'Pour « {t} », il y a peu d’images adaptées, certaines lettres restent seules. « Changer » ou une difficulté plus élevée peut aider.', 'Per «{t}» ci sono poche immagini adatte, alcune lettere restano da sole. «Cambia» o una difficoltà più alta può aiutare.'],
   'Richtig!': ['Correct!', 'Juste !', 'Giusto!'],
@@ -63,5 +63,5 @@ Labor.woerter('rebus', {
   // Digital lösen
   'Rebus {n}': ['Rebus {n}', 'Rébus {n}', 'Rebus {n}'],
   'Lösungen:': ['Solutions:', 'Solutions :', 'Soluzioni:'],
-  'Das Blatt ist zu lang für «Digital lösen». Nimm weniger oder kürzere Rätsel aufs Blatt.': ['The sheet is too long for «Solve digitally». Put fewer or shorter puzzles on the sheet.', 'La fiche est trop longue pour « Résoudre en ligne ». Mettez moins de rébus ou des rébus plus courts sur la fiche.', 'La scheda è troppo lunga per «Risolvi online». Metti sulla scheda meno rebus o rebus più corti.']
+  'Das Blatt ist zu lang für «Digital lösen». Nimm weniger oder kürzere Rätsel aufs Blatt.': ['The sheet is too long for «Solve digitally». Put fewer or shorter puzzles on the sheet.', 'La fiche est trop longue pour « Résoudre en ligne ». Mets moins de rébus ou des rébus plus courts sur la fiche.', 'La scheda è troppo lunga per «Risolvi online». Metti sulla scheda meno rebus o rebus più corti.']
 });

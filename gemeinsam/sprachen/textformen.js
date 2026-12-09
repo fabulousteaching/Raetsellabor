@@ -3,7 +3,7 @@ Labor.woerter('textformen', {
   // Titel und Beschreibung (Startseite, Menü)
   'Textformen': ['Text Shapes', 'Formes de texte', 'Forme di testo'],
   'Text als Herz, Stern, Schnecke, Welle oder Regenbogen': ['Text as a heart, star, snail, wave or rainbow', 'Du texte en cœur, étoile, escargot, vague ou arc-en-ciel', 'Testo a forma di cuore, stella, chiocciola, onda o arcobaleno'],
-  'Ein eigener Text füllt eine Form – als Spirale (Kreis, Herz, Stern, Blume, Quadrat, Dreieck, Tropfen) oder in Zeilen auf Wellen und Regenbogen-Bögen. Zum Lesen dreht man das Blatt. Mit Lösungsblatt.': ['Your own text fills a shape – as a spiral (circle, heart, star, flower, square, triangle, drop) or in lines on waves and rainbow arcs. To read it, you turn the sheet. With solution sheet.', 'Votre texte remplit une forme – en spirale (cercle, cœur, étoile, fleur, carré, triangle, goutte) ou en lignes sur des vagues et des arcs-en-ciel. Pour le lire, on tourne la feuille. Avec corrigé.', 'Il tuo testo riempie una forma – a spirale (cerchio, cuore, stella, fiore, quadrato, triangolo, goccia) o in righe su onde e archi d’arcobaleno. Per leggerlo si gira il foglio. Con foglio delle soluzioni.'],
+  'Ein eigener Text füllt eine Form – als Spirale (Kreis, Herz, Stern, Blume, Quadrat, Dreieck, Tropfen) oder in Zeilen auf Wellen und Regenbogen-Bögen. Zum Lesen dreht man das Blatt. Mit Lösungsblatt.': ['Your own text fills a shape – as a spiral (circle, heart, star, flower, square, triangle, drop) or in lines on waves and rainbow arcs. To read it, you turn the sheet. With solution sheet.', 'Ton texte remplit une forme – en spirale (cercle, cœur, étoile, fleur, carré, triangle, goutte) ou en lignes sur des vagues et des arcs-en-ciel. Pour le lire, on tourne la feuille. Avec corrigé.', 'Il tuo testo riempie una forma – a spirale (cerchio, cuore, stella, fiore, quadrato, triangolo, goccia) o in righe su onde e archi d’arcobaleno. Per leggerlo si gira il foglio. Con foglio delle soluzioni.'],
   '9 Formen': ['9 shapes', '9 formes', '9 forme'],
   // Generator
   'Kreis (Schnecke)': ['Circle (snail)', 'Cercle (escargot)', 'Cerchio (chiocciola)'],
@@ -32,9 +32,9 @@ Labor.woerter('textformen', {
   'Jedes Wort eine Farbe.': ['Each word a different colour.', 'Chaque mot d’une couleur.', 'Ogni parola di un colore.'],
   'Noch nichts gewählt: schwarz.': ['Nothing chosen yet: black.', 'Rien de choisi : noir.', 'Nessun colore scelto: nero.'],
   'Zeichen.': ['characters.', 'caractères.', 'caratteri.'],
-  'Schreibe links einen Text.': ['Type a text on the left.', 'Écrivez un texte à gauche.', 'Scrivi un testo a sinistra.'],
-  'Wähle links eine Form.': ['Choose a shape on the left.', 'Choisissez une forme à gauche.', 'Scegli una forma a sinistra.'],
-  'Der Text ist für diese Form zu lang (oder ein Wort ist zu lang). Kürze ihn oder wähle eine Spirale.': ['The text is too long for this shape (or a word is too long). Shorten it or choose a spiral.', 'Le texte est trop long pour cette forme (ou un mot est trop long). Raccourcissez-le ou choisissez une spirale.', 'Il testo è troppo lungo per questa forma (o una parola è troppo lunga). Accorcialo o scegli una spirale.'],
+  'Schreibe links einen Text.': ['Type a text on the left.', 'Écris un texte à gauche.', 'Scrivi un testo a sinistra.'],
+  'Wähle links eine Form.': ['Choose a shape on the left.', 'Choisis une forme à gauche.', 'Scegli una forma a sinistra.'],
+  'Der Text ist für diese Form zu lang (oder ein Wort ist zu lang). Kürze ihn oder wähle eine Spirale.': ['The text is too long for this shape (or a word is too long). Shorten it or choose a spiral.', 'Le texte est trop long pour cette forme (ou un mot est trop long). Raccourcis-le ou choisis une spirale.', 'Il testo è troppo lungo per questa forma (o una parola è troppo lunga). Accorcialo o scegli una spirale.'],
   'Die Schrift wird sehr klein (': ['The text becomes very small (', 'Le texte devient très petit (', 'Il testo diventa molto piccolo ('],
   'mm). Ein kürzerer Text ist besser lesbar.': ['mm). A shorter text is easier to read.', 'mm). Un texte plus court est plus lisible.', 'mm). Un testo più corto si legge meglio.'],
   'Lies den Text. Drehe dazu das Blatt.': ['Read the text. Turn the sheet to do so.', 'Lis le texte. Pour cela, tourne la feuille.', 'Leggi il testo. Per farlo, gira il foglio.'],

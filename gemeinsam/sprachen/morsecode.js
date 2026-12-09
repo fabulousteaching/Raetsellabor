@@ -3,7 +3,7 @@ Labor.woerter('morsecode', {
   // Titel und Beschreibung (Startseite, Menü)
   'Morsecode': ['Morse Code', 'Code morse', 'Codice Morse'],
   'Text als kurze und lange Töne – anhören und als MP3': ['Text as short and long beeps – listen and download as MP3', 'Du texte en sons courts et longs – à écouter et en MP3', 'Testo in suoni brevi e lunghi – da ascoltare e in MP3'],
-  'Ein eigener Text wird zu Morsecode: am Bildschirm abspielen (mit Mitlese-Markierung) und als MP3 herunterladen. Tempo, Tonhöhe, längere Pausen zum Mitschreiben. Arbeitsblatt mit Kästchen und Morsealphabet, Lösungsblatt.': ['Your own text turned into Morse code: play it on screen (with highlighting to follow along) and download it as MP3. Speed, pitch, longer pauses for writing it down. Worksheet with boxes and the Morse alphabet, solution sheet.', 'Votre texte devient du code morse : à écouter à l’écran (avec marquage pour suivre) et à télécharger en MP3. Vitesse, hauteur du son, pauses plus longues pour noter. Fiche avec cases et alphabet morse, corrigé.', 'Il tuo testo diventa codice Morse: riproducilo sullo schermo (con evidenziazione per seguire) e scaricalo in MP3. Velocità, altezza del suono, pause più lunghe per trascrivere. Scheda con caselle e alfabeto Morse, foglio delle soluzioni.'],
+  'Ein eigener Text wird zu Morsecode: am Bildschirm abspielen (mit Mitlese-Markierung) und als MP3 herunterladen. Tempo, Tonhöhe, längere Pausen zum Mitschreiben. Arbeitsblatt mit Kästchen und Morsealphabet, Lösungsblatt.': ['Your own text turned into Morse code: play it on screen (with highlighting to follow along) and download it as MP3. Speed, pitch, longer pauses for writing it down. Worksheet with boxes and the Morse alphabet, solution sheet.', 'Ton texte devient du code morse : à écouter à l’écran (avec marquage pour suivre) et à télécharger en MP3. Vitesse, hauteur du son, pauses plus longues pour noter. Fiche avec cases et alphabet morse, corrigé.', 'Il tuo testo diventa codice Morse: riproducilo sullo schermo (con evidenziazione per seguire) e scaricalo in MP3. Velocità, altezza del suono, pause più lunghe per trascrivere. Scheda con caselle e alfabeto Morse, foglio delle soluzioni.'],
   'Töne zum Anhören': ['Beeps to listen to', 'Sons à écouter', 'Suoni da ascoltare'],
   'MP3 herunterladen': ['Download MP3', 'Télécharger en MP3', 'Scarica MP3'],
   // Generator
@@ -34,7 +34,7 @@ Labor.woerter('morsecode', {
   'gibt es im Morsealphabet nicht – fällt weg.': ['does not exist in the Morse alphabet – left out.', 'n’existe pas en morse – omis.', 'non esiste nell’alfabeto Morse – viene omesso.'],
   '{n} Zeichen in 1 Wort.': ['{n} characters in 1 word.', '{n} signes en 1 mot.', '{n} segni in 1 parola.'],
   '{n} Zeichen in {w} Wörtern.': ['{n} characters in {w} words.', '{n} signes en {w} mots.', '{n} segni in {w} parole.'],
-  'Schreibe links einen Text.': ['Type a text on the left.', 'Écrivez un texte à gauche.', 'Scrivi un testo a sinistra.'],
+  'Schreibe links einen Text.': ['Type a text on the left.', 'Écris un texte à gauche.', 'Scrivi un testo a sinistra.'],
   'Dauer:': ['Length:', 'Durée :', 'Durata:'],
   'min': ['min', 'min', 'min'],
   'Übersetze den Morsecode: · ist kurz, − ist lang. Schreibe jedes Zeichen in ein Kästchen.': ['Translate the Morse code: · is short, − is long. Write each character in a box.', 'Traduis le code morse : · est court, − est long. Écris chaque signe dans une case.', 'Traduci il codice Morse: · è breve, − è lungo. Scrivi ogni segno in una casella.'],

@@ -37,7 +37,7 @@ Labor.woerter('emoji-rechnen', {
   'Denk an «Punkt vor Strich»!': ['Remember: multiplication and division come before addition and subtraction!', 'N’oublie pas : multiplication et division avant addition et soustraction !', 'Ricorda: prima moltiplicazioni e divisioni, poi addizioni e sottrazioni!'],
   'Tipp: Beginne bei der Zeile, die du schon lösen kannst.': ['Tip: start with the row you can already solve.', 'Astuce : commence par la ligne que tu sais déjà résoudre.', 'Suggerimento: comincia dalla riga che sai già risolvere.'],
   'Schreibe die Werte der Emojis in die Felder.': ['Write the values of the emojis in the boxes.', 'Écris la valeur des emojis dans les cases.', 'Scrivi il valore delle emoji nelle caselle.'],
-  'Es konnte kein Rätsel erstellt werden. Klicke auf «Neue Rätsel».': ['No puzzle could be created. Click «New puzzles».', 'Aucune énigme n’a pu être créée. Cliquez sur « Nouvelles énigmes ».', 'Non è stato possibile creare nessun enigma. Clicca su «Nuovi enigmi».'],
+  'Es konnte kein Rätsel erstellt werden. Klicke auf «Neue Rätsel».': ['No puzzle could be created. Click «New puzzles».', 'Aucune énigme n’a pu être créée. Clique sur « Nouvelles énigmes ».', 'Non è stato possibile creare nessun enigma. Clicca su «Nuovi enigmi».'],
   '🎉 Richtig!': ['🎉 Correct!', '🎉 Juste !', '🎉 Giusto!'],
   'Noch nicht – prüfe deine Werte.': ['Not yet – check your values.', 'Pas encore – vérifie tes valeurs.', 'Non ancora – controlla i tuoi valori.'],
   // Code aus Zielziffern
@@ -51,7 +51,7 @@ Labor.woerter('emoji-rechnen', {
   'Ziffer {i}': ['Digit {i}', 'Chiffre {i}', 'Cifra {i}'],
   'Code': ['Code', 'Code', 'Codice'],
   ' Jedes Ergebnis ist eine Ziffer des Codes: Schreibe sie der Reihe nach in die Kästchen unten.': [' Each result is a digit of the code: write them in order in the boxes below.', ' Chaque résultat est un chiffre du code : écris-les dans l’ordre dans les cases en bas.', ' Ogni risultato è una cifra del codice: scrivile in ordine nelle caselle qui sotto.'],
-  'Gib links alle Zielziffern ein.': ['Enter all target digits on the left.', 'Saisissez à gauche tous les chiffres cibles.', 'Inserisci a sinistra tutte le cifre obiettivo.'],
+  'Gib links alle Zielziffern ein.': ['Enter all target digits on the left.', 'Saisis à gauche tous les chiffres cibles.', 'Inserisci a sinistra tutte le cifre obiettivo.'],
   // Keine Vorauswahl: «Wähle links {x}.» (Satz im Wörterbuch labor.js)
   'das Ergebnis: einzelne Rätsel oder einen Code': ['the result: single puzzles or a code', 'le résultat : des énigmes séparées ou un code', 'il risultato: enigmi singoli o un codice'],
   'die Anzahl Ziffern': ['the number of digits', 'le nombre de chiffres', 'il numero di cifre'],

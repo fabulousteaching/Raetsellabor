@@ -31,7 +31,7 @@ Labor.woerter('regenbogen', {
   'Lies von links nach rechts.': ['Read from left to right.', 'Lis de gauche à droite.', 'Leggi da sinistra a destra.'],
   'gibt es nicht – nur Ziffern und Buchstaben A–Z, a–z (ohne Akzente).': ['is not possible – only digits and letters A–Z, a–z (without accents).', 'n’est pas possible – seulement des chiffres et des lettres A–Z, a–z (sans accents).', 'non è possibile – solo cifre e lettere A–Z, a–z (senza accenti).'],
   'Höchstens 6 Zeichen – es werden die ersten 6 verwendet.': ['At most 6 characters – the first 6 are used.', 'Au plus 6 caractères – les 6 premiers sont utilisés.', 'Al massimo 6 caratteri – vengono usati i primi 6.'],
-  'Gib links die Zahl oder das Wort ein, das erscheinen soll.': ['On the left, enter the number or word that should appear.', 'Saisissez à gauche le nombre ou le mot qui doit apparaître.', 'Inserisci a sinistra il numero o la parola che deve comparire.'],
+  'Gib links die Zahl oder das Wort ein, das erscheinen soll.': ['On the left, enter the number or word that should appear.', 'Saisis à gauche le nombre ou le mot qui doit apparaître.', 'Inserisci a sinistra il numero o la parola che deve comparire.'],
   'rosa': ['pink', 'rose', 'rosa'],
   'rot': ['red', 'rouge', 'rosso'],
   'orange': ['orange', 'orange', 'arancione'],
