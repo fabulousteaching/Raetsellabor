@@ -1,5 +1,5 @@
 /* Rätsellabor – Generator «Blickwinkel»
-   Wörter und Sätze, extrem in die Länge gezogen (mindestens 16-fach), füllen eine Form (Kreis,
+   Wörter und Sätze, in die Länge gezogen (in der Mitte mindestens 3-fach), füllen eine ganze Form (Kreis,
    Quadrat, Achteck …) mit Strichen. Von oben sieht man nur Streifen. Hält man das Blatt auf Augenhöhe und schaut flach
    darüber («aus der Schnauzenperspektive»), staucht sich die Nachricht, die in diese Richtung zeigt, wieder zu normalen
    Buchstaben – die anderen bleiben ein Gewirr. Bis zu 8 Nachrichten, je nach Form 5, 6 oder 8 Blickrichtungen (1 = von unten, dann im
@@ -40,11 +40,14 @@ var Kern = (function(){
   /* Satz in die Form setzen (Einheit: Radius der Form = 1, Rahmen der Nachricht). Die Buchstaben füllen die Form von
      oben bis unten: Jeder Punkt eines Zeichens liegt in der senkrechten Sehne der Form bei seinem x – so folgen die Zeilen
      dem Rand der Form (in der Mitte höher, am Rand niedriger). Waagrecht reicht der Satz höchstens so weit, wie die Sehne
-     noch KANTE · die längste ist. Die Streckung (Zeilenhöhe : Breite einer Rastereinheit) ist überall mindestens S – so
-     werden die Buchstaben zu langen, fast parallelen Strichen, die man von oben nicht lesen kann. Kurze Wörter werden
-     dafür schmaler. Mehr Zeilen (bis 3) nur, wenn die Buchstaben damit grösser werden.
+     noch KANTE · die längste ist. Die Streckung (Zeilenhöhe : Breite einer Rastereinheit) ist in der Mitte mindestens S
+     und am Rand mindestens S_RAND; sonst werden die Buchstaben so breit wie möglich – kurze Wörter füllen so die ganze
+     Form (wie bei gedruckten Vorlagen: am Rand kürzer, rund abgeschnitten). Mehrere Nachrichten aus verschiedenen
+     Richtungen tarnen sich gegenseitig. Mehr Zeilen (bis 3) nur, wenn die Buchstaben damit grösser werden – und dann wie
+     früher mit mindestens S_ZEILEN-facher Streckung (sonst wären mehrere Zeilen von oben lesbar). Lange Sätze bleiben so
+     meist in einer Zeile, schmal und stark gestreckt, und füllen trotzdem die Breite.
      sf: Sehne bei x → [oben, unten] oder null. → { striche:[{ wort, p:[[x, y] …] }], ux, streckung (in der Mitte), k, zeilen } */
-  var RAND = 0.035, ZWISCHEN = 0.05, KANTE = 0.6;
+  var RAND = 0.035, ZWISCHEN = 0.05, KANTE = 0.4, S_RAND = 1.2, S_ZEILEN = 16;
   function bereich(sf){
     var N = 400, lang = [], cmax = 0;
     for (var i = 0; i <= N; i++){ var c = sf(-1 + 2 * i / N), l = c ? c[1] - c[0] : 0; lang.push(l); if (l > cmax) cmax = l; }
@@ -57,9 +60,9 @@ var Kern = (function(){
     var B = bereich(sf), mitte = (B.xa + B.xb) / 2, best = null;
     function kuerzeste(x0, x1){ var m = Infinity; for (var j = 0; j <= 40; j++){ var c = sf(x0 + (x1 - x0) * j / 40); m = Math.min(m, c ? c[1] - c[0] : 0); } return m; }
     for (var k = 1; k <= Math.min(3, woerter.length); k++){
-      // grösstes ux, bei dem die Streckung überall mindestens S ist (je schmaler, desto stärker gestreckt: Halbierung)
-      var a = aufteilen(woerter, k), hi = (B.xb - B.xa) / a.m, lo = 0;
-      var passt = function(ux){ var b = band(kuerzeste(mitte - a.m * ux / 2, mitte + a.m * ux / 2), k); return b > 0 && b / (6 * ux) >= S; };
+      // grösstes ux, bei dem die Streckung in der Mitte mindestens S und am Rand mindestens S_RAND ist (Halbierung)
+      var a = aufteilen(woerter, k), hi = (B.xb - B.xa) / a.m, lo = 0, cm = sf(mitte), bm = cm ? band(cm[1] - cm[0], k) : 0, sk = k > 1 ? Math.max(S, S_ZEILEN) : S;
+      var passt = function(ux){ var b = band(kuerzeste(mitte - a.m * ux / 2, mitte + a.m * ux / 2), k); return b > 0 && bm / (6 * ux) >= sk && b / (6 * ux) >= (k > 1 ? sk : S_RAND); };
       if (passt(hi)) lo = hi; else for (var t = 0; t < 40; t++){ var m = (lo + hi) / 2; if (passt(m)) lo = m; else hi = m; }
       var ux = lo;
       if (ux > 0 && (!best || ux > best.ux * 1.03)) best = { k:k, z:a.z, ux:ux };
@@ -108,13 +111,14 @@ var Kern = (function(){
   // Richtung genau gegenüber (nur bei gerader Anzahl), sonst 0
   function gegenueber(r, n){ n = n || 8; return n % 2 ? 0 : (r - 1 + n / 2) % n + 1; }
   /* Tarnlinien: Winkel, die möglichst weit weg von allen Leserichtungen liegen (auch von der Gegenrichtung, darum
-     modulo 180°): jeweils die Mitte der grössten Lücke. Eine Schicht, wenn alle Nachrichten auf einer Achse liegen
-     (eine Nachricht oder zwei gegenüber) – dann quer dazu –, sonst zwei. */
+     modulo 180°): jeweils die Mitte der grössten Lücke. Liegen alle Nachrichten auf einer Achse (eine Nachricht oder zwei
+     gegenüber), zwei Schichten schräg dazu (±60°) – quer allein verdeckte die grossen Buchstaben von oben nicht. */
   function tarnWinkel(liste){
     var achsen = [];
     liste.forEach(function(g){ var a = ((g % 180) + 180) % 180; if (!achsen.some(function(b){ return Math.abs(a - b) < 1e-6; })) achsen.push(a); });
     if (!achsen.length) return [];
-    var aus = [], wie = achsen.length > 1 ? 2 : 1;
+    if (achsen.length === 1) return [(achsen[0] + 60) % 180, (achsen[0] + 120) % 180];
+    var aus = [], wie = 2;
     for (var k = 0; k < wie; k++){
       var l = achsen.concat(aus).sort(function(a, b){ return a - b; }), best = null;
       l.forEach(function(a, i){ var b = i + 1 < l.length ? l[i + 1] : l[0] + 180, luecke = b - a; if (!best || luecke > best.l + 1e-6) best = { l:luecke, m:(a + luecke / 2) % 180 }; });
@@ -165,9 +169,9 @@ var Kern = (function(){
   }
   // Dicke des Stifts senkrecht zur Zeile: so bleiben waagrechte Striche beim flachen Blick sichtbar
   function stift(s){ return Math.pow(s, 0.65); }
-  var STRECKUNG = 16;
+  var STRECKUNG = 3;   // in der Mitte: flach geschaut etwa 20°
   // Wie weit reicht die Form in Richtung u (Länge 1)? Für die Nummern am Rand
-  function reichweite(name, u){ var e = form(name); return e ? Math.max.apply(null, e.map(function(p){ return p[0] * u[0] + p[1] * u[1]; })) : 1; }   // mindestens so stark gestreckt: Blickwinkel etwa 3.5°, ganz flach über das Blatt
+  function reichweite(name, u){ var e = form(name); return e ? Math.max.apply(null, e.map(function(p){ return p[0] * u[0] + p[1] * u[1]; })) : 1; }
   /* Formen: Ecken, so verschoben und vergrössert, dass sie das Quadrat von −1 bis 1 ausfüllen (gleich gross wie der Kreis
      mit Radius 1, so breit oder hoch wie möglich); Kreis = null */
   function form(name){
@@ -193,7 +197,8 @@ var TINTE = '#1C1714', B = 639;
 var D = 150 * 703 / 186;   // Durchmesser der Form: 15 cm
 var FORMEN = [['kreis', tx('Kreis')], ['quadrat', tx('Quadrat')], ['raute', tx('Raute')], ['fuenfeck', tx('Fünfeck')], ['sechseck', tx('Sechseck')], ['achteck', tx('Achteck')]];
 var FARBMODI = [['sw', tx('schwarz-weiss')], ['nachricht', tx('jede Nachricht eine Farbe')], ['wort', tx('jedes Wort eine Farbe')]];
-var DICKEN = [['fein', tx('fein')], ['mittel', tx('mittel')], ['dick', tx('dick')]], DICKE = { fein:2.4, mittel:3.6, dick:5.2 };
+// Strichdicke: im Verhältnis zur Buchstabengrösse (Rastereinheiten; ein Zeichen ist 4 breit), aber nie dünner als DICKE (px)
+var DICKEN = [['fein', tx('fein')], ['mittel', tx('mittel')], ['dick', tx('dick')]], DICKE = { fein:2.4, mittel:3.6, dick:5.2 }, DICKE_REL = { fein:0.3, mittel:0.45, dick:0.65 };
 var FARBEN = ['#E53935', '#1E88E5', '#43A047', '#FB8C00', '#8E24AA', '#00897B', '#D81B60', '#6D4C41'];
 function esc(t){ return Labor.esc(t); }
 function f1(x){ return (Math.round(x * 10) / 10).toString(); }
@@ -366,10 +371,15 @@ function starte(bereich){
      zurückgedreht und in Blickrichtung um die Streckung dieser Nachricht gestaucht. */
   function formSvg(r, ansicht, id){
     // Punkte in Tausendsteln des Radius; die Gruppe skaliert auf r Pixel. Strichdicke gilt für die Form in Originalgrösse (D).
-    var cx = r + 30, cy = r + 30, W = 2 * r + 60, dicke = (DICKE[st.opt.dicke] || DICKE.mittel) * 1000 / (D / 2), faktor = r / 1000, t = '';
+    var cx = r + 30, cy = r + 30, W = 2 * r + 60, dicke = (DICKE[st.opt.dicke] || DICKE.mittel) * 1000 / (D / 2), rel = DICKE_REL[st.opt.dicke] || DICKE_REL.mittel, faktor = r / 1000, t = '';
+    var eineAchse = P.every(function(n){ return Math.abs(((n.grad - P[0].grad) % 180 + 180) % 180) < 1e-6; });
+    // ab vier Nachrichten feiner, sonst wird die Form zur schwarzen Fläche (nie unter DICKE)
+    rel *= Math.min(1, Math.sqrt(3 / P.length));
     P.concat(T).forEach(function(n, i){
-      // Tarnlinien: dünner Stift, nicht dicker quer zur Zeile (sie muss niemand lesen)
-      var f = n.tarnung ? 1 : Kern.stift(n.satz.streckung), g = '';
+      // Stift je Nachricht: mit den Buchstaben wachsend (grosse Buchstaben, kräftige Striche – wie bei gedruckten Vorlagen).
+      // Tarnlinien dünner (halb so dick; liegen alle Nachrichten auf einer Achse, tarnt keine andere Nachricht – dann 0.8)
+      // und nicht dicker quer zur Zeile (sie muss niemand lesen)
+      var f = n.tarnung ? 1 : Kern.stift(n.satz.streckung), g = '', sw = Math.max(dicke, rel * n.satz.ux * 1000) * (n.tarnung ? (eineAchse ? 0.8 : 0.5) : 1);
       n.satz.striche.forEach(function(s){
         // Tarnlinien nehmen die Farben ihrer Nachricht (sonst verriete die Farbe, was Tarnung ist)
         // basis −1: Tarnung für alle – Wort für Wort abwechselnd in den Farben der Nachrichten
@@ -379,7 +389,7 @@ function starte(bereich){
         var farbe = st.opt.farbmodus === 'sw' ? TINTE : st.opt.farbmodus === 'wort' ? FARBEN[(b * 3 + w) % FARBEN.length] : farbeVon(m.i);
         g += '<path d="' + s.p.map(function(q, k){ return (k ? 'L' : 'M') + f1(q[0] * 1000) + ' ' + f1(q[1] * 1000 / f); }).join('') + '" stroke="' + farbe + '"/>';
       });
-      t += '<g transform="translate(' + f1(cx) + ' ' + f1(cy) + ') rotate(' + f1(n.grad) + ') scale(' + faktor.toFixed(4) + ' ' + (faktor * f).toFixed(4) + ')"' + (n.tarnung ? ' stroke-width="' + f1(dicke * 0.7) + '"' : '') + '>' + g + '</g>';
+      t += '<g transform="translate(' + f1(cx) + ' ' + f1(cy) + ') rotate(' + f1(n.grad) + ') scale(' + faktor.toFixed(4) + ' ' + (faktor * f).toFixed(4) + ')" stroke-width="' + f1(sw) + '">' + g + '</g>';
     });
     var clip = 'bwc' + id, umriss = '<path d="' + formPfad(cx, cy, r) + '" fill="none" stroke="#B9AFA8" stroke-width="1.2"/>';
     var inhalt = '<clipPath id="' + clip + '"><path d="' + formPfad(cx, cy, r) + '"/></clipPath>' +
