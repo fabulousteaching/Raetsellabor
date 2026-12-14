@@ -402,6 +402,7 @@ var VORLAGE = '<div class="cs">' +
       tx('<button type="button" class="btn klein" id="csZeigeLoesung" aria-pressed="false">Lösung zeigen</button>') +
       tx('<button type="button" class="btn klein" id="csNeu" title="Feld und Kästchen neu verteilen">Neu mischen</button>') +
       '<span class="abstand"></span>' + Labor.blattSchalterHtml() +
+      tx('<label class="blatt-schalter" title="Das gezeichnete Zahlenschloss unter dem Code zeigen"><input type="checkbox" id="csSchlossAn"> Schloss</label>') +
       tx('<label><input type="checkbox" id="csMitLoesung"> mit Lösungsblatt</label>') +
       Digital.knopfHtml('csDigital') +
       tx('<button type="button" class="btn klein primary" id="csPdf">PDF herunterladen</button>') +
@@ -436,7 +437,7 @@ function starte(bereich){
   var TAB = 'code-schloss-eingaben', OPT = 'code-schloss-einstellungen';
   // feldArt: zufällige Buchstaben oder ein Satz (satz: der eingegebene Text). Keine Vorauswahl: Thema, Art, Feld und Kästchen
   // wählt die Lehrperson selbst ('' = noch nicht gewählt); n und kaestchen als Zahl
-  var STANDARD = { thema:'', n:'', kaestchen:'', feldArt:'', mitLoesung:true, titelAn:true, anleitungAn:true }, ZAHL = { n:true, kaestchen:true };
+  var STANDARD = { thema:'', n:'', kaestchen:'', feldArt:'', schlossAn:true, mitLoesung:true, titelAn:true, anleitungAn:true }, ZAHL = { n:true, kaestchen:true };
   var st = { code:'', satz:'', seed:Math.floor(Math.random() * 1e9) + 1, opt:Object.assign({}, STANDARD) };
   try { var o = JSON.parse(localStorage.getItem(OPT)); if (o) Object.assign(st.opt, o); } catch(x){}
   try { var e = JSON.parse(sessionStorage.getItem(TAB)); if (e){ st.code = String(e.code || ''); st.satz = String(e.satz || ''); st.seed = +e.seed || st.seed; } } catch(x){}
@@ -520,6 +521,9 @@ function starte(bereich){
     if (satzArt && !Kern.satzPasst(st.satz, codeJetzt(), n)){ var t = Kern.satzVorschlag(codeJetzt(), n, rnd, null, st.opt.thema); if (t){ st.satz = t; $('#csSatz').value = t; } }
     speichern(); zeichnen();
   });
+  // Schloss unter dem Code (Häkchen in der Leiste über dem Blatt, Standard an)
+  $('#csSchlossAn').checked = st.opt.schlossAn !== false;
+  $('#csSchlossAn').addEventListener('change', function(){ st.opt.schlossAn = this.checked; speichern(); zeichnen(); });
   $('#csMitLoesung').checked = !!st.opt.mitLoesung;
   $('#csMitLoesung').addEventListener('change', function(){ st.opt.mitLoesung = this.checked; speichern(); });
   Labor.blattSchalter(bereich, st.opt, function(){ speichern(); zeichnen(); });
@@ -540,7 +544,7 @@ function starte(bereich){
     return (o.titelAn ? '<h2>' + esc(titel()) + (kopf ? ' ' + tx('– Lösung') : '') + '</h2>' : (kopf ? tx('<p class="cs-anleitung"><b>Lösung</b></p>') : '')) +
       (o.anleitungAn && !kopf ? '<p class="cs-anleitung">' + esc(anleitung(z)) + '</p>' : '') +
       '<div class="cs-haupt"><div class="cs-links">' + feldHtml(R, loesung) + codeHtml(R, loesung) +
-        '<div class="cs-schloss-platz">' + schlossSvg(z.length, loesung ? z : null) + (loesung ? '<span class="cs-jubel" aria-hidden="true">🥳</span>' : '') + '</div></div>' +
+        (o.schlossAn !== false ? '<div class="cs-schloss-platz">' + schlossSvg(z.length, loesung ? z : null) + (loesung ? '<span class="cs-jubel" aria-hidden="true">🥳</span>' : '') + '</div>' : '') + '</div>' +
       '<div class="cs-figuren">' + R.reihe.map(function(i){ return figurHtml(R.ziele[i], loesung, R.gr); }).join('') + '</div></div>' +
       (kopf && R.satz ? '<p class="cs-satz-loesung">' + tx('Satz im Feld:') + ' <b>' + esc(st.satz.trim()) + '</b></p>' : '');
   }

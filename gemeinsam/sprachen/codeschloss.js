@@ -43,6 +43,8 @@ Labor.woerter('code-schloss', {
   '4 × 4 · schwer': ['4 × 4 · hard', '4 × 4 · difficile', '4 × 4 · difficile'],
   'Grössere Kästchen haben längere Wege (bis 4 Felder weit).': ['Bigger boxes have longer paths (up to 4 cells).', 'Les cases plus grandes ont des chemins plus longs (jusqu’à 4 cases).', 'I riquadri più grandi hanno percorsi più lunghi (fino a 4 caselle).'],
   'Feld und Kästchen neu verteilen': ['Rearrange grid and boxes', 'Redistribuer la grille et les cases', 'Ridistribuisci griglia e riquadri'],
+  'Das gezeichnete Zahlenschloss unter dem Code zeigen': ['Show the drawn combination lock below the code', 'Afficher le cadenas dessiné sous le code', 'Mostra il lucchetto disegnato sotto il codice'],
+  'Schloss': ['Lock', 'Cadenas', 'Lucchetto'],
   'Am Bildschirm lösen': ['Solve on screen', 'Résoudre à l’écran', 'Risolvi sullo schermo'],
   'Tippe den Code ein – unter jedem Farbpunkt ein Zeichen.': ['Type the code – one character under each coloured dot.', 'Tape le code – un signe sous chaque point de couleur.', 'Digita il codice – un carattere sotto ogni punto colorato.'],
   'Keiner passt zu «{z}» – diese Sätze aus der Sammlung schon:': ['None fits «{z}» – but these sentences from the collection do:', 'Aucune ne va avec « {z} » – mais ces phrases de la collection oui :', 'Nessuna va bene per «{z}» – queste frasi della raccolta sì:'],
