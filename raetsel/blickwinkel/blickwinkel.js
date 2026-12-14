@@ -47,7 +47,7 @@ var Kern = (function(){
      früher mit mindestens S_ZEILEN-facher Streckung (sonst wären mehrere Zeilen von oben lesbar). Lange Sätze bleiben so
      meist in einer Zeile, schmal und stark gestreckt, und füllen trotzdem die Breite.
      sf: Sehne bei x → [oben, unten] oder null. → { striche:[{ wort, p:[[x, y] …] }], ux, streckung (in der Mitte), k, zeilen } */
-  var RAND = 0.035, ZWISCHEN = 0.05, KANTE = 0.4, S_RAND = 1.2, S_ZEILEN = 16;
+  var RAND = 0.07, ZWISCHEN = 0.05, KANTE = 0.5, S_RAND = 1.2, S_ZEILEN = 16;
   function bereich(sf){
     var N = 400, lang = [], cmax = 0;
     for (var i = 0; i <= N; i++){ var c = sf(-1 + 2 * i / N), l = c ? c[1] - c[0] : 0; lang.push(l); if (l > cmax) cmax = l; }
@@ -198,7 +198,7 @@ var D = 150 * 703 / 186;   // Durchmesser der Form: 15 cm
 var FORMEN = [['kreis', tx('Kreis')], ['quadrat', tx('Quadrat')], ['raute', tx('Raute')], ['fuenfeck', tx('Fünfeck')], ['sechseck', tx('Sechseck')], ['achteck', tx('Achteck')]];
 var FARBMODI = [['sw', tx('schwarz-weiss')], ['nachricht', tx('jede Nachricht eine Farbe')], ['wort', tx('jedes Wort eine Farbe')]];
 // Strichdicke: im Verhältnis zur Buchstabengrösse (Rastereinheiten; ein Zeichen ist 4 breit), aber nie dünner als DICKE (px)
-var DICKEN = [['fein', tx('fein')], ['mittel', tx('mittel')], ['dick', tx('dick')]], DICKE = { fein:2.4, mittel:3.6, dick:5.2 }, DICKE_REL = { fein:0.3, mittel:0.45, dick:0.65 };
+var DICKEN = [['fein', tx('fein')], ['mittel', tx('mittel')], ['dick', tx('dick')]], DICKE = { fein:2.4, mittel:3.6, dick:5.2 }, DICKE_REL = { fein:0.38, mittel:0.55, dick:0.75 };
 var FARBEN = ['#E53935', '#1E88E5', '#43A047', '#FB8C00', '#8E24AA', '#00897B', '#D81B60', '#6D4C41'];
 function esc(t){ return Labor.esc(t); }
 function f1(x){ return (Math.round(x * 10) / 10).toString(); }
@@ -206,7 +206,7 @@ function chips(name, l){ return l.map(function(x){ return '<label><input type="r
 
 var VORLAGE = '<div class="bw">' +
   tx('<header class="bw-kopf"><p class="augenbraue">Rätselgenerator</p><h1>Blickwinkel</h1>') +
-    tx('<p>Extrem gestreckte Wörter füllen eine Form mit Streifen: Von oben unlesbar – schaut man ganz flach über das Blatt, wird eine Nachricht lesbar.</p></header>') +
+    tx('<p>Gestreckte Wörter füllen eine Form mit kräftigen Strichen: Von oben ein Gewirr – schaut man ganz flach über das Blatt, wird eine Nachricht lesbar.</p></header>') +
   tx('<div class="bw-layout"><section class="bw-eingabe" aria-label="Eingaben">') +
     tx('<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">1</span><div><h2>Form</h2><p>Die Form bestimmt, aus wie vielen Richtungen man schauen kann.</p></div></div>') +
       tx('<div class="bw-chips" role="radiogroup" aria-label="Form">') + chips('bwForm', FORMEN) + '</div>' +
@@ -235,6 +235,7 @@ var VORLAGE = '<div class="bw">' +
     '<div id="bwMeldung" aria-live="polite"></div>' +
     '<div class="bw-werkzeug">' +
       tx('<button type="button" class="btn klein" id="bwZeigeLoesung" aria-pressed="false">Lösung zeigen</button>') +
+      tx('<button type="button" class="btn klein" id="bwNeu" title="Andere Tarnlinien – die Nachrichten bleiben gleich">Neue Variante</button>') +
       '<span class="abstand"></span>' + Labor.blattSchalterHtml() +
       tx('<label><input type="checkbox" id="bwMitLoesung"> mit Lösungsblatt</label>') +
       Digital.knopfHtml('bwDigital') +
@@ -254,7 +255,7 @@ Labor.registriere({
   id:'blickwinkel',
   titel:'Blickwinkel',
   kurz:'Gestreckte Wörter – nur flach über das Blatt geschaut lesbar',
-  beschreibung:'Wörter und Sätze, extrem in die Länge gezogen, füllen eine Form mit Streifen – in bis zu acht Richtungen (je nach Form). Von oben unlesbar; schaut man ganz flach über das Blatt, wird eine Nachricht lesbar. Formen und Farben wählbar, mit Lösungsblatt.',
+  beschreibung:'Wörter und Sätze, in die Länge gezogen, füllen eine Form mit kräftigen Strichen – in bis zu acht Richtungen (je nach Form). Von oben ein Gewirr; schaut man ganz flach über das Blatt, wird eine Nachricht lesbar. Formen und Farben wählbar, mit Lösungsblatt.',
   merkmale:['Eigene Wörter und Sätze', 'Bis 8 Blickrichtungen', 'Mit Lösungsblatt'],
   symbol:SYMBOL,
   css:'raetsel/blickwinkel/blickwinkel.css',
@@ -268,9 +269,10 @@ function starte(bereich){
   var TAB = 'blickwinkel-eingaben', OPT = 'blickwinkel-einstellungen';
   // Keine Vorauswahl: Form, Farben und Strichdicke wählt man selbst; Nachrichten brauchen Text und Richtung
   var STANDARD = { form:'', farbmodus:'', dicke:'', tarnung:true, marken:true, linien:true, mitLoesung:true, titelAn:true, anleitungAn:true };
-  var st = { nachrichten:[{ text:'', richtung:0, farbe:'' }], opt:Object.assign({}, STANDARD) };
+  // variante: Startwert für den Zufall der Tarnlinien («Neue Variante»)
+  var st = { nachrichten:[{ text:'', richtung:0, farbe:'' }], variante:0, opt:Object.assign({}, STANDARD) };
   try { var o = JSON.parse(localStorage.getItem(OPT)); if (o) Object.assign(st.opt, o); } catch(x){}
-  try { var e = JSON.parse(sessionStorage.getItem(TAB)); if (e && Array.isArray(e.nachrichten) && e.nachrichten.length) st.nachrichten = e.nachrichten.slice(0, 8).map(function(n){ return { text:String(n.text || ''), richtung:+n.richtung || 0, farbe:/^#[0-9a-f]{6}$/i.test(n.farbe) ? n.farbe : '' }; }); } catch(x){}
+  try { var e = JSON.parse(sessionStorage.getItem(TAB)); if (e && Array.isArray(e.nachrichten) && e.nachrichten.length) st.nachrichten = e.nachrichten.slice(0, 8).map(function(n){ return { text:String(n.text || ''), richtung:+n.richtung || 0, farbe:/^#[0-9a-f]{6}$/i.test(n.farbe) ? n.farbe : '' }; }); if (e) st.variante = Math.max(0, Math.floor(+e.variante || 0)); } catch(x){}
   function gueltig(k, l){ if (!l.some(function(x){ return x[0] === st.opt[k]; })) st.opt[k] = ''; }
   gueltig('form', FORMEN); gueltig('farbmodus', FARBMODI); gueltig('dicke', DICKEN);
   function nR(){ return Kern.anzahl(st.opt.form); }
@@ -278,7 +280,7 @@ function starte(bereich){
   (function(){ var n = nR(), da = []; st.nachrichten.forEach(function(m){ if (m.richtung > n || da.indexOf(m.richtung) >= 0) m.richtung = 0; if (m.richtung) da.push(m.richtung); }); })();
   var timer = 0;
   function speichernJetzt(){ clearTimeout(timer); timer = 0;
-    try { sessionStorage.setItem(TAB, JSON.stringify({ nachrichten:st.nachrichten })); } catch(x){}
+    try { sessionStorage.setItem(TAB, JSON.stringify({ nachrichten:st.nachrichten, variante:st.variante })); } catch(x){}
     try { localStorage.setItem(OPT, JSON.stringify(st.opt)); } catch(x){} }
   function speichern(){ clearTimeout(timer); timer = setTimeout(speichernJetzt, 200); }
   function meldung(art, html){ $('#bwMeldung').innerHTML = html ? '<div class="meldung ' + art + '">' + html + '</div>' : ''; }
@@ -351,6 +353,7 @@ function starte(bereich){
     $(x[0]).addEventListener('change', function(){ st.opt[x[1]] = this.checked; speichern(); if (x[1] !== 'mitLoesung') zeichnen(); });
   });
   Labor.blattSchalter(bereich, st.opt, function(){ speichern(); zeichnen(); });
+  $('#bwNeu').addEventListener('click', function(){ st.variante = 1 + Math.floor(Math.random() * 1e9); speichern(); zeichnen(); });
   $('#bwZeigeLoesung').addEventListener('click', function(){
     var an = this.getAttribute('aria-pressed') !== 'true'; this.setAttribute('aria-pressed', an ? 'true' : 'false');
     $('#bwLoesung').classList.toggle('zeigen', an); $('#bwLoesung').setAttribute('aria-hidden', an ? 'false' : 'true');
@@ -377,9 +380,9 @@ function starte(bereich){
     rel *= Math.min(1, Math.sqrt(3 / P.length));
     P.concat(T).forEach(function(n, i){
       // Stift je Nachricht: mit den Buchstaben wachsend (grosse Buchstaben, kräftige Striche – wie bei gedruckten Vorlagen).
-      // Tarnlinien dünner (halb so dick; liegen alle Nachrichten auf einer Achse, tarnt keine andere Nachricht – dann 0.8)
+      // Tarnlinien dünner (0.35 – so heben sich die Buchstaben beim flachen Blick ab; liegen alle Nachrichten auf einer Achse, tarnt keine andere Nachricht – dann 0.8)
       // und nicht dicker quer zur Zeile (sie muss niemand lesen)
-      var f = n.tarnung ? 1 : Kern.stift(n.satz.streckung), g = '', sw = Math.max(dicke, rel * n.satz.ux * 1000) * (n.tarnung ? (eineAchse ? 0.8 : 0.5) : 1);
+      var f = n.tarnung ? 1 : Kern.stift(n.satz.streckung), g = '', sw = Math.max(dicke, rel * n.satz.ux * 1000) * (n.tarnung ? (eineAchse ? 0.8 : 0.35) : 1);
       n.satz.striche.forEach(function(s){
         // Tarnlinien nehmen die Farben ihrer Nachricht (sonst verriete die Farbe, was Tarnung ist)
         // basis −1: Tarnung für alle – Wort für Wort abwechselnd in den Farben der Nachrichten
@@ -436,8 +439,9 @@ function starte(bereich){
        Beim flachen Blick auf eine Nachricht werden sie zu feinen Strichen. */
     T = [];
     if (o.tarnung && o.form && P.length){
-      var rnd = Kern.zufall(Kern.streuwert(P.map(function(n){ return n.richtung + n.text; }).join('|') + o.form));
+      var rnd = Kern.zufall(Kern.streuwert(P.map(function(n){ return n.richtung + n.text; }).join('|') + o.form + (st.variante ? '#' + st.variante : '')));
       Kern.tarnWinkel(P.map(function(n){ return n.grad; })).forEach(function(g){
+        g += (rnd() - 0.5) * 14;   // je Variante etwas anders geneigt (±7°, weit genug weg von den Leserichtungen)
         var sf = Kern.sehne(Kern.kanten(o.form, g), false), anzahl = Kern.tarnAnzahl(sf, Kern.STRECKUNG), vorlage = [];
         while (anzahl > 0){ var l = Math.min(anzahl, 3 + Math.floor(rnd() * 4)); vorlage.push(new Array(l + 1).join('X')); anzahl -= l; }
         var tz = Kern.tarnung(vorlage, Z, rnd), satz = Kern.setzen(tz.woerter, tz.Z, sf, Kern.STRECKUNG);
@@ -448,10 +452,13 @@ function starte(bereich){
     if (weg.length) h += '<p class="warnung">' + esc(weg.join(' ')) + ' ' + tx('gibt es nicht – nur Buchstaben, Ziffern und . , ! ? - :') + '</p>';
     // Höhe der Buchstaben beim flachen Blick (Mitte): 6 Rastereinheiten; Radius = 75 mm
     P.forEach(function(n){ var mm = 6 * n.satz.ux * 75; if (mm < 3) h += '<p class="warnung">' + tx('Nachricht {i} ist lang – beim flachen Blick sind die Buchstaben nur etwa {mm} mm hoch. Kürzer ist besser.', { i:n.i + 1, mm:mm.toFixed(1) }) + '</p>';
-      else if (n.satz.fuellung < 0.5) h += '<p class="bw-info">' + tx('Tipp: Nachricht {i} ist kurz und füllt nur einen schmalen Streifen. Längere Sätze füllen die Form besser.', { i:n.i + 1 }) + '</p>'; });
+      else if (n.satz.fuellung < 0.4) h += '<p class="bw-info">' + tx('Tipp: Nachricht {i} ist kurz und füllt nur einen schmalen Streifen. Längere Sätze füllen die Form besser.', { i:n.i + 1 }) + '</p>'; });
     $('#bwZaehler').innerHTML = h;
     var leer = !!fehlt || !P.length;
     ['#bwPdf', '#bwHerunterladen', '#bwZeigeLoesung', '#bwDigital'].forEach(function(s){ $(s).disabled = leer; });
+    // ohne Tarnlinien gibt es nichts Zufälliges
+    $('#bwNeu').disabled = leer || !T.length;
+    $('#bwNeu').title = T.length ? tx('Andere Tarnlinien – die Nachrichten bleiben gleich') : tx('Nur mit Tarnlinien: Sie werden neu gewürfelt, die Nachrichten bleiben gleich.');
     $('#bwBlick').hidden = leer;
     if (leer){ $('#bwBlatt').parentNode.hidden = true; $('#bwLoesung').classList.remove('zeigen'); meldung('info', '<p>' + tx('Wähle links {x}.', { x:tx(fehlt || 'eine Nachricht (ein Wort oder einen kurzen Satz)') }) + '</p>'); return; }
     meldung('', ''); $('#bwBlatt').parentNode.hidden = false;
