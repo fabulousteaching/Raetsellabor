@@ -138,17 +138,27 @@ var Kern = (function(){
     } else for (var i = 0; i < 360; i++){ var w = i * Math.PI / 180; k.push([Math.cos(w), Math.sin(w), 1]); }
     return k;
   }
-  /* Senkrechte Sehne der Form bei x → [oben, unten] oder null. halb: nur die Hälfte beim Betrachter (y ≥ LUECKE) – dann,
-     wenn die gegenüberliegende Richtung auch belegt ist; sonst stünden die beiden Nachrichten verkehrt übereinander. */
+  /* Senkrechte Sehne der Form bei x → [oben, unten] oder null. ab: nur der Teil beim Betrachter (y ≥ ab) – wenn die
+     gegenüberliegende Richtung auch belegt ist. true = die Hälfte (y ≥ LUECKE), sonst stünden die beiden Nachrichten
+     verkehrt übereinander; eine Zahl = bis über die Mitte hinaus (leicht versetzt); false = die ganze Form. */
   var LUECKE = 0.04;
-  function sehne(k, halb){
+  function sehne(k, ab){
+    var unten = ab === true ? LUECKE : typeof ab === 'number' ? ab : -Infinity;
     return function(x){
-      var lo = halb ? LUECKE : -Infinity, hi = Infinity;
+      var lo = unten, hi = Infinity;
       for (var i = 0; i < k.length; i++){ var nx = k[i][0], ny = k[i][1], r = k[i][2] - nx * x;
         if (Math.abs(ny) < 1e-12){ if (r < 0) return null; }
         else if (ny > 0) hi = Math.min(hi, r / ny); else lo = Math.max(lo, r / ny); }
       return hi - lo > 1e-6 ? [lo, hi] : null;
     };
+  }
+  /* Gegenüberliegende Nachrichten «leicht versetzt»: jede reicht um VERSATZ der halben Tiefe über die Mitte hinaus
+     (sie überlappen in der Mitte). → Untergrenze für sehne */
+  var VERSATZ = 0.4;
+  function versetzt(k){
+    var s = sehne(k, false), m = 0;
+    for (var i = 0; i <= 200; i++){ var c = s(-1.5 + 3 * i / 200); if (c) m = Math.max(m, -c[0]); }
+    return -VERSATZ * m;
   }
   function zufall(seed){ var a = seed >>> 0; return function(){ a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function streuwert(t){ var h = 2166136261; for (var i = 0; i < t.length; i++){ h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
@@ -189,7 +199,7 @@ var Kern = (function(){
     if (name === 'achteck') return eck(8, 22.5);
     return null;
   }
-  return { EXTRA:EXTRA, zeichenSatz:zeichenSatz, lesen:lesen, zeilenBreite:zeilenBreite, aufteilen:aufteilen, setzen:setzen, winkel:winkel, anzahl:anzahl, richtungsName:richtungsName, tarnWinkel:tarnWinkel, drehen:drehen, form:form, kanten:kanten, sehne:sehne, bereich:bereich, tarnAnzahl:tarnAnzahl, gegenueber:gegenueber, zufall:zufall, streuwert:streuwert, tarnung:tarnung, stift:stift, reichweite:reichweite, STRECKUNG:STRECKUNG };
+  return { EXTRA:EXTRA, zeichenSatz:zeichenSatz, lesen:lesen, zeilenBreite:zeilenBreite, aufteilen:aufteilen, setzen:setzen, winkel:winkel, anzahl:anzahl, richtungsName:richtungsName, tarnWinkel:tarnWinkel, drehen:drehen, form:form, kanten:kanten, sehne:sehne, versetzt:versetzt, bereich:bereich, tarnAnzahl:tarnAnzahl, gegenueber:gegenueber, zufall:zufall, streuwert:streuwert, tarnung:tarnung, stift:stift, reichweite:reichweite, STRECKUNG:STRECKUNG };
 })();
 /* KERN-ENDE */
 
@@ -199,6 +209,8 @@ var FORMEN = [['kreis', tx('Kreis')], ['quadrat', tx('Quadrat')], ['raute', tx('
 var FARBMODI = [['sw', tx('schwarz-weiss')], ['nachricht', tx('jede Nachricht eine Farbe')], ['wort', tx('jedes Wort eine Farbe')]];
 // Strichdicke: im Verhältnis zur Buchstabengrösse (Rastereinheiten; ein Zeichen ist 4 breit), aber nie dünner als DICKE (px)
 var DICKEN = [['fein', tx('fein')], ['mittel', tx('mittel')], ['dick', tx('dick')]], DICKE = { fein:2.4, mittel:3.6, dick:5.2 }, DICKE_REL = { fein:0.38, mittel:0.55, dick:0.75 };
+// Gegenüberliegende Nachrichten (z. B. 1 und 5): je eine Hälfte, leicht versetzt oder übereinander über die ganze Form
+var GEGEN = [['haelfte', tx('je eine Hälfte')], ['versetzt', tx('leicht versetzt')], ['uebereinander', tx('übereinander')]];
 var FARBEN = ['#E53935', '#1E88E5', '#43A047', '#FB8C00', '#8E24AA', '#00897B', '#D81B60', '#6D4C41'];
 function esc(t){ return Labor.esc(t); }
 function f1(x){ return (Math.round(x * 10) / 10).toString(); }
@@ -216,6 +228,8 @@ var VORLAGE = '<div class="bw">' +
       tx('<p class="hinweis" id="bwFormZuerst">Wähle zuerst oben eine Form.</p>') +
       '<div id="bwNachrichtenTeil" hidden><div class="bw-nachrichten" id="bwNachrichten"></div>' +
       tx('<button type="button" class="btn klein" id="bwMehr">+ weitere Nachricht</button></div>') +
+      '<div class="bw-gegen" id="bwGegenTeil" hidden>' + tx('<p class="feld-label">Nachrichten von gegenüber</p><div class="bw-chips" role="radiogroup" aria-label="Nachrichten von gegenüber">') + chips('bwGegen', GEGEN) + '</div>' +
+        '<p class="hinweis" id="bwGegenInfo"></p></div>' +
       '<div class="bw-zaehler" id="bwZaehler" aria-live="polite"></div>' +
     '</div>' +
     tx('<div class="karte"><div class="karte-kopf"><span class="stufe" aria-hidden="true">3</span><div><h2>Farben</h2></div></div>') +
@@ -268,13 +282,13 @@ function starte(bereich){
   var $ = function(s){ return bereich.querySelector(s); }, aus = false, Z = Kern.zeichenSatz(window.KettenKern && window.KettenKern.ZEICHEN);
   var TAB = 'blickwinkel-eingaben', OPT = 'blickwinkel-einstellungen';
   // Keine Vorauswahl: Form, Farben und Strichdicke wählt man selbst; Nachrichten brauchen Text und Richtung
-  var STANDARD = { form:'', farbmodus:'', dicke:'', tarnung:true, marken:true, linien:true, mitLoesung:true, titelAn:true, anleitungAn:true };
+  var STANDARD = { form:'', farbmodus:'', dicke:'', gegenueber:'', tarnung:true, marken:true, linien:true, mitLoesung:true, titelAn:true, anleitungAn:true };
   // variante: Startwert für den Zufall der Tarnlinien («Neue Variante»)
   var st = { nachrichten:[{ text:'', richtung:0, farbe:'' }], variante:0, opt:Object.assign({}, STANDARD) };
   try { var o = JSON.parse(localStorage.getItem(OPT)); if (o) Object.assign(st.opt, o); } catch(x){}
   try { var e = JSON.parse(sessionStorage.getItem(TAB)); if (e && Array.isArray(e.nachrichten) && e.nachrichten.length) st.nachrichten = e.nachrichten.slice(0, 8).map(function(n){ return { text:String(n.text || ''), richtung:+n.richtung || 0, farbe:/^#[0-9a-f]{6}$/i.test(n.farbe) ? n.farbe : '' }; }); if (e) st.variante = Math.max(0, Math.floor(+e.variante || 0)); } catch(x){}
   function gueltig(k, l){ if (!l.some(function(x){ return x[0] === st.opt[k]; })) st.opt[k] = ''; }
-  gueltig('form', FORMEN); gueltig('farbmodus', FARBMODI); gueltig('dicke', DICKEN);
+  gueltig('form', FORMEN); gueltig('farbmodus', FARBMODI); gueltig('dicke', DICKEN); gueltig('gegenueber', GEGEN);
   function nR(){ return Kern.anzahl(st.opt.form); }
   // Richtungen, die es bei dieser Form nicht gibt oder doppelt sind, zurücksetzen
   (function(){ var n = nR(), da = []; st.nachrichten.forEach(function(m){ if (m.richtung > n || da.indexOf(m.richtung) >= 0) m.richtung = 0; if (m.richtung) da.push(m.richtung); }); })();
@@ -347,7 +361,7 @@ function starte(bereich){
     });
     nVorher = n; speichern(); nachrichtenZeigen();
   });
-  radios('bwFarbmodus', 'farbmodus', nachrichtenZeigen); radios('bwDicke', 'dicke');
+  radios('bwFarbmodus', 'farbmodus', nachrichtenZeigen); radios('bwDicke', 'dicke'); radios('bwGegen', 'gegenueber');
   [['#bwTarnung', 'tarnung'], ['#bwMarken', 'marken'], ['#bwLinien', 'linien'], ['#bwMitLoesung', 'mitLoesung']].forEach(function(x){
     $(x[0]).checked = !!st.opt[x[1]];
     $(x[0]).addEventListener('change', function(){ st.opt[x[1]] = this.checked; speichern(); if (x[1] !== 'mitLoesung') zeichnen(); });
@@ -376,13 +390,15 @@ function starte(bereich){
     // Punkte in Tausendsteln des Radius; die Gruppe skaliert auf r Pixel. Strichdicke gilt für die Form in Originalgrösse (D).
     var cx = r + 30, cy = r + 30, W = 2 * r + 60, dicke = (DICKE[st.opt.dicke] || DICKE.mittel) * 1000 / (D / 2), rel = DICKE_REL[st.opt.dicke] || DICKE_REL.mittel, faktor = r / 1000, t = '';
     var eineAchse = P.every(function(n){ return Math.abs(((n.grad - P[0].grad) % 180 + 180) % 180) < 1e-6; });
+    // zwei Nachrichten von gegenüber, die sich überlappen, tarnen sich schon gegenseitig – dann dünnere Tarnlinien (0.5)
+    var ueberlapp = P.length > 1 && (st.opt.gegenueber === 'versetzt' || st.opt.gegenueber === 'uebereinander');
     // ab vier Nachrichten feiner, sonst wird die Form zur schwarzen Fläche (nie unter DICKE)
     rel *= Math.min(1, Math.sqrt(3 / P.length));
     P.concat(T).forEach(function(n, i){
       // Stift je Nachricht: mit den Buchstaben wachsend (grosse Buchstaben, kräftige Striche – wie bei gedruckten Vorlagen).
-      // Tarnlinien dünner (0.35 – so heben sich die Buchstaben beim flachen Blick ab; liegen alle Nachrichten auf einer Achse, tarnt keine andere Nachricht – dann 0.8)
+      // Tarnlinien dünner (0.35 – so heben sich die Buchstaben beim flachen Blick ab; liegen alle Nachrichten auf einer Achse, tarnt keine andere Nachricht – dann 0.8, überlappen sie sich 0.5)
       // und nicht dicker quer zur Zeile (sie muss niemand lesen)
-      var f = n.tarnung ? 1 : Kern.stift(n.satz.streckung), g = '', sw = Math.max(dicke, rel * n.satz.ux * 1000) * (n.tarnung ? (eineAchse ? 0.8 : 0.35) : 1);
+      var f = n.tarnung ? 1 : Kern.stift(n.satz.streckung), g = '', sw = Math.max(dicke, rel * n.satz.ux * 1000) * (n.tarnung ? (eineAchse && !ueberlapp ? 0.8 : eineAchse ? 0.5 : 0.35) : 1);
       n.satz.striche.forEach(function(s){
         // Tarnlinien nehmen die Farben ihrer Nachricht (sonst verriete die Farbe, was Tarnung ist)
         // basis −1: Tarnung für alle – Wort für Wort abwechselnd in den Farben der Nachrichten
@@ -425,16 +441,22 @@ function starte(bereich){
     var o = st.opt, fehlt = fehltNoch(), h = '';
     $('#bwFarbInfo').textContent = o.farbmodus === 'sw' ? tx('Alles schwarz – am schwierigsten.') : o.farbmodus === 'wort' ? tx('Jedes Wort in einer anderen Farbe – so sieht man, wo Wörter beginnen.') : o.farbmodus === 'nachricht' ? tx('Jede Nachricht hat ihre eigene Farbe (bei der Nachricht änderbar).') : '';
     $('#bwDickeInfo').textContent = o.dicke ? '' : tx('Noch nichts gewählt: mittel.');
-    var weg = [];
+    var weg = [], paar = false;
     P = [];
     st.nachrichten.forEach(function(n, i){
       if (!n.text.trim() || !n.richtung) return;
       var L = Kern.lesen(n.text, Z); L.weg.forEach(function(c){ if (weg.indexOf(c) < 0) weg.push(c); });
       var gg = Kern.gegenueber(n.richtung, nR()), grad = Kern.winkel(n.richtung, nR());
-      var halb = !!gg && st.nachrichten.some(function(m){ return m.text.trim() && m.richtung === gg; });
-      var satz = Kern.setzen(L.woerter, Z, Kern.sehne(Kern.kanten(o.form, grad), halb), Kern.STRECKUNG);
+      var gegen = !!gg && st.nachrichten.some(function(m){ return m.text.trim() && m.richtung === gg; }), kn = Kern.kanten(o.form, grad);
+      if (gegen) paar = true;
+      var ab = !gegen || o.gegenueber === 'uebereinander' ? false : o.gegenueber === 'versetzt' ? Kern.versetzt(kn) : true;
+      var satz = Kern.setzen(L.woerter, Z, Kern.sehne(kn, ab), Kern.STRECKUNG);
       if (satz) P.push({ i:i, richtung:n.richtung, grad:grad, text:L.woerter.join(' '), woerter:L.woerter, satz:satz });
     });
+    $('#bwGegenTeil').hidden = !paar;
+    $('#bwGegenInfo').textContent = o.gegenueber === 'versetzt' ? tx('Beide Nachrichten reichen über die Mitte hinaus und überlappen dort – grösser. Flach geschaut steht die andere verkehrt am oberen Rand.')
+      : o.gegenueber === 'uebereinander' ? tx('Beide Nachrichten füllen die ganze Form – am grössten. Flach geschaut steht die andere verkehrt darüber; mit einer Farbe je Nachricht liest man sie leichter.')
+      : o.gegenueber === 'haelfte' ? tx('Jede Nachricht hat ihre Hälfte beim Betrachter – am leichtesten zu lesen, aber kleiner.') : tx('Noch nichts gewählt: je eine Hälfte.');
     /* Tarnlinien füllen die ganze Form, schräg zu allen Leserichtungen (Kern.tarnWinkel) – in den Farben aller Nachrichten.
        Beim flachen Blick auf eine Nachricht werden sie zu feinen Strichen. */
     T = [];
